@@ -1,0 +1,6 @@
+dist
+node_modules
+pnpm-lock.yaml
+src/app/routeTree.gen.ts
+src/types/*.d.ts
+.claude/skills
