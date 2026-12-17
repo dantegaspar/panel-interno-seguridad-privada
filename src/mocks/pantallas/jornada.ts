@@ -26,6 +26,17 @@ export const ASISTENCIA_HOY: readonly AsistenciaMaqueta[] = [
     resultado: 'en-turno',
   },
   {
+    id: 'asi-07',
+    guardia: 'Óscar Treviño',
+    caseta: 'Altavista Residencial',
+    programado: '07:00 – 19:00',
+    entrada: '06:58',
+    salida: null,
+    retardo: 0,
+    horas: null,
+    resultado: 'en-turno',
+  },
+  {
     id: 'asi-02',
     guardia: 'Marco Antonio Ruiz',
     caseta: 'Bosques del Valle II',

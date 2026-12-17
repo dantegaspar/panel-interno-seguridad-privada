@@ -21,6 +21,14 @@ export const GUARDIAS: readonly GuardiaMaqueta[] = [
     estado: 'asignado',
   },
   {
+    id: 'gua-08',
+    numeroEmpleado: 'IG-0193',
+    nombre: 'Óscar Treviño',
+    fraccionamientos: ['Altavista Residencial'],
+    turnoHoy: '07:00 – 19:00',
+    estado: 'asignado',
+  },
+  {
     id: 'gua-02',
     numeroEmpleado: 'IG-0157',
     nombre: 'Ana Karen Villarreal',
@@ -72,7 +80,14 @@ export const GUARDIAS: readonly GuardiaMaqueta[] = [
 ]
 
 /** Casetas con un hueco en la cobertura de los próximos días. */
-export const HUECOS_COBERTURA: readonly { id: string; caseta: string; fecha: string; horario: string }[] = [
+export interface HuecoCobertura {
+  id: string
+  caseta: string
+  fecha: string
+  horario: string
+}
+
+export const HUECOS_COBERTURA: readonly HuecoCobertura[] = [
   {
     id: 'hue-01',
     caseta: 'Bosques del Valle II · Caseta principal',

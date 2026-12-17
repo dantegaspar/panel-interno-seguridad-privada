@@ -46,7 +46,7 @@ export const FRACCIONAMIENTOS: readonly FraccionamientoMaqueta[] = [
     administradores: 3,
     casetas: 1,
     equipo: 'en-linea',
-    guardiasHoy: 2,
+    guardiasHoy: 1,
     guardiasProgramados: 2,
     suspendido: false,
   },
