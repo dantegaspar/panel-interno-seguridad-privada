@@ -10,11 +10,10 @@ import {
 } from '@/mocks/pantallas/jornada'
 import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, FilaCifras, Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_RESULTADO: Record<ResultadoAsistencia, TonoEstado> = {
   'a-tiempo': 'exito',
@@ -83,39 +82,31 @@ export function PaginaJornada() {
           </Button>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TarjetaCifra etiqueta={t('cifras.enTurno')} valor={contar('en-turno')} icono={Users} tono="info" />
-        <TarjetaCifra
-          etiqueta={t('cifras.retardos')}
-          valor={contar('retardo')}
-          icono={AlarmClock}
-          tono="aviso"
-        />
-        <TarjetaCifra etiqueta={t('cifras.faltas')} valor={contar('falta')} icono={UserX} tono="peligro" />
-        <TarjetaCifra
-          etiqueta={t('cifras.aclaraciones')}
-          valor={ACLARACIONES.length}
-          icono={MessageSquareWarning}
-          tono="marca"
-        />
-      </div>
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <ListadoMaqueta
-          titulo={t('lista')}
-          columnas={columnas}
-          filas={ASISTENCIA_HOY}
-          obtenerId={(registro) => registro.id}
-          textoBusqueda={(registro) => `${registro.guardia} ${registro.caseta}`}
-        />
-        <Card className="self-start">
-          <CardHeader>
-            <CardTitle>{t('aclaraciones.titulo')}</CardTitle>
-            <CardDescription>{t('aclaraciones.descripcion')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col gap-3">
+      <Lienzo>
+        <FilaCifras>
+          <Cifra etiqueta={t('cifras.enTurno')} valor={contar('en-turno')} icono={Users} tono="info" />
+          <Cifra etiqueta={t('cifras.retardos')} valor={contar('retardo')} icono={AlarmClock} tono="aviso" />
+          <Cifra etiqueta={t('cifras.faltas')} valor={contar('falta')} icono={UserX} tono="peligro" />
+          <Cifra
+            etiqueta={t('cifras.aclaraciones')}
+            valor={ACLARACIONES.length}
+            icono={MessageSquareWarning}
+            tono="marca"
+          />
+        </FilaCifras>
+        <LienzoColumnas>
+          <LienzoSeccion titulo={t('lista')}>
+            <ListadoMaqueta
+              columnas={columnas}
+              filas={ASISTENCIA_HOY}
+              obtenerId={(registro) => registro.id}
+              textoBusqueda={(registro) => `${registro.guardia} ${registro.caseta}`}
+            />
+          </LienzoSeccion>
+          <LienzoSeccion titulo={t('aclaraciones.titulo')} descripcion={t('aclaraciones.descripcion')}>
+            <ul className="flex flex-col divide-y divide-borde">
               {ACLARACIONES.map((aclaracion) => (
-                <li key={aclaracion.id} className="flex flex-col gap-2 rounded-lg border border-borde p-3">
+                <li key={aclaracion.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-sm font-medium">{aclaracion.guardia}</span>
                     <span className="text-xs text-texto-tenue">{formatDate(aclaracion.fecha)}</span>
@@ -132,9 +123,9 @@ export function PaginaJornada() {
                 </li>
               ))}
             </ul>
-          </CardContent>
-        </Card>
-      </div>
+          </LienzoSeccion>
+        </LienzoColumnas>
+      </Lienzo>
     </div>
   )
 }

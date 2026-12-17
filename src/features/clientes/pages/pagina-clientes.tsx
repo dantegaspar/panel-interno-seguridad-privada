@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_ESTADO: Record<EstadoCliente, TonoEstado> = {
   activo: 'exito',
@@ -86,34 +86,37 @@ export function PaginaClientes() {
           </Button>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TarjetaCifra etiqueta={t('cifras.activos')} valor={activos.length} icono={Handshake} tono="marca" />
-        <TarjetaCifra
-          etiqueta={t('cifras.fraccionamientos')}
-          valor={fraccionamientos}
-          icono={Building2}
-          tono="info"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.suspendidos')}
-          valor={suspendidos.length}
-          icono={AlertTriangle}
-          tono={suspendidos.length > 0 ? 'peligro' : 'neutro'}
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.porCobrar')}
-          valor={formatCurrency(porCobrar)}
-          icono={Wallet}
-          tono="aviso"
-        />
-      </div>
-      <ListadoMaqueta
-        titulo={t('lista')}
-        columnas={columnas}
-        filas={CLIENTES}
-        obtenerId={(cliente) => cliente.id}
-        textoBusqueda={(cliente) => `${cliente.razonSocial} ${cliente.rfc} ${cliente.contacto}`}
-      />
+      <Lienzo>
+        <FilaCifras>
+          <Cifra etiqueta={t('cifras.activos')} valor={activos.length} icono={Handshake} tono="marca" />
+          <Cifra
+            etiqueta={t('cifras.fraccionamientos')}
+            valor={fraccionamientos}
+            icono={Building2}
+            tono="info"
+          />
+          <Cifra
+            etiqueta={t('cifras.suspendidos')}
+            valor={suspendidos.length}
+            icono={AlertTriangle}
+            tono={suspendidos.length > 0 ? 'peligro' : 'neutro'}
+          />
+          <Cifra
+            etiqueta={t('cifras.porCobrar')}
+            valor={formatCurrency(porCobrar)}
+            icono={Wallet}
+            tono="aviso"
+          />
+        </FilaCifras>
+        <LienzoSeccion titulo={t('lista')}>
+          <ListadoMaqueta
+            columnas={columnas}
+            filas={CLIENTES}
+            obtenerId={(cliente) => cliente.id}
+            textoBusqueda={(cliente) => `${cliente.razonSocial} ${cliente.rfc} ${cliente.contacto}`}
+          />
+        </LienzoSeccion>
+      </Lienzo>
     </div>
   )
 }

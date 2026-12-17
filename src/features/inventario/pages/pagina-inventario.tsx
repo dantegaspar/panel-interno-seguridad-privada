@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_ESTADO: Record<EstadoEquipo, TonoEstado> = {
   almacen: 'neutro',
@@ -82,36 +82,34 @@ export function PaginaInventario() {
           </>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TarjetaCifra etiqueta={t('cifras.almacen')} valor={contar('almacen')} icono={Warehouse} />
-        <TarjetaCifra
-          etiqueta={t('cifras.instalado')}
-          valor={contar('instalado')}
-          icono={CheckCircle2}
-          tono="exito"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.reparacion')}
-          valor={contar('reparacion')}
-          icono={Wrench}
-          tono="aviso"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.perdido')}
-          valor={contar('perdido')}
-          icono={AlertOctagon}
-          tono="peligro"
-        />
-      </div>
-      <ListadoMaqueta
-        titulo={t('lista')}
-        columnas={columnas}
-        filas={EQUIPOS}
-        obtenerId={(equipo) => equipo.id}
-        textoBusqueda={(equipo) =>
-          `${t(`tipo.${equipo.tipo}`)} ${equipo.modelo} ${equipo.serie} ${equipo.fraccionamiento ?? ''}`
-        }
-      />
+      <Lienzo>
+        <FilaCifras>
+          <Cifra etiqueta={t('cifras.almacen')} valor={contar('almacen')} icono={Warehouse} />
+          <Cifra
+            etiqueta={t('cifras.instalado')}
+            valor={contar('instalado')}
+            icono={CheckCircle2}
+            tono="exito"
+          />
+          <Cifra etiqueta={t('cifras.reparacion')} valor={contar('reparacion')} icono={Wrench} tono="aviso" />
+          <Cifra
+            etiqueta={t('cifras.perdido')}
+            valor={contar('perdido')}
+            icono={AlertOctagon}
+            tono="peligro"
+          />
+        </FilaCifras>
+        <LienzoSeccion titulo={t('lista')}>
+          <ListadoMaqueta
+            columnas={columnas}
+            filas={EQUIPOS}
+            obtenerId={(equipo) => equipo.id}
+            textoBusqueda={(equipo) =>
+              `${t(`tipo.${equipo.tipo}`)} ${equipo.modelo} ${equipo.serie} ${equipo.fraccionamiento ?? ''}`
+            }
+          />
+        </LienzoSeccion>
+      </Lienzo>
     </div>
   )
 }

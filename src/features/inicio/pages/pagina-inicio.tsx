@@ -23,10 +23,9 @@ import { EQUIPOS } from '@/mocks/pantallas/inventario'
 import { ACLARACIONES } from '@/mocks/pantallas/jornada'
 import { cn } from '@/utils/cn'
 import { formatCurrency, formatDate } from '@/utils/format'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, CLASES_ICONO_POR_TONO, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 interface Pendiente {
   id: string
@@ -34,15 +33,6 @@ interface Pendiente {
   icono: LucideIcon
   tono: TonoEstado
   a: LinkProps['to']
-}
-
-const CLASES_TONO: Record<TonoEstado, string> = {
-  neutro: 'bg-fondo text-texto-suave',
-  exito: 'bg-success-suave text-success-texto',
-  aviso: 'bg-alert-suave text-alert-texto',
-  peligro: 'bg-danger-suave text-danger-texto',
-  info: 'bg-info-suave text-info-texto',
-  marca: 'bg-marca-suave text-marca-texto',
 }
 
 function usePendientes(): Pendiente[] {
@@ -142,42 +132,38 @@ export function PaginaInicio() {
         titulo={t('titulo')}
         descripcion={`${t('saludo', { nombre: sesion?.personal.nombre ?? '' })} · ${t('papeles', { papeles })}`}
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TarjetaCifra
-          etiqueta={t('cifras.clientes')}
-          valor={clientesActivos}
-          detalle={t('detalle.suspendidos', { count: suspendidos })}
-          icono={Handshake}
-          tono="marca"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.fraccionamientos')}
-          valor={FRACCIONAMIENTOS.length}
-          detalle={t('detalle.sinSenal', { count: sinSenal })}
-          icono={Building2}
-          tono="info"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.casetas')}
-          valor={incompletas}
-          detalle={t('detalle.huecos', { count: HUECOS_COBERTURA.length })}
-          icono={ShieldAlert}
-          tono={incompletas > 0 ? 'aviso' : 'exito'}
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.vencido')}
-          valor={formatCurrency(montoVencido)}
-          detalle={t('detalle.cargos', { count: vencidos.length })}
-          icono={Wallet}
-          tono={vencidos.length > 0 ? 'peligro' : 'exito'}
-        />
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('pendientes.titulo')}</CardTitle>
-          <CardDescription>{t('pendientes.descripcion')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <Lienzo>
+        <FilaCifras>
+          <Cifra
+            etiqueta={t('cifras.clientes')}
+            valor={clientesActivos}
+            detalle={t('detalle.suspendidos', { count: suspendidos })}
+            icono={Handshake}
+            tono="marca"
+          />
+          <Cifra
+            etiqueta={t('cifras.fraccionamientos')}
+            valor={FRACCIONAMIENTOS.length}
+            detalle={t('detalle.sinSenal', { count: sinSenal })}
+            icono={Building2}
+            tono="info"
+          />
+          <Cifra
+            etiqueta={t('cifras.casetas')}
+            valor={incompletas}
+            detalle={t('detalle.huecos', { count: HUECOS_COBERTURA.length })}
+            icono={ShieldAlert}
+            tono={incompletas > 0 ? 'aviso' : 'exito'}
+          />
+          <Cifra
+            etiqueta={t('cifras.vencido')}
+            valor={formatCurrency(montoVencido)}
+            detalle={t('detalle.cargos', { count: vencidos.length })}
+            icono={Wallet}
+            tono={vencidos.length > 0 ? 'peligro' : 'exito'}
+          />
+        </FilaCifras>
+        <LienzoSeccion titulo={t('pendientes.titulo')} descripcion={t('pendientes.descripcion')}>
           <ul className="flex flex-col divide-y divide-borde">
             {pendientes.map(({ id, texto, icono: Icono, tono, a }) => (
               <li key={id}>
@@ -189,7 +175,7 @@ export function PaginaInicio() {
                   <span
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-lg',
-                      CLASES_TONO[tono],
+                      CLASES_ICONO_POR_TONO[tono],
                     )}
                   >
                     <Icono className="size-4" aria-hidden />
@@ -203,8 +189,8 @@ export function PaginaInicio() {
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </LienzoSeccion>
+      </Lienzo>
     </div>
   )
 }

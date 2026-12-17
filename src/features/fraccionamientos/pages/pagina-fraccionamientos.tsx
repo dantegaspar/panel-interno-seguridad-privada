@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_EQUIPO: Record<EstadoEquipoCaseta, TonoEstado> = {
   'en-linea': 'exito',
@@ -109,36 +109,39 @@ export function PaginaFraccionamientos() {
           </Button>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TarjetaCifra
-          etiqueta={t('cifras.total')}
-          valor={FRACCIONAMIENTOS.length}
-          icono={Building2}
-          tono="marca"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.sinLatido')}
-          valor={sinLatido}
-          icono={Wifi}
-          tono={sinLatido > 0 ? 'peligro' : 'exito'}
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.sinGuardia')}
-          valor={incompletas}
-          icono={ShieldAlert}
-          tono={incompletas > 0 ? 'aviso' : 'exito'}
-        />
-        <TarjetaCifra etiqueta={t('cifras.porInstalar')} valor={porInstalar} icono={Wrench} tono="info" />
-      </div>
-      <ListadoMaqueta
-        titulo={t('lista')}
-        columnas={columnas}
-        filas={FRACCIONAMIENTOS}
-        obtenerId={(fraccionamiento) => fraccionamiento.id}
-        textoBusqueda={(fraccionamiento) =>
-          `${fraccionamiento.nombre} ${fraccionamiento.cliente} ${fraccionamiento.municipio}`
-        }
-      />
+      <Lienzo>
+        <FilaCifras>
+          <Cifra
+            etiqueta={t('cifras.total')}
+            valor={FRACCIONAMIENTOS.length}
+            icono={Building2}
+            tono="marca"
+          />
+          <Cifra
+            etiqueta={t('cifras.sinLatido')}
+            valor={sinLatido}
+            icono={Wifi}
+            tono={sinLatido > 0 ? 'peligro' : 'exito'}
+          />
+          <Cifra
+            etiqueta={t('cifras.sinGuardia')}
+            valor={incompletas}
+            icono={ShieldAlert}
+            tono={incompletas > 0 ? 'aviso' : 'exito'}
+          />
+          <Cifra etiqueta={t('cifras.porInstalar')} valor={porInstalar} icono={Wrench} tono="info" />
+        </FilaCifras>
+        <LienzoSeccion titulo={t('lista')}>
+          <ListadoMaqueta
+            columnas={columnas}
+            filas={FRACCIONAMIENTOS}
+            obtenerId={(fraccionamiento) => fraccionamiento.id}
+            textoBusqueda={(fraccionamiento) =>
+              `${fraccionamiento.nombre} ${fraccionamiento.cliente} ${fraccionamiento.municipio}`
+            }
+          />
+        </LienzoSeccion>
+      </Lienzo>
     </div>
   )
 }

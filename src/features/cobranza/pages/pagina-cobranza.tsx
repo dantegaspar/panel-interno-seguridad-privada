@@ -11,11 +11,10 @@ import {
 import { cn } from '@/utils/cn'
 import { formatCurrency, formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { TarjetaCifra } from '@/components/patterns/tarjeta-cifra'
+import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_ESTADO: Record<EstadoCargo, TonoEstado> = {
   pagado: 'exito',
@@ -27,14 +26,15 @@ function sumar(estado: EstadoCargo) {
   return CARGOS.filter((cargo) => cargo.estado === estado).reduce((total, cargo) => total + cargo.monto, 0)
 }
 
-function TarjetaPlan({ plan }: { plan: PlanMaqueta }) {
+/** Una columna de la fila de planes: nombre, precio y cobertura, separada por líneas como las cifras. */
+function CeldaPlan({ plan }: { plan: PlanMaqueta }) {
   const { t } = useTranslation('cobranza')
   let cobertura: string = t('planes.cubre', { minimo: plan.minimo })
   if (plan.maximo === null) cobertura = t('planes.cubreDesde', { minimo: plan.minimo })
   else if (plan.maximo !== plan.minimo)
     cobertura = t('planes.cubreRango', { minimo: plan.minimo, maximo: plan.maximo })
   return (
-    <Card className={cn('flex flex-col gap-3 p-5', plan.clave === 'pro' && 'ring-2 ring-marca/40')}>
+    <div className={cn('flex flex-col gap-3 bg-superficie p-5', plan.clave === 'pro' && 'bg-marca-suave/30')}>
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{t(`planes.${plan.clave}`)}</h3>
         <ChipEstado tono="neutro">{t('planes.clientes', { count: plan.clientes })}</ChipEstado>
@@ -48,7 +48,7 @@ function TarjetaPlan({ plan }: { plan: PlanMaqueta }) {
         </span>
       </div>
       <p className="text-sm text-texto-suave">{cobertura}</p>
-    </Card>
+    </div>
   )
 }
 
@@ -107,46 +107,43 @@ export function PaginaCobranza() {
           </>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <TarjetaCifra
-          etiqueta={t('cifras.porCobrar')}
-          valor={formatCurrency(sumar('pendiente'))}
-          icono={HandCoins}
-          tono="aviso"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.vencido')}
-          valor={formatCurrency(sumar('vencido'))}
-          icono={CircleAlert}
-          tono="peligro"
-        />
-        <TarjetaCifra
-          etiqueta={t('cifras.cobrado')}
-          valor={formatCurrency(sumar('pagado'))}
-          icono={BadgeDollarSign}
-          tono="exito"
-        />
-      </div>
-      <section aria-labelledby="titulo-planes" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h2 id="titulo-planes" className="text-base font-semibold">
-            {t('planes.titulo')}
-          </h2>
-          <span className="text-xs text-texto-tenue">{t('planes.ejemplo')}</span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {PLANES.map((plan) => (
-            <TarjetaPlan key={plan.clave} plan={plan} />
-          ))}
-        </div>
-      </section>
-      <ListadoMaqueta
-        titulo={t('lista')}
-        columnas={columnas}
-        filas={CARGOS}
-        obtenerId={(cargo) => cargo.id}
-        textoBusqueda={(cargo) => `${cargo.cliente} ${cargo.periodo} ${t(`concepto.${cargo.concepto}`)}`}
-      />
+      <Lienzo>
+        <FilaCifras columnas={3}>
+          <Cifra
+            etiqueta={t('cifras.porCobrar')}
+            valor={formatCurrency(sumar('pendiente'))}
+            icono={HandCoins}
+            tono="aviso"
+          />
+          <Cifra
+            etiqueta={t('cifras.vencido')}
+            valor={formatCurrency(sumar('vencido'))}
+            icono={CircleAlert}
+            tono="peligro"
+          />
+          <Cifra
+            etiqueta={t('cifras.cobrado')}
+            valor={formatCurrency(sumar('pagado'))}
+            icono={BadgeDollarSign}
+            tono="exito"
+          />
+        </FilaCifras>
+        <LienzoSeccion titulo={t('planes.titulo')} descripcion={t('planes.ejemplo')}>
+          <FilaCifras>
+            {PLANES.map((plan) => (
+              <CeldaPlan key={plan.clave} plan={plan} />
+            ))}
+          </FilaCifras>
+        </LienzoSeccion>
+        <LienzoSeccion titulo={t('lista')}>
+          <ListadoMaqueta
+            columnas={columnas}
+            filas={CARGOS}
+            obtenerId={(cargo) => cargo.id}
+            textoBusqueda={(cargo) => `${cargo.cliente} ${cargo.periodo} ${t(`concepto.${cargo.concepto}`)}`}
+          />
+        </LienzoSeccion>
+      </Lienzo>
     </div>
   )
 }

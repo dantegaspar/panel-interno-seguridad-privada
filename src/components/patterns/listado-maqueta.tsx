@@ -3,7 +3,6 @@ import { useId, useMemo, useState, type ReactNode } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/utils/cn'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
@@ -19,7 +18,6 @@ export interface ColumnaMaqueta<Fila> {
 }
 
 interface ListadoMaquetaProps<Fila> {
-  titulo?: ReactNode
   columnas: readonly ColumnaMaqueta<Fila>[]
   filas: readonly Fila[]
   obtenerId: (fila: Fila) => string
@@ -38,11 +36,11 @@ function normalizar(texto: string) {
 }
 
 /**
- * Lista de las pantallas maquetadas: buscador, tabla y estado vacío. Filtra en el navegador; al conectar con el
- * API se cambia por la tabla con paginación del servidor.
+ * Lista de las pantallas maquetadas: buscador, tabla y estado vacío, dibujada plana dentro de una
+ * `LienzoSeccion` (sin borde ni fondo propios). Filtra en el navegador; al conectar con el API se cambia por la
+ * tabla con paginación del servidor.
  */
 export function ListadoMaqueta<Fila>({
-  titulo,
   columnas,
   filas,
   obtenerId,
@@ -60,10 +58,9 @@ export function ListadoMaqueta<Fila>({
   }, [busqueda, filas, textoBusqueda])
 
   return (
-    <Card className={cn('@container overflow-hidden', className)}>
-      {titulo || textoBusqueda || herramientas ? (
-        <div className="flex flex-wrap items-center gap-3 border-b border-borde p-4">
-          {titulo ? <h2 className="mr-auto text-base font-semibold">{titulo}</h2> : null}
+    <div className={cn('@container flex flex-col gap-4', className)}>
+      {textoBusqueda || herramientas ? (
+        <div className="flex flex-wrap items-center gap-3">
           {textoBusqueda ? (
             <div className="relative w-full max-w-xs">
               <label htmlFor={idBuscador} className="sr-only">
@@ -83,11 +80,13 @@ export function ListadoMaqueta<Fila>({
               />
             </div>
           ) : null}
-          {herramientas ? <div className="flex flex-wrap items-center gap-2">{herramientas}</div> : null}
+          {herramientas ? (
+            <div className="ml-auto flex flex-wrap items-center gap-2">{herramientas}</div>
+          ) : null}
         </div>
       ) : null}
       {visibles.length === 0 ? (
-        <EstadoVacio titulo={t('listado.sinResultados')} className="m-4" />
+        <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
       ) : (
         <Table className="text-tabla">
           <TableHeader>
@@ -124,7 +123,7 @@ export function ListadoMaqueta<Fila>({
           </TableBody>
         </Table>
       )}
-    </Card>
+    </div>
   )
 }
 
