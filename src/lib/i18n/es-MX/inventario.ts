@@ -35,7 +35,6 @@ export const inventario = {
   modalidad: { venta: 'Venta', renta: 'Renta', prestamo: 'Préstamo' },
   enAlmacen: 'Almacén de Islas Gower',
   sinModalidad: '—',
-  lista: 'Equipo',
   filtros: {
     boton: 'Filtrar',
     botonConCuenta: 'Filtrar ({{count}})',

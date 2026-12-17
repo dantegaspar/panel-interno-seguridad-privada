@@ -14,7 +14,7 @@ const buttonVariants = cva(
         primary: 'bg-marca text-sobre-marca hover:bg-marca-hover',
         secondary: 'border border-borde-fuerte bg-superficie text-texto hover:bg-fondo',
         ghost: 'text-texto-suave hover:bg-fondo hover:text-texto',
-        link: 'text-marca underline-offset-4 hover:underline',
+        link: 'text-marca-texto underline-offset-4 hover:underline',
         danger: 'bg-danger text-sobre-danger hover:bg-danger-hover',
         dangerSoft: 'border border-danger/40 bg-danger-suave text-danger-texto hover:bg-danger/15',
         /** Sobre una superficie roja (banner crítico, notificación de emergencia): contorno claro. */

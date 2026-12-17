@@ -57,10 +57,10 @@ export function PaginaSoporte() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina titulo={t('navegacion:secciones.soporte')} />
       <Lienzo>
-        <LienzoColumnas className="lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-y-0 xl:grid-cols-[3fr_2fr]">
+        <LienzoColumnas className="xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <LienzoSeccion titulo={t('residente.titulo')}>
             <form
               className="flex flex-col gap-4"

@@ -47,7 +47,7 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <tr
       className={cn(
-        'border-b border-borde transition-colors duration-(--mov-rapido) data-[expandida]:bg-fondo/50 data-[interactiva]:hover:bg-fondo/70 data-[interactiva]:active:bg-fondo data-[state=selected]:bg-marca-suave/40',
+        'border-b border-borde transition-colors duration-(--mov-rapido) data-[expandida]:bg-texto/[0.025] data-[interactiva]:hover:bg-texto/[0.04] data-[interactiva]:active:bg-texto/[0.07] data-[state=selected]:bg-marca-suave/40',
         className,
       )}
       {...props}

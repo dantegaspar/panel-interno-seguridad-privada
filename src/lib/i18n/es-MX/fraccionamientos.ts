@@ -20,5 +20,4 @@ export const fraccionamientos = {
   equipo: { 'en-linea': 'En línea', 'sin-latido': 'Desconectado', 'sin-instalar': 'Sin instalar' },
   estado: { activo: 'Activo', suspendido: 'Solo consulta' },
   guardiasHoy: '{{presentes}} de {{programados}}',
-  lista: 'Fraccionamientos',
 } as const

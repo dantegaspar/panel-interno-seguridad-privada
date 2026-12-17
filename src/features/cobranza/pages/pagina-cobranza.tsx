@@ -9,7 +9,6 @@ import {
   type EstadoCargo,
   type PlanMaqueta,
 } from '@/mocks/pantallas/cobranza'
-import { cn } from '@/utils/cn'
 import { formatCurrency, formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
@@ -30,7 +29,7 @@ function sumar(estado: EstadoCargo) {
   return CARGOS.filter((cargo) => cargo.estado === estado).reduce((total, cargo) => total + cargo.monto, 0)
 }
 
-/** Una columna de la fila de planes: nombre, precio y cobertura, separada por líneas como las cifras. */
+/** Una columna de la fila de planes: nombre, precio y cobertura, bajo una línea como las cifras. */
 function CeldaPlan({ plan }: { plan: PlanMaqueta }) {
   const { t } = useTranslation('cobranza')
   let cobertura: string = t('planes.cubre', { minimo: plan.minimo })
@@ -38,13 +37,13 @@ function CeldaPlan({ plan }: { plan: PlanMaqueta }) {
   else if (plan.maximo !== plan.minimo)
     cobertura = t('planes.cubreRango', { minimo: plan.minimo, maximo: plan.maximo })
   return (
-    <div className={cn('flex flex-col gap-3 bg-superficie p-5', plan.clave === 'pro' && 'bg-marca-suave/30')}>
+    <div className="flex flex-col gap-3 border-t border-borde-fuerte/70 pt-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{t(`planes.${plan.clave}`)}</h3>
         <ChipEstado tono="neutro">{t('planes.clientes', { count: plan.clientes })}</ChipEstado>
       </div>
       <div className="flex flex-col">
-        <span className="cifras text-2xl font-semibold tracking-tight">
+        <span className="cifras text-xl font-semibold tracking-tight">
           {formatCurrency(plan.precioMensual)}
         </span>
         <span className="text-xs text-texto-tenue">
@@ -95,7 +94,7 @@ export function PaginaCobranza() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.cobranza')}
         acciones={

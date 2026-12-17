@@ -86,7 +86,7 @@ export function PaginaClientes() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.clientes')}
         acciones={
@@ -97,7 +97,7 @@ export function PaginaClientes() {
         }
       />
       <Lienzo>
-        <LienzoSeccion titulo={t('lista')} descripcion={resumen}>
+        <LienzoSeccion descripcion={resumen}>
           <ListadoMaqueta
             columnas={columnas}
             filas={CLIENTES}

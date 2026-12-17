@@ -59,9 +59,9 @@ export default tseslint.config(
     },
   },
   {
-    // Las pantallas dibujan una sola superficie por página: el lienzo. Nada de Card dentro de Card.
+    // Las pantallas no llevan tarjetas: el contenido va sobre el fondo, ordenado por jerarquía (lienzo.tsx).
     files: ['src/features/**/*.tsx'],
-    // El acceso (inicio de sesión) es una tarjeta suelta fuera del shell: no tiene lienzo.
+    // El acceso (inicio de sesión) es una tarjeta suelta fuera del shell.
     ignores: ['src/features/inicio-sesion/**'],
     rules: {
       'no-restricted-imports': [
@@ -71,12 +71,12 @@ export default tseslint.config(
             {
               name: '@/components/ui/card',
               message:
-                'Las pantallas usan el lienzo (src/components/patterns/lienzo.tsx); no Card dentro de Card.',
+                'Las pantallas van sobre el fondo, sin tarjetas: usen las secciones de src/components/patterns/lienzo.tsx.',
             },
             {
               name: '@/components/patterns/tarjeta-cifra',
               message:
-                'Las pantallas usan el lienzo (src/components/patterns/lienzo.tsx); no Card dentro de Card.',
+                'Las pantallas van sobre el fondo, sin tarjetas: usen las secciones de src/components/patterns/lienzo.tsx.',
             },
           ],
         },

@@ -16,7 +16,7 @@ import { HORA_CORTE } from '../components/tablero-comun'
 export function PaginaInicio() {
   const { t } = useTranslation('inicio')
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('titulo')}
         extra={<span className="text-xs text-texto-tenue">{t('corte', { hora: HORA_CORTE })}</span>}
@@ -24,7 +24,7 @@ export function PaginaInicio() {
       <Lienzo>
         <EstadoAhora />
         <TablaFraccionamientos />
-        <LienzoColumnas className="xl:grid-cols-[1fr_24rem]">
+        <LienzoColumnas className="xl:grid-cols-[minmax(0,1fr)_24rem]">
           <ColaAtencion />
           <ProximosDias />
         </LienzoColumnas>

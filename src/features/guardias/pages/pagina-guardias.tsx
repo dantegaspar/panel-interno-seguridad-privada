@@ -67,7 +67,7 @@ export function PaginaGuardias() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.guardias')}
         acciones={
@@ -94,11 +94,11 @@ export function PaginaGuardias() {
             />
           </LienzoSeccion>
           <LienzoSeccion titulo={t('cobertura.titulo')}>
-            <ul className="flex flex-col divide-y divide-borde">
+            <ul className="flex flex-col divide-y divide-borde border-t border-borde">
               {HUECOS_COBERTURA.map((hueco) => (
-                <li key={hueco.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <li key={hueco.id} className="flex items-center gap-3 py-3">
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium">{hueco.caseta}</span>
+                    <span className="text-sm font-medium text-pretty">{hueco.caseta}</span>
                     <span className="text-xs text-texto-tenue">
                       {`${formatDate(hueco.fecha)} · ${hueco.horario}`}
                     </span>

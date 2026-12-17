@@ -76,7 +76,7 @@ export function PaginaJornada() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.jornada')}
         extra={<ChipEstado tono="info">{t('limite', { horas: JORNADA_MAXIMA_SEMANAL })}</ChipEstado>}
@@ -118,7 +118,7 @@ export function PaginaJornada() {
               {ACLARACIONES.length === 0 ? (
                 <p className="py-6 text-center text-sm text-texto-suave">{t('aclaraciones.vacio')}</p>
               ) : (
-                <ul className="flex flex-col divide-y divide-borde">
+                <ul className="flex flex-col divide-y divide-borde border-t border-borde">
                   {ACLARACIONES.map((elemento) => (
                     <li
                       key={elemento.id}

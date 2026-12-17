@@ -20,7 +20,7 @@ export function ColaAtencion() {
       {cola.length === 0 ? (
         <p className="py-6 text-center text-sm text-texto-suave">{t('cola.vacia')}</p>
       ) : (
-        <ol className="-my-3 divide-y divide-borde">
+        <ol className="divide-y divide-borde border-t border-borde">
           {cola.map((elemento) => (
             <ElementoDeCola key={elemento.id} elemento={elemento} />
           ))}

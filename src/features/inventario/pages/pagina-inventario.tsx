@@ -76,7 +76,7 @@ export function PaginaInventario() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.inventario')}
         acciones={
@@ -94,7 +94,6 @@ export function PaginaInventario() {
       />
       <Lienzo>
         <LienzoSeccion
-          titulo={t('lista')}
           descripcion={[
             t('resumen.instalado', { count: contar('instalado') }),
             t('resumen.almacen', { count: contar('almacen') }),

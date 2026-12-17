@@ -21,7 +21,6 @@ export const clientes = {
   estado: { activo: 'Activo', suspendido: 'Suspendido', baja: 'Dado de baja' },
   cupo: '{{usados}} de {{maximo}}',
   cupoSinMaximo: '{{usados}}',
-  lista: 'Clientes',
   nuevoCliente: {
     titulo: 'Nuevo cliente',
     razonSocial: 'Razón social',

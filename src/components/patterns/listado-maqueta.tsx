@@ -45,7 +45,7 @@ function normalizar(texto: string) {
 }
 
 /**
- * Lista de las pantallas maquetadas: buscador, tabla y estado vacío, dibujada plana dentro de una
+ * Lista de las pantallas maquetadas: buscador, tabla y estado vacío, dibujada directo sobre el fondo dentro de una
  * `LienzoSeccion` (sin borde ni fondo propios). Filtra en el navegador; al conectar con el API se cambia por la
  * tabla con paginación del servidor.
  */
@@ -100,40 +100,44 @@ export function ListadoMaqueta<Fila>({
       {visibles.length === 0 ? (
         <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
       ) : (
-        <Table className="text-tabla">
-          <TableHeader>
-            <TableRow>
-              {columnas.map((columna) => (
-                <TableHead
-                  key={columna.clave}
-                  className={cn(
-                    CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
-                    columna.alinear === 'derecha' && 'text-right',
-                  )}
-                >
-                  {columna.encabezado}
-                </TableHead>
+        // Sobresale 0.75 rem por lado: el texto de las celdas queda alineado con los títulos y el resaltado de la
+        // fila no empieza justo en la primera letra.
+        <div className="-mx-3">
+          <Table className="text-tabla">
+            <TableHeader>
+              <TableRow>
+                {columnas.map((columna) => (
+                  <TableHead
+                    key={columna.clave}
+                    className={cn(
+                      CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
+                      columna.alinear === 'derecha' && 'text-right',
+                    )}
+                  >
+                    {columna.encabezado}
+                  </TableHead>
+                ))}
+                {accionesFila ? (
+                  <TableHead className="w-12">
+                    <span className="sr-only">{t('listado.acciones')}</span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {visibles.map((fila) => (
+                <FilaListado
+                  key={obtenerId(fila)}
+                  fila={fila}
+                  columnas={columnas}
+                  accionesFila={accionesFila}
+                  alSeleccionar={alSeleccionar}
+                  nombreFila={nombreFila}
+                />
               ))}
-              {accionesFila ? (
-                <TableHead className="w-12">
-                  <span className="sr-only">{t('listado.acciones')}</span>
-                </TableHead>
-              ) : null}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visibles.map((fila) => (
-              <FilaListado
-                key={obtenerId(fila)}
-                fila={fila}
-                columnas={columnas}
-                accionesFila={accionesFila}
-                alSeleccionar={alSeleccionar}
-                nombreFila={nombreFila}
-              />
-            ))}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        </div>
       )}
     </div>
   )
