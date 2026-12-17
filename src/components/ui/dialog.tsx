@@ -73,7 +73,7 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-2xl border border-borde bg-superficie-elevada p-6 shadow-elevada data-[state=closed]:animate-dialogo-sale data-[state=open]:animate-dialogo-entra',
+          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-borde bg-superficie-elevada p-6 shadow-elevada data-[state=closed]:animate-dialogo-sale data-[state=open]:animate-dialogo-entra',
           className,
         )}
         {...props}

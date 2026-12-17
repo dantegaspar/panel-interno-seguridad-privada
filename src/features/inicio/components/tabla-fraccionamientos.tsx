@@ -12,7 +12,7 @@ import {
   type EstadoTablet,
 } from '@/mocks/pantallas/tablero'
 import { cn } from '@/utils/cn'
-import { formatDate } from '@/utils/format'
+import { formatDayMonth } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
@@ -75,7 +75,7 @@ function useColumnas(): Columna[] {
         return fila.proximoHueco ? (
           <ChipEstado tono="aviso">
             {t('fraccionamientos.hueco', {
-              fecha: formatDate(fila.proximoHueco.fecha),
+              fecha: formatDayMonth(fila.proximoHueco.fecha),
               horario: fila.proximoHueco.horario,
             })}
           </ChipEstado>
@@ -158,11 +158,11 @@ export function TablaFraccionamientos() {
       {filas.length === 0 ? (
         <p className="py-6 text-center text-sm text-texto-suave">{t('fraccionamientos.sinProblemas')}</p>
       ) : (
-        <div className="-mx-5 overflow-x-auto sm:-mx-6">
+        <div className="-mx-5 sm:-mx-6">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-48 pl-5 sm:pl-6">
+                <TableHead className="min-w-40 pl-5 sm:pl-6">
                   {t('fraccionamientos.columnas.fraccionamiento')}
                 </TableHead>
                 {columnas.map((columna) => (

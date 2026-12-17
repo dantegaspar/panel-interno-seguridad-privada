@@ -21,7 +21,7 @@ export const inicio = {
     sinProblemas: 'Todos los fraccionamientos están en orden.',
     columnas: {
       fraccionamiento: 'Fraccionamiento',
-      guardia: 'Guardia en turno',
+      guardia: 'Guardia',
       hueco: 'Próximo hueco',
       caseta: 'Controlador',
       tablet: 'Tablet',
@@ -35,7 +35,7 @@ export const inicio = {
     hueco: '{{fecha}} · {{horario}}',
     caseta: {
       'en-linea': 'En línea',
-      'sin-latido': 'Sin señal · {{minutos}} min',
+      'sin-latido': 'Sin señal {{minutos}} min',
       'por-instalar': 'Por instalar',
     },
     tablet: {

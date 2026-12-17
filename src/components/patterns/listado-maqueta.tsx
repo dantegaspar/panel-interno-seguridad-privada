@@ -184,11 +184,14 @@ function FilaListado<Fila>({
   )
 }
 
-/** Dos líneas en una celda: el dato principal y, debajo, uno que lo distingue. */
+/**
+ * Dos líneas en una celda: el dato principal y, debajo, uno que lo distingue. Un nombre largo baja de renglón en
+ * vez de ensanchar la columna (y obligar a la tabla a desplazarse a lo ancho) o de cortarse.
+ */
 export function CeldaDoble({ principal, secundario }: { principal: ReactNode; secundario?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col">
-      <span className="truncate font-medium text-texto">{principal}</span>
+    <div className="flex max-w-60 min-w-0 flex-col">
+      <span className="font-medium text-texto">{principal}</span>
       {secundario ? <span className="truncate text-xs text-texto-tenue">{secundario}</span> : null}
     </div>
   )

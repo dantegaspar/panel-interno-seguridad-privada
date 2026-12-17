@@ -21,12 +21,16 @@ const CLASES_VALOR_POR_TONO: Record<TonoEstado, string> = {
   peligro: 'text-danger-texto',
 }
 
-/** La superficie de la página. Sus hijos directos se separan con una línea, no con bordes propios. */
+/**
+ * La superficie de la página. Sus hijos directos se separan con una línea, no con bordes propios. Recorta con
+ * `overflow: clip` y no con `hidden`: así no se vuelve un contenedor de desplazamiento y los encabezados de tabla y
+ * el lateral pueden quedarse fijos al desplazar la página.
+ */
 export function Lienzo({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'divide-y divide-borde overflow-hidden rounded-2xl border border-borde bg-superficie shadow-sutil',
+        'divide-y divide-borde overflow-clip rounded-2xl border border-borde bg-superficie shadow-sutil',
         className,
       )}
       {...props}
@@ -113,12 +117,17 @@ export function Cifra({ etiqueta, valor, detalle, tono = 'neutro', className }: 
   )
 }
 
-/** Dos columnas dentro del lienzo: la principal y un lateral de 22 rem, separadas por una línea vertical. */
+/**
+ * Dos columnas dentro del lienzo: la principal y un lateral de 22 rem, separadas por una línea vertical. En
+ * escritorio el lateral acompaña al desplazar: se queda bajo la barra superior mientras la columna principal sigue
+ * y, si es más alto que la ventana, se desplaza por dentro.
+ */
 export function LienzoColumnas({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
         'grid divide-y divide-borde xl:grid-cols-[1fr_22rem] xl:divide-x xl:divide-y-0',
+        'xl:[&>:last-child]:sticky xl:[&>:last-child]:top-(--alto-barra-fija) xl:[&>:last-child]:max-h-[calc(100dvh-var(--alto-barra-fija))] xl:[&>:last-child]:self-start xl:[&>:last-child]:overflow-y-auto',
         className,
       )}
       {...props}

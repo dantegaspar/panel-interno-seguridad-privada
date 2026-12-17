@@ -209,6 +209,8 @@
 
 :root {
   color-scheme: light;
+  /* Hasta dónde llega la barra superior fija (top-3 + h-14): lo que se fija al desplazar se queda justo debajo. */
+  --alto-barra-fija: 4.25rem;
   /*
     Tokens de movimiento. Reflejan DURACION y CURVA de src/components/motion/variantes.ts.
     rapido: presión y color; interaccion: menús y errores; entrada/salida: capas y detalle.
@@ -707,6 +709,57 @@
   se distingue de él; hacia la derecha ese fondo se desvanece y aparece el vidrio con su canto. El contenido que pasa
   por debajo queda oculto a la izquierda y desenfocado a la derecha.
 */
+/*
+  Tablas. El encabezado se queda fijo bajo la barra superior mientras la tabla está a la vista. Si la tabla no cabe
+  a lo ancho, se desplaza dentro de su contenedor y lo fijo pasa a ser la primera columna. El fondo del encabezado
+  es opaco (no un velo) para que las filas no se transparenten al pasar por debajo, y su línea inferior es una sombra
+  interna porque el borde de la fila no acompaña a una celda fija.
+*/
+.tabla-contenedor {
+  --fondo-encabezado-tabla: color-mix(in oklab, var(--fondo) 60%, var(--superficie));
+}
+
+.tabla-contenedor thead tr {
+  border-bottom-width: 0;
+}
+
+.tabla-contenedor thead th {
+  background-color: var(--fondo-encabezado-tabla);
+  box-shadow: inset 0 -1px 0 var(--borde);
+}
+
+.tabla-contenedor:not([data-desborda]) thead th {
+  position: sticky;
+  top: var(--alto-barra-fija);
+  z-index: 2;
+}
+
+.tabla-contenedor[data-desborda] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.tabla-contenedor[data-desborda] :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.tabla-contenedor[data-desborda] td:first-child {
+  background-color: var(--superficie);
+  box-shadow: inset -1px 0 0 var(--borde);
+}
+
+.tabla-contenedor[data-desborda] th:first-child {
+  box-shadow:
+    inset -1px 0 0 var(--borde),
+    inset 0 -1px 0 var(--borde);
+}
+
+.tabla-contenedor[data-desborda] tr[data-interactiva]:hover > td:first-child {
+  background-color: color-mix(in oklab, var(--fondo) 70%, var(--superficie));
+}
+
 .barra-fundida {
   isolation: isolate;
 }

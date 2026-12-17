@@ -102,7 +102,7 @@ export function DialogoFormulario({
         </DialogHeader>
         <form ref={formulario} noValidate onSubmit={enviar} className="flex flex-col gap-4">
           {children}
-          <DialogFooter className="pt-2">
+          <DialogFooter className="sticky bottom-0 -mx-6 -mb-6 border-t border-borde bg-superficie-elevada px-6 pt-4 pb-6">
             <Button type="button" variant="secondary" onClick={() => alCambiar(false)}>
               {t('acciones.cancelar')}
             </Button>

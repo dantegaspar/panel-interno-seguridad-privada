@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getInitials, maskId, maskPhone } from './format'
+import { formatDayMonth, getInitials, maskId, maskPhone } from './format'
 
 describe('formato de datos personales', () => {
   it('enmascara el teléfono dejando solo los últimos cuatro dígitos', () => {
@@ -17,5 +17,12 @@ describe('formato de datos personales', () => {
   it('obtiene iniciales de nombre y primer apellido', () => {
     expect(getInitials('Laura Méndez Ruiz')).toBe('LM')
     expect(getInitials('  Carlos ')).toBe('C')
+  })
+})
+
+describe('formato de fechas', () => {
+  it('escribe día y mes sin año ni corrimiento por zona horaria', () => {
+    expect(formatDayMonth('2026-12-18')).toMatch(/^18 dic/)
+    expect(formatDayMonth('2027-01-01T00:00:00Z')).toMatch(/^1 ene/)
   })
 })

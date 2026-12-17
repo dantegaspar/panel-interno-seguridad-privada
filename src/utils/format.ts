@@ -33,9 +33,16 @@ export function formatCurrency(value: number) {
 }
 
 const FECHA_CORTA = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
+const DIA_MES = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' })
 
 /** `2026-12-17` → «17 dic 2026». Lee la fecha como local, sin corrimiento por zona horaria. */
 export function formatDate(isoDate: string) {
   const [year = 0, month = 1, day = 1] = isoDate.slice(0, 10).split('-').map(Number)
   return FECHA_CORTA.format(new Date(year, month - 1, day))
+}
+
+/** `2026-12-18` → «18 dic». Para fechas de los próximos días, donde el año no aporta. */
+export function formatDayMonth(isoDate: string) {
+  const [year = 0, month = 1, day = 1] = isoDate.slice(0, 10).split('-').map(Number)
+  return DIA_MES.format(new Date(year, month - 1, day))
 }
