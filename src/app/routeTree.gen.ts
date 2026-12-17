@@ -18,6 +18,8 @@ import { Route as PrivadoGuardiasRouteImport } from './routes/_privado/guardias'
 import { Route as PrivadoInventarioRouteImport } from './routes/_privado/inventario'
 import { Route as PrivadoJornadaRouteImport } from './routes/_privado/jornada'
 import { Route as PrivadoSoporteRouteImport } from './routes/_privado/soporte'
+import { Route as AccesoIngresarRouteImport } from './routes/acceso/ingresar'
+import { Route as AccesoVerificarRouteImport } from './routes/acceso/verificar'
 
 const PrivadoRouteRoute = PrivadoRouteRouteImport.update({
   id: '/_privado',
@@ -63,6 +65,16 @@ const PrivadoSoporteRoute = PrivadoSoporteRouteImport.update({
   path: '/soporte',
   getParentRoute: () => PrivadoRouteRoute,
 } as any)
+const AccesoIngresarRoute = AccesoIngresarRouteImport.update({
+  id: '/acceso/ingresar',
+  path: '/acceso/ingresar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccesoVerificarRoute = AccesoVerificarRouteImport.update({
+  id: '/acceso/verificar',
+  path: '/acceso/verificar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivadoIndexRoute
@@ -73,6 +85,8 @@ export interface FileRoutesByFullPath {
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
   '/soporte': typeof PrivadoSoporteRoute
+  '/acceso/ingresar': typeof AccesoIngresarRoute
+  '/acceso/verificar': typeof AccesoVerificarRoute
 }
 export interface FileRoutesByTo {
   '/clientes': typeof PrivadoClientesRoute
@@ -82,6 +96,8 @@ export interface FileRoutesByTo {
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
   '/soporte': typeof PrivadoSoporteRoute
+  '/acceso/ingresar': typeof AccesoIngresarRoute
+  '/acceso/verificar': typeof AccesoVerificarRoute
   '/': typeof PrivadoIndexRoute
 }
 export interface FileRoutesById {
@@ -94,6 +110,8 @@ export interface FileRoutesById {
   '/_privado/inventario': typeof PrivadoInventarioRoute
   '/_privado/jornada': typeof PrivadoJornadaRoute
   '/_privado/soporte': typeof PrivadoSoporteRoute
+  '/acceso/ingresar': typeof AccesoIngresarRoute
+  '/acceso/verificar': typeof AccesoVerificarRoute
   '/_privado/': typeof PrivadoIndexRoute
 }
 export interface FileRouteTypes {
@@ -107,6 +125,8 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/jornada'
     | '/soporte'
+    | '/acceso/ingresar'
+    | '/acceso/verificar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/clientes'
@@ -116,6 +136,8 @@ export interface FileRouteTypes {
     | '/inventario'
     | '/jornada'
     | '/soporte'
+    | '/acceso/ingresar'
+    | '/acceso/verificar'
     | '/'
   id:
     | '__root__'
@@ -127,11 +149,15 @@ export interface FileRouteTypes {
     | '/_privado/inventario'
     | '/_privado/jornada'
     | '/_privado/soporte'
+    | '/acceso/ingresar'
+    | '/acceso/verificar'
     | '/_privado/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   PrivadoRouteRoute: typeof PrivadoRouteRouteWithChildren
+  AccesoIngresarRoute: typeof AccesoIngresarRoute
+  AccesoVerificarRoute: typeof AccesoVerificarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -199,6 +225,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoSoporteRouteImport
       parentRoute: typeof PrivadoRouteRoute
     }
+    '/acceso/ingresar': {
+      id: '/acceso/ingresar'
+      path: '/acceso/ingresar'
+      fullPath: '/acceso/ingresar'
+      preLoaderRoute: typeof AccesoIngresarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/acceso/verificar': {
+      id: '/acceso/verificar'
+      path: '/acceso/verificar'
+      fullPath: '/acceso/verificar'
+      preLoaderRoute: typeof AccesoVerificarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -230,6 +270,8 @@ const PrivadoRouteRouteWithChildren = PrivadoRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   PrivadoRouteRoute: PrivadoRouteRouteWithChildren,
+  AccesoIngresarRoute: AccesoIngresarRoute,
+  AccesoVerificarRoute: AccesoVerificarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

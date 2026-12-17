@@ -1,15 +1,23 @@
 import { Link, Outlet, useMatches } from '@tanstack/react-router'
-import { ShieldCheck } from 'lucide-react'
+import { LogOut, ShieldCheck } from 'lucide-react'
+import { useRef } from 'react'
 
+import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
+import { Button } from '@/components/ui/button'
 import { ContextoSeccionDePrueba, IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
 
-import { ELEMENTOS_NAVEGACION, seccionDePrueba } from './navegacion'
+import { navegacionVisible, seccionDePrueba } from './navegacion'
+import { useSalir } from './use-salir'
 
-/** El marco de las pantallas internas: menú lateral, barra superior y contenido. */
+/** El marco de las pantallas con sesión: menú según los papeles de la persona, barra superior y contenido. */
 export function ShellEmpresa() {
-  const { t } = useTranslation(['shell', 'navegacion'])
+  const { t } = useTranslation(['shell', 'navegacion', 'comun'])
+  const { data: sesion } = useSesion()
+  const salir = useSalir()
+  const botonSalir = useRef<HTMLButtonElement>(null)
   const seccionActual = useMatches({ select: (matches) => matches.at(-1)?.staticData.seccion })
+  const papeles = sesion?.personal.papeles ?? []
 
   return (
     <div className="flex min-h-dvh bg-fondo text-texto">
@@ -26,7 +34,7 @@ export function ShellEmpresa() {
           </span>
           <span className="text-sm font-semibold">{t('producto')}</span>
         </div>
-        {ELEMENTOS_NAVEGACION.map(({ seccion, a, icono: Icono }) => (
+        {navegacionVisible(papeles).map(({ seccion, a, icono: Icono }) => (
           <Link
             key={seccion}
             to={a}
@@ -40,7 +48,13 @@ export function ShellEmpresa() {
         ))}
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-end gap-3 border-b border-borde bg-superficie px-6" />
+        <header className="flex h-14 items-center justify-end gap-3 border-b border-borde bg-superficie px-6">
+          <span className="text-sm text-texto-suave">{sesion?.personal.nombre}</span>
+          <Button ref={botonSalir} variant="ghost" size="sm" onClick={() => void salir(botonSalir.current)}>
+            <LogOut aria-hidden />
+            {t('comun:acciones.salir')}
+          </Button>
+        </header>
         <main id="contenido" className="flex-1 p-6">
           <ContextoSeccionDePrueba.Provider value={seccionDePrueba(seccionActual)}>
             <Outlet />
