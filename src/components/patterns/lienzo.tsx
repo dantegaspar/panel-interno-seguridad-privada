@@ -5,21 +5,20 @@
  * espacio y líneas divisorias; nunca una Card dentro de otra Card. Las Card quedan para elementos sueltos fuera
  * del lienzo (diálogos, avisos).
  */
-import type { LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '@/utils/cn'
 
 import type { TonoEstado } from './chip-estado'
 
-/** Fondo suave del ícono según el tono del chip de estado; el color nunca va solo: siempre acompaña a un texto. */
-export const CLASES_ICONO_POR_TONO: Record<TonoEstado, string> = {
-  neutro: 'bg-fondo text-texto-suave',
-  exito: 'bg-success-suave text-success-texto',
-  aviso: 'bg-alert-suave text-alert-texto',
-  peligro: 'bg-danger-suave text-danger-texto',
-  info: 'bg-info-suave text-info-texto',
-  marca: 'bg-marca-suave text-marca-texto',
+/** Solo lo que pide atención cambia de color; lo demás queda en el color del texto para no hacer ruido. */
+const CLASES_VALOR_POR_TONO: Record<TonoEstado, string> = {
+  neutro: 'text-texto',
+  exito: 'text-texto',
+  info: 'text-texto',
+  marca: 'text-texto',
+  aviso: 'text-alert-texto',
+  peligro: 'text-danger-texto',
 }
 
 /** La superficie de la página. Sus hijos directos se separan con una línea, no con bordes propios. */
@@ -72,21 +71,21 @@ export function LienzoSeccion({ titulo, descripcion, acciones, children, classNa
 }
 
 const CLASES_COLUMNAS: Record<2 | 3 | 4, string> = {
-  2: 'sm:grid-cols-2',
+  2: 'grid-cols-2',
   3: 'sm:grid-cols-3',
-  4: 'sm:grid-cols-2 xl:grid-cols-4',
+  4: 'grid-cols-2 lg:grid-cols-4',
 }
 
 interface FilaCifrasProps {
-  /** Columnas en escritorio; en móvil siempre es una. */
+  /** Columnas en escritorio. En el teléfono, dos (o una si son tres, para no dejar un hueco). */
   columnas?: 2 | 3 | 4
   children: ReactNode
   className?: string
 }
 
 /**
- * Fila de cifras que reemplaza las tarjetas de KPI. Las celdas se separan con líneas de 1 px: el hueco del grid
- * deja ver el color del borde y funciona igual con una fila que con varias, sin cajas.
+ * Fila de cifras: una franja baja con líneas de 1 px entre celdas, sin íconos ni cajas. Úsese solo donde un número
+ * cambia lo que la persona hace ahora (Inicio, Cobranza); en un listado, el resumen va en una línea de texto.
  */
 export function FilaCifras({ columnas = 4, children, className }: FilaCifrasProps) {
   return <div className={cn('grid gap-px bg-borde', CLASES_COLUMNAS[columnas], className)}>{children}</div>
@@ -96,28 +95,20 @@ interface CifraProps {
   etiqueta: ReactNode
   valor: ReactNode
   detalle?: ReactNode
-  icono: LucideIcon
+  /** Solo `aviso` y `peligro` pintan el número; el resto queda neutro. */
   tono?: TonoEstado
   className?: string
 }
 
 /** Una cifra que se lee de un vistazo: qué es, cuánto y, debajo, el contexto que ayuda a decidir. */
-export function Cifra({ etiqueta, valor, detalle, icono: Icono, tono = 'neutro', className }: CifraProps) {
+export function Cifra({ etiqueta, valor, detalle, tono = 'neutro', className }: CifraProps) {
   return (
-    <div className={cn('flex items-start gap-4 bg-superficie p-5', className)}>
-      <span
-        className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-xl',
-          CLASES_ICONO_POR_TONO[tono],
-        )}
-      >
-        <Icono className="size-5" aria-hidden />
+    <div className={cn('flex min-w-0 flex-col gap-0.5 bg-superficie px-5 py-3', className)}>
+      <span className="truncate text-xs text-texto-suave">{etiqueta}</span>
+      <span className={cn('cifras text-lg leading-snug font-semibold', CLASES_VALOR_POR_TONO[tono])}>
+        {valor}
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm text-texto-suave">{etiqueta}</span>
-        <span className="cifras text-2xl font-semibold tracking-tight">{valor}</span>
-        {detalle ? <span className="text-xs text-texto-tenue">{detalle}</span> : null}
-      </div>
+      {detalle ? <span className="text-xs text-pretty text-texto-tenue">{detalle}</span> : null}
     </div>
   )
 }

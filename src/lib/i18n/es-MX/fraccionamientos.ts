@@ -3,11 +3,13 @@ export const fraccionamientos = {
   descripcion:
     'Cada fraccionamiento pertenece a un cliente. El primer administrador lo da de alta Operación; los demás, la administración desde su panel.',
   nuevo: 'Nuevo fraccionamiento',
-  cifras: {
-    total: 'Fraccionamientos',
-    sinLatido: 'Con equipo sin señal',
-    sinGuardia: 'Casetas incompletas hoy',
-    porInstalar: 'Por instalar',
+  resumen: {
+    total_one: '{{count}} fraccionamiento',
+    total_other: '{{count}} fraccionamientos',
+    sinLatido: '{{count}} con equipo sin señal',
+    incompletas_one: '{{count}} con caseta incompleta hoy',
+    incompletas_other: '{{count}} con casetas incompletas hoy',
+    porInstalar: '{{count}} por instalar',
   },
   columnas: {
     fraccionamiento: 'Fraccionamiento',

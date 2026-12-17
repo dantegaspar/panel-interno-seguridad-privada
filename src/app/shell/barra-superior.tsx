@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { Menu, PanelLeft, Search } from 'lucide-react'
+import { Menu, Search } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
-import { useUiPreferences } from '@/stores/preferences'
 import { cn } from '@/utils/cn'
 import {
   Breadcrumb,
@@ -15,7 +14,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
-import { Kbd, Separator } from '@/components/ui/misc'
+import { Kbd } from '@/components/ui/misc'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -24,7 +23,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { accesosVisibles } from './accesos'
 import { ariaAtajo, useAtajo, useTextoAtajo } from './atajos'
@@ -36,7 +35,6 @@ import type { ClaveSeccion } from './navegacion'
 const Buscador = lazy(() => import('./buscador').then((modulo) => ({ default: modulo.Buscador })))
 
 interface BarraSuperiorProps {
-  plegado: boolean
   seccionActual: ClaveSeccion | undefined
   abiertoEnMovil: boolean
   alAbrirMenuMovil: () => void
@@ -44,11 +42,11 @@ interface BarraSuperiorProps {
 }
 
 /**
- * La barra de vidrio sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): plegar el
- * menú, dónde está la persona, accesos rápidos y, a la derecha, buscar, avisos, tema y la cuenta con la salida.
+ * La barra sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): a la izquierda se funde
+ * con el fondo y lleva dónde está la persona y los accesos rápidos; hacia la derecha se vuelve vidrio con buscar,
+ * avisos, tema y la cuenta con la salida. Plegar el menú vive en el propio menú lateral.
  */
 export function BarraSuperior({
-  plegado,
   seccionActual,
   abiertoEnMovil,
   alAbrirMenuMovil,
@@ -59,7 +57,7 @@ export function BarraSuperior({
     <TooltipProvider delayDuration={200}>
       <header
         aria-label={t('barra.etiqueta')}
-        className={cn('vidrio flex h-14 items-center gap-1 rounded-2xl px-2', className)}
+        className={cn('barra-fundida flex h-14 items-center gap-1 rounded-2xl pr-2 pl-2 md:pl-5', className)}
       >
         <Button
           variant="ghost"
@@ -71,8 +69,6 @@ export function BarraSuperior({
         >
           <Menu aria-hidden />
         </Button>
-        <BotonPlegar plegado={plegado} />
-        <Separator orientation="vertical" className="mx-1 h-5 bg-texto/15" />
         <Migas seccionActual={seccionActual} />
         <AccesosRapidos />
         <div className="ml-auto flex items-center gap-1">
@@ -83,32 +79,6 @@ export function BarraSuperior({
         </div>
       </header>
     </TooltipProvider>
-  )
-}
-
-/** El disparador del menú lateral (el `SidebarTrigger` de shadcn): un solo ícono, lejos del de salir. */
-function BotonPlegar({ plegado }: { plegado: boolean }) {
-  const { t } = useTranslation('shell')
-  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
-  const atajo = useTextoAtajo('b')
-  const etiqueta = plegado ? t('lateral.expandir') : t('lateral.plegar')
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hover:bg-texto/5 max-md:hidden"
-          aria-label={etiqueta}
-          aria-keyshortcuts={ariaAtajo('b')}
-          aria-expanded={!plegado}
-          onClick={alternarMenu}
-        >
-          <PanelLeft aria-hidden />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{t('barra.conAtajo', { accion: etiqueta, atajo })}</TooltipContent>
-    </Tooltip>
   )
 }
 

@@ -1,4 +1,3 @@
-import { RadioTower, ShieldAlert, UserCheck, Wallet } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 
 import type { ClaveSeccion } from '@/entities/sesion/secciones'
@@ -45,7 +44,6 @@ export function EstadoAhora() {
           etiqueta={t('ahora.sinGuardia')}
           valor={sinGuardia}
           detalle={t('ahora.sinGuardiaDetalle', { count: HUECOS_COBERTURA.length })}
-          icono={ShieldAlert}
           tono={sinGuardia > 0 ? 'peligro' : 'exito'}
         />
       ),
@@ -57,20 +55,18 @@ export function EstadoAhora() {
           etiqueta={t('ahora.equipo')}
           valor={controladores + tablets}
           detalle={t('ahora.equipoDetalle', { controladores, tablets })}
-          icono={RadioTower}
           tono={controladores > 0 ? 'peligro' : 'exito'}
         />
       ),
     },
     {
+      // Los guardias en turno no son un problema: el número va neutro y las faltas se cuentan en el detalle.
       seccion: 'jornada',
       nodo: (
         <Cifra
           etiqueta={t('ahora.asistencia')}
           valor={enTurno}
           detalle={t('ahora.asistenciaDetalle', { retardos, faltas })}
-          icono={UserCheck}
-          tono={faltas > 0 ? 'aviso' : 'exito'}
         />
       ),
     },
@@ -81,7 +77,6 @@ export function EstadoAhora() {
           etiqueta={t('ahora.vencido')}
           valor={formatCurrency(vencido)}
           detalle={t('ahora.vencidoDetalle', { count: suspendidos })}
-          icono={Wallet}
           tono={vencido > 0 ? 'aviso' : 'exito'}
         />
       ),

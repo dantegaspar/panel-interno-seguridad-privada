@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { ShieldCheck } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
+import { useUiPreferences } from '@/stores/preferences'
 import { cn } from '@/utils/cn'
+import { Kbd } from '@/components/ui/misc'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
 
+import { ariaAtajo, useTextoAtajo } from './atajos'
 import { navegacionVisible, seccionDePrueba, type ElementoNavegacion } from './navegacion'
 
 interface MenuLateralProps {
@@ -14,14 +17,16 @@ interface MenuLateralProps {
   plegado: boolean
   /** En pantallas angostas el menú se cierra al elegir una sección. */
   alNavegar?: () => void
+  /** Muestra abajo el botón de plegar (solo en escritorio: en el teléfono el menú se cierra tocando afuera). */
+  plegable?: boolean
   className?: string
 }
 
 /**
- * El menú de vidrio: la marca y las secciones según los papeles de la persona. Plegar, el tema, la cuenta y la salida
- * viven en la barra superior, para que ningún ícono suelto del menú se confunda con "cerrar sesión".
+ * El menú de vidrio: la marca, las secciones según los papeles de la persona y, abajo, el botón de plegar. El tema,
+ * la cuenta y la salida viven en la barra superior, así el único botón suelto del menú es el de plegar.
  */
-export function MenuLateral({ plegado, alNavegar, className }: MenuLateralProps) {
+export function MenuLateral({ plegado, alNavegar, plegable = false, className }: MenuLateralProps) {
   const { t } = useTranslation('shell')
   const { data: sesion } = useSesion()
   const papeles = sesion?.personal.papeles ?? []
@@ -53,8 +58,54 @@ export function MenuLateral({ plegado, alNavegar, className }: MenuLateralProps)
             </li>
           ))}
         </ul>
+        {plegable ? <BotonPlegar plegado={plegado} /> : null}
       </nav>
     </TooltipProvider>
+  )
+}
+
+/**
+ * Plegar o expandir, al pie del menú y separado por una línea. Expandido lleva texto y atajo; plegado, la flecha del
+ * ícono apunta hacia donde se abrirá.
+ */
+function BotonPlegar({ plegado }: { plegado: boolean }) {
+  const { t } = useTranslation('shell')
+  const alternar = useUiPreferences((estado) => estado.toggleSidebar)
+  const atajo = useTextoAtajo('b')
+  const etiqueta = plegado ? t('lateral.expandir') : t('lateral.plegar')
+  const Icono = plegado ? PanelLeftOpen : PanelLeftClose
+  const boton = (
+    <button
+      type="button"
+      onClick={alternar}
+      aria-label={plegado ? etiqueta : undefined}
+      aria-expanded={!plegado}
+      aria-keyshortcuts={ariaAtajo('b')}
+      className={cn(
+        'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-xl text-sm text-texto-suave transition-colors duration-(--mov-rapido) hover:bg-texto/5 hover:text-texto',
+        plegado ? 'justify-center' : 'px-2.5',
+      )}
+    >
+      <Icono className="size-4.5 shrink-0" aria-hidden />
+      {plegado ? null : (
+        <>
+          <span className="flex-1 truncate text-left">{etiqueta}</span>
+          <Kbd>{atajo}</Kbd>
+        </>
+      )}
+    </button>
+  )
+  return (
+    <div className="relative mt-3 border-t border-texto/10 pt-3">
+      {plegado ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{boton}</TooltipTrigger>
+          <TooltipContent side="right">{t('barra.conAtajo', { accion: etiqueta, atajo })}</TooltipContent>
+        </Tooltip>
+      ) : (
+        boton
+      )}
+    </div>
   )
 }
 

@@ -3,11 +3,12 @@ export const jornada = {
   descripcion:
     'Entradas, salidas y descansos que marcan los guardias en la tablet, comparados con su turno. Las marcaciones no se borran: una corrección es un registro nuevo.',
   exportar: 'Exportar registro',
-  cifras: {
-    enTurno: 'En turno ahora',
-    retardos: 'Retardos hoy',
-    faltas: 'Faltas hoy',
-    aclaraciones: 'Aclaraciones por resolver',
+  resumen: {
+    enTurno: '{{count}} en turno ahora',
+    retardos_one: '{{count}} retardo',
+    retardos_other: '{{count}} retardos',
+    faltas_one: '{{count}} falta',
+    faltas_other: '{{count}} faltas',
   },
   limite: 'Jornada máxima: {{horas}} h por semana',
   columnas: {

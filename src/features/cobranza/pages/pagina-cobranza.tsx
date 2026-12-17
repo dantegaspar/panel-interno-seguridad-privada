@@ -1,4 +1,4 @@
-import { BadgeDollarSign, CircleAlert, HandCoins, Plus, Receipt } from 'lucide-react'
+import { Plus, Receipt } from 'lucide-react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -114,24 +114,9 @@ export function PaginaCobranza() {
       />
       <Lienzo>
         <FilaCifras columnas={3}>
-          <Cifra
-            etiqueta={t('cifras.porCobrar')}
-            valor={formatCurrency(sumar('pendiente'))}
-            icono={HandCoins}
-            tono="aviso"
-          />
-          <Cifra
-            etiqueta={t('cifras.vencido')}
-            valor={formatCurrency(sumar('vencido'))}
-            icono={CircleAlert}
-            tono="peligro"
-          />
-          <Cifra
-            etiqueta={t('cifras.cobrado')}
-            valor={formatCurrency(sumar('pagado'))}
-            icono={BadgeDollarSign}
-            tono="exito"
-          />
+          <Cifra etiqueta={t('cifras.porCobrar')} valor={formatCurrency(sumar('pendiente'))} />
+          <Cifra etiqueta={t('cifras.vencido')} valor={formatCurrency(sumar('vencido'))} tono="peligro" />
+          <Cifra etiqueta={t('cifras.cobrado')} valor={formatCurrency(sumar('pagado'))} />
         </FilaCifras>
         <LienzoSeccion titulo={t('planes.titulo')} descripcion={t('planes.ejemplo')}>
           <FilaCifras>

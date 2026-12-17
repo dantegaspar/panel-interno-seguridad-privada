@@ -1,4 +1,4 @@
-import { CalendarX2, Plus, UserCheck, UserMinus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Cifra, FilaCifras, Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { DialogoAsignar } from '../components/dialogo-asignar'
 import { MenuGuardia } from '../components/menu-guardia'
@@ -79,23 +79,11 @@ export function PaginaGuardias() {
         }
       />
       <Lienzo>
-        <FilaCifras columnas={3}>
-          <Cifra etiqueta={t('cifras.asignados')} valor={asignados} icono={UserCheck} tono="exito" />
-          <Cifra
-            etiqueta={t('cifras.sinAsignar')}
-            valor={sinAsignar}
-            icono={UserMinus}
-            tono={sinAsignar > 0 ? 'aviso' : 'neutro'}
-          />
-          <Cifra
-            etiqueta={t('cifras.huecos')}
-            valor={HUECOS_COBERTURA.length}
-            icono={CalendarX2}
-            tono={HUECOS_COBERTURA.length > 0 ? 'peligro' : 'exito'}
-          />
-        </FilaCifras>
         <LienzoColumnas>
-          <LienzoSeccion titulo={t('lista')}>
+          <LienzoSeccion
+            titulo={t('lista')}
+            descripcion={`${t('resumen.asignados', { count: asignados })} · ${t('resumen.sinAsignar', { count: sinAsignar })}`}
+          >
             <ListadoMaqueta
               columnas={columnas}
               filas={GUARDIAS}

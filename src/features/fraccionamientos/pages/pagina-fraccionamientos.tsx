@@ -1,4 +1,4 @@
-import { Building2, Plus, ShieldAlert, Wifi, Wrench } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 import { useTranslation } from '@/lib/i18n'
 import {
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 const TONO_EQUIPO: Record<EstadoEquipoCaseta, TonoEstado> = {
   'en-linea': 'exito',
@@ -110,28 +110,15 @@ export function PaginaFraccionamientos() {
         }
       />
       <Lienzo>
-        <FilaCifras>
-          <Cifra
-            etiqueta={t('cifras.total')}
-            valor={FRACCIONAMIENTOS.length}
-            icono={Building2}
-            tono="marca"
-          />
-          <Cifra
-            etiqueta={t('cifras.sinLatido')}
-            valor={sinLatido}
-            icono={Wifi}
-            tono={sinLatido > 0 ? 'peligro' : 'exito'}
-          />
-          <Cifra
-            etiqueta={t('cifras.sinGuardia')}
-            valor={incompletas}
-            icono={ShieldAlert}
-            tono={incompletas > 0 ? 'aviso' : 'exito'}
-          />
-          <Cifra etiqueta={t('cifras.porInstalar')} valor={porInstalar} icono={Wrench} tono="info" />
-        </FilaCifras>
-        <LienzoSeccion titulo={t('lista')}>
+        <LienzoSeccion
+          titulo={t('lista')}
+          descripcion={[
+            t('resumen.total', { count: FRACCIONAMIENTOS.length }),
+            t('resumen.sinLatido', { count: sinLatido }),
+            t('resumen.incompletas', { count: incompletas }),
+            t('resumen.porInstalar', { count: porInstalar }),
+          ].join(' · ')}
+        >
           <ListadoMaqueta
             columnas={columnas}
             filas={FRACCIONAMIENTOS}

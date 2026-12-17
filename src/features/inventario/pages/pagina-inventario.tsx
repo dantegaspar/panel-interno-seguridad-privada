@@ -1,4 +1,4 @@
-import { AlertOctagon, CheckCircle2, Plus, Tags, Warehouse, Wrench } from 'lucide-react'
+import { Plus, Tags } from 'lucide-react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { FiltrosInventario, SIN_FILTROS, type FiltrosEquipo } from '../components/filtros-equipo'
 import { MenuEquipo } from '../components/menu-equipo'
@@ -94,23 +94,15 @@ export function PaginaInventario() {
         }
       />
       <Lienzo>
-        <FilaCifras>
-          <Cifra etiqueta={t('cifras.almacen')} valor={contar('almacen')} icono={Warehouse} />
-          <Cifra
-            etiqueta={t('cifras.instalado')}
-            valor={contar('instalado')}
-            icono={CheckCircle2}
-            tono="exito"
-          />
-          <Cifra etiqueta={t('cifras.reparacion')} valor={contar('reparacion')} icono={Wrench} tono="aviso" />
-          <Cifra
-            etiqueta={t('cifras.perdido')}
-            valor={contar('perdido')}
-            icono={AlertOctagon}
-            tono="peligro"
-          />
-        </FilaCifras>
-        <LienzoSeccion titulo={t('lista')}>
+        <LienzoSeccion
+          titulo={t('lista')}
+          descripcion={[
+            t('resumen.instalado', { count: contar('instalado') }),
+            t('resumen.almacen', { count: contar('almacen') }),
+            t('resumen.reparacion', { count: contar('reparacion') }),
+            t('resumen.perdido', { count: contar('perdido') }),
+          ].join(' · ')}
+        >
           <ListadoMaqueta
             columnas={columnas}
             filas={filtrados}

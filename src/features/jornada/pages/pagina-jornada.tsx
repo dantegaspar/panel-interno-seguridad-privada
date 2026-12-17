@@ -1,4 +1,4 @@
-import { AlarmClock, Download, MessageSquareWarning, UserX, Users } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -16,7 +16,7 @@ import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { DialogoResolver } from '../components/dialogo-resolver'
 
@@ -89,17 +89,6 @@ export function PaginaJornada() {
         }
       />
       <Lienzo>
-        <FilaCifras>
-          <Cifra etiqueta={t('cifras.enTurno')} valor={contar('en-turno')} icono={Users} tono="info" />
-          <Cifra etiqueta={t('cifras.retardos')} valor={contar('retardo')} icono={AlarmClock} tono="aviso" />
-          <Cifra etiqueta={t('cifras.faltas')} valor={contar('falta')} icono={UserX} tono="peligro" />
-          <Cifra
-            etiqueta={t('cifras.aclaraciones')}
-            valor={ACLARACIONES.length}
-            icono={MessageSquareWarning}
-            tono="marca"
-          />
-        </FilaCifras>
         <Tabs defaultValue="hoy">
           <LienzoSeccion>
             <TabsList aria-label={t('pestanas.etiqueta')}>
@@ -111,7 +100,14 @@ export function PaginaJornada() {
                 </span>
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="hoy" className="mt-0">
+            <TabsContent value="hoy" className="mt-0 flex flex-col gap-3">
+              <p className="text-sm text-texto-suave">
+                {[
+                  t('resumen.enTurno', { count: contar('en-turno') }),
+                  t('resumen.retardos', { count: contar('retardo') }),
+                  t('resumen.faltas', { count: contar('falta') }),
+                ].join(' · ')}
+              </p>
               <ListadoMaqueta
                 columnas={columnas}
                 filas={ASISTENCIA_HOY}

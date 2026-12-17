@@ -3,11 +3,12 @@ export const clientes = {
   descripcion:
     'Empresas administradoras y juntas vecinales que contratan el servicio, con su plan y su saldo.',
   nuevo: 'Nuevo cliente',
-  cifras: {
-    activos: 'Clientes activos',
-    fraccionamientos: 'Fraccionamientos cubiertos',
-    suspendidos: 'Suspendidos por falta de pago',
-    porCobrar: 'Saldo por cobrar',
+  resumen: {
+    activos_one: '{{count}} activo',
+    activos_other: '{{count}} activos',
+    suspendidos_one: '{{count}} suspendido por falta de pago',
+    suspendidos_other: '{{count}} suspendidos por falta de pago',
+    porCobrar: '{{monto}} por cobrar',
   },
   columnas: {
     cliente: 'Cliente',

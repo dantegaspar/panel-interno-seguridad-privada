@@ -3,10 +3,11 @@ export const guardias = {
   descripcion:
     'Islas Gower es el patrón de los guardias. Aquí se dan de alta, se asignan a fraccionamientos y se atienden los retiros que pide la administración.',
   nuevo: 'Nuevo guardia',
-  cifras: {
-    asignados: 'Asignados',
-    sinAsignar: 'Sin asignar',
-    huecos: 'Huecos de cobertura',
+  resumen: {
+    asignados_one: '{{count}} asignado',
+    asignados_other: '{{count}} asignados',
+    sinAsignar_one: '{{count}} sin asignar',
+    sinAsignar_other: '{{count}} sin asignar',
   },
   columnas: {
     guardia: 'Guardia',

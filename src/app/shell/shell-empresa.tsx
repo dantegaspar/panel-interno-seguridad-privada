@@ -36,6 +36,7 @@ export function ShellEmpresa() {
 
       <MenuLateral
         plegado={plegado}
+        plegable
         className={cn(
           'fixed inset-y-3 left-3 z-40 max-md:hidden',
           'transition-[width] duration-(--mov-entrada) ease-(--mov-curva-entrada)',
@@ -66,7 +67,6 @@ export function ShellEmpresa() {
         )}
       >
         <BarraSuperior
-          plegado={plegado}
           seccionActual={seccionActual}
           abiertoEnMovil={abiertoEnMovil}
           alAbrirMenuMovil={() => setAbiertoEnMovil(true)}

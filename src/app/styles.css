@@ -531,23 +531,27 @@
   brillo superior dan el canto. Sin `backdrop-filter`, o si el sistema pide menos transparencia, queda sólido.
 */
 @utility vidrio {
-  /* Menos cuerpo y más reflejo: el color de atrás pasa desenfocado y saturado, y un brillo diagonal da el canto. */
-  background-color: color-mix(in oklab, var(--superficie) 44%, transparent);
-  background-image: linear-gradient(
-    135deg,
-    rgb(255 255 255 / 0.42),
-    rgb(255 255 255 / 0.08) 42%,
-    transparent 70%
-  );
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgb(255 255 255 / 0.62);
+  /*
+    Claro: poco cuerpo para que el color de atrás pase desenfocado, canto blanco nítido, un reflejo diagonal, un
+    velo blanco en las orillas (el esmerilado) y una línea gris muy tenue por fuera para que no se pierda sobre blanco.
+  */
+  background-color: color-mix(in oklab, var(--superficie) 30%, transparent);
+  background-image:
+    linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.14) 38%, transparent 62%),
+    linear-gradient(to top, rgb(255 255 255 / 0.22), transparent 30%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+  backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+  border: 1px solid rgb(255 255 255 / 0.9);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    inset 0 -1px 0 rgb(255 255 255 / 0.2),
-    var(--sombra-elevada);
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    inset 0 0 28px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(15 23 42 / 0.06),
+    0 18px 44px -14px rgb(15 23 42 / 0.22);
   .dark & {
     background-color: color-mix(in oklab, var(--superficie) 40%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
     background-image: linear-gradient(
       135deg,
       rgb(255 255 255 / 0.1),
@@ -576,10 +580,11 @@
   Una queda siempre a media altura detrás del menú lateral para que tenga color que desenfocar.
 */
 .fondo-aurora {
-  --aurora-marca: 38%;
-  --aurora-info: 28%;
-  --aurora-exito: 18%;
-  background:
+  --aurora-marca: 46%;
+  --aurora-info: 34%;
+  --aurora-exito: 24%;
+  /* En una variable para que la barra superior pinte exactamente el mismo fondo y se funda con él. */
+  --lienzo-base:
     radial-gradient(
       40rem 32rem at 0% 0%,
       color-mix(in oklab, var(--marca) var(--aurora-marca), transparent),
@@ -601,6 +606,7 @@
       transparent 70%
     ),
     var(--fondo);
+  background: var(--lienzo-base);
 }
 
 .dark .fondo-aurora {
@@ -622,18 +628,17 @@
 }
 
 .contorno-luminoso {
-  /* En claro la punta es del color de la marca (el blanco no se ve sobre el vidrio); en oscuro, casi blanca. */
-  --brillo-cuerpo: color-mix(in oklab, var(--marca) 85%, transparent);
-  --brillo-punta: var(--marca);
-}
-
-.dark .contorno-luminoso {
   --brillo-cuerpo: color-mix(in oklab, var(--marca) 85%, white);
   --brillo-punta: white;
 }
 
-.contorno-luminoso::before,
-.contorno-halo::before {
+/* Solo en oscuro: en claro el vidrio ya marca el borde y la luz compite con él. */
+.contorno-halo {
+  display: none;
+}
+
+.dark .contorno-luminoso::before,
+.dark .contorno-halo::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -659,31 +664,23 @@
   animation: contorno-gira 8s linear infinite;
 }
 
-.contorno-luminoso::before {
-  padding: 2px;
-  opacity: 1;
+.dark .contorno-luminoso::before {
+  padding: 1.5px;
+  opacity: 0.95;
 }
 
-.contorno-halo {
+.dark .contorno-halo {
+  display: block;
   position: absolute;
   inset: -3px;
   border-radius: 19px;
   filter: blur(8px);
-  opacity: 0.85;
+  opacity: 0.6;
   pointer-events: none;
 }
 
-.contorno-halo::before {
+.dark .contorno-halo::before {
   padding: 5px;
-}
-
-.dark .contorno-luminoso::before {
-  padding: 1.5px;
-  opacity: 0.9;
-}
-
-.dark .contorno-halo {
-  opacity: 0.6;
 }
 
 @keyframes contorno-gira {
@@ -694,13 +691,84 @@
 
 /* Con movimiento reducido la luz no viaja: queda un borde estático, más visible que el del vidrio. */
 @media (prefers-reduced-motion: reduce) {
-  .contorno-luminoso::before,
-  .contorno-halo::before {
+  .dark .contorno-luminoso::before,
+  .dark .contorno-halo::before {
     animation: none;
     background: color-mix(in oklab, var(--marca) 45%, transparent);
   }
 
-  .contorno-halo {
+  .dark .contorno-halo {
     opacity: 0.3;
+  }
+}
+
+/*
+  Barra superior fundida: a la izquierda pinta el mismo fondo que la página (fijo, así coincide pixel por pixel) y no
+  se distingue de él; hacia la derecha ese fondo se desvanece y aparece el vidrio con su canto. El contenido que pasa
+  por debajo queda oculto a la izquierda y desenfocado a la derecha.
+*/
+.barra-fundida {
+  isolation: isolate;
+}
+
+.barra-fundida::before,
+.barra-fundida::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.barra-fundida::before {
+  z-index: -2;
+  /* Sube hasta el borde de la ventana: lo que pasa por encima de la barra al desplazar también queda tapado. */
+  top: -0.75rem;
+  border-radius: 0;
+  background: var(--lienzo-base);
+  background-attachment: fixed;
+  /*
+    Se cruza con el vidrio sin dejar un tramo a medias (donde el fondo empieza a irse, el vidrio ya está entero) y
+    se desvanece abajo para que el contenido entre suave por debajo, sin un corte recto.
+  */
+  -webkit-mask-image:
+    linear-gradient(to right, #000 45%, transparent 85%), linear-gradient(to bottom, #000 80%, transparent);
+  mask-image:
+    linear-gradient(to right, #000 45%, transparent 85%), linear-gradient(to bottom, #000 80%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.barra-fundida::after {
+  z-index: -1;
+  background-color: color-mix(in oklab, var(--superficie) 34%, transparent);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.1) 55%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+  backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 24px rgb(255 255 255 / 0.25);
+  -webkit-mask-image: linear-gradient(to right, transparent 10%, #000 45%);
+  mask-image: linear-gradient(to right, transparent 10%, #000 45%);
+}
+
+.dark .barra-fundida::after {
+  background-color: color-mix(in oklab, var(--superficie) 40%, transparent);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border-color: rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 0 24px rgb(255 255 255 / 0.03);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .barra-fundida::after {
+    background-color: var(--superficie);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

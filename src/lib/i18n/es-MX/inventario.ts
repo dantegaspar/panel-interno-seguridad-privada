@@ -4,11 +4,13 @@ export const inventario = {
     'Cada aparato con su estado, su modalidad y dónde está. El historial de movimientos no se borra.',
   registrar: 'Registrar equipo',
   lote: 'Registrar lote de tags',
-  cifras: {
-    almacen: 'En almacén',
-    instalado: 'Instalado',
-    reparacion: 'En reparación',
-    perdido: 'Perdido o robado',
+  resumen: {
+    instalado_one: '{{count}} instalado',
+    instalado_other: '{{count}} instalados',
+    almacen: '{{count}} en almacén',
+    reparacion: '{{count}} en reparación',
+    perdido_one: '{{count}} perdido o robado',
+    perdido_other: '{{count}} perdidos o robados',
   },
   columnas: {
     equipo: 'Equipo',

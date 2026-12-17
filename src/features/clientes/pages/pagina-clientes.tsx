@@ -1,4 +1,4 @@
-import { AlertTriangle, Building2, Handshake, Plus, Wallet } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { DetalleCliente } from '../components/detalle-cliente'
 import { DialogoNuevoCliente } from '../components/dialogo-nuevo-cliente'
@@ -26,8 +26,12 @@ export function PaginaClientes() {
   const { t } = useTranslation(['clientes', 'navegacion', 'cobranza'])
   const activos = CLIENTES.filter((cliente) => cliente.estado === 'activo')
   const suspendidos = CLIENTES.filter((cliente) => cliente.estado === 'suspendido')
-  const fraccionamientos = CLIENTES.reduce((total, cliente) => total + cliente.fraccionamientos, 0)
   const porCobrar = CLIENTES.reduce((total, cliente) => total + cliente.saldo, 0)
+  const resumen = [
+    t('resumen.activos', { count: activos.length }),
+    t('resumen.suspendidos', { count: suspendidos.length }),
+    t('resumen.porCobrar', { monto: formatCurrency(porCobrar) }),
+  ].join(' · ')
   const [nuevoAbierto, setNuevoAbierto] = useState(false)
   const [detalle, setDetalle] = useState<ClienteMaqueta | null>(null)
 
@@ -94,28 +98,7 @@ export function PaginaClientes() {
         }
       />
       <Lienzo>
-        <FilaCifras>
-          <Cifra etiqueta={t('cifras.activos')} valor={activos.length} icono={Handshake} tono="marca" />
-          <Cifra
-            etiqueta={t('cifras.fraccionamientos')}
-            valor={fraccionamientos}
-            icono={Building2}
-            tono="info"
-          />
-          <Cifra
-            etiqueta={t('cifras.suspendidos')}
-            valor={suspendidos.length}
-            icono={AlertTriangle}
-            tono={suspendidos.length > 0 ? 'peligro' : 'neutro'}
-          />
-          <Cifra
-            etiqueta={t('cifras.porCobrar')}
-            valor={formatCurrency(porCobrar)}
-            icono={Wallet}
-            tono="aviso"
-          />
-        </FilaCifras>
-        <LienzoSeccion titulo={t('lista')}>
+        <LienzoSeccion titulo={t('lista')} descripcion={resumen}>
           <ListadoMaqueta
             columnas={columnas}
             filas={CLIENTES}
