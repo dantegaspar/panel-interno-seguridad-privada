@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -5,6 +6,8 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+
+import { cspPlugin } from './build/csp.ts'
 
 /**
  * Proxy de `pnpm dev`: el navegador ve un solo origen (sin CORS) y las cookies del API quedan en el host del
@@ -29,6 +32,7 @@ export default defineConfig(({ mode }) => ({
     }),
     react(),
     tailwindcss(),
+    cspPlugin(loadEnv(mode, process.cwd()).VITE_API_URL),
   ],
   resolve: {
     alias: {
@@ -38,5 +42,11 @@ export default defineConfig(({ mode }) => ({
   server: {
     port: 5174,
     proxy: createBackendProxy(loadEnv(mode, process.cwd(), '').BACKEND_PROXY_URL),
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/testing/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    css: false,
   },
 }))

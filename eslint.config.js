@@ -1,12 +1,13 @@
 import js from '@eslint/js'
 import pluginQuery from '@tanstack/eslint-plugin-query'
+import i18next from 'eslint-plugin-i18next'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'public', 'src/app/routeTree.gen.ts', 'src/types/*.d.ts'] },
+  { ignores: ['dist', 'node_modules', 'public', 'src/app/routeTree.gen.ts', 'src/types/*.d.ts', '*.cjs'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginQuery.configs['flat/recommended'],
@@ -23,6 +24,38 @@ export default tseslint.config(
       complexity: ['warn', 12],
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  {
+    // Ningún texto fijo en las pantallas: todos viven en src/lib/i18n/es-MX/.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/**/*.stories.tsx', 'src/testing/**'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': [
+        'error',
+        {
+          mode: 'jsx-only',
+          // Nombres de campo y llamadas que reciben identificadores, no texto de pantalla.
+          callees: {
+            exclude: ['i18n(ext)?', 't', 'register', 'setValue', 'getValues', 'trigger', 'resetField'],
+          },
+          'jsx-attributes': {
+            include: [
+              'title',
+              'description',
+              'placeholder',
+              'aria-label',
+              'alt',
+              'label',
+              'etiqueta',
+              'titulo',
+              'descripcion',
+              'ayuda',
+            ],
+          },
+        },
+      ],
     },
   },
 )
