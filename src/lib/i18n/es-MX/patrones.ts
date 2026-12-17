@@ -4,6 +4,10 @@
  */
 export const patrones = {
   cerrar: 'Cerrar',
+  listado: {
+    buscar: 'Buscar',
+    sinResultados: 'No hay resultados con esa búsqueda',
+  },
   detalle: {
     cerrar: 'Cerrar detalle',
   },

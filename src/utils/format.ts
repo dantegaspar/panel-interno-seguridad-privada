@@ -25,3 +25,17 @@ export function getInitials(name: string) {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('')
 }
+
+const MONEDA = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })
+
+export function formatCurrency(value: number) {
+  return MONEDA.format(value)
+}
+
+const FECHA_CORTA = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** `2026-12-17` → «17 dic 2026». Lee la fecha como local, sin corrimiento por zona horaria. */
+export function formatDate(isoDate: string) {
+  const [year = 0, month = 1, day = 1] = isoDate.slice(0, 10).split('-').map(Number)
+  return FECHA_CORTA.format(new Date(year, month - 1, day))
+}

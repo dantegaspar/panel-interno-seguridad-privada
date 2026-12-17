@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { PaginaSeccionPendiente } from '@/features/inicio/pages/pagina-seccion-pendiente'
+import { PaginaCobranza } from '@/features/cobranza/pages/pagina-cobranza'
 
 export const Route = createFileRoute('/_privado/cobranza')({
   staticData: { seccion: 'cobranza' },
-  component: () => <PaginaSeccionPendiente seccion="cobranza" />,
+  component: PaginaCobranza,
 })

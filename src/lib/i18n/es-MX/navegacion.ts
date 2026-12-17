@@ -1,4 +1,4 @@
-/** Nombres del menú lateral y el aviso de las secciones que aún no tienen pantallas. */
+/** Nombres del menú lateral. */
 export const navegacion = {
   secciones: {
     inicio: 'Inicio',
@@ -10,5 +10,4 @@ export const navegacion = {
     soporte: 'Soporte',
     cobranza: 'Planes y cobranza',
   },
-  pendiente: 'Esta sección se construye con su especificación. Por ahora no tiene pantallas.',
 } as const
