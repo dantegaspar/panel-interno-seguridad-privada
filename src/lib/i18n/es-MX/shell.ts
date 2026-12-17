@@ -9,6 +9,12 @@ export const shell = {
     cerrarMenu: 'Cerrar el menú',
     plegar: 'Plegar el menú',
     expandir: 'Expandir el menú',
+    plegarConAtajo: 'Plegar el menú ({{atajo}})',
+    expandirConAtajo: 'Expandir el menú ({{atajo}})',
+    atajoMac: '⌘B',
+    atajoOtros: 'Ctrl+B',
+    cambiarATemaClaro: 'Cambiar al tema claro',
+    cambiarATemaOscuro: 'Cambiar al tema oscuro',
   },
   usuario: {
     papeles: {

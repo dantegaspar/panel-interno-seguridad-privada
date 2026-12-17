@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { LogOut, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react'
-import { useRef } from 'react'
+import { LogOut, Moon, PanelLeftClose, PanelLeftOpen, ShieldCheck, Sun } from 'lucide-react'
+import { useRef, useSyncExternalStore } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -32,7 +32,10 @@ export function MenuLateral({ plegado, alNavegar, className }: MenuLateralProps)
     <TooltipProvider delayDuration={200}>
       <nav
         aria-label={t('lateral.menuPrincipal')}
-        className={cn('vidrio flex flex-col overflow-hidden rounded-2xl p-3', className)}
+        className={cn(
+          'vidrio contorno-luminoso relative flex flex-col overflow-hidden rounded-2xl p-3',
+          className,
+        )}
       >
         <div className={cn('mb-5 flex items-center gap-2.5', plegado ? 'justify-center' : 'px-1.5')}>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-marca text-sobre-marca shadow-media">
@@ -60,7 +63,7 @@ export function MenuLateral({ plegado, alNavegar, className }: MenuLateralProps)
   )
 }
 
-/** Quién entró, el botón de salir y, en escritorio, el de plegar el menú. */
+/** Quién entró, el botón de salir, el de cambiar de tema y, en escritorio, el de plegar el menú. */
 function PieMenu({ plegado, conPlegado }: { plegado: boolean; conPlegado: boolean }) {
   const { t } = useTranslation(['shell', 'comun'])
   const salir = useSalir()
@@ -81,6 +84,7 @@ function PieMenu({ plegado, conPlegado }: { plegado: boolean; conPlegado: boolea
           {plegado ? null : t('comun:acciones.salir')}
         </Button>
         {conPlegado ? <BotonPlegar plegado={plegado} /> : null}
+        <BotonTema />
       </div>
     </div>
   )
@@ -106,20 +110,76 @@ function Identidad({ plegado }: { plegado: boolean }) {
   )
 }
 
-function BotonPlegar({ plegado }: { plegado: boolean }) {
+const CONSULTA_OSCURO = '(prefers-color-scheme: dark)'
+const ATAJO_PLEGAR_ARIA = 'Control+B Meta+B'
+
+function suscribirAlTemaDelSistema(alCambiar: () => void) {
+  const consulta = window.matchMedia(CONSULTA_OSCURO)
+  consulta.addEventListener('change', alCambiar)
+  return () => consulta.removeEventListener('change', alCambiar)
+}
+
+function leerTemaDelSistema() {
+  return window.matchMedia(CONSULTA_OSCURO).matches
+}
+
+/** Tema que se ve ahora mismo: el elegido o, si sigue al sistema, el que el sistema prefiere. */
+function useTemaOscuro() {
+  const tema = useUiPreferences((estado) => estado.theme)
+  const sistemaOscuro = useSyncExternalStore(suscribirAlTemaDelSistema, leerTemaDelSistema, () => false)
+  if (tema === 'system') return sistemaOscuro
+  return tema === 'dark'
+}
+
+/** El atajo visible según la plataforma: en Mac la tecla de comando; en el resto, Control. */
+function useAtajoVisible() {
   const { t } = useTranslation('shell')
-  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
+  const esMac = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform)
+  return esMac ? t('lateral.atajoMac') : t('lateral.atajoOtros')
+}
+
+/** Alterna entre el tema claro y el oscuro partiendo del que se ve ahora. */
+function BotonTema() {
+  const { t } = useTranslation('shell')
+  const setTema = useUiPreferences((estado) => estado.setTheme)
+  const oscuro = useTemaOscuro()
+  const etiqueta = oscuro ? t('lateral.cambiarATemaClaro') : t('lateral.cambiarATemaOscuro')
   return (
     <Button
       variant="ghost"
       size="icon"
       className="hover:bg-texto/5"
-      aria-label={plegado ? t('lateral.expandir') : t('lateral.plegar')}
-      aria-expanded={!plegado}
-      onClick={alternarMenu}
+      aria-label={etiqueta}
+      onClick={() => setTema(oscuro ? 'light' : 'dark')}
     >
-      {plegado ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+      {oscuro ? <Sun aria-hidden /> : <Moon aria-hidden />}
     </Button>
+  )
+}
+
+function BotonPlegar({ plegado }: { plegado: boolean }) {
+  const { t } = useTranslation('shell')
+  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
+  const atajo = useAtajoVisible()
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hover:bg-texto/5"
+          aria-label={plegado ? t('lateral.expandir') : t('lateral.plegar')}
+          aria-keyshortcuts={ATAJO_PLEGAR_ARIA}
+          aria-expanded={!plegado}
+          onClick={alternarMenu}
+        >
+          {plegado ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="top">
+        {plegado ? t('lateral.expandirConAtajo', { atajo }) : t('lateral.plegarConAtajo', { atajo })}
+      </TooltipContent>
+    </Tooltip>
   )
 }
 

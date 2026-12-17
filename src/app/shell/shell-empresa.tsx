@@ -1,6 +1,6 @@
 import { Outlet, useMatches } from '@tanstack/react-router'
 import { Menu } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { useUiPreferences } from '@/stores/preferences'
@@ -10,6 +10,32 @@ import { ContextoSeccionDePrueba } from '@/components/patterns/datos-de-prueba'
 
 import { MenuLateral } from './menu-lateral'
 import { seccionDePrueba } from './navegacion'
+
+const CAMPOS_DE_TEXTO = 'input, textarea, select'
+
+function esCampoDeTexto(objetivo: EventTarget | null) {
+  if (!(objetivo instanceof HTMLElement)) return false
+  return objetivo.isContentEditable || objetivo.closest(CAMPOS_DE_TEXTO) !== null
+}
+
+/** Ctrl+B (Cmd+B en Mac) pliega o expande el menú, salvo mientras se escribe en un campo. */
+function useAtajoPlegarMenu() {
+  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
+  useEffect(() => {
+    function alPresionarTecla(evento: KeyboardEvent) {
+      const esAtajo =
+        (evento.ctrlKey || evento.metaKey) &&
+        !evento.altKey &&
+        !evento.shiftKey &&
+        evento.key.toLowerCase() === 'b'
+      if (!esAtajo || evento.defaultPrevented || esCampoDeTexto(evento.target)) return
+      evento.preventDefault()
+      alternarMenu()
+    }
+    window.addEventListener('keydown', alPresionarTecla)
+    return () => window.removeEventListener('keydown', alPresionarTecla)
+  }, [alternarMenu])
+}
 
 /**
  * El marco de las pantallas con sesión. El menú es un panel de vidrio que flota sobre el fondo, separado de los
@@ -21,6 +47,7 @@ export function ShellEmpresa() {
   const plegado = useUiPreferences((estado) => estado.sidebarCollapsed)
   const [abiertoEnMovil, setAbiertoEnMovil] = useState(false)
   const seccionActual = useMatches({ select: (matches) => matches.at(-1)?.staticData.seccion })
+  useAtajoPlegarMenu()
 
   return (
     <div className="fondo-aurora min-h-dvh bg-fixed text-texto">

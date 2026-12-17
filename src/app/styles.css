@@ -575,3 +575,65 @@
     ),
     var(--fondo);
 }
+
+/*
+  Contorno luminoso del menú lateral: una luz suave recorre el borde redondeado del panel en bucle lento.
+  El ángulo del gradiente cónico se anima como propiedad registrada; la máscara recorta el relleno a un
+  anillo de 1 px para dejar libre el centro. No recibe clics ni tapa el contenido.
+*/
+@property --angulo-brillo {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.contorno-luminoso::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--angulo-brillo),
+    transparent 0deg,
+    transparent 270deg,
+    color-mix(in oklab, var(--marca) 45%, transparent) 330deg,
+    color-mix(in oklab, var(--marca) 80%, transparent) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: contorno-gira 8s linear infinite;
+}
+
+.dark .contorno-luminoso::before {
+  opacity: 0.45;
+}
+
+@keyframes contorno-gira {
+  to {
+    --angulo-brillo: 360deg;
+  }
+}
+
+/* Con movimiento reducido la luz no viaja: queda un borde estático tenue. */
+@media (prefers-reduced-motion: reduce) {
+  .contorno-luminoso::before {
+    animation: none;
+    background: color-mix(in oklab, var(--marca) 28%, transparent);
+    opacity: 0.6;
+  }
+
+  .dark .contorno-luminoso::before {
+    background: color-mix(in oklab, var(--marca) 20%, transparent);
+    opacity: 0.55;
+  }
+}
