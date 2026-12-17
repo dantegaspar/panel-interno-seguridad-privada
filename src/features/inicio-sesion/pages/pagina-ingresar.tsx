@@ -16,11 +16,11 @@ import { AnuncioDeEspera } from '../components/anuncio-de-espera'
 import { MarcoInicioSesion } from '../components/marco-inicio-sesion'
 import { useIngresar } from '../hooks/use-ingresar'
 
-const ruta = getRouteApi('/acceso/ingresar')
+const ruta = getRouteApi('/ingresar')
 
 export function PaginaIngresar() {
   const { t } = useTranslation('inicioSesion')
-  const { redirigirA, sesionTerminada } = ruta.useSearch()
+  const { volver, sesionTerminada } = ruta.useSearch()
   const navigate = useNavigate()
   const ingresar = useIngresar()
   const formulario = useForm<Credenciales>({
@@ -43,8 +43,8 @@ export function PaginaIngresar() {
       return // El error se muestra con `ingresar.error`.
     }
     // El alta del autenticador (`requiereAltaDobleFactor`) se agrega con su pantalla, tomada de panel-admin.
-    if (respuesta.requiereDobleFactor) await navigate({ to: '/acceso/verificar', search: { redirigirA } })
-    else await navigate({ href: safeRedirectTarget(redirigirA) })
+    if (respuesta.requiereDobleFactor) await navigate({ to: '/verificar', search: { volver } })
+    else await navigate({ href: safeRedirectTarget(volver) })
   }
 
   const descartarRechazo = () => ingresar.reset()

@@ -1,5 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { createRouter, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import {
+  createRouter,
+  defaultStringifySearch,
+  useRouter,
+  type ErrorComponentProps,
+} from '@tanstack/react-router'
 
 import { useTranslation } from '@/lib/i18n'
 import { EstadoError, EstadoNoEncontrado } from '@/components/patterns/estados'
@@ -26,6 +31,8 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultPendingMs: 150,
     defaultPendingMinMs: 300,
     scrollRestoration: true,
+    // `?volver=/clientes` y no `?volver=%2Fclientes`: la `/` es válida en la búsqueda y se lee mejor.
+    stringifySearch: (search) => defaultStringifySearch(search).replace(/%2F/gi, '/'),
     defaultPendingComponent: RouterPending,
     defaultErrorComponent: DefaultError,
     defaultNotFoundComponent: () => <RouterNotFound />,

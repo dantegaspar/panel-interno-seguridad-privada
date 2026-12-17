@@ -4,7 +4,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import { sesionQueryOptions } from '@/entities/sesion/hooks/use-sesion'
 import { i18n } from '@/lib/i18n'
 import { useEsperaGlobal } from '@/stores/espera-global'
-import { isPublicPath } from '@/utils/internal-path'
+import { isPublicPath, returnSearchFor } from '@/utils/internal-path'
 
 import type { AppRouter } from './router'
 
@@ -12,12 +12,12 @@ import type { AppRouter } from './router'
  * Sesión perdida (otra pestaña cerró sesión o la sesión venció):
  * 1. no hace nada en una ruta pública (ahí un 401 es parte del flujo), mientras corre el cierre de sesión
  *    voluntario o si la sesión en caché ya es `null` (se cerró, o ya se atendió otro 401);
- * 2. deja la sesión en caché como `null` (al empezar la acción de la capa), porque si no, `/acceso/ingresar` regresaría al inicio con la
+ * 2. deja la sesión en caché como `null` (al empezar la acción de la capa), porque si no, `/ingresar` regresaría al inicio con la
  *    sesión vieja;
  * 3. cubre el panel con la capa de espera global («Su sesión terminó…») desde ese momento y hasta que termina
  *    todo lo siguiente: la persona no puede seguir tocando una pantalla que ya no funciona. Esta sesión
  *    perdida manda sobre otra acción global, en curso o con error, que se cancela para que la capa sea de esta;
- * 4. va a `/acceso/ingresar?redirigirA=<ruta actual>&sesionTerminada=true`, reemplazando la entrada del
+ * 4. va a `/ingresar?volver=<ruta actual>&sesionTerminada=true` (sin `volver` si estaba en el inicio), reemplazando la entrada del
  *    historial y sin preguntar por cambios sin guardar: sin sesión no se pueden guardar, y «seguir editando»
  *    dejaría la pantalla a la vista;
  * 5. ya fuera de la pantalla, borra las consultas que no sean la sesión y todas las mutaciones, para que no
@@ -43,8 +43,8 @@ export async function redirectToLogin(
       queryClient.setQueryData(sesionQueryOptions.queryKey, null)
       try {
         await router.navigate({
-          to: '/acceso/ingresar',
-          search: { redirigirA: href, sesionTerminada: true },
+          to: '/ingresar',
+          search: { ...returnSearchFor(href), sesionTerminada: true },
           replace: true,
           ignoreBlocker: true,
         })

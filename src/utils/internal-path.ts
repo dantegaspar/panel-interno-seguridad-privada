@@ -18,7 +18,7 @@ export function isInternalPath(value: string): boolean {
  * Las pantallas de acceso y el enlace de activación, que lleva a una de ellas. Sin distinguir mayúsculas, como
  * el router.
  */
-const PUBLIC_PATH = /^\/(acceso|definir-contrasena)(\/|$)/i
+const PUBLIC_PATH = /^\/(ingresar|verificar|definir-contrasena)(\/|$)/i
 
 /** Ruta que no exige sesión. */
 export function isPublicPath(pathname: string): boolean {
@@ -45,7 +45,7 @@ function routerPathname(value: string): string | null {
 
 /**
  * Destino al que se puede volver después de entrar: una ruta interna que no sea pública. Volver a una pantalla
- * de acceso no lleva a nada y, si trae su propio `redirigirA`, anida un destino en otro.
+ * de acceso no lleva a nada y, si trae su propio `volver`, anida un destino en otro.
  */
 function isReturnPath(value: string): boolean {
   if (!isInternalPath(value)) return false
@@ -53,12 +53,20 @@ function isReturnPath(value: string): boolean {
   return pathname !== null && !isPublicPath(pathname)
 }
 
-/** La búsqueda de las rutas de acceso: un `redirigirA` que no sirva para volver se descarta. */
+/** La búsqueda de las rutas de acceso: un `volver` que no sirva para volver se descarta. */
 export const returnSearchSchema = z.object({
-  redirigirA: z.string().refine(isReturnPath).optional().catch(undefined),
+  volver: z.string().refine(isReturnPath).optional().catch(undefined),
 })
 
+/**
+ * La búsqueda para mandar a ingresar a quien iba a `href`. Sin `volver` si iba al inicio: a donde se llega de
+ * todos modos, y así la dirección queda en `/ingresar`.
+ */
+export function returnSearchFor(href: string): { volver?: string } {
+  return href === '/' ? {} : { volver: href }
+}
+
 /** Destino al terminar de entrar: la ruta guardada, o el inicio. */
-export function safeRedirectTarget(redirigirA: string | undefined): string {
-  return redirigirA !== undefined && isReturnPath(redirigirA) ? redirigirA : '/'
+export function safeRedirectTarget(volver: string | undefined): string {
+  return volver !== undefined && isReturnPath(volver) ? volver : '/'
 }

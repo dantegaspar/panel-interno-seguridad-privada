@@ -6,7 +6,7 @@ import { PaginaIngresar } from '@/features/inicio-sesion/pages/pagina-ingresar'
 import { sesionQueryOptions } from '@/entities/sesion/hooks/use-sesion'
 import { returnSearchSchema } from '@/utils/internal-path'
 
-export const Route = createFileRoute('/acceso/ingresar')({
+export const Route = createFileRoute('/ingresar')({
   // `sesionTerminada` lo pone `redirectToLogin`: la persona llega aquí sin haber pedido salir.
   validateSearch: zodValidator(
     returnSearchSchema.extend({ sesionTerminada: z.boolean().optional().catch(undefined) }),

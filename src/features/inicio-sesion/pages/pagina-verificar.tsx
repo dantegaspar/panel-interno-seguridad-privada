@@ -16,11 +16,11 @@ import { AnuncioDeEspera } from '../components/anuncio-de-espera'
 import { MarcoInicioSesion } from '../components/marco-inicio-sesion'
 import { useVerificarDobleFactor } from '../hooks/use-verificar-doble-factor'
 
-const ruta = getRouteApi('/acceso/verificar')
+const ruta = getRouteApi('/verificar')
 
 export function PaginaVerificar() {
   const { t } = useTranslation('inicioSesion')
-  const { redirigirA } = ruta.useSearch()
+  const { volver } = ruta.useSearch()
   const navigate = useNavigate()
   const verificar = useVerificarDobleFactor()
   const formulario = useForm({
@@ -40,7 +40,7 @@ export function PaginaVerificar() {
     } catch {
       return // El error se muestra con `verificar.error`.
     }
-    await navigate({ href: safeRedirectTarget(redirigirA) })
+    await navigate({ href: safeRedirectTarget(volver) })
   }
 
   const descartarRechazo = () => verificar.reset()

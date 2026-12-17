@@ -23,7 +23,7 @@ export function useSalir() {
       async () => {
         await cerrarSesion.mutateAsync()
         // Ya se preguntó: ninguna guardia puede dejar el panel abierto sin sesión.
-        await navigate({ to: '/acceso/ingresar', ignoreBlocker: true })
+        await navigate({ to: '/ingresar', ignoreBlocker: true })
       },
       { procesando: t('espera.cerrandoSesion'), fallo: t('errorAplicacion.falloAlSalir') },
       origenFoco,

@@ -9,7 +9,7 @@ import { sesionQueryOptions } from './use-sesion'
  * hay y un 401 rezagado no guarda la ruta de quien salió.
  *
  * Se vacía todo, no solo la sesión, para que el siguiente usuario en el mismo navegador
- * no vea datos del anterior. La navegación a `/acceso/ingresar` la decide quien la llama.
+ * no vea datos del anterior. La navegación a `/ingresar` la decide quien la llama.
  */
 export function useCerrarSesion() {
   const queryClient = useQueryClient()
