@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 
 /**
  * Proxy de `pnpm dev`: el navegador ve un solo origen (sin CORS) y las cookies del API quedan en el host del
@@ -14,7 +15,7 @@ function createBackendProxy(targetUrl: string | undefined): Record<string, Proxy
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

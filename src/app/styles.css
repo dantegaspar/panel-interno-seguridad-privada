@@ -1,0 +1,527 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tokens de diseño (sección 2.8 del plan: estilo flat).
+  Base neutra, un color de marca y colores saturados solo para estados.
+  Cada estado tiene variante sólida, suave y de borde, en tema claro y oscuro.
+*/
+/*
+  Geist (SIL OFL 1.1, Vercel): una sola familia sans, autoalojada y variable (100-900), solo con el subconjunto
+  latino que cubre el español de México. Es neutra para jornadas largas y dispone de cifras tabulares.
+*/
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans:
+    'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  /*
+    Escala tipográfica operativa: ningún texto con significado baja de 12 px.
+    micro (metadatos) 12 · tabla 13 · cuerpo y controles 14 (text-sm) · títulos según jerarquía.
+  */
+  --text-tabla: 0.8125rem;
+  --text-tabla--line-height: 1.25rem;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Escala de radios (constitución, Estilo visual): controles lg, tarjetas y tablas xl, diálogos 2xl. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-borde: var(--borde);
+  --color-borde-fuerte: var(--borde-fuerte);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-texto-tenue: var(--texto-tenue);
+
+  --color-marca: var(--marca);
+  --color-marca-hover: var(--marca-hover);
+  --color-marca-suave: var(--marca-suave);
+  --color-marca-texto: var(--marca-texto);
+  --color-sobre-marca: var(--sobre-marca);
+
+  --color-success: var(--success);
+  --color-success-suave: var(--success-suave);
+  --color-success-texto: var(--success-texto);
+  --color-alert: var(--alert);
+  --color-alert-suave: var(--alert-suave);
+  --color-alert-texto: var(--alert-texto);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-suave: var(--danger-suave);
+  --color-danger-texto: var(--danger-texto);
+  --color-sobre-danger: var(--sobre-danger);
+  --color-info: var(--info);
+  --color-info-suave: var(--info-suave);
+  --color-info-texto: var(--info-texto);
+
+  /* Movimiento semántico (Principio VIII): cada capa entra desde donde nace y sale hacia donde vino. */
+  --animate-capa-entra: capa-entra var(--mov-entrada) var(--mov-curva-entrada) both;
+  --animate-capa-sale: capa-sale var(--mov-salida) var(--mov-curva-salida) both;
+  --animate-dialogo-entra: dialogo-entra var(--mov-entrada) var(--mov-curva-entrada) both;
+  --animate-dialogo-sale: dialogo-sale var(--mov-salida) var(--mov-curva-salida) both;
+  --animate-hoja-derecha-entra: hoja-derecha-entra var(--mov-entrada) var(--mov-curva-entrada) both;
+  --animate-hoja-derecha-sale: hoja-derecha-sale var(--mov-salida) var(--mov-curva-salida) both;
+  --animate-hoja-izquierda-entra: hoja-izquierda-entra var(--mov-entrada) var(--mov-curva-entrada) both;
+  --animate-hoja-izquierda-sale: hoja-izquierda-sale var(--mov-salida) var(--mov-curva-salida) both;
+  --animate-menu-entra: menu-entra var(--mov-interaccion) var(--mov-curva-entrada) both;
+  --animate-menu-sale: menu-sale var(--mov-rapido) var(--mov-curva-salida) both;
+  --animate-error-entra: error-entra var(--mov-interaccion) var(--mov-curva-entrada) both;
+  --animate-desplegar: desplegar var(--mov-entrada) var(--mov-curva-entrada) both;
+  --animate-plegar: plegar var(--mov-salida) var(--mov-curva-salida) both;
+  --animate-marca-entra: marca-entra var(--mov-interaccion) var(--mov-curva-entrada) both;
+  --animate-campo-invalido: campo-invalido var(--mov-entrada) ease-in-out both;
+  --animate-fila-entra: fila-entra var(--mov-entrada) var(--mov-curva-entrada) both;
+
+  @keyframes capa-entra {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes capa-sale {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialogo-entra {
+    from {
+      opacity: 0;
+      transform: translateY(var(--mov-desplazamiento)) scale(var(--mov-escala));
+    }
+  }
+  @keyframes dialogo-sale {
+    to {
+      opacity: 0;
+      transform: translateY(var(--mov-desplazamiento)) scale(var(--mov-escala));
+    }
+  }
+  @keyframes hoja-derecha-entra {
+    from {
+      opacity: 0;
+      transform: translateX(var(--mov-recorrido-hoja));
+    }
+  }
+  @keyframes hoja-derecha-sale {
+    to {
+      opacity: 0;
+      transform: translateX(var(--mov-recorrido-hoja));
+    }
+  }
+  @keyframes hoja-izquierda-entra {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--mov-recorrido-hoja) * -1));
+    }
+  }
+  @keyframes hoja-izquierda-sale {
+    to {
+      opacity: 0;
+      transform: translateX(calc(var(--mov-recorrido-hoja) * -1));
+    }
+  }
+  @keyframes menu-entra {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--mov-desplazamiento) * -0.5)) scale(var(--mov-escala));
+    }
+  }
+  @keyframes menu-sale {
+    to {
+      opacity: 0;
+      transform: scale(var(--mov-escala));
+    }
+  }
+  @keyframes error-entra {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--mov-desplazamiento) * -0.5));
+    }
+  }
+  @keyframes desplegar {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+    }
+  }
+  @keyframes plegar {
+    from {
+      height: var(--radix-collapsible-content-height);
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  /* La marca de una casilla aparece creciendo para confirmar que la selección ocurrió. */
+  @keyframes marca-entra {
+    from {
+      opacity: 0;
+      transform: scale(var(--mov-escala-marca));
+    }
+  }
+  /* Un campo inválido se sacude apenas (±3 px): señala dónde está el error sin resultar agresivo. */
+  @keyframes campo-invalido {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(calc(var(--mov-desplazamiento) * -0.4));
+    }
+    50% {
+      transform: translateX(calc(var(--mov-desplazamiento) * 0.4));
+    }
+    75% {
+      transform: translateX(calc(var(--mov-desplazamiento) * -0.2));
+    }
+  }
+  @keyframes fila-entra {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--mov-desplazamiento) * 0.5));
+    }
+  }
+
+  /* Elevación: sutil agrupa (tarjetas, tablas), media responde (hover), elevada flota (menús, diálogos). */
+  --shadow-sutil: var(--sombra-sutil);
+  --shadow-media: var(--sombra-media);
+  --shadow-elevada: var(--sombra-elevada);
+}
+
+:root {
+  color-scheme: light;
+  /*
+    Tokens de movimiento. Reflejan DURACION y CURVA de src/components/motion/variantes.ts.
+    rapido: presión y color; interaccion: menús y errores; entrada/salida: capas y detalle.
+  */
+  --mov-rapido: 120ms;
+  --mov-interaccion: 160ms;
+  --mov-entrada: 200ms;
+  --mov-salida: 140ms;
+  --mov-curva-entrada: cubic-bezier(0.2, 0, 0, 1);
+  --mov-curva-salida: cubic-bezier(0.4, 0, 1, 1);
+  --mov-desplazamiento: 0.5rem;
+  --mov-escala: 0.97;
+  --mov-escala-marca: 0.6;
+  --mov-recorrido-hoja: 100%;
+
+  --sombra-sutil: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.04);
+  --sombra-media: 0 2px 4px rgb(15 23 42 / 0.05), 0 8px 18px rgb(15 23 42 / 0.08);
+  --sombra-elevada: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.16);
+  --fondo: #f4f5f7;
+  --superficie: #ffffff;
+  --superficie-elevada: #ffffff;
+  --borde: #e2e5ea;
+  --borde-fuerte: #c6cbd3;
+  /* Esqueletos de carga: base apenas más clara que el borde y un brillo que la recorre. */
+  --esqueleto-base: #e8ebef;
+  --esqueleto-brillo: #f6f7f9;
+  --texto: #111827;
+  --texto-suave: #4b5563;
+  --texto-tenue: #6b7280;
+
+  --marca: #1d4ed8;
+  --marca-hover: #1e40af;
+  --marca-suave: #dbeafe;
+  --marca-texto: #1e3a8a;
+  /* Texto e íconos sobre un relleno sólido de marca o de peligro: >= 4.5:1 en ambos temas. */
+  --sobre-marca: #ffffff;
+  --sobre-danger: #ffffff;
+
+  /* Sólidos con contraste >= 7:1 frente a texto blanco en danger y alert. */
+  --success: #15803d;
+  --success-suave: #dcfce7;
+  --success-texto: #14532d;
+  --alert: #a16207;
+  --alert-suave: #fef3c7;
+  --alert-texto: #713f12;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-suave: #fee2e2;
+  --danger-texto: #7f1d1d;
+  --info: #0369a1;
+  --info-suave: #e0f2fe;
+  --info-texto: #0c4a6e;
+}
+
+.dark {
+  color-scheme: dark;
+  --esqueleto-base: #212733;
+  --esqueleto-brillo: #2d3441;
+  --sombra-sutil: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --sombra-media: 0 2px 4px rgb(0 0 0 / 0.35), 0 8px 18px rgb(0 0 0 / 0.4);
+  --sombra-elevada: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.55);
+  --fondo: #0f1217;
+  --superficie: #161a21;
+  --superficie-elevada: #1c2129;
+  --borde: #262c36;
+  --borde-fuerte: #3b4453;
+  --texto: #e5e7eb;
+  --texto-suave: #b0b7c3;
+  --texto-tenue: #8b93a1;
+
+  --marca: #60a5fa;
+  --marca-hover: #93c5fd;
+  --marca-suave: #1e3a8a;
+  --marca-texto: #bfdbfe;
+  --sobre-marca: var(--fondo);
+  --sobre-danger: var(--fondo);
+
+  --success: #22c55e;
+  --success-suave: #14532d;
+  --success-texto: #bbf7d0;
+  --alert: #f59e0b;
+  --alert-suave: #713f12;
+  --alert-texto: #fde68a;
+  --danger: #ef4444;
+  --danger-hover: #f87171;
+  --danger-suave: #7f1d1d;
+  --danger-texto: #fecaca;
+  --info: #38bdf8;
+  --info-suave: #0c4a6e;
+  --info-texto: #bae6fd;
+}
+
+@layer base {
+  * {
+    @apply border-borde;
+  }
+  html {
+    /* Sin el resaltado azul de iOS al tocar: cada control ofrece su propia respuesta a la presión. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-fondo text-texto antialiased;
+  }
+  /* Sin la espera de 300 ms al tocar: el doble toque no amplía la vista sobre los controles. */
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  label,
+  [role='button'],
+  [role='option'],
+  [role='menuitem'],
+  [role='tab'],
+  [tabindex] {
+    touch-action: manipulation;
+  }
+  /* Títulos sin palabra huérfana; párrafos y definiciones con cortes de línea equilibrados. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  dd {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca;
+  }
+  /* Cifras tabulares en tablas, horas y contadores. */
+  table,
+  time,
+  .cifras {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Avisos (sonner) con los colores de estado del producto, no con su paleta propia. */
+[data-sonner-toaster] {
+  --success-bg: var(--success-suave);
+  --success-text: var(--success-texto);
+  --success-border: var(--success);
+  --error-bg: var(--danger-suave);
+  --error-text: var(--danger-texto);
+  --error-border: var(--danger);
+  --warning-bg: var(--alert-suave);
+  --warning-text: var(--alert-texto);
+  --warning-border: var(--alert);
+  --info-bg: var(--info-suave);
+  --info-text: var(--info-texto);
+  --info-border: var(--info);
+}
+
+/* Densidad compacta para bitácoras y listados largos. */
+[data-density='compact'] td,
+[data-density='compact'] th {
+  @apply py-1.5;
+}
+
+/*
+  Con movimiento reducido se conserva el cambio de estado (opacidad, color) y se quita el
+  desplazamiento y el escalado: ninguna información depende del movimiento.
+*/
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mov-desplazamiento: 0rem;
+    --mov-escala: 1;
+    --mov-escala-marca: 1;
+    --mov-recorrido-hoja: 0%;
+    --mov-entrada: 80ms;
+    --mov-salida: 60ms;
+    --mov-interaccion: 80ms;
+  }
+}
+
+/* Calendario (react-day-picker) con los tokens del panel. La clase doble gana a la hoja de la biblioteca, que carga después. */
+.rdp-root.rdp-root {
+  --rdp-accent-color: var(--marca);
+  --rdp-accent-background-color: var(--marca-suave);
+  --rdp-range_start-color: var(--sobre-marca);
+  --rdp-range_end-color: var(--sobre-marca);
+  --rdp-range_middle-color: var(--marca-texto);
+  --rdp-day-height: 2.25rem;
+  --rdp-day-width: 2.25rem;
+  --rdp-day_button-height: 2.125rem;
+  --rdp-day_button-width: 2.125rem;
+  --rdp-day_button-border-radius: 0.625rem;
+  --rdp-today-color: var(--marca-texto);
+  font-size: 0.875rem;
+}
+
+/* Con ratón o trackpad la página no rebota al llegar al final; en pantallas táctiles se conserva el gesto de recargar. */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+/*
+  Estados de carga. Son las únicas animaciones en bucle junto con la alerta crítica:
+  el esqueleto tiene la forma del contenido que viene y un brillo suave lo recorre (solo `transform`);
+  la barra de progreso indica que un listado ya visible se está actualizando.
+*/
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--esqueleto-base);
+}
+.esqueleto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--esqueleto-brillo) 45%,
+    var(--esqueleto-brillo) 55%,
+    transparent 100%
+  );
+  animation: esqueleto-brillo 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--retraso, 0ms);
+}
+@keyframes esqueleto-brillo {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.barra-progreso {
+  animation: progreso-indeterminado 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes progreso-indeterminado {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+/* Con movimiento reducido nada se desplaza: el esqueleto y la barra solo varían su opacidad. */
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto::after {
+    transform: none;
+    background: var(--esqueleto-brillo);
+    animation: esqueleto-respira 2.4s ease-in-out infinite;
+  }
+  .barra-progreso {
+    width: 100%;
+    animation: esqueleto-respira 1.6s ease-in-out infinite;
+  }
+  @keyframes esqueleto-respira {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+}
+
+/*
+  Modo de emergencia (Principio VIII, jerarquía de intensidad): mientras haya una alerta crítica sin
+  atender, un marco rojo late en el borde de toda la pantalla. No tapa nada (pointer-events: none) y
+  acompaña al banner, al título de la pestaña y al aviso persistente.
+*/
+.marco-critico {
+  box-shadow: inset 0 0 0 3px var(--danger);
+  animation: marco-critico 1.5s ease-in-out infinite;
+}
+@keyframes marco-critico {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 3px var(--danger);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 10px color-mix(in oklab, var(--danger) 55%, transparent),
+      inset 0 0 48px color-mix(in oklab, var(--danger) 35%, transparent);
+  }
+}
+
+/* Un aviso de error se sacude al aparecer (más que un campo: ±6 px) para distinguirse de un aviso normal. */
+.aviso-error {
+  animation: aviso-error var(--mov-entrada) ease-in-out 1 both;
+}
+@keyframes aviso-error {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(calc(var(--mov-desplazamiento) * -0.75));
+  }
+  40% {
+    transform: translateX(calc(var(--mov-desplazamiento) * 0.75));
+  }
+  60% {
+    transform: translateX(calc(var(--mov-desplazamiento) * -0.5));
+  }
+  80% {
+    transform: translateX(calc(var(--mov-desplazamiento) * 0.25));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sin latido: el marco queda fijo y grueso; la información no depende del movimiento. */
+  .marco-critico {
+    animation: none;
+    box-shadow: inset 0 0 0 4px var(--danger);
+  }
+}
