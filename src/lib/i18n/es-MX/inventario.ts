@@ -36,4 +36,26 @@ export const inventario = {
   enAlmacen: 'Almacén de Islas Gower',
   sinModalidad: '—',
   lista: 'Equipo',
+  filtros: {
+    boton: 'Filtrar',
+    botonConCuenta: 'Filtrar ({{count}})',
+    titulo: 'Filtrar equipo',
+    estado: 'Estado',
+    modalidad: 'Modalidad',
+    limpiar: 'Quitar filtros',
+  },
+  menu: {
+    historial: 'Ver movimientos',
+    aReparacion: 'Enviar a reparación',
+    enviado: '{{equipo}} enviado a reparación',
+    perdido: 'Reportar perdido o robado',
+  },
+  perdido: {
+    titulo: '¿Reportar {{equipo}} como perdido o robado?',
+    queHace:
+      'El aparato queda bloqueado: si alguien lo conecta, no podrá abrir la pluma ni ver datos del fraccionamiento.',
+    queNoHace: 'El movimiento queda en el historial, que no se borra.',
+    accion: 'Reportar',
+    hecho: '{{equipo}} reportado como perdido',
+  },
 } as const

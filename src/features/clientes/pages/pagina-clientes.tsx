@@ -1,4 +1,5 @@
 import { AlertTriangle, Building2, Handshake, Plus, Wallet } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { CLIENTES, type ClienteMaqueta, type EstadoCliente } from '@/mocks/pantallas/clientes'
@@ -9,6 +10,10 @@ import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { DetalleCliente } from '../components/detalle-cliente'
+import { DialogoNuevoCliente } from '../components/dialogo-nuevo-cliente'
+import { MenuCliente } from '../components/menu-cliente'
 
 const TONO_ESTADO: Record<EstadoCliente, TonoEstado> = {
   activo: 'exito',
@@ -23,6 +28,8 @@ export function PaginaClientes() {
   const suspendidos = CLIENTES.filter((cliente) => cliente.estado === 'suspendido')
   const fraccionamientos = CLIENTES.reduce((total, cliente) => total + cliente.fraccionamientos, 0)
   const porCobrar = CLIENTES.reduce((total, cliente) => total + cliente.saldo, 0)
+  const [nuevoAbierto, setNuevoAbierto] = useState(false)
+  const [detalle, setDetalle] = useState<ClienteMaqueta | null>(null)
 
   const columnas: ColumnaMaqueta<ClienteMaqueta>[] = [
     {
@@ -80,7 +87,7 @@ export function PaginaClientes() {
         titulo={t('navegacion:secciones.clientes')}
         descripcion={t('descripcion')}
         acciones={
-          <Button>
+          <Button onClick={() => setNuevoAbierto(true)}>
             <Plus aria-hidden />
             {t('nuevo')}
           </Button>
@@ -114,9 +121,16 @@ export function PaginaClientes() {
             filas={CLIENTES}
             obtenerId={(cliente) => cliente.id}
             textoBusqueda={(cliente) => `${cliente.razonSocial} ${cliente.rfc} ${cliente.contacto}`}
+            alSeleccionar={setDetalle}
+            nombreFila={(cliente) => cliente.razonSocial}
+            accionesFila={(cliente) => (
+              <MenuCliente cliente={cliente} alVerDetalle={() => setDetalle(cliente)} />
+            )}
           />
         </LienzoSeccion>
       </Lienzo>
+      <DialogoNuevoCliente abierto={nuevoAbierto} alCambiar={setNuevoAbierto} />
+      <DetalleCliente cliente={detalle} alCerrar={() => setDetalle(null)} />
     </div>
   )
 }

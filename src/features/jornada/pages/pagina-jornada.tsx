@@ -1,10 +1,12 @@
 import { AlarmClock, Download, MessageSquareWarning, UserX, Users } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import {
   ACLARACIONES,
   ASISTENCIA_HOY,
   JORNADA_MAXIMA_SEMANAL,
+  type AclaracionMaqueta,
   type AsistenciaMaqueta,
   type ResultadoAsistencia,
 } from '@/mocks/pantallas/jornada'
@@ -13,7 +15,10 @@ import { Button } from '@/components/ui/button'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Cifra, FilaCifras, Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { DialogoResolver } from '../components/dialogo-resolver'
 
 const TONO_RESULTADO: Record<ResultadoAsistencia, TonoEstado> = {
   'a-tiempo': 'exito',
@@ -29,6 +34,7 @@ function contar(resultado: ResultadoAsistencia) {
 /** Registro de jornada: asistencia de hoy contra el turno programado y aclaraciones que piden los guardias. */
 export function PaginaJornada() {
   const { t } = useTranslation(['jornada', 'navegacion'])
+  const [aclaracion, setAclaracion] = useState<AclaracionMaqueta | null>(null)
 
   const columnas: ColumnaMaqueta<AsistenciaMaqueta>[] = [
     {
@@ -94,38 +100,60 @@ export function PaginaJornada() {
             tono="marca"
           />
         </FilaCifras>
-        <LienzoColumnas>
-          <LienzoSeccion titulo={t('lista')}>
-            <ListadoMaqueta
-              columnas={columnas}
-              filas={ASISTENCIA_HOY}
-              obtenerId={(registro) => registro.id}
-              textoBusqueda={(registro) => `${registro.guardia} ${registro.caseta}`}
-            />
+        <Tabs defaultValue="hoy">
+          <LienzoSeccion>
+            <TabsList aria-label={t('pestanas.etiqueta')}>
+              <TabsTrigger value="hoy">{t('pestanas.hoy')}</TabsTrigger>
+              <TabsTrigger value="aclaraciones">
+                {t('pestanas.aclaraciones')}
+                <span className="cifras rounded-full bg-marca-suave px-1.5 text-xs text-marca-texto">
+                  {ACLARACIONES.length}
+                </span>
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="hoy" className="mt-0">
+              <ListadoMaqueta
+                columnas={columnas}
+                filas={ASISTENCIA_HOY}
+                obtenerId={(registro) => registro.id}
+                textoBusqueda={(registro) => `${registro.guardia} ${registro.caseta}`}
+              />
+            </TabsContent>
+            <TabsContent value="aclaraciones" className="mt-0 flex flex-col gap-3">
+              <p className="text-sm text-texto-suave">{t('aclaraciones.descripcion')}</p>
+              {ACLARACIONES.length === 0 ? (
+                <p className="py-6 text-center text-sm text-texto-suave">{t('aclaraciones.vacio')}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-borde">
+                  {ACLARACIONES.map((elemento) => (
+                    <li
+                      key={elemento.id}
+                      className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="text-sm font-medium">{elemento.guardia}</span>
+                        <p className="text-sm text-texto-suave">{elemento.solicitud}</p>
+                        <span className="text-xs text-texto-tenue">
+                          {`${formatDate(elemento.fecha)} · ${t('aclaraciones.quedan', { dias: elemento.diasRestantes })}`}
+                        </span>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="self-start sm:self-center"
+                        onClick={() => setAclaracion(elemento)}
+                      >
+                        {t('aclaraciones.resolver')}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </TabsContent>
           </LienzoSeccion>
-          <LienzoSeccion titulo={t('aclaraciones.titulo')} descripcion={t('aclaraciones.descripcion')}>
-            <ul className="flex flex-col divide-y divide-borde">
-              {ACLARACIONES.map((aclaracion) => (
-                <li key={aclaracion.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-medium">{aclaracion.guardia}</span>
-                    <span className="text-xs text-texto-tenue">{formatDate(aclaracion.fecha)}</span>
-                  </div>
-                  <p className="text-sm text-texto-suave">{aclaracion.solicitud}</p>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs text-texto-tenue">
-                      {t('aclaraciones.quedan', { dias: aclaracion.diasRestantes })}
-                    </span>
-                    <Button size="sm" variant="secondary">
-                      {t('aclaraciones.resolver')}
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </LienzoSeccion>
-        </LienzoColumnas>
+        </Tabs>
       </Lienzo>
+      <DialogoResolver aclaracion={aclaracion} alCerrar={() => setAclaracion(null)} />
     </div>
   )
 }

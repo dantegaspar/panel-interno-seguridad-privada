@@ -1,4 +1,5 @@
 import { CalendarX2, Plus, UserCheck, UserMinus } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import {
@@ -6,6 +7,7 @@ import {
   HUECOS_COBERTURA,
   type EstadoGuardia,
   type GuardiaMaqueta,
+  type HuecoCobertura,
 } from '@/mocks/pantallas/guardias'
 import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
@@ -13,6 +15,9 @@ import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { Cifra, FilaCifras, Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { DialogoAsignar } from '../components/dialogo-asignar'
+import { MenuGuardia } from '../components/menu-guardia'
 
 const TONO_ESTADO: Record<EstadoGuardia, TonoEstado> = {
   asignado: 'exito',
@@ -25,6 +30,7 @@ export function PaginaGuardias() {
   const { t } = useTranslation(['guardias', 'navegacion'])
   const asignados = GUARDIAS.filter((guardia) => guardia.estado === 'asignado').length
   const sinAsignar = GUARDIAS.filter((guardia) => guardia.estado === 'sin-asignar').length
+  const [huecoElegido, setHuecoElegido] = useState<HuecoCobertura | null>(null)
 
   const columnas: ColumnaMaqueta<GuardiaMaqueta>[] = [
     {
@@ -97,6 +103,7 @@ export function PaginaGuardias() {
               textoBusqueda={(guardia) =>
                 `${guardia.nombre} ${guardia.numeroEmpleado} ${guardia.fraccionamientos.join(' ')}`
               }
+              accionesFila={(guardia) => <MenuGuardia guardia={guardia} />}
             />
           </LienzoSeccion>
           <LienzoSeccion titulo={t('cobertura.titulo')} descripcion={t('cobertura.descripcion')}>
@@ -109,7 +116,7 @@ export function PaginaGuardias() {
                       {`${formatDate(hueco.fecha)} · ${hueco.horario}`}
                     </span>
                   </div>
-                  <Button size="sm" variant="secondary">
+                  <Button size="sm" variant="secondary" onClick={() => setHuecoElegido(hueco)}>
                     {t('cobertura.asignar')}
                   </Button>
                 </li>
@@ -118,6 +125,7 @@ export function PaginaGuardias() {
           </LienzoSeccion>
         </LienzoColumnas>
       </Lienzo>
+      <DialogoAsignar hueco={huecoElegido} alCerrar={() => setHuecoElegido(null)} />
     </div>
   )
 }

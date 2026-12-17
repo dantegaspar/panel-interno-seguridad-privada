@@ -25,6 +25,15 @@ interface ListadoMaquetaProps<Fila> {
   textoBusqueda?: (fila: Fila) => string
   /** Filtros o botones a la derecha del buscador. */
   herramientas?: ReactNode
+  /** Menú de la fila (normalmente `MenuFila`): una última columna estrecha. */
+  accionesFila?: (fila: Fila) => ReactNode
+  /**
+   * Abre el detalle de la fila. La primera celda se vuelve un botón que cubre toda la fila, así se abre con un clic
+   * en cualquier parte o con Enter desde el teclado.
+   */
+  alSeleccionar?: (fila: Fila) => void
+  /** El nombre de la fila para el lector de pantalla del botón de detalle. */
+  nombreFila?: (fila: Fila) => string
   className?: string
 }
 
@@ -46,6 +55,9 @@ export function ListadoMaqueta<Fila>({
   obtenerId,
   textoBusqueda,
   herramientas,
+  accionesFila,
+  alSeleccionar,
+  nombreFila,
   className,
 }: ListadoMaquetaProps<Fila>) {
   const { t } = useTranslation('patrones')
@@ -102,28 +114,73 @@ export function ListadoMaqueta<Fila>({
                   {columna.encabezado}
                 </TableHead>
               ))}
+              {accionesFila ? (
+                <TableHead className="w-12">
+                  <span className="sr-only">{t('listado.acciones')}</span>
+                </TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {visibles.map((fila) => (
-              <TableRow key={obtenerId(fila)} data-interactiva="">
-                {columnas.map((columna) => (
-                  <TableCell
-                    key={columna.clave}
-                    className={cn(
-                      CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
-                      columna.alinear === 'derecha' && 'cifras text-right',
-                    )}
-                  >
-                    {columna.celda(fila)}
-                  </TableCell>
-                ))}
-              </TableRow>
+              <FilaListado
+                key={obtenerId(fila)}
+                fila={fila}
+                columnas={columnas}
+                accionesFila={accionesFila}
+                alSeleccionar={alSeleccionar}
+                nombreFila={nombreFila}
+              />
             ))}
           </TableBody>
         </Table>
       )}
     </div>
+  )
+}
+
+interface FilaListadoProps<Fila> {
+  fila: Fila
+  columnas: readonly ColumnaMaqueta<Fila>[]
+  accionesFila?: (fila: Fila) => ReactNode
+  alSeleccionar?: (fila: Fila) => void
+  nombreFila?: (fila: Fila) => string
+}
+
+function FilaListado<Fila>({
+  fila,
+  columnas,
+  accionesFila,
+  alSeleccionar,
+  nombreFila,
+}: FilaListadoProps<Fila>) {
+  const { t } = useTranslation('patrones')
+  return (
+    <TableRow data-interactiva="" className={cn(alSeleccionar && 'relative cursor-pointer')}>
+      {columnas.map((columna, indice) => (
+        <TableCell
+          key={columna.clave}
+          className={cn(
+            CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
+            columna.alinear === 'derecha' && 'cifras text-right',
+          )}
+        >
+          {alSeleccionar && indice === 0 ? (
+            <button
+              type="button"
+              onClick={() => alSeleccionar(fila)}
+              aria-label={nombreFila ? t('listado.verDetalleDe', { nombre: nombreFila(fila) }) : undefined}
+              className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
+            >
+              {columna.celda(fila)}
+            </button>
+          ) : (
+            columna.celda(fila)
+          )}
+        </TableCell>
+      ))}
+      {accionesFila ? <TableCell className="w-12 text-right">{accionesFila(fila)}</TableCell> : null}
+    </TableRow>
   )
 }
 

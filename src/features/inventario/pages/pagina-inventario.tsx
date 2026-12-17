@@ -1,4 +1,5 @@
 import { AlertOctagon, CheckCircle2, Plus, Tags, Warehouse, Wrench } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { EQUIPOS, type EquipoMaqueta, type EstadoEquipo } from '@/mocks/pantallas/inventario'
@@ -8,6 +9,9 @@ import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { FiltrosInventario, SIN_FILTROS, type FiltrosEquipo } from '../components/filtros-equipo'
+import { MenuEquipo } from '../components/menu-equipo'
 
 const TONO_ESTADO: Record<EstadoEquipo, TonoEstado> = {
   almacen: 'neutro',
@@ -25,6 +29,13 @@ function contar(estado: EstadoEquipo) {
 /** Inventario del equipo: cada aparato con su estado, su modalidad y dónde está. */
 export function PaginaInventario() {
   const { t } = useTranslation(['inventario', 'navegacion'])
+  const [filtros, setFiltros] = useState<FiltrosEquipo>(SIN_FILTROS)
+  const filtrados = EQUIPOS.filter(
+    (equipo) =>
+      (filtros.estados.length === 0 || filtros.estados.includes(equipo.estado)) &&
+      (filtros.modalidades.length === 0 ||
+        (equipo.modalidad !== null && filtros.modalidades.includes(equipo.modalidad))),
+  )
 
   const columnas: ColumnaMaqueta<EquipoMaqueta>[] = [
     {
@@ -102,8 +113,10 @@ export function PaginaInventario() {
         <LienzoSeccion titulo={t('lista')}>
           <ListadoMaqueta
             columnas={columnas}
-            filas={EQUIPOS}
+            filas={filtrados}
             obtenerId={(equipo) => equipo.id}
+            herramientas={<FiltrosInventario filtros={filtros} alCambiar={setFiltros} />}
+            accionesFila={(equipo) => <MenuEquipo equipo={equipo} />}
             textoBusqueda={(equipo) =>
               `${t(`tipo.${equipo.tipo}`)} ${equipo.modelo} ${equipo.serie} ${equipo.fraccionamiento ?? ''}`
             }

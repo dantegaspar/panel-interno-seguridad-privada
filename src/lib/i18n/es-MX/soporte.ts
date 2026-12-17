@@ -17,7 +17,22 @@ export const soporte = {
     descripcion: 'Restablecer su doble factor o reenviarle el enlace para definir su contraseña.',
     dobleFactor: 'Restablecer doble factor',
     enlace: 'Reenviar enlace',
+    menuEtiqueta: 'Elegir administrador para {{accion}}',
   },
+  confirmar: {
+    dobleFactorTitulo: '¿Restablecer el doble factor de {{nombre}}?',
+    dobleFactorQueHace:
+      'Su aplicación de autenticación deja de servir. Al entrar de nuevo tendrá que vincular una nueva.',
+    dobleFactorAccion: 'Restablecer',
+    dobleFactorHecho: 'Doble factor restablecido: {{nombre}}',
+    enlaceTitulo: '¿Reenviar el enlace de contraseña a {{nombre}}?',
+    enlaceQueHace:
+      'Le llega un correo con un enlace que vence en 24 horas. El enlace anterior deja de servir.',
+    enlaceAccion: 'Reenviar',
+    enlaceHecho: 'Enlace reenviado a {{nombre}}',
+    bitacora: 'Queda en la bitácora del personal y del fraccionamiento.',
+  },
+  buscado: 'Cuenta consultada',
   columnas: {
     cuando: 'Cuándo',
     atencion: 'Atención',

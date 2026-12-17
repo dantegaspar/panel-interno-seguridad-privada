@@ -1,4 +1,4 @@
-import { KeyRound, Mail, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useId } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
@@ -11,7 +11,10 @@ import { Label } from '@/components/ui/label'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
+import { useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
 import { Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { AccionesAdministrador } from '../components/acciones-administrador'
 
 const TONO_TIPO: Record<TipoAtencion, TonoEstado> = {
   'doble-factor': 'marca',
@@ -24,6 +27,7 @@ const TONO_TIPO: Record<TipoAtencion, TonoEstado> = {
 export function PaginaSoporte() {
   const { t } = useTranslation(['soporte', 'navegacion'])
   const ids = { fraccionamiento: useId(), telefono: useId(), motivo: useId(), ayuda: useId() }
+  const avisar = useAvisoMaqueta()
 
   const columnas: ColumnaMaqueta<AtencionMaqueta>[] = [
     {
@@ -58,7 +62,13 @@ export function PaginaSoporte() {
       <Lienzo>
         <LienzoColumnas className="lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-y-0 xl:grid-cols-[3fr_2fr]">
           <LienzoSeccion titulo={t('residente.titulo')} descripcion={t('residente.descripcion')}>
-            <form className="flex flex-col gap-4" onSubmit={(evento) => evento.preventDefault()}>
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(evento) => {
+                evento.preventDefault()
+                avisar(t('buscado'))
+              }}
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor={ids.fraccionamiento}>{t('residente.fraccionamiento')}</Label>
@@ -98,16 +108,7 @@ export function PaginaSoporte() {
             </form>
           </LienzoSeccion>
           <LienzoSeccion titulo={t('administrador.titulo')} descripcion={t('administrador.descripcion')}>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary">
-                <KeyRound aria-hidden />
-                {t('administrador.dobleFactor')}
-              </Button>
-              <Button variant="secondary">
-                <Mail aria-hidden />
-                {t('administrador.enlace')}
-              </Button>
-            </div>
+            <AccionesAdministrador />
           </LienzoSeccion>
         </LienzoColumnas>
         <LienzoSeccion titulo={t('lista')}>

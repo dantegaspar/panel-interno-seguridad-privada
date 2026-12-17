@@ -1,4 +1,5 @@
 import { BadgeDollarSign, CircleAlert, HandCoins, Plus, Receipt } from 'lucide-react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import {
@@ -15,6 +16,9 @@ import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { Cifra, FilaCifras, Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+
+import { DialogoPago } from '../components/dialogo-pago'
+import { MenuCargo } from '../components/menu-cargo'
 
 const TONO_ESTADO: Record<EstadoCargo, TonoEstado> = {
   pagado: 'exito',
@@ -55,6 +59,7 @@ function CeldaPlan({ plan }: { plan: PlanMaqueta }) {
 /** Planes y cobranza: el catálogo de planes, lo que se debe y lo que se cobró. */
 export function PaginaCobranza() {
   const { t } = useTranslation(['cobranza', 'navegacion'])
+  const [pago, setPago] = useState<{ abierto: boolean; cargo?: string }>({ abierto: false })
 
   const columnas: ColumnaMaqueta<CargoMaqueta>[] = [
     {
@@ -100,7 +105,7 @@ export function PaginaCobranza() {
               <Receipt aria-hidden />
               {t('nuevoCargo')}
             </Button>
-            <Button>
+            <Button onClick={() => setPago({ abierto: true })}>
               <Plus aria-hidden />
               {t('registrarPago')}
             </Button>
@@ -141,9 +146,17 @@ export function PaginaCobranza() {
             filas={CARGOS}
             obtenerId={(cargo) => cargo.id}
             textoBusqueda={(cargo) => `${cargo.cliente} ${cargo.periodo} ${t(`concepto.${cargo.concepto}`)}`}
+            accionesFila={(cargo) => (
+              <MenuCargo cargo={cargo} alPagar={() => setPago({ abierto: true, cargo: cargo.id })} />
+            )}
           />
         </LienzoSeccion>
       </Lienzo>
+      <DialogoPago
+        abierto={pago.abierto}
+        cargoInicial={pago.cargo}
+        alCambiar={(abierto) => setPago((actual) => ({ ...actual, abierto }))}
+      />
     </div>
   )
 }
