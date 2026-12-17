@@ -1,0 +1,548 @@
+{
+  "x-origen": {
+    "commit": "72af0593c3ceafcef3adbbec3b5627509ddfdeae",
+    "ultimoCommitDelArchivo": "59eaff81c3a4081c5634da2c517fa343ded30db1",
+    "rama": "develop",
+    "archivo": "contracts/asyncapi.yaml",
+    "nota": "Copia en JSON del YAML del API, sin los ejemplos de los mensajes (como openapi.json). Se actualiza a mano."
+  },
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "API Seguridad Privada, tiempo real",
+    "version": "0.1.0",
+    "description": "Eventos que el API empuja a los clientes, con Server-Sent Events (D5 de Dante): dos flujos de\nla tablet de la caseta, las alertas de pánico (spec 011, US5) y los accesos de su caseta\n(spec 006, US1, T024), el flujo de avisos del panel de la administración (spec 006, T024) y el\ncanal del controlador de la pluma (spec 008, US2).\n\nCada evento solo avisa: lleva ids (y, en `alerta-actualizada`, qué cambió; en `aviso-caseta`,\nel tipo; en `conflicto-sin-conexion`, el motivo y las etapas; en `paquete-cambiado`, la versión) y el detalle se pide por REST (`GET /api/v1/tablet/alertas`,\n`GET /api/v1/tablet/accesos/{accesoId}`, `GET /api/v1/tablet/lecturas-tag`,\n`POST /api/v1/tablet/paquete`). Al\nreconectar, el cliente vuelve a pedir la lista; los eventos perdidos no se reenvían.\n"
+  },
+  "defaultContentType": "application/json",
+  "servers": {
+    "api": {
+      "host": "localhost:3000",
+      "protocol": "http",
+      "pathname": "/api/v1",
+      "description": "Local. En producción, el host del API detrás del proxy (ADR 0007). Cada operación dice con\nqué credencial se abre su flujo: la firma de la tablet o la sesión del panel.\n"
+    },
+    "controlador": {
+      "host": "localhost:3443",
+      "protocol": "https",
+      "pathname": "/api/v1",
+      "description": "El puerto del controlador de la pluma, con TLS mutuo (spec 008, research R6): otro nombre de\nhost que el del API, sin proxies en medio. Solo existe con `CONTROLLER_PORT` y su\ncertificado; el puerto local es el que se configure.\n"
+    }
+  },
+  "channels": {
+    "flujoAlertas": {
+      "address": "/tablet/alertas/flujo",
+      "title": "Flujo SSE de alertas de la tablet",
+      "description": "`GET /api/v1/tablet/alertas/flujo` con `Accept: text/event-stream`. La petición se firma\ncomo cualquier ruta de la tablet (ADR 0006). La respuesta lleva `Cache-Control: no-store`\ny `X-Accel-Buffering: no`. El API cierra el flujo cuando revoca la tablet.\n",
+      "messages": {
+        "alertaActivada": { "$ref": "#/components/messages/alertaActivada" },
+        "alertaActualizada": { "$ref": "#/components/messages/alertaActualizada" },
+        "latido": { "$ref": "#/components/messages/latido" }
+      }
+    },
+    "accesosDeLaCaseta": {
+      "address": "/tablet/accesos/flujo",
+      "title": "Flujo SSE de los accesos de la caseta",
+      "description": "`GET /api/v1/tablet/accesos/flujo` con `Accept: text/event-stream`. La petición se firma\ncomo cualquier ruta de la tablet (ADR 0006). La respuesta lleva `Cache-Control: no-store`\ny `X-Accel-Buffering: no`. Solo avisa de los accesos registrados en la caseta de la tablet\n(la del turno con que se registró). También avisa de las lecturas de tag de los carriles de\nsu caseta y de que cambió el paquete sin conexión de su caseta (spec 008). Cada tablet tiene\nun solo flujo: abrir otro cierra el anterior. La app abre UNA sola conexión a este flujo: si\nabre dos y cada una reconecta sola, se cierran entre sí sin fin, porque el cliente no\ndistingue el reemplazo de una caída. El API también lo cierra cuando revoca la tablet.\n",
+      "messages": {
+        "accesoActualizado": { "$ref": "#/components/messages/accesoActualizado" },
+        "lecturaTag": { "$ref": "#/components/messages/lecturaTag" },
+        "paqueteCambiado": { "$ref": "#/components/messages/paqueteCambiado" },
+        "latido": { "$ref": "#/components/messages/latido" }
+      }
+    },
+    "canalDelControlador": {
+      "address": "/controlador/canal",
+      "title": "Canal SSE del controlador de la pluma",
+      "servers": [{ "$ref": "#/servers/controlador" }],
+      "description": "`GET /api/v1/controlador/canal` con `Accept: text/event-stream`, solo por el puerto del\ncontrolador y con su certificado. La respuesta lleva `Cache-Control: no-store` y\n`X-Accel-Buffering: no`. Un canal por controlador: abrir otro cierra el anterior. El API lo\ncierra, cortando la conexión, al retirar o reemplazar su certificado (también al renovarlo), al\nrevocar el controlador y, en unos segundos, al vencer su certificado. También avisa de que\ncambió el paquete sin conexión de su caseta (spec 008, US4) y manda las órdenes de apertura del\npanel (US7). Los eventos perdidos no se reenvían: al reconectarse, el controlador pide su\npaquete; una orden que no salió no se vuelve a mandar.\n",
+      "messages": {
+        "mantenerCanal": { "$ref": "#/components/messages/mantenerCanal" },
+        "paqueteCambiado": { "$ref": "#/components/messages/paqueteCambiado" },
+        "ordenApertura": { "$ref": "#/components/messages/ordenApertura" }
+      }
+    },
+    "avisosDeLaAdministracion": {
+      "address": "/fraccionamientos/{fraccionamientoId}/avisos/flujo",
+      "title": "Flujo SSE de avisos del panel de la administración",
+      "description": "`GET /api/v1/fraccionamientos/{fraccionamientoId}/avisos/flujo` con\n`Accept: text/event-stream`, con la sesión de un administrador vigente de ese\nfraccionamiento (cookie `sesion`). La respuesta lleva `Cache-Control: no-store` y\n`X-Accel-Buffering: no`. Solo avisa de lo de ese fraccionamiento; la solicitud de la lista\nrestringida solo le llega a quien tiene el permiso de la lista. De las alertas de pánico solo\nllegan las de dentro del fraccionamiento (las de fuera se consultan en\n`GET F/alertas`, sin su ubicación); al reconectar, el panel pide\n`GET F/alertas?estado=abierta` y `GET F/alertas?estado=confirmada`, y\n`GET F/bitacora?porRevisar=true` para los accesos por revisar (sin `desde` ni `hasta` cubre solo\nlos últimos 7 días, así que acote las fechas; no recupera todos los casos de\n`conflicto-sin-conexion`, ver su mensaje), y `GET F/pendientes-revision` para todo lo que\nquedó para revisión, de cualquier motivo. El API cierra el flujo en\ncuanto se cierra o se revoca la sesión que lo abrió (cerrar sesión, iniciar otra en el mismo\nnavegador, cambiar la contraseña, restablecer el doble factor), al dar de baja al administrador\ny, como tope, a los 15 minutos; el navegador vuelve a abrirlo. Una sesión revocada fuera del\nAPI (la anonimización de una cuenta en la base o el comando de consola que restablece el doble\nfactor) no corta el flujo antes de ese tope.\n",
+      "parameters": { "fraccionamientoId": { "description": "UUID del fraccionamiento." } },
+      "messages": {
+        "excepcionActualizada": { "$ref": "#/components/messages/excepcionActualizada" },
+        "permisoObraActualizado": { "$ref": "#/components/messages/permisoObraActualizado" },
+        "bajaRegistrada": { "$ref": "#/components/messages/bajaRegistrada" },
+        "alertaActivada": { "$ref": "#/components/messages/alertaActivada" },
+        "alertaActualizada": { "$ref": "#/components/messages/alertaActualizada" },
+        "emergenciaRegistrada": { "$ref": "#/components/messages/emergenciaRegistrada" },
+        "conflictoSinConexion": { "$ref": "#/components/messages/conflictoSinConexion" },
+        "solicitudRestriccionRecibida": { "$ref": "#/components/messages/solicitudRestriccionRecibida" },
+        "avisoCaseta": { "$ref": "#/components/messages/avisoCaseta" },
+        "latido": { "$ref": "#/components/messages/latido" }
+      }
+    }
+  },
+  "operations": {
+    "recibirAccesos": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/accesosDeLaCaseta" },
+      "summary": "El API avisa a las tablets de la caseta cuando cambia la etapa de uno de sus accesos, responde una de sus viviendas, se lee un tag en uno de sus carriles o cambia el paquete sin conexión de su caseta.",
+      "security": [{ "$ref": "#/components/securitySchemes/firmaCaseta" }],
+      "messages": [
+        { "$ref": "#/channels/accesosDeLaCaseta/messages/accesoActualizado" },
+        { "$ref": "#/channels/accesosDeLaCaseta/messages/lecturaTag" },
+        { "$ref": "#/channels/accesosDeLaCaseta/messages/paqueteCambiado" },
+        { "$ref": "#/channels/accesosDeLaCaseta/messages/latido" }
+      ]
+    },
+    "recibirAlertas": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/flujoAlertas" },
+      "summary": "El API avisa a las tablets del fraccionamiento de cada alerta nueva y de cada cambio en una alerta.",
+      "security": [{ "$ref": "#/components/securitySchemes/firmaCaseta" }],
+      "messages": [
+        { "$ref": "#/channels/flujoAlertas/messages/alertaActivada" },
+        { "$ref": "#/channels/flujoAlertas/messages/alertaActualizada" },
+        { "$ref": "#/channels/flujoAlertas/messages/latido" }
+      ]
+    },
+    "avisarAlControlador": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/canalDelControlador" },
+      "summary": "El API avisa al controlador de la pluma por su canal.",
+      "security": [{ "$ref": "#/components/securitySchemes/certificadoControlador" }],
+      "messages": [
+        { "$ref": "#/channels/canalDelControlador/messages/mantenerCanal" },
+        { "$ref": "#/channels/canalDelControlador/messages/paqueteCambiado" },
+        { "$ref": "#/channels/canalDelControlador/messages/ordenApertura" }
+      ]
+    },
+    "recibirEnElPanel": {
+      "action": "send",
+      "channel": { "$ref": "#/channels/avisosDeLaAdministracion" },
+      "summary": "El API avisa al panel de la administración de las excepciones, los permisos de obra, las bajas de viviendas y de residentes, las alertas de pánico, las emergencias, las solicitudes de la lista restringida, lo registrado sin conexión que queda para revisión y lo que hay que revisar de una caseta.",
+      "security": [{ "$ref": "#/components/securitySchemes/sesionPanel" }],
+      "messages": [
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/excepcionActualizada" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/permisoObraActualizado" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/bajaRegistrada" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/alertaActivada" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/alertaActualizada" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/emergenciaRegistrada" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/conflictoSinConexion" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/solicitudRestriccionRecibida" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/avisoCaseta" },
+        { "$ref": "#/channels/avisosDeLaAdministracion/messages/latido" }
+      ]
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "firmaCaseta": {
+        "type": "httpApiKey",
+        "in": "header",
+        "name": "X-Caseta-Firma",
+        "description": "Firma Ed25519 de la petición, con X-Caseta-Fraccionamiento, X-Caseta-Tablet,\nX-Caseta-Momento y X-Caseta-Nonce (ADR 0006).\n"
+      },
+      "certificadoControlador": {
+        "type": "X509",
+        "description": "El certificado del controlador registrado en su vinculación (spec 008, research R4). El API\nlo reconoce por su huella SHA-256 y la URI de su `subjectAltName`.\n"
+      },
+      "sesionPanel": {
+        "type": "httpApiKey",
+        "in": "cookie",
+        "name": "sesion",
+        "description": "La sesión del panel de un administrador (cookie `HttpOnly`; docs/agentes/autenticacion.md).\n"
+      }
+    },
+    "messages": {
+      "alertaActivada": {
+        "name": "alerta-activada",
+        "title": "Alerta de pánico activada",
+        "summary": "Un residente activó el pánico dentro del fraccionamiento, o una alerta pasó de fuera a\ndentro. Lo reciben la tablet y el panel. Línea `event:` del SSE: `alerta-activada`; línea `id:`: el id de la alerta.\n",
+        "payload": { "$ref": "#/components/schemas/AlertaActivada" }
+      },
+      "alertaActualizada": {
+        "name": "alerta-actualizada",
+        "title": "Alerta de pánico actualizada",
+        "summary": "Cambió una alerta de dentro del fraccionamiento: llegó una ubicación (a lo más un aviso\ncada 5 s por alerta), se confirmó, se escaló o se cerró. La reciben la tablet y el panel.\nAl cerrarse, la tablet deja de sonar y la quita de su lista. Línea `event:` del SSE: `alerta-actualizada`.\nSin `id:`: una alerta cambia varias veces.\n",
+        "payload": { "$ref": "#/components/schemas/AlertaActualizada" }
+      },
+      "accesoActualizado": {
+        "name": "acceso-actualizado",
+        "title": "Acceso actualizado",
+        "summary": "Cambió un acceso de la caseta: cambió su etapa (venció la espera, se canceló, salió) o\nrespondió una de sus viviendas, aunque la etapa siga igual, o se pidió, se decidió o venció\nuna excepción suya. Si una respuesta cambia la etapa, llegan dos avisos del mismo acceso; la\ntablet pide el detalle una vez por aviso.\nLínea `event:` del SSE: `acceso-actualizado`. Sin `id:`: un acceso cambia varias veces.\n",
+        "payload": { "$ref": "#/components/schemas/AccesoActualizado" }
+      },
+      "lecturaTag": {
+        "name": "lectura-tag",
+        "title": "Lectura de tag",
+        "summary": "El controlador subió la lectura de un tag en un carril de la caseta. Línea `event:` del\nSSE: `lectura-tag`. La tablet pide el detalle con `GET /api/v1/tablet/lecturas-tag`.\n",
+        "payload": { "$ref": "#/components/schemas/LecturaTag" }
+      },
+      "avisoCaseta": {
+        "name": "aviso-caseta",
+        "title": "Aviso de una caseta",
+        "summary": "Algo de una caseta que la administración debe revisar. Solo el tipo y los ids; el panel\narma el texto. Línea `event:` del SSE: `aviso-caseta`. Salen\n`controlador-sin-conexion` y `certificado-por-vencer` (con `controladorId`);\n`lector-sin-conexion` (con `controladorId` y `lectorId`); `apertura-con-tag-inactivo`\n(con `aperturaId` y `tagId`); `apertura-sin-registrar` y `evento-sin-completar` (con\n`ordenId` si vienen de una orden; el de un «pasó», con `aperturaId`); de las órdenes de\napertura (de la tablet o del panel), `orden-no-valida`, `orden-reutilizada`,\n`orden-fuera-de-vigencia`, `turno-de-guardia-dado-de-baja` y `administrador-dado-de-baja`\n(con `ordenId`), y `orden-rechazada-por-el-controlador` (con `ordenId` y `tabletId` si\nel controlador los manda).\n",
+        "payload": { "$ref": "#/components/schemas/AvisoCaseta" }
+      },
+      "excepcionActualizada": {
+        "name": "excepcion-actualizada",
+        "title": "Excepción actualizada",
+        "summary": "Se pidió, se decidió o venció una excepción de un acceso del fraccionamiento. Línea\n`event:` del SSE: `excepcion-actualizada`. Sin `id:`: una excepción cambia varias veces.\n",
+        "payload": { "$ref": "#/components/schemas/ExcepcionActualizada" }
+      },
+      "permisoObraActualizado": {
+        "name": "permiso-obra-actualizado",
+        "title": "Permiso de obra actualizado",
+        "summary": "Se pidió, se decidió (aprobado o rechazado) o se canceló un permiso de obra del\nfraccionamiento, también cuando lo cancela el cambio de ocupación de su vivienda (spec 007,\nD101 y D104). Solo avisa: el detalle se pide con\n`GET /api/v1/fraccionamientos/{fraccionamientoId}/permisos-obra/{permisoObraId}`. Línea\n`event:` del SSE: `permiso-obra-actualizado`. Sin `id:`: un permiso cambia varias veces. Las\ncancelaciones por la baja de una vivienda o de un residente no mandan este evento: llega\n`baja-registrada`, y con ella el panel vuelve a pedir `GET F/permisos-obra`, que además\nsirve al reconectar, porque los eventos perdidos no se reenvían.\n",
+        "payload": { "$ref": "#/components/schemas/PermisoObraActualizado" }
+      },
+      "bajaRegistrada": {
+        "name": "baja-registrada",
+        "title": "Baja registrada",
+        "summary": "Se dio de baja una vivienda del fraccionamiento (spec 003, FR-035) o un residente, desde el\npanel o desde la app (spec 004, T062; RF-50 y RF-65). La baja de un titular o de un\npropietario no residente manda un evento por cada residente que cae con ella. Solo avisa,\ncon el tipo de baja y los ids: la baja puede haber cancelado permisos de obra y, la de un\ntitular, bloqueado los tags de su vivienda, así que el panel vuelve a pedir lo que esté\nmostrando (`GET F/viviendas`, `GET F/residentes`, `GET F/vehiculos`, `GET F/permisos-obra`),\ntambién al reconectar, porque los eventos perdidos no se reenvían.\nLínea `event:` del SSE: `baja-registrada`. Sin `id:`. Repetir una baja no avisa otra vez.\n",
+        "payload": { "$ref": "#/components/schemas/BajaRegistrada" }
+      },
+      "emergenciaRegistrada": {
+        "name": "emergencia-registrada",
+        "title": "Emergencia registrada",
+        "summary": "La caseta registró o completó una emergencia. Línea `event:` del SSE:\n`emergencia-registrada`. Sin `id:`: la misma emergencia avisa al registrarse y al\ncompletarse. No se avisa cuando deja de estar abierta (salida, cancelación o cierre del\ndía): el panel vuelve a pedir `GET F/emergencias`.\n",
+        "payload": { "$ref": "#/components/schemas/EmergenciaRegistrada" }
+      },
+      "conflictoSinConexion": {
+        "name": "conflicto-sin-conexion",
+        "title": "Registro sin conexión para revisión",
+        "summary": "Algo que la tablet registró sin conexión no cumple lo que el API habría exigido en línea. Se\nguardó y queda para revisión de la administración. Línea `event:` del SSE:\n`conflicto-sin-conexion`. El `motivo` dice qué campos llegan. El detalle de un acceso se\npide con `GET /api/v1/fraccionamientos/{fraccionamientoId}/accesos/{accesoId}/historial`. Los\neventos perdidos no se reenvían: `GET .../bitacora?porRevisar=true` recupera solo los accesos\ncon `codigo-revocado` y aquellos cuya pluma de entrada se abrió sin conexión cuando no\nestaban autorizados para abrir en ese momento (siguen saliendo aunque después se aprueben;\ntambién cuenta la reapertura tras la salida). Sin `desde` ni `hasta` cubre solo los últimos\n7 días: acote las fechas. `obra-fuera-de-horario` y `guardia-dado-de-baja` (y una\ncancelación o salida que ya no cabía) quedan guardados para revisión\n(`accesos.pendientes_revision`) y se piden con\n`GET /api/v1/fraccionamientos/{fraccionamientoId}/pendientes-revision`, donde se marcan como\nrevisados; esa consulta de la bitácora no los devuelve, y también llegan como este aviso en\nvivo. Solo por este aviso llega el conflicto de una orden de controlador con\n`registradoSinConexion: false`. El aviso de un cambio de etapa que ya no cabía se repite si la\ntablet reenvía el lote (no deja registro propio); el guardado para revisión no se duplica.\n",
+        "payload": { "$ref": "#/components/schemas/ConflictoSinConexion" }
+      },
+      "solicitudRestriccionRecibida": {
+        "name": "solicitud-restriccion-recibida",
+        "title": "Solicitud de la lista restringida recibida",
+        "summary": "Un residente pidió agregar a alguien a la lista restringida. Solo llega a los\nadministradores con el permiso de la lista. Línea `event:` del SSE:\n`solicitud-restriccion-recibida`. Sin `id:`.\n",
+        "payload": { "$ref": "#/components/schemas/SolicitudRestriccionRecibida" }
+      },
+      "paqueteCambiado": {
+        "name": "paquete-cambiado",
+        "title": "Paquete de la caseta cambiado",
+        "summary": "La versión vigente del paquete sin conexión de la caseta. Al abrir el flujo llega la\nvigente, normalmente en 2 segundos o menos, aunque no haya cambiado; después llega otra\ncada vez que sube. El dispositivo la compara con la de su paquete y, si es distinta, pide\nsu paquete. A cada dispositivo le llega a lo más una cada 5 segundos, siempre con la\núltima versión conocida, y un cambio que se revirtió no la sube. No lleva el paquete.\nLínea `event:` del SSE: `paquete-cambiado`. La tablet lo recibe por el flujo de los\naccesos de la caseta y el controlador, por su canal.\n",
+        "payload": { "$ref": "#/components/schemas/PaqueteCambiado" }
+      },
+      "ordenApertura": {
+        "name": "orden-apertura",
+        "title": "Orden de apertura del panel",
+        "summary": "Orden del panel para abrir un carril (RF-24). El controlador la ejecuta solo si verifica la\nfirma con la llave de órdenes que trae fija, no venció, no la ha usado y el carril es suyo;\nluego sube el elemento `apertura-orden-panel` en un lote (`POST /controlador/eventos`), con\nel `id` de la orden, y esa es su confirmación. Línea `event:` del SSE: `orden-apertura`.\n",
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["orden"],
+          "properties": {
+            "orden": {
+              "type": "string",
+              "description": "JWS compacto `EdDSA` de tipo `orden-apertura-panel`, con `id`, `fraccionamientoId`, `controladorId`, `carrilId`, `administradorId`, `iat` y `exp` (10 s como mucho)."
+            }
+          }
+        }
+      },
+      "mantenerCanal": {
+        "name": "mantener-canal",
+        "title": "Canal abierto",
+        "summary": "Al abrir el canal y después cada 25 s, para saber que sigue abierto. Sin datos. No es el\nlatido del controlador (`POST /controlador/latido`). Línea `event:` del SSE:\n`mantener-canal`.\n",
+        "payload": { "type": "object", "additionalProperties": false }
+      },
+      "latido": {
+        "name": "latido",
+        "title": "Latido",
+        "summary": "Cada 25 s, para que ningún proxy corte la conexión por inactividad. Sin datos.",
+        "payload": { "type": "object", "additionalProperties": false }
+      }
+    },
+    "schemas": {
+      "AlertaActivada": {
+        "type": "object",
+        "required": ["alertaId"],
+        "additionalProperties": false,
+        "properties": {
+          "alertaId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id de la alerta; el detalle está en GET /api/v1/tablet/alertas (tablet) o en GET F/alertas/{alertaId} (panel)."
+          }
+        }
+      },
+      "AlertaActualizada": {
+        "type": "object",
+        "required": ["alertaId", "cambio"],
+        "additionalProperties": false,
+        "properties": {
+          "alertaId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id de la alerta; el detalle está en GET /api/v1/tablet/alertas (tablet) o en GET F/alertas/{alertaId} (panel)."
+          },
+          "cambio": {
+            "type": "string",
+            "enum": ["ubicacion", "confirmada", "escalada", "cerrada"],
+            "description": "Qué cambió en la alerta."
+          }
+        }
+      },
+      "AccesoActualizado": {
+        "type": "object",
+        "required": ["accesoId"],
+        "additionalProperties": false,
+        "properties": {
+          "accesoId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id del acceso; el detalle está en GET /api/v1/tablet/accesos/{accesoId}."
+          }
+        }
+      },
+      "PaqueteCambiado": {
+        "type": "object",
+        "required": ["casetaId", "version"],
+        "additionalProperties": false,
+        "properties": {
+          "casetaId": { "type": "string", "format": "uuid", "description": "El id de la caseta." },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "La versión vigente del paquete de la caseta."
+          }
+        }
+      },
+      "LecturaTag": {
+        "type": "object",
+        "required": ["aperturaId"],
+        "additionalProperties": false,
+        "properties": {
+          "aperturaId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "La apertura; el detalle está en GET /api/v1/tablet/lecturas-tag."
+          }
+        }
+      },
+      "AvisoCaseta": {
+        "type": "object",
+        "required": ["tipo", "casetaId"],
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "controlador-sin-conexion",
+              "lector-sin-conexion",
+              "certificado-por-vencer",
+              "apertura-con-tag-inactivo",
+              "orden-no-valida",
+              "orden-reutilizada",
+              "orden-fuera-de-vigencia",
+              "orden-rechazada-por-el-controlador",
+              "evento-sin-completar",
+              "apertura-sin-registrar",
+              "turno-de-guardia-dado-de-baja",
+              "administrador-dado-de-baja"
+            ]
+          },
+          "casetaId": { "type": "string", "format": "uuid" },
+          "controladorId": { "type": "string", "format": "uuid" },
+          "lectorId": { "type": "string", "format": "uuid" },
+          "tabletId": { "type": "string", "format": "uuid" },
+          "aperturaId": { "type": "string", "format": "uuid" },
+          "ordenId": { "type": "string", "format": "uuid" },
+          "tagId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "ExcepcionActualizada": {
+        "type": "object",
+        "required": ["excepcionId", "accesoId"],
+        "additionalProperties": false,
+        "properties": {
+          "excepcionId": { "type": "string", "format": "uuid", "description": "El id de la excepción." },
+          "accesoId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id del acceso al que pertenece la excepción."
+          }
+        }
+      },
+      "PermisoObraActualizado": {
+        "type": "object",
+        "required": ["permisoObraId"],
+        "additionalProperties": false,
+        "properties": {
+          "permisoObraId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id del permiso de obra que se pidió, se decidió o se canceló."
+          }
+        }
+      },
+      "BajaRegistrada": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["tipo", "viviendaId", "residenteId"],
+            "additionalProperties": false,
+            "properties": {
+              "tipo": { "type": "string", "const": "residente" },
+              "viviendaId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "El id de la vivienda en la que tenía su papel."
+              },
+              "residenteId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "El id del residente dado de baja."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["tipo", "viviendaId"],
+            "additionalProperties": false,
+            "properties": {
+              "tipo": { "type": "string", "const": "vivienda" },
+              "viviendaId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "El id de la vivienda dada de baja."
+              }
+            }
+          }
+        ]
+      },
+      "EmergenciaRegistrada": {
+        "type": "object",
+        "required": ["accesoId"],
+        "additionalProperties": false,
+        "properties": {
+          "accesoId": { "type": "string", "format": "uuid", "description": "El id del acceso de emergencia." }
+        }
+      },
+      "ConflictoSinConexion": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/ConflictoDeEtapa" },
+          { "$ref": "#/components/schemas/ConflictoDeObraFueraDeHorario" },
+          { "$ref": "#/components/schemas/ConflictoDeCodigoRevocado" },
+          { "$ref": "#/components/schemas/ConflictoDeGuardiaDadoDeBaja" }
+        ]
+      },
+      "ConflictoDeEtapa": {
+        "type": "object",
+        "required": ["motivo", "accesoId", "etapa", "etapaPedida", "aperturaId"],
+        "additionalProperties": false,
+        "properties": {
+          "motivo": { "type": "string", "const": "etapa-no-permitida" },
+          "accesoId": { "type": "string", "format": "uuid", "description": "El acceso; su etapa no cambió." },
+          "etapa": {
+            "type": "string",
+            "enum": [
+              "registrado",
+              "esperando_respuesta",
+              "autorizado",
+              "rechazado",
+              "sin_respuesta",
+              "abrio",
+              "paso",
+              "salio",
+              "cancelado",
+              "expirado"
+            ],
+            "description": "La etapa en que estaba el acceso."
+          },
+          "etapaPedida": {
+            "type": "string",
+            "enum": [
+              "registrado",
+              "esperando_respuesta",
+              "autorizado",
+              "rechazado",
+              "sin_respuesta",
+              "abrio",
+              "paso",
+              "salio",
+              "cancelado",
+              "expirado"
+            ],
+            "description": "La etapa a la que la tablet quería llevarlo."
+          },
+          "aperturaId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "La apertura que se guardó, si el conflicto vino de una."
+          }
+        }
+      },
+      "ConflictoDeObraFueraDeHorario": {
+        "type": "object",
+        "required": ["motivo", "accesoId", "permisoObraId"],
+        "additionalProperties": false,
+        "properties": {
+          "motivo": { "type": "string", "const": "obra-fuera-de-horario" },
+          "accesoId": { "type": "string", "format": "uuid" },
+          "permisoObraId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El permiso de obra fuera de cuyo horario se registró al trabajador."
+          }
+        }
+      },
+      "ConflictoDeCodigoRevocado": {
+        "type": "object",
+        "required": ["motivo", "accesoId"],
+        "additionalProperties": false,
+        "properties": {
+          "motivo": { "type": "string", "const": "codigo-revocado" },
+          "accesoId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El acceso que usó un código ya revocado."
+          }
+        }
+      },
+      "ConflictoDeGuardiaDadoDeBaja": {
+        "type": "object",
+        "required": ["motivo", "tipo", "registroId", "turnoId"],
+        "additionalProperties": false,
+        "properties": {
+          "motivo": { "type": "string", "const": "guardia-dado-de-baja" },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "turno",
+              "acceso",
+              "apertura",
+              "excepcion",
+              "etapa",
+              "paquete",
+              "entregaDePaquete",
+              "confirmacionDeAlerta",
+              "cierreDeTurno"
+            ],
+            "description": "Qué registro del lote llegó a nombre del guardia dado de baja."
+          },
+          "registroId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id que el resultado del lote lleva en `id` para ese `tipo`."
+          },
+          "turnoId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "SolicitudRestriccionRecibida": {
+        "type": "object",
+        "required": ["restriccionId"],
+        "additionalProperties": false,
+        "properties": {
+          "restriccionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "El id de la solicitud de la lista restringida."
+          }
+        }
+      }
+    }
+  }
+}

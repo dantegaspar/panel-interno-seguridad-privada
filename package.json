@@ -10,17 +10,26 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "contratos:tipos": "openapi-typescript contracts/openapi.yaml -o src/types/schema.d.ts && prettier --write src/types/schema.d.ts",
+    "contrato:api:actualizar": "node scripts/api-contract.mjs update",
+    "contrato:api:tipos": "node scripts/api-contract.mjs generate",
+    "contrato:api:revisar": "node scripts/api-contract.mjs check"
   },
   "dependencies": {
+    "axios": "1.20.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "i18next": "26.4.2",
     "lucide-react": "1.52.0",
     "motion": "13.5.1",
+    "openapi-typescript-helpers": "0.1.0",
     "radix-ui": "1.6.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "tailwind-merge": "3.7.0"
+    "react-i18next": "17.0.15",
+    "tailwind-merge": "3.7.0",
+    "zod": "4.6.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -33,6 +42,7 @@
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "^17.15.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.9.9",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
