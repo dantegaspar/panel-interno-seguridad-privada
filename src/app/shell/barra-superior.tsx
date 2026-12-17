@@ -126,7 +126,7 @@ function AccesosRapidos() {
           <NavigationMenuContent>
             <div className={cn('grid w-max gap-x-2 gap-y-3 p-1', grupos.length > 1 && 'grid-cols-2')}>
               {grupos.map(([grupo, accesos]) => (
-                <section key={grupo} aria-labelledby={`acceso-${grupo}`} className="w-64">
+                <section key={grupo} aria-labelledby={`acceso-${grupo}`} className="w-52">
                   <h2 id={`acceso-${grupo}`} className="px-2.5 pb-1 text-xs font-medium text-texto-tenue">
                     {t(`barra.grupos.${grupo}`)}
                   </h2>
@@ -134,14 +134,9 @@ function AccesosRapidos() {
                     {accesos.map(({ clave, a, icono: Icono }) => (
                       <li key={clave}>
                         <NavigationMenuLink asChild>
-                          <Link to={a} className="flex-row items-start gap-3">
-                            <Icono className="mt-0.5 size-4 shrink-0 text-marca-texto" aria-hidden />
-                            <span className="flex flex-col gap-0.5">
-                              <span className="font-medium">{t(`barra.accesos.${clave}.titulo`)}</span>
-                              <span className="text-xs text-texto-suave">
-                                {t(`barra.accesos.${clave}.descripcion`)}
-                              </span>
-                            </span>
+                          <Link to={a} className="flex-row items-center gap-2.5">
+                            <Icono className="size-4 shrink-0 text-texto-suave" aria-hidden />
+                            {t(`barra.accesos.${clave}`)}
                           </Link>
                         </NavigationMenuLink>
                       </li>

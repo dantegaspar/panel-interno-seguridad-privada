@@ -167,17 +167,10 @@ export function Confirmacion({
         <form noValidate onSubmit={confirmar} className="flex flex-col gap-4">
           <AlertDialogHeader>
             <AlertDialogTitle>{titulo}</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="flex flex-col gap-2">{descripcion}</div>
-            </AlertDialogDescription>
+            <AlertDialogDescription>{descripcion}</AlertDialogDescription>
           </AlertDialogHeader>
           {pideMotivo ? (
-            <Campo
-              id={idMotivo}
-              etiqueta={t('patrones:confirmacion.motivo')}
-              ayuda={t('patrones:confirmacion.motivoAyuda')}
-              error={error}
-            >
+            <Campo id={idMotivo} etiqueta={t('patrones:confirmacion.motivo')} error={error}>
               <Textarea
                 id={idMotivo}
                 rows={3}

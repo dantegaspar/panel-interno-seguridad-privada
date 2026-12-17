@@ -143,7 +143,6 @@ export function TablaFraccionamientos() {
   return (
     <LienzoSeccion
       titulo={t('fraccionamientos.titulo')}
-      descripcion={t('fraccionamientos.descripcion')}
       acciones={
         <Button
           variant={soloProblemas ? 'primary' : 'secondary'}

@@ -71,14 +71,7 @@ export function AccionesAdministrador() {
         abierto={pendiente !== null}
         alCambiar={(abierto) => !abierto && setPendiente(null)}
         titulo={pendiente ? t(`confirmar.${pendiente.accion}Titulo`, { nombre: pendiente.nombre }) : ''}
-        descripcion={
-          pendiente ? (
-            <>
-              <span>{t(`confirmar.${pendiente.accion}QueHace`)}</span>
-              <span>{t('confirmar.bitacora')}</span>
-            </>
-          ) : null
-        }
+        descripcion={pendiente ? t(`confirmar.${pendiente.accion}QueHace`) : null}
         textoAccion={pendiente ? t(`confirmar.${pendiente.accion}Accion`) : ''}
         tono={pendiente?.accion === 'dobleFactor' ? 'peligro' : 'normal'}
         pideMotivo

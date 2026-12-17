@@ -15,7 +15,7 @@ export function ProximosDias() {
     porDia.set(elemento.fecha, [...(porDia.get(elemento.fecha) ?? []), elemento])
   }
   return (
-    <LienzoSeccion titulo={t('proximos.titulo')} descripcion={t('proximos.descripcion')}>
+    <LienzoSeccion titulo={t('proximos.titulo')}>
       {porDia.size === 0 ? (
         <p className="py-6 text-center text-sm text-texto-suave">{t('proximos.vacio')}</p>
       ) : (

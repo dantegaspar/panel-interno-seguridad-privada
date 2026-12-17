@@ -59,12 +59,7 @@ export function MenuGuardia({ guardia }: { guardia: GuardiaMaqueta }) {
         abierto={baja}
         alCambiar={setBaja}
         titulo={t('baja.titulo', { nombre })}
-        descripcion={
-          <>
-            <span>{t('baja.queHace')}</span>
-            <span className="font-medium text-texto">{t('baja.queNoHace')}</span>
-          </>
-        }
+        descripcion={t('baja.queHace')}
         textoAccion={t('baja.accion')}
         pideMotivo
         alConfirmar={() => avisar(t('baja.hecho', { nombre }))}

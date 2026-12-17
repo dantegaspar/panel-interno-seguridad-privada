@@ -1,7 +1,5 @@
 /** Registro de jornada conforme a la LFT (historia 8 y FR-070 a FR-078). */
 export const jornada = {
-  descripcion:
-    'Entradas, salidas y descansos que marcan los guardias en la tablet, comparados con su turno. Las marcaciones no se borran: una corrección es un registro nuevo.',
   exportar: 'Exportar registro',
   resumen: {
     enTurno: '{{count}} en turno ahora',
@@ -30,8 +28,7 @@ export const jornada = {
   lista: 'Asistencia de hoy',
   aclaraciones: {
     titulo: 'Aclaraciones de los guardias',
-    descripcion: 'El guardia tiene 15 días desde el registro para pedirlas; Coordinación las resuelve.',
-    quedan: 'Le quedan {{dias}} días',
+    quedan: 'Quedan {{dias}} días',
     resolver: 'Resolver',
     vacio: 'No hay aclaraciones pendientes.',
   },
@@ -42,14 +39,11 @@ export const jornada = {
   },
   resolver: {
     titulo: 'Resolver la aclaración de {{guardia}}',
-    solicitud: 'Lo que pide',
     decision: 'Decisión',
     aprobar: 'Aprobar',
-    aprobarAyuda: 'Se agrega un registro nuevo con la corrección; el original no se borra.',
     rechazar: 'Rechazar',
-    rechazarAyuda: 'El registro queda como está y el guardia ve el motivo en la tablet.',
     nota: 'Nota para el guardia',
-    notaRequerida: 'Al rechazar, explique el motivo al guardia.',
+    notaRequerida: 'Obligatoria al rechazar.',
     guardar: 'Guardar decisión',
     aprobada: 'Aclaración aprobada: {{guardia}}',
     rechazada: 'Aclaración rechazada: {{guardia}}',

@@ -3,7 +3,6 @@ import { useId, useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { CARGOS } from '@/mocks/pantallas/cobranza'
 import { formatCurrency } from '@/utils/format'
-import { Alert } from '@/components/ui/alert'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { Campo } from '@/components/patterns/formulario'
 import { DialogoFormulario, useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
@@ -68,7 +67,6 @@ export function DialogoPago({
       abierto={abierto}
       alCambiar={alCambiar}
       titulo={t('pago.titulo')}
-      descripcion={t('pago.descripcion')}
       textoGuardar={t('pago.guardar')}
       alGuardar={guardar}
     >
@@ -116,13 +114,7 @@ export function DialogoPago({
           </NativeSelect>
         </Campo>
       </div>
-      <Campo
-        id={`${id}-referencia`}
-        etiqueta={t('pago.referencia')}
-        ayuda={t('pago.referenciaAyuda')}
-        error={errores.referencia}
-        requerido
-      >
+      <Campo id={`${id}-referencia`} etiqueta={t('pago.referencia')} error={errores.referencia} requerido>
         <Input
           id={`${id}-referencia`}
           value={datos.referencia}
@@ -130,7 +122,6 @@ export function DialogoPago({
           onChange={(evento) => cambiarDato('referencia', evento.target.value)}
         />
       </Campo>
-      <Alert tone="info">{t('pago.reactiva')}</Alert>
     </DialogoFormulario>
   )
 }

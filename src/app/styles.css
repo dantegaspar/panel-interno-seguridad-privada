@@ -728,40 +728,33 @@
   background: var(--lienzo-base);
   background-attachment: fixed;
   /*
-    Se cruza con el vidrio sin dejar un tramo a medias (donde el fondo empieza a irse, el vidrio ya está entero) y
-    se desvanece abajo para que el contenido entre suave por debajo, sin un corte recto.
+    Se cruza con el vidrio sin dejar un tramo a medias (donde el fondo empieza a irse, el vidrio ya cubre) y se
+    desvanece abajo para que el contenido entre suave por debajo, sin un corte recto.
   */
   -webkit-mask-image:
-    linear-gradient(to right, #000 45%, transparent 85%), linear-gradient(to bottom, #000 80%, transparent);
+    linear-gradient(to right, #000 55%, transparent 100%), linear-gradient(to bottom, #000 70%, transparent);
   mask-image:
-    linear-gradient(to right, #000 45%, transparent 85%), linear-gradient(to bottom, #000 80%, transparent);
+    linear-gradient(to right, #000 55%, transparent 100%), linear-gradient(to bottom, #000 70%, transparent);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
 
+/* El vidrio apenas se insinúa: desenfoca lo de atrás, casi sin tinte, y su canto solo se adivina al final. */
 .barra-fundida::after {
   z-index: -1;
-  background-color: color-mix(in oklab, var(--superficie) 34%, transparent);
-  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.1) 55%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
-  backdrop-filter: blur(28px) saturate(210%) brightness(1.04);
-  border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 1),
-    inset 0 0 24px rgb(255 255 255 / 0.25);
-  -webkit-mask-image: linear-gradient(to right, transparent 10%, #000 45%);
-  mask-image: linear-gradient(to right, transparent 10%, #000 45%);
+  background-color: color-mix(in oklab, var(--superficie) 16%, transparent);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  -webkit-mask-image: linear-gradient(to right, transparent 25%, rgb(0 0 0 / 0.85) 60%, #000);
+  mask-image: linear-gradient(to right, transparent 25%, rgb(0 0 0 / 0.85) 60%, #000);
 }
 
 .dark .barra-fundida::after {
-  background-color: color-mix(in oklab, var(--superficie) 40%, transparent);
-  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
-  border-color: rgb(255 255 255 / 0.14);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 24px rgb(255 255 255 / 0.03);
+  background-color: color-mix(in oklab, var(--superficie) 18%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border-color: rgb(255 255 255 / 0.06);
 }
 
 @media (prefers-reduced-transparency: reduce) {

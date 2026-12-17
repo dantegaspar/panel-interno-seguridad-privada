@@ -50,12 +50,7 @@ export function MenuCliente({
         abierto={suspender}
         alCambiar={setSuspender}
         titulo={t('suspender.titulo', { nombre })}
-        descripcion={
-          <>
-            <span>{t('suspender.queHace')}</span>
-            <span className="font-medium text-texto">{t('suspender.queNoHace')}</span>
-          </>
-        }
+        descripcion={t('suspender.queHace')}
         textoAccion={t('suspender.accion')}
         pideMotivo
         alConfirmar={() => avisar(t('suspender.hecho', { nombre }))}

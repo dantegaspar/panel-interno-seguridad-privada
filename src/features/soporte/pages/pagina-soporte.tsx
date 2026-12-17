@@ -26,7 +26,7 @@ const TONO_TIPO: Record<TipoAtencion, TonoEstado> = {
 /** Soporte: buscar la cuenta de un residente con motivo, atender a un administrador y ver lo que se hizo. */
 export function PaginaSoporte() {
   const { t } = useTranslation(['soporte', 'navegacion'])
-  const ids = { fraccionamiento: useId(), telefono: useId(), motivo: useId(), ayuda: useId() }
+  const ids = { fraccionamiento: useId(), telefono: useId(), motivo: useId() }
   const avisar = useAvisoMaqueta()
 
   const columnas: ColumnaMaqueta<AtencionMaqueta>[] = [
@@ -58,10 +58,10 @@ export function PaginaSoporte() {
 
   return (
     <div className="flex flex-col gap-6">
-      <EncabezadoPagina titulo={t('navegacion:secciones.soporte')} descripcion={t('descripcion')} />
+      <EncabezadoPagina titulo={t('navegacion:secciones.soporte')} />
       <Lienzo>
         <LienzoColumnas className="lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-y-0 xl:grid-cols-[3fr_2fr]">
-          <LienzoSeccion titulo={t('residente.titulo')} descripcion={t('residente.descripcion')}>
+          <LienzoSeccion titulo={t('residente.titulo')}>
             <form
               className="flex flex-col gap-4"
               onSubmit={(evento) => {
@@ -93,10 +93,7 @@ export function PaginaSoporte() {
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label htmlFor={ids.motivo}>{t('residente.motivo')}</Label>
-                  <Textarea id={ids.motivo} rows={2} aria-describedby={ids.ayuda} />
-                  <p id={ids.ayuda} className="text-xs text-texto-tenue">
-                    {t('residente.motivoAyuda')}
-                  </p>
+                  <Textarea id={ids.motivo} rows={2} required />
                 </div>
               </div>
               <div>
@@ -107,7 +104,7 @@ export function PaginaSoporte() {
               </div>
             </form>
           </LienzoSeccion>
-          <LienzoSeccion titulo={t('administrador.titulo')} descripcion={t('administrador.descripcion')}>
+          <LienzoSeccion titulo={t('administrador.titulo')}>
             <AccionesAdministrador />
           </LienzoSeccion>
         </LienzoColumnas>

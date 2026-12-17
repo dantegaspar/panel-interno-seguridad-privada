@@ -70,7 +70,6 @@ export function PaginaGuardias() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.guardias')}
-        descripcion={t('descripcion')}
         acciones={
           <Button>
             <Plus aria-hidden />
@@ -94,7 +93,7 @@ export function PaginaGuardias() {
               accionesFila={(guardia) => <MenuGuardia guardia={guardia} />}
             />
           </LienzoSeccion>
-          <LienzoSeccion titulo={t('cobertura.titulo')} descripcion={t('cobertura.descripcion')}>
+          <LienzoSeccion titulo={t('cobertura.titulo')}>
             <ul className="flex flex-col divide-y divide-borde">
               {HUECOS_COBERTURA.map((hueco) => (
                 <li key={hueco.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">

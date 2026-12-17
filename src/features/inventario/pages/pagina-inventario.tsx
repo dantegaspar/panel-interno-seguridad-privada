@@ -79,7 +79,6 @@ export function PaginaInventario() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.inventario')}
-        descripcion={t('descripcion')}
         acciones={
           <>
             <Button variant="secondary">

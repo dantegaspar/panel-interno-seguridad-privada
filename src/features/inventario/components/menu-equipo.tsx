@@ -37,12 +37,7 @@ export function MenuEquipo({ equipo }: { equipo: EquipoMaqueta }) {
         abierto={perdido}
         alCambiar={setPerdido}
         titulo={t('perdido.titulo', { equipo: nombre })}
-        descripcion={
-          <>
-            <span>{t('perdido.queHace')}</span>
-            <span className="font-medium text-texto">{t('perdido.queNoHace')}</span>
-          </>
-        }
+        descripcion={t('perdido.queHace')}
         textoAccion={t('perdido.accion')}
         pideMotivo
         alConfirmar={() => avisar(t('perdido.hecho', { equipo: nombre }))}

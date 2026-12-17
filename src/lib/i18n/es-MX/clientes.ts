@@ -1,13 +1,11 @@
 /** Clientes y contratos (historia 2). */
 export const clientes = {
-  descripcion:
-    'Empresas administradoras y juntas vecinales que contratan el servicio, con su plan y su saldo.',
   nuevo: 'Nuevo cliente',
   resumen: {
     activos_one: '{{count}} activo',
     activos_other: '{{count}} activos',
-    suspendidos_one: '{{count}} suspendido por falta de pago',
-    suspendidos_other: '{{count}} suspendidos por falta de pago',
+    suspendidos_one: '{{count}} suspendido',
+    suspendidos_other: '{{count}} suspendidos',
     porCobrar: '{{monto}} por cobrar',
   },
   columnas: {
@@ -26,10 +24,8 @@ export const clientes = {
   lista: 'Clientes',
   nuevoCliente: {
     titulo: 'Nuevo cliente',
-    descripcion: 'Con estos datos se prepara el contrato. El plan y los fraccionamientos se eligen después.',
     razonSocial: 'Razón social',
     rfc: 'RFC',
-    rfcAyuda: '12 o 13 caracteres, como aparece en la constancia fiscal.',
     tipo: 'Tipo de cliente',
     elegirTipo: 'Elija el tipo',
     contacto: 'Persona de contacto',
@@ -37,16 +33,16 @@ export const clientes = {
     guardar: 'Registrar cliente',
     guardado: 'Cliente registrado: {{nombre}}',
     errores: {
-      requerido: 'Este dato es obligatorio.',
-      rfc: 'Revise el RFC: 3 o 4 letras, 6 números de la fecha y 3 caracteres.',
-      tipo: 'Elija si es empresa administradora o junta vecinal.',
-      correo: 'Escriba un correo válido, por ejemplo nombre@empresa.mx.',
+      requerido: 'Obligatorio.',
+      rfc: 'Revise el RFC.',
+      tipo: 'Elija el tipo.',
+      correo: 'Revise el correo.',
     },
   },
   detalle: {
     rfc: 'RFC',
     fraccionamientos: 'Fraccionamientos',
-    sinFraccionamientos: 'Todavía no tiene fraccionamientos en servicio.',
+    sinFraccionamientos: 'Sin fraccionamientos.',
   },
   menu: {
     verDetalle: 'Ver detalle',
@@ -58,8 +54,7 @@ export const clientes = {
   },
   suspender: {
     titulo: '¿Suspender el servicio de {{nombre}}?',
-    queHace: 'El panel del cliente queda en solo consulta hasta que se registre el pago.',
-    queNoHace: 'Nunca afecta la caseta, las visitas ni el botón de pánico: los residentes siguen protegidos.',
+    queHace: 'Su panel queda en solo consulta. Caseta, visitas y pánico siguen funcionando.',
     accion: 'Suspender',
     hecho: 'Servicio suspendido: {{nombre}}',
   },

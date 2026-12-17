@@ -1,7 +1,5 @@
 /** Inventario del equipo que la empresa vende, renta o presta (historias 5 y 6). */
 export const inventario = {
-  descripcion:
-    'Cada aparato con su estado, su modalidad y dónde está. El historial de movimientos no se borra.',
   registrar: 'Registrar equipo',
   lote: 'Registrar lote de tags',
   resumen: {
@@ -54,9 +52,7 @@ export const inventario = {
   },
   perdido: {
     titulo: '¿Reportar {{equipo}} como perdido o robado?',
-    queHace:
-      'El aparato queda bloqueado: si alguien lo conecta, no podrá abrir la pluma ni ver datos del fraccionamiento.',
-    queNoHace: 'El movimiento queda en el historial, que no se borra.',
+    queHace: 'Queda bloqueado: no podrá abrir la pluma ni ver datos.',
     accion: 'Reportar',
     hecho: '{{equipo}} reportado como perdido',
   },

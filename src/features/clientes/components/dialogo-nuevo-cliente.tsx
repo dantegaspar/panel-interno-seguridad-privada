@@ -82,7 +82,6 @@ export function DialogoNuevoCliente({
       abierto={abierto}
       alCambiar={cambiar}
       titulo={t('nuevoCliente.titulo')}
-      descripcion={t('nuevoCliente.descripcion')}
       textoGuardar={t('nuevoCliente.guardar')}
       alGuardar={guardar}
     >
@@ -95,13 +94,7 @@ export function DialogoNuevoCliente({
         <Input {...campos.razonSocial} autoComplete="organization" />
       </Campo>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo
-          id={campos.rfc.id}
-          etiqueta={t('nuevoCliente.rfc')}
-          ayuda={t('nuevoCliente.rfcAyuda')}
-          error={errores.rfc}
-          requerido
-        >
+        <Campo id={campos.rfc.id} etiqueta={t('nuevoCliente.rfc')} error={errores.rfc} requerido>
           <Input {...campos.rfc} className="uppercase" autoComplete="off" />
         </Campo>
         <Campo id={campos.tipo.id} etiqueta={t('nuevoCliente.tipo')} error={errores.tipo} requerido>

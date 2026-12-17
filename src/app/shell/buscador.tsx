@@ -81,9 +81,9 @@ function GrupoAcciones({ alElegir }: { alElegir: (a: LinkProps['to']) => void })
   return (
     <CommandGroup heading={t('barra.buscador.acciones')}>
       {accesos.map(({ clave, a, icono: Icono }) => (
-        <CommandItem key={clave} value={t(`barra.accesos.${clave}.titulo`)} onSelect={() => alElegir(a)}>
+        <CommandItem key={clave} value={t(`barra.accesos.${clave}`)} onSelect={() => alElegir(a)}>
           <Icono aria-hidden />
-          {t(`barra.accesos.${clave}.titulo`)}
+          {t(`barra.accesos.${clave}`)}
         </CommandItem>
       ))}
     </CommandGroup>

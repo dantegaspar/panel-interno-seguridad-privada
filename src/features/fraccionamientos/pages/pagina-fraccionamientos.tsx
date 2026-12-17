@@ -101,7 +101,6 @@ export function PaginaFraccionamientos() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.fraccionamientos')}
-        descripcion={t('descripcion')}
         acciones={
           <Button>
             <Plus aria-hidden />

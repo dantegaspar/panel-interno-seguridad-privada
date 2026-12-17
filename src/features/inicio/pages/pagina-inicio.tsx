@@ -1,4 +1,3 @@
-import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { Lienzo, LienzoColumnas } from '@/components/patterns/lienzo'
@@ -16,12 +15,10 @@ import { HORA_CORTE } from '../components/tablero-comun'
  */
 export function PaginaInicio() {
   const { t } = useTranslation('inicio')
-  const { data: sesion } = useSesion()
   return (
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('titulo')}
-        descripcion={`${t('saludo', { nombre: sesion?.personal.nombre ?? '' })} · ${t('descripcion')}`}
         extra={<span className="text-xs text-texto-tenue">{t('corte', { hora: HORA_CORTE })}</span>}
       />
       <Lienzo>

@@ -25,30 +25,12 @@ export const shell = {
       tecnico: 'Equipo y soporte',
     },
     accesos: {
-      asignarGuardia: {
-        titulo: 'Cubrir un hueco',
-        descripcion: 'Asignar guardia a una caseta sin turno.',
-      },
-      resolverAclaraciones: {
-        titulo: 'Resolver aclaraciones',
-        descripcion: 'Revisar lo que los guardias piden corregir.',
-      },
-      nuevoCliente: {
-        titulo: 'Nuevo cliente',
-        descripcion: 'Registrar una administradora o junta vecinal.',
-      },
-      registrarPago: {
-        titulo: 'Registrar pago',
-        descripcion: 'Aplicar un pago y levantar la suspensión.',
-      },
-      equipoSinLatido: {
-        titulo: 'Equipo sin señal',
-        descripcion: 'Controladores y tablets que no reportan.',
-      },
-      buscarResidente: {
-        titulo: 'Buscar residente',
-        descripcion: 'Atender una llamada sobre una cuenta.',
-      },
+      asignarGuardia: 'Cubrir un hueco',
+      resolverAclaraciones: 'Resolver aclaraciones',
+      nuevoCliente: 'Nuevo cliente',
+      registrarPago: 'Registrar pago',
+      equipoSinLatido: 'Equipo sin señal',
+      buscarResidente: 'Buscar residente',
     },
     buscador: {
       abrir: 'Buscar',
@@ -107,7 +89,6 @@ export const shell = {
     usuario: {
       abrir: 'Cuenta de {{nombre}}',
       atajos: 'Atajos de teclado',
-      atajosDescripcion: 'Funcionan en cualquier pantalla del sistema.',
     },
   },
   usuario: {

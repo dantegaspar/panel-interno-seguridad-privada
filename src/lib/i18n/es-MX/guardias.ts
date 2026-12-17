@@ -1,7 +1,5 @@
 /** Plantilla de guardias de la empresa y su asignación (historia 7). */
 export const guardias = {
-  descripcion:
-    'Islas Gower es el patrón de los guardias. Aquí se dan de alta, se asignan a fraccionamientos y se atienden los retiros que pide la administración.',
   nuevo: 'Nuevo guardia',
   resumen: {
     asignados_one: '{{count}} asignado',
@@ -20,8 +18,7 @@ export const guardias = {
   sinFraccionamiento: 'Ninguno',
   retiro: 'Retirado de {{fraccionamiento}}: {{motivo}}',
   cobertura: {
-    titulo: 'Cobertura de los próximos días',
-    descripcion: 'Turnos sin guardia programado. Asigne uno antes de que empiece el turno.',
+    titulo: 'Turnos sin guardia',
     asignar: 'Asignar',
   },
   lista: 'Plantilla',
@@ -45,8 +42,7 @@ export const guardias = {
   },
   baja: {
     titulo: '¿Dar de baja a {{nombre}}?',
-    queHace: 'Deja de aparecer en los turnos y pierde el acceso a la tablet de caseta.',
-    queNoHace: 'Su historial de asistencias se conserva.',
+    queHace: 'Sale de los turnos y pierde el acceso a la tablet. Su historial se conserva.',
     accion: 'Dar de baja',
     hecho: '{{nombre}} dado de baja',
   },

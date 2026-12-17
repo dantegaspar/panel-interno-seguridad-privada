@@ -89,7 +89,6 @@ export function PaginaClientes() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.clientes')}
-        descripcion={t('descripcion')}
         acciones={
           <Button onClick={() => setNuevoAbierto(true)}>
             <Plus aria-hidden />

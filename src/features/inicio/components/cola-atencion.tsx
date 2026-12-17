@@ -16,7 +16,7 @@ export function ColaAtencion() {
   const puedeVer = usePuedeVer()
   const cola = COLA_ATENCION.filter((elemento) => puedeVer(SECCION_POR_TIPO[elemento.tipo]))
   return (
-    <LienzoSeccion titulo={t('cola.titulo')} descripcion={t('cola.descripcion')}>
+    <LienzoSeccion titulo={t('cola.titulo')}>
       {cola.length === 0 ? (
         <p className="py-6 text-center text-sm text-texto-suave">{t('cola.vacia')}</p>
       ) : (

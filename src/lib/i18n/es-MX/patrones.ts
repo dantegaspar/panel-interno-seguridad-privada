@@ -164,7 +164,6 @@ export const patrones = {
   },
   confirmacion: {
     motivo: 'Motivo (obligatorio)',
-    motivoAyuda: 'Describa por qué se realiza esta acción',
     motivoRequerido: 'Escriba el motivo para continuar.',
     elegirMotivo: 'Elija el motivo',
     codigoDobleFactor: 'Código de verificación',

@@ -6,7 +6,7 @@ import type { Papel } from '@/entities/sesion/types'
 import { useTranslation } from '@/lib/i18n'
 import { useUiPreferences } from '@/stores/preferences'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -143,10 +143,9 @@ function DialogoAtajos({ abierto, alCambiar }: { abierto: boolean; alCambiar: (a
   ]
   return (
     <Dialog open={abierto} onOpenChange={alCambiar}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t('barra.usuario.atajos')}</DialogTitle>
-          <DialogDescription>{t('barra.usuario.atajosDescripcion')}</DialogDescription>
         </DialogHeader>
         <dl className="divide-y divide-borde">
           {filas.map(({ accion, atajo }) => (

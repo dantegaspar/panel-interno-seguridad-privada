@@ -1,12 +1,9 @@
 /** Planes, cargos, pagos y suspensión (historia 10). */
 export const cobranza = {
-  descripcion:
-    'Los pagos se registran a mano en esta versión. La suspensión por falta de pago deja el panel del cliente en consulta y nunca toca la caseta, las visitas ni el pánico.',
   registrarPago: 'Registrar pago',
   nuevoCargo: 'Nuevo cargo',
   planes: {
     titulo: 'Planes',
-    ejemplo: 'Nombres y límites de ejemplo, por confirmar.',
     basico: 'Básico',
     plus: 'Plus',
     pro: 'Pro',
@@ -42,7 +39,6 @@ export const cobranza = {
   lista: 'Cargos',
   pago: {
     titulo: 'Registrar pago',
-    descripcion: 'En esta versión los pagos se capturan a mano con el comprobante del cliente.',
     cargo: 'Cargo que se paga',
     elegirCargo: 'Elija el cargo',
     opcionCargo: '{{cliente}} · {{concepto}} · {{monto}}',
@@ -55,10 +51,8 @@ export const cobranza = {
       efectivo: 'Efectivo',
     },
     referencia: 'Referencia o folio',
-    referenciaAyuda: 'Como aparece en el comprobante.',
-    reactiva: 'Si el cliente estaba suspendido, su panel vuelve a funcionar al registrar el pago.',
     guardar: 'Registrar pago',
-    requerido: 'Este dato es obligatorio.',
+    requerido: 'Obligatorio.',
     hecho: 'Pago de {{monto}} registrado: {{cliente}}',
   },
   menu: {
@@ -69,8 +63,7 @@ export const cobranza = {
   },
   suspender: {
     titulo: '¿Suspender el servicio de {{cliente}}?',
-    queHace: 'Su panel queda en solo consulta hasta que se registre el pago de lo vencido.',
-    queNoHace: 'Nunca afecta la caseta, las visitas ni el botón de pánico.',
+    queHace: 'Su panel queda en solo consulta. Caseta, visitas y pánico siguen funcionando.',
     accion: 'Suspender',
     hecho: 'Servicio suspendido: {{cliente}}',
   },

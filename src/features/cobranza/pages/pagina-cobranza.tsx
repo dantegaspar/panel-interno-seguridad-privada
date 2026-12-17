@@ -98,7 +98,6 @@ export function PaginaCobranza() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.cobranza')}
-        descripcion={t('descripcion')}
         acciones={
           <>
             <Button variant="secondary">
@@ -118,7 +117,7 @@ export function PaginaCobranza() {
           <Cifra etiqueta={t('cifras.vencido')} valor={formatCurrency(sumar('vencido'))} tono="peligro" />
           <Cifra etiqueta={t('cifras.cobrado')} valor={formatCurrency(sumar('pagado'))} />
         </FilaCifras>
-        <LienzoSeccion titulo={t('planes.titulo')} descripcion={t('planes.ejemplo')}>
+        <LienzoSeccion titulo={t('planes.titulo')}>
           <FilaCifras>
             {PLANES.map((plan) => (
               <CeldaPlan key={plan.clave} plan={plan} />

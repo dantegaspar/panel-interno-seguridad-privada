@@ -79,7 +79,6 @@ export function PaginaJornada() {
     <div className="flex flex-col gap-6">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.jornada')}
-        descripcion={t('descripcion')}
         extra={<ChipEstado tono="info">{t('limite', { horas: JORNADA_MAXIMA_SEMANAL })}</ChipEstado>}
         acciones={
           <Button variant="secondary">
@@ -116,7 +115,6 @@ export function PaginaJornada() {
               />
             </TabsContent>
             <TabsContent value="aclaraciones" className="mt-0 flex flex-col gap-3">
-              <p className="text-sm text-texto-suave">{t('aclaraciones.descripcion')}</p>
               {ACLARACIONES.length === 0 ? (
                 <p className="py-6 text-center text-sm text-texto-suave">{t('aclaraciones.vacio')}</p>
               ) : (

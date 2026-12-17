@@ -1,8 +1,6 @@
 /** El inicio del sistema interno: el tablero de operación. */
 export const inicio = {
   titulo: 'Inicio',
-  saludo: 'Buen día, {{nombre}}',
-  descripcion: 'Lo que está mal ahora, dónde y quién lo atiende.',
   corte: 'Corte de las {{hora}}',
   ahora: {
     titulo: 'Estado ahora',
@@ -19,9 +17,7 @@ export const inicio = {
   },
   fraccionamientos: {
     titulo: 'Fraccionamientos ahora',
-    descripcion: 'Uno por fila, primero los que tienen más problemas.',
     soloProblemas: 'Solo con problemas',
-    todos: 'Mostrar todos',
     sinProblemas: 'Todos los fraccionamientos están en orden.',
     columnas: {
       fraccionamiento: 'Fraccionamiento',
@@ -55,7 +51,6 @@ export const inicio = {
   },
   cola: {
     titulo: 'Cola de atención',
-    descripcion: 'De lo más urgente a lo menos. Cada pendiente lleva a donde se resuelve.',
     vacia: 'No hay pendientes para sus papeles.',
     severidad: {
       alta: 'Urgente',
@@ -79,11 +74,11 @@ export const inicio = {
         accion: 'Asignar guardia',
       },
       vencido: {
-        texto: '{{cargos}} cargos vencidos por {{monto}}. El panel del cliente está en solo consulta.',
+        texto: '{{cargos}} cargos vencidos por {{monto}}.',
         accion: 'Registrar pago',
       },
       retiro: {
-        texto: 'La administración retiró a {{guardia}} por {{motivo}}. Decida si lo reasigna.',
+        texto: 'La administración retiró a {{guardia}} por {{motivo}}.',
         accion: 'Reasignar',
       },
       aclaracion: {
@@ -99,7 +94,6 @@ export const inicio = {
   },
   proximos: {
     titulo: 'Próximos 7 días',
-    descripcion: 'Lo que vence o falta cubrir antes de que sea urgente.',
     vacio: 'Nada vence en los próximos 7 días.',
     tipos: {
       hueco: 'Hueco de {{horario}}',

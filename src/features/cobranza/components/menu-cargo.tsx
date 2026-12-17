@@ -41,12 +41,7 @@ export function MenuCargo({ cargo, alPagar }: { cargo: CargoMaqueta; alPagar: ()
         abierto={suspender}
         alCambiar={setSuspender}
         titulo={t('suspender.titulo', { cliente })}
-        descripcion={
-          <>
-            <span>{t('suspender.queHace')}</span>
-            <span className="font-medium text-texto">{t('suspender.queNoHace')}</span>
-          </>
-        }
+        descripcion={t('suspender.queHace')}
         textoAccion={t('suspender.accion')}
         pideMotivo
         alConfirmar={() => avisar(t('suspender.hecho', { cliente }))}

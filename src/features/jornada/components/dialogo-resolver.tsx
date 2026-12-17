@@ -57,9 +57,7 @@ export function DialogoResolver({
     >
       {aclaracion ? (
         <blockquote className="border-l-2 border-marca pl-3 text-sm">
-          <p className="text-xs text-texto-tenue">
-            {t('resolver.solicitud')} · {formatDate(aclaracion.fecha)}
-          </p>
+          <p className="text-xs text-texto-tenue">{formatDate(aclaracion.fecha)}</p>
           <p className="mt-1">{aclaracion.solicitud}</p>
         </blockquote>
       ) : null}
@@ -84,7 +82,6 @@ export function DialogoResolver({
               className="flex cursor-pointer flex-col gap-0.5 text-sm font-medium after:absolute after:inset-0"
             >
               {t(`resolver.${opcion}`)}
-              <span className="text-xs font-normal text-texto-suave">{t(`resolver.${opcion}Ayuda`)}</span>
             </label>
           </div>
         ))}
