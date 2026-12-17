@@ -30,7 +30,3 @@ dist-ssr
 # Entorno local (copia .env.example)
 .env
 .env.*.local
-
-# Entorno local (copia .env.example)
-.env
-.env.*.local

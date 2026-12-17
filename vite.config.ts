@@ -5,7 +5,6 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
-import tailwindcss from '@tailwindcss/vite'
 
 import { cspPlugin } from './build/csp.ts'
 
