@@ -1,15 +1,15 @@
 /** Soporte a administradores y residentes (historia 4). */
 export const soporte = {
   residente: {
-    titulo: 'Buscar la cuenta de un residente',
+    titulo: 'Consulta de cuenta de residente',
     fraccionamiento: 'Fraccionamiento',
-    elegir: 'Elija un fraccionamiento',
+    elegir: 'Seleccione un fraccionamiento',
     telefono: 'Teléfono',
     motivo: 'Motivo de la consulta',
     buscar: 'Buscar cuenta',
   },
   administrador: {
-    titulo: 'Atender a un administrador',
+    titulo: 'Atención a administradores',
     dobleFactor: 'Restablecer doble factor',
     enlace: 'Reenviar enlace',
     menuEtiqueta: 'Elegir administrador para {{accion}}',

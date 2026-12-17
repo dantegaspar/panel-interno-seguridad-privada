@@ -27,7 +27,7 @@ export const clientes = {
     razonSocial: 'Razón social',
     rfc: 'RFC',
     tipo: 'Tipo de cliente',
-    elegirTipo: 'Elija el tipo',
+    elegirTipo: 'Seleccione el tipo',
     contacto: 'Persona de contacto',
     correo: 'Correo de contacto',
     guardar: 'Registrar cliente',
@@ -35,7 +35,7 @@ export const clientes = {
     errores: {
       requerido: 'Obligatorio.',
       rfc: 'Revise el RFC.',
-      tipo: 'Elija el tipo.',
+      tipo: 'Seleccione el tipo.',
       correo: 'Revise el correo.',
     },
   },

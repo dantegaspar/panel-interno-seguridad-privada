@@ -40,7 +40,7 @@ export const cobranza = {
   pago: {
     titulo: 'Registrar pago',
     cargo: 'Cargo que se paga',
-    elegirCargo: 'Elija el cargo',
+    elegirCargo: 'Seleccione el cargo',
     opcionCargo: '{{cliente}} · {{concepto}} · {{monto}}',
     fecha: 'Fecha del pago',
     forma: 'Forma de pago',

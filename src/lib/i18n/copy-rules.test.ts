@@ -81,7 +81,7 @@ describe('la regla de textos para el público', () => {
     ['No tienes permiso', 'tuteo'],
     ['Revisa los datos', 'imperativo de «tú»'],
     ['¡Revisa los datos!', 'imperativo de «tú»'],
-    ['¿Listo? Selecciona {{nombre}}', 'imperativo de «tú»'],
+    ['¿Operación completada? Selecciona {{nombre}}', 'imperativo de «tú»'],
   ])('atrapa «%s» (%s)', (texto, regla) => {
     expect(reglasQueRompe(texto)).toContain(regla)
   })

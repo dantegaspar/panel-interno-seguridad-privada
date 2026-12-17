@@ -7,23 +7,23 @@ export const inicioSesion = {
     contrasena: 'Contraseña',
     continuar: 'Continuar',
     sesionTerminada: {
-      titulo: 'Su sesión terminó',
-      detalle: 'Inicie sesión de nuevo para continuar. Lo que no alcanzó a guardar no se conservó.',
+      titulo: 'Sesión finalizada',
+      detalle: 'Inicie sesión de nuevo para continuar. Los cambios no guardados se perdieron.',
     },
   },
   verificar: {
     titulo: 'Verificación en dos pasos',
-    descripcion: 'Escriba el código de 6 dígitos de su aplicación de autenticación.',
+    descripcion: 'Ingrese el código de 6 dígitos de su aplicación de autenticación.',
     codigo: 'Código',
     verificar: 'Verificar',
   },
   espera: {
-    ingresando: 'Revisando sus datos…',
+    ingresando: 'Validando credenciales…',
     verificando: 'Verificando el código…',
   },
   validacion: {
-    correo: 'Escriba un correo electrónico válido',
-    contrasena: 'Escriba su contraseña',
+    correo: 'Ingrese un correo electrónico válido',
+    contrasena: 'Ingrese su contraseña',
     codigo: 'El código tiene 6 dígitos',
   },
 } as const

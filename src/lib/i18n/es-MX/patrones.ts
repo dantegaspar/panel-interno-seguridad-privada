@@ -14,7 +14,7 @@ export const patrones = {
     verDetalleDe: 'Ver detalle de {{nombre}}',
   },
   maqueta: {
-    noSeGuardo: 'Es una maqueta: no se guardó nada.',
+    noSeGuardo: 'Maqueta: no se guardaron cambios.',
   },
   detalle: {
     cerrar: 'Cerrar detalle',
@@ -48,12 +48,12 @@ export const patrones = {
     sinDias: 'Sin días',
   },
   selectorFecha: {
-    placeholder: 'Elija una fecha',
+    placeholder: 'Seleccione una fecha',
     hoy: 'Hoy',
     quitar: 'Quitar fecha',
   },
   selectorHora: {
-    placeholder: 'Elija una hora',
+    placeholder: 'Seleccione una hora',
     horas: 'Horas',
     minutos: 'Minutos',
   },
@@ -68,22 +68,22 @@ export const patrones = {
     cargando: 'Cargando…',
     sinPermiso: {
       titulo: 'No tiene permiso para ver esta sección',
-      descripcion: 'Pida a otro administrador del fraccionamiento que le asigne el permiso.',
+      descripcion: 'Solicite el permiso a un administrador.',
     },
     error: {
       titulo: 'No se pudo cargar la información',
-      descripcion: 'Inténtelo de nuevo en un momento. Si sigue igual, revise su conexión a internet.',
+      descripcion: 'Intente de nuevo en un momento. Si sigue igual, revise su conexión a internet.',
     },
     proximamente: {
       etiqueta: 'Próximamente',
     },
     datosDePrueba: {
       etiqueta: 'Datos de prueba',
-      descripcion: 'Esta sección todavía no está conectada: lo que ve son datos de ejemplo.',
+      descripcion: 'Sección sin conexión al sistema: muestra datos de ejemplo.',
     },
     noEncontrado: {
       titulo: 'No se encontró',
-      descripcion: 'Puede que se haya dado de baja o que el enlace esté incompleto.',
+      descripcion: 'Pudo haberse dado de baja o el enlace está incompleto.',
     },
   },
   tabla: {
@@ -106,7 +106,7 @@ export const patrones = {
   },
   cambiosSinGuardar: {
     titulo: 'Tiene cambios sin guardar',
-    descripcion: 'Si sale de esta pantalla, los cambios que no ha guardado se perderán.',
+    descripcion: 'Al salir de esta pantalla se perderán los cambios no guardados.',
     seguir: 'Seguir editando',
     descartar: 'Descartar cambios',
   },
@@ -141,7 +141,7 @@ export const patrones = {
       restablecer: 'Restablecido',
       generar: 'Generado',
       activar: 'Activado',
-      generica: 'Listo',
+      generica: 'Operación completada',
     },
     error: {
       titulo: 'No se pudo completar la operación',
@@ -164,11 +164,11 @@ export const patrones = {
   },
   confirmacion: {
     motivo: 'Motivo (obligatorio)',
-    motivoRequerido: 'Escriba el motivo para continuar.',
-    elegirMotivo: 'Elija el motivo',
+    motivoRequerido: 'Ingrese el motivo para continuar.',
+    elegirMotivo: 'Seleccione el motivo',
     codigoDobleFactor: 'Código de verificación',
     codigoDobleFactorAyuda: '6 dígitos de su aplicación de autenticación',
-    escribe: 'Escriba',
+    escribe: 'Ingrese',
     paraConfirmar: 'para confirmar',
   },
 } as const

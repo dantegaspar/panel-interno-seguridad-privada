@@ -1,13 +1,13 @@
 /** El inicio del sistema interno: el tablero de operación. */
 export const inicio = {
   titulo: 'Inicio',
-  corte: 'Corte de las {{hora}}',
+  corte: 'Actualizado a las {{hora}}',
   ahora: {
     titulo: 'Estado ahora',
     sinGuardia: 'Casetas sin guardia',
-    sinGuardiaDetalle_one: '{{count}} hueco en las próximas 24 h',
-    sinGuardiaDetalle_other: '{{count}} huecos en las próximas 24 h',
-    equipo: 'Equipo sin señal',
+    sinGuardiaDetalle_one: '{{count}} turno sin cobertura en 24 h',
+    sinGuardiaDetalle_other: '{{count}} turnos sin cobertura en 24 h',
+    equipo: 'Equipo desconectado',
     equipoDetalle: '{{controladores}} controlador · {{tablets}} tablet sin sincronizar',
     asistencia: 'Guardias en turno',
     asistenciaDetalle: '{{retardos}} con retardo · {{faltas}} falta',
@@ -16,26 +16,26 @@ export const inicio = {
     vencidoDetalle_other: '{{count}} clientes suspendidos',
   },
   fraccionamientos: {
-    titulo: 'Fraccionamientos ahora',
-    soloProblemas: 'Solo con problemas',
-    sinProblemas: 'Todos los fraccionamientos están en orden.',
+    titulo: 'Estado de fraccionamientos',
+    soloProblemas: 'Solo con incidencias',
+    sinProblemas: 'Sin incidencias en los fraccionamientos.',
     columnas: {
       fraccionamiento: 'Fraccionamiento',
       guardia: 'Guardia',
-      hueco: 'Próximo hueco',
+      hueco: 'Sin cobertura',
       caseta: 'Controlador',
       tablet: 'Tablet',
       cobranza: 'Cobranza',
       atenciones: 'Atenciones',
     },
     sinGuardia: 'Sin guardia',
-    sinServicio: 'Sin servicio aún',
+    sinServicio: 'Sin servicio',
     noAplica: '—',
     cubierto: 'Cubierto',
     hueco: '{{fecha}} · {{horario}}',
     caseta: {
       'en-linea': 'En línea',
-      'sin-latido': 'Sin señal {{minutos}} min',
+      'sin-latido': 'Desconectado',
       'por-instalar': 'Por instalar',
     },
     tablet: {
@@ -51,26 +51,26 @@ export const inicio = {
   },
   cola: {
     titulo: 'Cola de atención',
-    vacia: 'No hay pendientes para sus papeles.',
+    vacia: 'Sin pendientes para sus funciones.',
     severidad: {
-      alta: 'Urgente',
-      media: 'Hoy',
-      baja: 'Cuando pueda',
+      alta: 'Prioridad alta',
+      media: 'Prioridad media',
+      baja: 'Prioridad baja',
     },
-    responsable: 'Atiende: {{papel}}',
+    responsable: 'Responsable: {{papel}}',
     desdeHora: 'Desde las {{hora}}',
     desdeFecha: 'Desde el {{fecha}}',
     tipos: {
       sinGuardia: {
-        texto: 'La caseta no tiene guardia en el turno de {{horario}}.',
-        accion: 'Cubrir turno',
+        texto: 'Caseta sin guardia en el turno de {{horario}}.',
+        accion: 'Asignar guardia',
       },
       sinLatido: {
-        texto: 'El controlador de la pluma no envía señal desde hace {{minutos}} min.',
+        texto: 'Controlador de pluma desconectado desde hace {{minutos}} min.',
         accion: 'Revisar equipo',
       },
       hueco: {
-        texto: 'Nadie está programado el {{fecha}} de {{horario}}.',
+        texto: 'Turno sin guardia asignado: {{fecha}}, {{horario}}.',
         accion: 'Asignar guardia',
       },
       vencido: {
@@ -82,24 +82,24 @@ export const inicio = {
         accion: 'Reasignar',
       },
       aclaracion: {
-        texto: '{{guardia}} pidió una aclaración de su registro del {{fecha}}.',
+        texto: '{{guardia}} solicitó aclaración de su registro del {{fecha}}.',
         accion: 'Resolver',
       },
       atencion: {
-        texto_one: '{{count}} residente no puede entrar a la app.',
-        texto_other: '{{count}} residentes no pueden entrar a la app.',
+        texto_one: '{{count}} residente reporta falla de acceso a la aplicación.',
+        texto_other: '{{count}} residentes reportan falla de acceso a la aplicación.',
         accion: 'Atender',
       },
     },
   },
   proximos: {
     titulo: 'Próximos 7 días',
-    vacio: 'Nada vence en los próximos 7 días.',
+    vacio: 'Sin vencimientos en los próximos 7 días.',
     tipos: {
-      hueco: 'Hueco de {{horario}}',
+      hueco: 'Turno sin cobertura de {{horario}}',
       cargo: 'Vence un cargo de {{monto}}',
       certificado: 'Vence el certificado del {{equipo}}',
-      aclaracion: 'Vence el plazo para responder a {{guardia}}',
+      aclaracion: 'Vence el plazo de respuesta a {{guardia}}',
     },
   },
 } as const

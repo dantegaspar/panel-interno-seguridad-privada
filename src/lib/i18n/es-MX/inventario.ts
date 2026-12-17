@@ -15,7 +15,7 @@ export const inventario = {
     serie: 'Número de serie',
     estado: 'Estado',
     modalidad: 'Modalidad',
-    ubicacion: 'Dónde está',
+    ubicacion: 'Ubicación',
     desde: 'Desde',
   },
   tipo: {
