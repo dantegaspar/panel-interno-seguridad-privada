@@ -1,0 +1,56 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
+import type { ReactNode } from 'react'
+import { useEffect } from 'react'
+import { Toaster } from 'sonner'
+
+import { applyTheme, useUiPreferences } from '@/stores/preferences'
+import { toastIcons } from '@/components/ui/toast-icons'
+import { TooltipProvider } from '@/components/ui/tooltip'
+
+interface AppProvidersProps {
+  queryClient: QueryClient
+  children: ReactNode
+}
+
+/** Todo lo global de la aplicación en un solo lugar: datos, tema, animación y avisos. */
+export function AppProviders({ queryClient, children }: AppProvidersProps) {
+  useVisualPreferences()
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider delayDuration={300}>
+          {children}
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+            icons={toastIcons}
+            toastOptions={{ duration: 6000, classNames: { error: 'aviso-error' } }}
+          />
+        </TooltipProvider>
+      </MotionConfig>
+    </QueryClientProvider>
+  )
+}
+
+/** Aplica el tema (claro, oscuro o el del sistema) y la densidad de las tablas que la persona eligió. */
+function useVisualPreferences() {
+  const theme = useUiPreferences((state) => state.theme)
+  const density = useUiPreferences((state) => state.density)
+
+  useEffect(() => {
+    applyTheme(theme)
+    if (theme !== 'system') return
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const reapply = () => applyTheme('system')
+    mediaQuery.addEventListener('change', reapply)
+    return () => mediaQuery.removeEventListener('change', reapply)
+  }, [theme])
+
+  useEffect(() => {
+    document.documentElement.dataset.density = density
+  }, [density])
+}
