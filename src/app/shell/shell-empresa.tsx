@@ -1,61 +1,83 @@
-import { Link, Outlet, useMatches } from '@tanstack/react-router'
-import { LogOut, ShieldCheck } from 'lucide-react'
-import { useRef } from 'react'
+import { Outlet, useMatches } from '@tanstack/react-router'
+import { Menu } from 'lucide-react'
+import { useState } from 'react'
 
-import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
+import { useUiPreferences } from '@/stores/preferences'
+import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
-import { ContextoSeccionDePrueba, IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
+import { ContextoSeccionDePrueba } from '@/components/patterns/datos-de-prueba'
 
-import { navegacionVisible, seccionDePrueba } from './navegacion'
-import { useSalir } from './use-salir'
+import { MenuLateral } from './menu-lateral'
+import { seccionDePrueba } from './navegacion'
 
-/** El marco de las pantallas con sesión: menú según los papeles de la persona, barra superior y contenido. */
+/**
+ * El marco de las pantallas con sesión. El menú es un panel de vidrio que flota sobre el fondo, separado de los
+ * bordes; el contenido corre por debajo y se ve desenfocado a través de él. En pantallas angostas el menú se
+ * abre encima del contenido con el botón de la barra superior.
+ */
 export function ShellEmpresa() {
-  const { t } = useTranslation(['shell', 'navegacion', 'comun'])
-  const { data: sesion } = useSesion()
-  const salir = useSalir()
-  const botonSalir = useRef<HTMLButtonElement>(null)
+  const { t } = useTranslation('shell')
+  const plegado = useUiPreferences((estado) => estado.sidebarCollapsed)
+  const [abiertoEnMovil, setAbiertoEnMovil] = useState(false)
   const seccionActual = useMatches({ select: (matches) => matches.at(-1)?.staticData.seccion })
-  const papeles = sesion?.personal.papeles ?? []
 
   return (
-    <div className="flex min-h-dvh bg-fondo text-texto">
-      <a href="#contenido" className="sr-only focus:not-sr-only">
+    <div className="fondo-aurora min-h-dvh bg-fixed text-texto">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-superficie focus:px-3 focus:py-2"
+      >
         {t('saltarAlContenido')}
       </a>
-      <nav
-        aria-label={t('lateral.menuPrincipal')}
-        className="flex w-60 shrink-0 flex-col gap-1 border-r border-borde bg-superficie p-3"
-      >
-        <div className="mb-4 flex items-center gap-2 px-2">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-marca text-sobre-marca">
-            <ShieldCheck className="size-5" aria-hidden />
-          </span>
-          <span className="text-sm font-semibold">{t('producto')}</span>
+
+      <MenuLateral
+        plegado={plegado}
+        className={cn(
+          'fixed inset-y-3 left-3 z-40 max-md:hidden',
+          'transition-[width] duration-(--mov-entrada) ease-(--mov-curva-entrada)',
+          plegado ? 'w-[4.5rem]' : 'w-64',
+        )}
+      />
+
+      {abiertoEnMovil ? (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <button
+            type="button"
+            aria-label={t('lateral.cerrarMenu')}
+            className="absolute inset-0 bg-texto/20"
+            onClick={() => setAbiertoEnMovil(false)}
+          />
+          <MenuLateral
+            plegado={false}
+            alNavegar={() => setAbiertoEnMovil(false)}
+            className="absolute inset-y-3 left-3 w-64"
+          />
         </div>
-        {navegacionVisible(papeles).map(({ seccion, a, icono: Icono }) => (
-          <Link
-            key={seccion}
-            to={a}
-            activeOptions={{ exact: a === '/' }}
-            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-texto-suave hover:bg-fondo data-[status=active]:bg-marca-suave data-[status=active]:text-marca-texto"
+      ) : null}
+
+      <div
+        className={cn(
+          'flex min-h-dvh min-w-0 flex-col transition-[padding] duration-(--mov-entrada) ease-(--mov-curva-entrada)',
+          plegado ? 'md:pl-[calc(4.5rem+1.5rem)]' : 'md:pl-[calc(16rem+1.5rem)]',
+        )}
+      >
+        <header className="flex h-14 items-center px-4 md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('lateral.abrirMenu')}
+            aria-expanded={abiertoEnMovil}
+            onClick={() => setAbiertoEnMovil(true)}
           >
-            <Icono className="size-4" aria-hidden />
-            <span className="flex-1">{t(`navegacion:secciones.${seccion}`)}</span>
-            {seccionDePrueba(seccion) ? <IconoDatosDePrueba /> : null}
-          </Link>
-        ))}
-      </nav>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-end gap-3 border-b border-borde bg-superficie px-6">
-          <span className="text-sm text-texto-suave">{sesion?.personal.nombre}</span>
-          <Button ref={botonSalir} variant="ghost" size="sm" onClick={() => void salir(botonSalir.current)}>
-            <LogOut aria-hidden />
-            {t('comun:acciones.salir')}
+            <Menu aria-hidden />
           </Button>
+          <span className="text-sm font-semibold">{t('producto')}</span>
         </header>
-        <main id="contenido" className="flex-1 p-6">
+        <main
+          id="contenido"
+          className="@container mx-auto w-full max-w-7xl flex-1 px-4 pb-10 md:px-6 md:pt-6"
+        >
           <ContextoSeccionDePrueba.Provider value={seccionDePrueba(seccionActual)}>
             <Outlet />
           </ContextoSeccionDePrueba.Provider>

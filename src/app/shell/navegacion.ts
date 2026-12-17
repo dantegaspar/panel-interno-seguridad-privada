@@ -27,22 +27,52 @@ export interface ElementoNavegacion {
   papeles?: readonly Papel[]
   /** La ruta `GET` del contrato que llena la sección: mientras no esté conectada, la sección lleva el matraz. */
   consulta?: ContractRoute
+  /**
+   * Pantalla maquetada que todavía no tiene ruta en el contrato: muestra los datos de `src/mocks/pantallas` y
+   * lleva el matraz. Al definir su `consulta`, se quita.
+   */
+  maqueta?: boolean
 }
 
 const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
-  { seccion: 'inicio', a: '/', icono: LayoutDashboard },
-  { seccion: 'clientes', a: '/clientes', icono: Handshake, papeles: ['direccion', 'operacion', 'cobranza'] },
+  { seccion: 'inicio', a: '/', icono: LayoutDashboard, maqueta: true },
+  {
+    seccion: 'clientes',
+    a: '/clientes',
+    icono: Handshake,
+    papeles: ['direccion', 'operacion', 'cobranza'],
+    maqueta: true,
+  },
   {
     seccion: 'fraccionamientos',
     a: '/fraccionamientos',
     icono: Building2,
     papeles: ['direccion', 'operacion', 'soporte'],
+    maqueta: true,
   },
-  { seccion: 'inventario', a: '/inventario', icono: Package, papeles: ['direccion', 'operacion', 'tecnico'] },
-  { seccion: 'guardias', a: '/guardias', icono: ShieldCheck, papeles: ['direccion', 'coordinacion'] },
-  { seccion: 'jornada', a: '/jornada', icono: CalendarClock, papeles: ['direccion', 'coordinacion'] },
-  { seccion: 'soporte', a: '/soporte', icono: Headset, papeles: ['direccion', 'soporte'] },
-  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, papeles: ['direccion', 'cobranza'] },
+  {
+    seccion: 'inventario',
+    a: '/inventario',
+    icono: Package,
+    papeles: ['direccion', 'operacion', 'tecnico'],
+    maqueta: true,
+  },
+  {
+    seccion: 'guardias',
+    a: '/guardias',
+    icono: ShieldCheck,
+    papeles: ['direccion', 'coordinacion'],
+    maqueta: true,
+  },
+  {
+    seccion: 'jornada',
+    a: '/jornada',
+    icono: CalendarClock,
+    papeles: ['direccion', 'coordinacion'],
+    maqueta: true,
+  },
+  { seccion: 'soporte', a: '/soporte', icono: Headset, papeles: ['direccion', 'soporte'], maqueta: true },
+  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, papeles: ['direccion', 'cobranza'], maqueta: true },
 ]
 
 /** Las secciones que ve alguien con estos papeles, en el orden del menú. */
@@ -52,8 +82,9 @@ export function navegacionVisible(papeles: readonly Papel[]): ElementoNavegacion
   )
 }
 
-/** ¿La sección responde con datos de prueba? Solo si declara su `consulta` y esta no está conectada. */
+/** ¿La sección muestra datos de prueba? Si es maqueta, o si declara su `consulta` y esta no está conectada. */
 export function seccionDePrueba(seccion: ClaveSeccion | undefined): boolean {
-  const consulta = ELEMENTOS_NAVEGACION.find((elemento) => elemento.seccion === seccion)?.consulta
-  return consulta !== undefined && isRouteSimulated('GET', consulta)
+  const elemento = ELEMENTOS_NAVEGACION.find((candidato) => candidato.seccion === seccion)
+  if (elemento?.maqueta) return true
+  return elemento?.consulta !== undefined && isRouteSimulated('GET', elemento.consulta)
 }

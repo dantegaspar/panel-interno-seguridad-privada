@@ -1,9 +1,14 @@
 /** Barra lateral, barra superior, capa de espera y pantallas de error del sistema interno. */
 export const shell = {
   producto: 'Sistema interno',
+  empresa: 'Islas Gower',
   saltarAlContenido: 'Saltar al contenido',
   lateral: {
     menuPrincipal: 'Menú principal',
+    abrirMenu: 'Abrir el menú',
+    cerrarMenu: 'Cerrar el menú',
+    plegar: 'Plegar el menú',
+    expandir: 'Expandir el menú',
   },
   usuario: {
     papeles: {
