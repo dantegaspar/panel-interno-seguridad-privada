@@ -4,9 +4,17 @@
  */
 export const patrones = {
   cerrar: 'Cerrar',
+  migas: 'Ruta de navegación',
+  masNiveles: 'Más niveles',
   listado: {
     buscar: 'Buscar',
     sinResultados: 'No hay resultados con esa búsqueda',
+    acciones: 'Acciones',
+    accionesDe: 'Acciones de {{nombre}}',
+    verDetalleDe: 'Ver detalle de {{nombre}}',
+  },
+  maqueta: {
+    noSeGuardo: 'Es una maqueta: no se guardó nada.',
   },
   detalle: {
     cerrar: 'Cerrar detalle',
@@ -157,6 +165,7 @@ export const patrones = {
   confirmacion: {
     motivo: 'Motivo (obligatorio)',
     motivoAyuda: 'Describa por qué se realiza esta acción',
+    motivoRequerido: 'Escriba el motivo para continuar.',
     elegirMotivo: 'Elija el motivo',
     codigoDobleFactor: 'Código de verificación',
     codigoDobleFactorAyuda: '6 dígitos de su aplicación de autenticación',

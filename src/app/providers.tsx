@@ -25,6 +25,9 @@ export function AppProviders({ queryClient, children }: AppProvidersProps) {
           {children}
           <Toaster
             position="top-right"
+            // Debajo de la barra superior flotante (12 px de margen + 56 px de alto + 12 px), para no tapar la cuenta.
+            offset={{ top: 80 }}
+            mobileOffset={{ top: 80 }}
             richColors
             closeButton
             icons={toastIcons}

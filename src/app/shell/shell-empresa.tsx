@@ -1,53 +1,29 @@
 import { Outlet, useMatches } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { useUiPreferences } from '@/stores/preferences'
 import { cn } from '@/utils/cn'
-import { Button } from '@/components/ui/button'
 import { ContextoSeccionDePrueba } from '@/components/patterns/datos-de-prueba'
 
+import { useAtajo } from './atajos'
+import { BarraSuperior } from './barra-superior'
 import { MenuLateral } from './menu-lateral'
 import { seccionDePrueba } from './navegacion'
-
-const CAMPOS_DE_TEXTO = 'input, textarea, select'
-
-function esCampoDeTexto(objetivo: EventTarget | null) {
-  if (!(objetivo instanceof HTMLElement)) return false
-  return objetivo.isContentEditable || objetivo.closest(CAMPOS_DE_TEXTO) !== null
-}
-
-/** Ctrl+B (Cmd+B en Mac) pliega o expande el menú, salvo mientras se escribe en un campo. */
-function useAtajoPlegarMenu() {
-  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
-  useEffect(() => {
-    function alPresionarTecla(evento: KeyboardEvent) {
-      const esAtajo =
-        (evento.ctrlKey || evento.metaKey) &&
-        !evento.altKey &&
-        !evento.shiftKey &&
-        evento.key.toLowerCase() === 'b'
-      if (!esAtajo || evento.defaultPrevented || esCampoDeTexto(evento.target)) return
-      evento.preventDefault()
-      alternarMenu()
-    }
-    window.addEventListener('keydown', alPresionarTecla)
-    return () => window.removeEventListener('keydown', alPresionarTecla)
-  }, [alternarMenu])
-}
 
 /**
  * El marco de las pantallas con sesión. El menú es un panel de vidrio que flota sobre el fondo, separado de los
  * bordes; el contenido corre por debajo y se ve desenfocado a través de él. En pantallas angostas el menú se
- * abre encima del contenido con el botón de la barra superior.
+ * abre encima del contenido con el botón de la barra superior. La barra también es de vidrio y se queda arriba al
+ * desplazar.
  */
 export function ShellEmpresa() {
   const { t } = useTranslation('shell')
   const plegado = useUiPreferences((estado) => estado.sidebarCollapsed)
   const [abiertoEnMovil, setAbiertoEnMovil] = useState(false)
   const seccionActual = useMatches({ select: (matches) => matches.at(-1)?.staticData.seccion })
-  useAtajoPlegarMenu()
+  const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
+  useAtajo('b', alternarMenu)
 
   return (
     <div className="fondo-aurora min-h-dvh bg-fixed text-texto">
@@ -89,22 +65,14 @@ export function ShellEmpresa() {
           plegado ? 'md:pl-[calc(4.5rem+1.5rem)]' : 'md:pl-[calc(16rem+1.5rem)]',
         )}
       >
-        <header className="flex h-14 items-center px-4 md:hidden">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('lateral.abrirMenu')}
-            aria-expanded={abiertoEnMovil}
-            onClick={() => setAbiertoEnMovil(true)}
-          >
-            <Menu aria-hidden />
-          </Button>
-          <span className="text-sm font-semibold">{t('producto')}</span>
-        </header>
-        <main
-          id="contenido"
-          className="@container mx-auto w-full max-w-7xl flex-1 px-4 pb-10 md:px-6 md:pt-6"
-        >
+        <BarraSuperior
+          plegado={plegado}
+          seccionActual={seccionActual}
+          abiertoEnMovil={abiertoEnMovil}
+          alAbrirMenuMovil={() => setAbiertoEnMovil(true)}
+          className="sticky top-3 z-30 mx-3 mt-3 md:mr-3 md:ml-0"
+        />
+        <main id="contenido" className="@container mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-10 md:px-6">
           <ContextoSeccionDePrueba.Provider value={seccionDePrueba(seccionActual)}>
             <Outlet />
           </ContextoSeccionDePrueba.Provider>

@@ -11,20 +11,17 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { puedeVerSeccion, type ClaveSeccion } from '@/entities/sesion/secciones'
 import type { Papel } from '@/entities/sesion/types'
 import { isRouteSimulated } from '@/lib/api/client'
 import type { ContractRoute } from '@/lib/api/connected-routes'
-import type { navegacion } from '@/lib/i18n/es-MX/navegacion'
 
-/** Claves de `navegacion:secciones`: el texto lo resuelve quien dibuja el menú. */
-export type ClaveSeccion = keyof typeof navegacion.secciones
+export type { ClaveSeccion }
 
 export interface ElementoNavegacion {
   seccion: ClaveSeccion
   a: LinkProps['to']
   icono: LucideIcon
-  /** Quién la ve; sin papeles, todo el personal. Solo oculta: el API revisa el permiso en cada petición. */
-  papeles?: readonly Papel[]
   /** La ruta `GET` del contrato que llena la sección: mientras no esté conectada, la sección lleva el matraz. */
   consulta?: ContractRoute
   /**
@@ -40,46 +37,39 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'clientes',
     a: '/clientes',
     icono: Handshake,
-    papeles: ['direccion', 'operacion', 'cobranza'],
     maqueta: true,
   },
   {
     seccion: 'fraccionamientos',
     a: '/fraccionamientos',
     icono: Building2,
-    papeles: ['direccion', 'operacion', 'soporte'],
     maqueta: true,
   },
   {
     seccion: 'inventario',
     a: '/inventario',
     icono: Package,
-    papeles: ['direccion', 'operacion', 'tecnico'],
     maqueta: true,
   },
   {
     seccion: 'guardias',
     a: '/guardias',
     icono: ShieldCheck,
-    papeles: ['direccion', 'coordinacion'],
     maqueta: true,
   },
   {
     seccion: 'jornada',
     a: '/jornada',
     icono: CalendarClock,
-    papeles: ['direccion', 'coordinacion'],
     maqueta: true,
   },
-  { seccion: 'soporte', a: '/soporte', icono: Headset, papeles: ['direccion', 'soporte'], maqueta: true },
-  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, papeles: ['direccion', 'cobranza'], maqueta: true },
+  { seccion: 'soporte', a: '/soporte', icono: Headset, maqueta: true },
+  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, maqueta: true },
 ]
 
 /** Las secciones que ve alguien con estos papeles, en el orden del menú. */
 export function navegacionVisible(papeles: readonly Papel[]): ElementoNavegacion[] {
-  return ELEMENTOS_NAVEGACION.filter(
-    (elemento) => !elemento.papeles || elemento.papeles.some((papel) => papeles.includes(papel)),
-  )
+  return ELEMENTOS_NAVEGACION.filter((elemento) => puedeVerSeccion(papeles, elemento.seccion))
 }
 
 /** ¿La sección muestra datos de prueba? Si es maqueta, o si declara su `consulta` y esta no está conectada. */
