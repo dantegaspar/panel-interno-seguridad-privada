@@ -605,6 +605,14 @@
       inset 0 -1px 0 rgb(255 255 255 / 0.04),
       var(--sombra-elevada);
   }
+  /*
+    Vidrio líquido (solo Chromium; ver app/shell/vidrio-liquido.tsx): primero la refracción del canto y después un
+    desenfoque leve, para que se note cómo se dobla lo de atrás en la orilla.
+  */
+  &[data-liquido] {
+    -webkit-backdrop-filter: var(--vidrio-liquido) blur(6px) saturate(190%) brightness(1.04);
+    backdrop-filter: var(--vidrio-liquido) blur(6px) saturate(190%) brightness(1.04);
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: var(--superficie);
   }
@@ -825,6 +833,12 @@
   border: 1px solid rgb(255 255 255 / 0.5);
   -webkit-mask-image: linear-gradient(to right, transparent 25%, rgb(0 0 0 / 0.85) 60%, #000);
   mask-image: linear-gradient(to right, transparent 25%, rgb(0 0 0 / 0.85) 60%, #000);
+}
+
+/* Vidrio líquido en la parte de vidrio de la barra: refracción en el canto y un desenfoque menor. */
+.barra-fundida[data-liquido]::after {
+  -webkit-backdrop-filter: var(--vidrio-liquido) blur(8px) saturate(170%);
+  backdrop-filter: var(--vidrio-liquido) blur(8px) saturate(170%);
 }
 
 .dark .barra-fundida::after {
