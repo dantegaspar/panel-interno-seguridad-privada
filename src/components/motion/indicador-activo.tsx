@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useState } from 'react'
 
 import { cn } from '@/utils/cn'
 
@@ -9,6 +10,8 @@ interface IndicadorActivoProps {
   grupo: string
   /** Radio de las esquinas en px. Motion lo corrige mientras la marca cambia de ancho para que no se deforme. */
   radio: number
+  /** Al llegar a una opción nueva, el canto de la marca se enciende un instante como un prisma (styles.css). */
+  destello?: boolean
   className?: string
 }
 
@@ -17,7 +20,9 @@ interface IndicadorActivoProps {
  * se desliza desde la anterior con un resorte sin rebote en lugar de apagarse en una y encenderse en otra: se ve de
  * dónde viene la persona y a dónde fue. Va detrás del contenido de la opción, que debe ir en un elemento `relative`.
  */
-export function IndicadorActivo({ grupo, radio, className }: IndicadorActivoProps) {
+export function IndicadorActivo({ grupo, radio, destello = false, className }: IndicadorActivoProps) {
+  // Se decide al aparecer la marca: si después cambia, el destello ya pasó o no tocaba.
+  const [conDestello] = useState(destello)
   return (
     <motion.span
       aria-hidden
@@ -25,6 +30,8 @@ export function IndicadorActivo({ grupo, radio, className }: IndicadorActivoProp
       transition={SPRING.indicator}
       style={{ borderRadius: radio }}
       className={cn('pointer-events-none absolute inset-0', className)}
-    />
+    >
+      {conDestello ? <span className="destello-prisma" /> : null}
+    </motion.span>
   )
 }

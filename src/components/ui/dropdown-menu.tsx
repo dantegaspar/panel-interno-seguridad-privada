@@ -6,7 +6,8 @@ import { cn } from '@/utils/cn'
 
 /**
  * Menú desplegable (shadcn "Dropdown Menu"): acciones de un elemento, agrupadas y con atajos.
- * La superficie flota sobre la pantalla con el mismo borde y la misma sombra que los diálogos.
+ * La superficie es el vidrio de la navegación en su variante densa (`vidrio-sobre-contenido`, styles.css), porque
+ * siempre flota sobre otros componentes; recorta su contenido al desplazarse, así que el canto va por dentro.
  */
 export const DropdownMenu = DropdownMenuPrimitive.Root
 export const DropdownMenuPortal = DropdownMenuPrimitive.Portal
@@ -17,11 +18,11 @@ export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
 /** Estilo compartido de las superficies flotantes del menú (raíz y submenús). */
 const superficie =
-  'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl border border-borde bg-superficie-elevada p-1 text-texto shadow-elevada data-[state=closed]:animate-menu-sale data-[state=open]:animate-menu-entra'
+  'vidrio vidrio-sobre-contenido vidrio-recortado relative z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-2xl p-1.5 text-texto data-[state=closed]:animate-menu-sale data-[state=open]:animate-menu-entra'
 
 /** Estilo compartido de una fila del menú. */
 const fila =
-  'relative flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4'
+  'relative flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4'
 
 export function DropdownMenuContent({
   className,
@@ -68,7 +69,7 @@ export function DropdownMenuItem({
         fila,
         variant === 'destructive'
           ? 'text-danger-texto focus:bg-danger-suave focus:text-danger-texto data-[highlighted]:bg-danger-suave data-[highlighted]:text-danger-texto'
-          : 'text-texto focus:bg-fondo focus:text-texto data-[highlighted]:bg-fondo data-[highlighted]:text-texto',
+          : 'text-texto focus:bg-texto/7 focus:text-texto data-[highlighted]:bg-texto/7 data-[highlighted]:text-texto',
         inset && 'pl-8',
         className,
       )}
@@ -86,7 +87,7 @@ export function DropdownMenuCheckboxItem({
   return (
     <DropdownMenuPrimitive.CheckboxItem
       checked={checked}
-      className={cn(fila, 'pr-2 pl-8 text-texto focus:bg-fondo data-[highlighted]:bg-fondo', className)}
+      className={cn(fila, 'pr-2 pl-8 text-texto focus:bg-texto/7 data-[highlighted]:bg-texto/7', className)}
       {...props}
     >
       <span className="absolute left-2 flex size-3.5 items-center justify-center">
@@ -106,7 +107,7 @@ export function DropdownMenuRadioItem({
 }: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
   return (
     <DropdownMenuPrimitive.RadioItem
-      className={cn(fila, 'pr-2 pl-8 text-texto focus:bg-fondo data-[highlighted]:bg-fondo', className)}
+      className={cn(fila, 'pr-2 pl-8 text-texto focus:bg-texto/7 data-[highlighted]:bg-texto/7', className)}
       {...props}
     >
       <span className="absolute left-2 flex size-3.5 items-center justify-center">
@@ -123,7 +124,9 @@ export function DropdownMenuSeparator({
   className,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
-  return <DropdownMenuPrimitive.Separator className={cn('-mx-1 my-1 h-px bg-borde', className)} {...props} />
+  return (
+    <DropdownMenuPrimitive.Separator className={cn('-mx-1.5 my-1 h-px bg-texto/10', className)} {...props} />
+  )
 }
 
 export function DropdownMenuShortcut({ className, ...props }: ComponentProps<'span'>) {
@@ -140,7 +143,7 @@ export function DropdownMenuSubTrigger({
     <DropdownMenuPrimitive.SubTrigger
       className={cn(
         fila,
-        'text-texto focus:bg-fondo data-[highlighted]:bg-fondo data-[state=open]:bg-fondo',
+        'text-texto focus:bg-texto/7 data-[highlighted]:bg-texto/7 data-[state=open]:bg-texto/7',
         inset && 'pl-8',
         className,
       )}

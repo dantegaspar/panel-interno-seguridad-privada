@@ -73,12 +73,12 @@ export function Avisos() {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <div className="flex items-center gap-2 border-b border-borde px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-texto/10 px-4 py-3">
           <h2 className="flex-1 text-sm font-semibold">{t('barra.avisos.titulo')}</h2>
           <IconoDatosDePrueba />
         </div>
         <ListaAvisos avisos={avisos} alElegir={() => setAbierto(false)} />
-        <div className="border-t border-borde p-2">
+        <div className="border-t border-texto/10 p-2">
           <Button asChild variant="ghost" size="sm" className="w-full">
             <Link to="/" onClick={() => setAbierto(false)}>
               {t('barra.avisos.verTodo')}
@@ -102,7 +102,7 @@ function ListaAvisos({ avisos, alElegir }: { avisos: readonly Aviso[]; alElegir:
           <Link
             to={a}
             onClick={alElegir}
-            className="flex gap-3 px-4 py-3 text-sm transition-colors duration-(--mov-rapido) hover:bg-fondo focus-visible:bg-fondo focus-visible:outline-none"
+            className="flex gap-3 px-4 py-3 text-sm transition-colors duration-(--mov-rapido) hover:bg-texto/7 focus-visible:bg-texto/7 focus-visible:outline-none"
           >
             <span
               aria-hidden
