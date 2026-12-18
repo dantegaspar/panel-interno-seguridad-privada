@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, Search } from 'lucide-react'
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -30,6 +30,7 @@ import { ariaAtajo, useAtajo, useTextoAtajo } from './atajos'
 import { Avisos } from './avisos'
 import { MenuTema, MenuUsuario } from './menus-barra'
 import type { ClaveSeccion } from './navegacion'
+import { useVidrioLiquido } from './vidrio-liquido'
 
 // El buscador (cmdk) se descarga la primera vez que se abre: no pesa en la carga inicial del sistema.
 const Buscador = lazy(() => import('./buscador').then((modulo) => ({ default: modulo.Buscador })))
@@ -40,6 +41,9 @@ interface BarraSuperiorProps {
   alAbrirMenuMovil: () => void
   className?: string
 }
+
+/** El canto de la parte de vidrio de la barra: el radio de `rounded-2xl` y un bisel más angosto que el del menú. */
+const VIDRIO_BARRA = { radio: 16, bisel: 14, grosor: 30 }
 
 /**
  * La barra sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): a la izquierda se funde
@@ -53,9 +57,13 @@ export function BarraSuperior({
   className,
 }: BarraSuperiorProps) {
   const { t } = useTranslation('shell')
+  const barra = useRef<HTMLElement>(null)
+  const { filtro: filtroVidrio, atributos: vidrio } = useVidrioLiquido(barra, VIDRIO_BARRA)
   return (
     <TooltipProvider delayDuration={200}>
       <header
+        ref={barra}
+        {...vidrio}
         aria-label={t('barra.etiqueta')}
         className={cn('barra-fundida flex h-14 items-center gap-1 rounded-2xl pr-2 pl-2 md:pl-5', className)}
       >
@@ -69,6 +77,7 @@ export function BarraSuperior({
         >
           <Menu aria-hidden />
         </Button>
+        {filtroVidrio}
         <Migas seccionActual={seccionActual} />
         <AccesosRapidos />
         <div className="ml-auto flex items-center gap-1">

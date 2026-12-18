@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -13,6 +13,7 @@ import { IndicadorActivo } from '@/components/motion/indicador-activo'
 import { IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
 
 import { ariaAtajo, useTextoAtajo } from './atajos'
+import { useVidrioLiquido } from './vidrio-liquido'
 import { navegacionVisible, seccionDePrueba, type ElementoNavegacion } from './navegacion'
 
 interface MenuLateralProps {
@@ -25,6 +26,9 @@ interface MenuLateralProps {
   className?: string
 }
 
+/** El canto del menú: el radio de `rounded-2xl` y un bisel que dobla lo de atrás en los primeros 18 px. */
+const VIDRIO_MENU = { radio: 16, bisel: 18, grosor: 40 }
+
 /**
  * El menú de vidrio: la marca, las secciones según los papeles de la persona y, abajo, el botón de plegar. El tema,
  * la cuenta y la salida viven en la barra superior, así el único botón suelto del menú es el de plegar. Al cambiar de
@@ -36,17 +40,22 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
   const papeles = sesion?.personal.papeles ?? []
   // Cada menú (el fijo y el del teléfono) mueve su propia marca: no se pasa de uno a otro.
   const grupo = `${useId()}-seccion`
+  const panel = useRef<HTMLElement>(null)
+  const { filtro: filtroVidrio, atributos: vidrio } = useVidrioLiquido(panel, VIDRIO_MENU)
 
   return (
     <TooltipProvider delayDuration={200}>
       {/* `layoutRoot`: el menú queda fijo a la ventana, así la marca se mide contra él y no contra la página. */}
       <motion.nav
+        ref={panel}
+        {...vidrio}
         layoutRoot
         aria-label={t('lateral.menuPrincipal')}
         className={cn('vidrio contorno-luminoso relative flex flex-col rounded-2xl p-3', className)}
       >
         {/* El halo difuso que sigue a la luz del contorno: un elemento aparte para poder desenfocar el anillo. */}
         <span aria-hidden className="contorno-halo" />
+        {filtroVidrio}
         <div className={cn('relative mb-5 flex items-center gap-2.5', plegado ? 'justify-center' : 'px-1.5')}>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-marca text-sobre-marca shadow-media">
             <ShieldCheck className="size-5" aria-hidden />
