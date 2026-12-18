@@ -42,8 +42,11 @@ interface BarraSuperiorProps {
   className?: string
 }
 
-/** El canto de la parte de vidrio de la barra: el radio de `rounded-2xl` y un bisel más angosto que el del menú. */
-const VIDRIO_BARRA = { radio: 16, bisel: 14, grosor: 30 }
+/**
+ * El canto de la parte de vidrio de la barra: el radio de `rounded-2xl` y un bisel más fino que el del menú, con el
+ * grosor en la misma proporción para que doble lo de atrás con el mismo ángulo.
+ */
+const VIDRIO_BARRA = { radio: 16, bisel: 12, grosor: 26 }
 
 /**
  * La barra sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): a la izquierda se funde
@@ -67,6 +70,8 @@ export function BarraSuperior({
         aria-label={t('barra.etiqueta')}
         className={cn('barra-fundida flex h-14 items-center gap-1 rounded-2xl pr-2 pl-2 md:pl-5', className)}
       >
+        {/* El brillo del canto y la sombra corta de la parte de vidrio. */}
+        <span aria-hidden className="barra-canto" />
         <Button
           variant="ghost"
           size="icon"
