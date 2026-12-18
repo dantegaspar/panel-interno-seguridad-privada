@@ -23,7 +23,8 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 w-72 origin-(--radix-popover-content-transform-origin) overscroll-contain rounded-xl border border-borde bg-superficie-elevada p-4 text-texto shadow-elevada outline-none data-[state=closed]:animate-menu-sale data-[state=open]:animate-menu-entra',
+          // El vidrio de los desplegables (ver dropdown-menu.tsx): flota sobre otros componentes.
+          'vidrio vidrio-sobre-contenido relative z-50 w-72 origin-(--radix-popover-content-transform-origin) overscroll-contain rounded-2xl p-4 text-texto outline-none data-[state=closed]:animate-menu-sale data-[state=open]:animate-menu-entra',
           className,
         )}
         {...props}

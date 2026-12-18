@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useId, useRef } from 'react'
+import { type RefObject, useId, useRef } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -45,6 +45,9 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
   const grupo = `${useId()}-seccion`
   const panel = useRef<HTMLElement>(null)
   const { filtro: filtroVidrio, atributos: vidrio } = useVidrioLiquido(panel, VIDRIO_MENU)
+  // La burbuja con destello acompaña el cambio de sección que la persona hace en este menú, no la primera vez que
+  // se pinta (al cargar la página o al abrir el del teléfono).
+  const elegidoRef = useRef(false)
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -57,6 +60,7 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
         className={cn('vidrio contorno-luminoso relative flex flex-col rounded-2xl p-3', className)}
       >
         {filtroVidrio}
+        <span aria-hidden className="contorno-halo" />
         <div className={cn('relative mb-5 flex items-center gap-2.5', plegado ? 'justify-center' : 'px-1.5')}>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-marca text-sobre-marca shadow-media">
             <ShieldCheck className="size-5" aria-hidden />
@@ -71,11 +75,19 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
 
         <motion.ul
           layoutScroll
-          className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto"
+          // El margen negativo con su relleno deja 4 px alrededor: la burbuja de la marca crece un poco al cambiar de
+          // sección y la lista, que recorta lo que se sale, no debe cortarla.
+          className="relative -m-1 flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1"
         >
           {navegacionVisible(papeles).map((elemento) => (
             <li key={elemento.seccion}>
-              <EnlaceSeccion elemento={elemento} plegado={plegado} grupo={grupo} alNavegar={alNavegar} />
+              <EnlaceSeccion
+                elemento={elemento}
+                plegado={plegado}
+                grupo={grupo}
+                elegidoRef={elegidoRef}
+                alNavegar={alNavegar}
+              />
             </li>
           ))}
         </motion.ul>
@@ -134,12 +146,15 @@ function EnlaceSeccion({
   elemento,
   plegado,
   grupo,
+  elegidoRef,
   alNavegar,
 }: {
   elemento: ElementoNavegacion
   plegado: boolean
   /** El nombre de la marca de sección activa de este menú. */
   grupo: string
+  /** Si la persona ya eligió una sección en este menú: entonces la marca que aparece lleva destello. */
+  elegidoRef: RefObject<boolean>
   alNavegar?: () => void
 }) {
   const { t } = useTranslation('navegacion')
@@ -148,7 +163,10 @@ function EnlaceSeccion({
   const enlace = (
     <Link
       to={a}
-      onClick={alNavegar}
+      onClick={() => {
+        elegidoRef.current = true
+        alNavegar?.()
+      }}
       activeOptions={{ exact: a === '/' }}
       aria-label={plegado ? nombre : undefined}
       className={cn(
@@ -164,6 +182,7 @@ function EnlaceSeccion({
             <IndicadorActivo
               grupo={grupo}
               radio={12}
+              destello={elegidoRef.current}
               className="bg-superficie/80 shadow-sutil dark:bg-white/10"
             />
           ) : null}

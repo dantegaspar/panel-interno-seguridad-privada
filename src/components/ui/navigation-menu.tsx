@@ -124,7 +124,7 @@ export function NavigationMenuLink({
   return (
     <NavigationMenuPrimitive.Link
       className={cn(
-        'flex flex-col gap-1 rounded-lg p-2.5 text-sm transition-colors duration-(--mov-rapido) outline-none hover:bg-fondo focus-visible:bg-fondo focus-visible:ring-2 focus-visible:ring-marca data-[active=true]:bg-fondo',
+        'flex flex-col gap-1 rounded-lg p-2.5 text-sm transition-colors duration-(--mov-rapido) outline-none hover:bg-texto/7 focus-visible:bg-texto/7 focus-visible:ring-2 focus-visible:ring-marca data-[active=true]:bg-texto/7',
         className,
       )}
       {...props}
