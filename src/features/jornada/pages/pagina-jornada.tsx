@@ -12,6 +12,7 @@ import {
 } from '@/mocks/pantallas/jornada'
 import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
@@ -115,34 +116,36 @@ export function PaginaJornada() {
               />
             </TabsContent>
             <TabsContent value="aclaraciones" className="mt-0 flex flex-col gap-3">
-              {ACLARACIONES.length === 0 ? (
-                <p className="py-6 text-center text-sm text-texto-suave">{t('aclaraciones.vacio')}</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-borde border-t border-borde">
-                  {ACLARACIONES.map((elemento) => (
-                    <li
-                      key={elemento.id}
-                      className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4"
-                    >
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-sm font-medium">{elemento.guardia}</span>
-                        <p className="text-sm text-texto-suave">{elemento.solicitud}</p>
-                        <span className="text-xs text-texto-tenue">
-                          {`${formatDate(elemento.fecha)} · ${t('aclaraciones.quedan', { dias: elemento.diasRestantes })}`}
-                        </span>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="self-start sm:self-center"
-                        onClick={() => setAclaracion(elemento)}
+              <Card>
+                {ACLARACIONES.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-texto-suave">{t('aclaraciones.vacio')}</p>
+                ) : (
+                  <ul className="flex flex-col divide-y divide-borde">
+                    {ACLARACIONES.map((elemento) => (
+                      <li
+                        key={elemento.id}
+                        className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4"
                       >
-                        {t('aclaraciones.resolver')}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="text-sm font-medium">{elemento.guardia}</span>
+                          <p className="text-sm text-texto-suave">{elemento.solicitud}</p>
+                          <span className="text-xs text-texto-tenue">
+                            {`${formatDate(elemento.fecha)} · ${t('aclaraciones.quedan', { dias: elemento.diasRestantes })}`}
+                          </span>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="self-start sm:self-center"
+                          onClick={() => setAclaracion(elemento)}
+                        >
+                          {t('aclaraciones.resolver')}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
             </TabsContent>
           </LienzoSeccion>
         </Tabs>

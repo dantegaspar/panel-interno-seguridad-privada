@@ -6,6 +6,7 @@ import { FRACCIONAMIENTOS } from '@/mocks/pantallas/fraccionamientos'
 import { ATENCIONES, type AtencionMaqueta, type TipoAtencion } from '@/mocks/pantallas/soporte'
 import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
@@ -62,50 +63,54 @@ export function PaginaSoporte() {
       <Lienzo>
         <LienzoColumnas className="xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <LienzoSeccion titulo={t('residente.titulo')}>
-            <form
-              className="flex flex-col gap-4"
-              onSubmit={(evento) => {
-                evento.preventDefault()
-                avisar(t('buscado'))
-              }}
-            >
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={ids.fraccionamiento}>{t('residente.fraccionamiento')}</Label>
-                  <select
-                    id={ids.fraccionamiento}
-                    defaultValue=""
-                    className="h-9 rounded-lg border border-borde-fuerte bg-superficie px-3 text-sm"
-                  >
-                    <option value="" disabled>
-                      {t('residente.elegir')}
-                    </option>
-                    {FRACCIONAMIENTOS.map((fraccionamiento) => (
-                      <option key={fraccionamiento.id} value={fraccionamiento.id}>
-                        {fraccionamiento.nombre}
+            <Card className="p-5">
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={(evento) => {
+                  evento.preventDefault()
+                  avisar(t('buscado'))
+                }}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={ids.fraccionamiento}>{t('residente.fraccionamiento')}</Label>
+                    <select
+                      id={ids.fraccionamiento}
+                      defaultValue=""
+                      className="h-9 rounded-lg border border-borde-fuerte bg-superficie px-3 text-sm"
+                    >
+                      <option value="" disabled>
+                        {t('residente.elegir')}
                       </option>
-                    ))}
-                  </select>
+                      {FRACCIONAMIENTOS.map((fraccionamiento) => (
+                        <option key={fraccionamiento.id} value={fraccionamiento.id}>
+                          {fraccionamiento.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={ids.telefono}>{t('residente.telefono')}</Label>
+                    <Input id={ids.telefono} type="tel" inputMode="tel" autoComplete="off" />
+                  </div>
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <Label htmlFor={ids.motivo}>{t('residente.motivo')}</Label>
+                    <Textarea id={ids.motivo} rows={2} required />
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={ids.telefono}>{t('residente.telefono')}</Label>
-                  <Input id={ids.telefono} type="tel" inputMode="tel" autoComplete="off" />
+                <div>
+                  <Button type="submit">
+                    <Search aria-hidden />
+                    {t('residente.buscar')}
+                  </Button>
                 </div>
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor={ids.motivo}>{t('residente.motivo')}</Label>
-                  <Textarea id={ids.motivo} rows={2} required />
-                </div>
-              </div>
-              <div>
-                <Button type="submit">
-                  <Search aria-hidden />
-                  {t('residente.buscar')}
-                </Button>
-              </div>
-            </form>
+              </form>
+            </Card>
           </LienzoSeccion>
           <LienzoSeccion titulo={t('administrador.titulo')}>
-            <AccionesAdministrador />
+            <Card className="p-5">
+              <AccionesAdministrador />
+            </Card>
           </LienzoSeccion>
         </LienzoColumnas>
         <LienzoSeccion titulo={t('lista')}>

@@ -1,13 +1,14 @@
 /**
- * El lienzo: el fondo de la página es la superficie. Nada de una tarjeta que envuelva toda la pantalla ni de
- * tarjetas por sección: el contenido va directo sobre el fondo y la jerarquía la dan el tamaño y el peso del texto,
- * el aire entre bloques y líneas de 1 px.
+ * El lienzo: el fondo mate de la página. Sobre él van directo el título de la página, las cifras y el encabezado de
+ * cada sección; lo que se recorre o se llena (tablas, listas, formularios) va sobre una tarjeta (`Card`, o
+ * `TableCard` para una tabla). Un solo nivel de superficie: ni una tarjeta que envuelva toda la pantalla ni una
+ * tarjeta dentro de otra (Dante, 17 dic 2026); dentro de una tarjeta se separa con líneas y aire.
  *
  * Niveles, de mayor a menor:
  * 1. El título de la página y su acción principal (`EncabezadoPagina`).
- * 2. Las cifras que piden actuar ahora (`FilaCifras`), solo en Inicio y Cobranza.
- * 3. Las secciones (`LienzoSeccion`): título, una línea de resumen, acciones y su tabla o lista.
- * 4. El lateral (`LienzoColumnas`): lo secundario, más angosto y separado por una línea vertical.
+ * 2. Las cifras que piden actuar ahora (`FilaCifras`), solo en Inicio y Cobranza, directo sobre el lienzo.
+ * 3. Las secciones (`LienzoSeccion`): título, una línea de resumen y acciones sobre el lienzo; debajo, su tarjeta.
+ * 4. El lateral (`LienzoColumnas`): lo secundario, más angosto.
  *
  * Lo cercano se agrupa con poco aire y lo distinto se separa con mucho (proximidad). Diálogos, hojas y menús siguen
  * con su superficie: flotan sobre la página.
@@ -44,7 +45,7 @@ interface LienzoSeccionProps {
   className?: string
 }
 
-/** Una sección sobre el fondo: encabezado opcional y contenido. No tiene borde, fondo ni sombra. */
+/** Una sección: el encabezado opcional sobre el lienzo y, debajo, su contenido. La sección no tiene borde ni fondo. */
 export function LienzoSeccion({ titulo, descripcion, acciones, children, className }: LienzoSeccionProps) {
   const idTitulo = useId()
   const hayEncabezado = Boolean(titulo || descripcion || acciones)
@@ -120,16 +121,15 @@ export function Cifra({ etiqueta, valor, detalle, tono = 'neutro', className }: 
 }
 
 /**
- * Dos columnas: la principal y un lateral angosto para lo secundario, separado por una línea vertical. En escritorio
- * el lateral acompaña al desplazar: se queda bajo la barra superior mientras la columna principal sigue y, si es más
- * alto que la ventana, se desplaza por dentro.
+ * Dos columnas: la principal y un lateral angosto para lo secundario. En escritorio el lateral acompaña al desplazar:
+ * se queda bajo la barra superior mientras la columna principal sigue y, si es más alto que la ventana, se desplaza
+ * por dentro.
  */
 export function LienzoColumnas({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-10',
-        'xl:[&>:last-child]:border-l xl:[&>:last-child]:border-borde xl:[&>:last-child]:pl-10',
+        'grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8',
         'xl:[&>:last-child]:sticky xl:[&>:last-child]:top-[calc(var(--alto-barra-fija)+1.5rem)] xl:[&>:last-child]:max-h-[calc(100dvh-var(--alto-barra-fija)-3rem)] xl:[&>:last-child]:self-start xl:[&>:last-child]:overflow-y-auto',
         className,
       )}

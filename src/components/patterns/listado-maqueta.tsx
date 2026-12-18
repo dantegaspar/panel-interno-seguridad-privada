@@ -9,6 +9,7 @@ import {
   AnimatedTableRow,
   Table,
   TableBody,
+  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -54,8 +55,8 @@ function normalizar(texto: string) {
 }
 
 /**
- * Lista de las pantallas maquetadas: buscador, tabla y estado vacío, dibujada directo sobre el fondo dentro de una
- * `LienzoSeccion` (sin borde ni fondo propios). Filtra en el navegador; al conectar con el API se cambia por la
+ * Lista de las pantallas maquetadas: el buscador sobre el lienzo y, debajo, la tabla (o el estado vacío) en su
+ * tarjeta, dentro de una `LienzoSeccion`. Filtra en el navegador; al conectar con el API se cambia por la
  * tabla con paginación del servidor. Al buscar o filtrar, las filas que sobran se desvanecen y las demás suben a su
  * lugar.
  */
@@ -107,13 +108,11 @@ export function ListadoMaqueta<Fila>({
           ) : null}
         </div>
       ) : null}
-      {visibles.length === 0 ? (
-        <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
-      ) : (
-        // Sobresale 0.75 rem por lado: el texto de las celdas queda alineado con los títulos y el resaltado de la
-        // fila no empieza justo en la primera letra.
-        <LayoutGroup>
-          <div className="-mx-3">
+      <TableCard>
+        {visibles.length === 0 ? (
+          <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
+        ) : (
+          <LayoutGroup>
             <Table className="text-tabla">
               <TableHeader>
                 <TableRow>
@@ -150,9 +149,9 @@ export function ListadoMaqueta<Fila>({
                 </AnimatePresence>
               </TableBody>
             </Table>
-          </div>
-        </LayoutGroup>
-      )}
+          </LayoutGroup>
+        )}
+      </TableCard>
     </div>
   )
 }

@@ -30,7 +30,7 @@ export function ShellEmpresa() {
   useAtajo('b', alternarMenu)
 
   return (
-    <div className="fondo-reflector min-h-dvh text-texto">
+    <div className="fondo-ambiente min-h-dvh text-texto">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-superficie focus:px-3 focus:py-2"

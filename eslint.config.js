@@ -58,29 +58,4 @@ export default tseslint.config(
       ],
     },
   },
-  {
-    // Las pantallas no llevan tarjetas: el contenido va sobre el fondo, ordenado por jerarquía (lienzo.tsx).
-    files: ['src/features/**/*.tsx'],
-    // El acceso (inicio de sesión) es una tarjeta suelta fuera del shell.
-    ignores: ['src/features/inicio-sesion/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@/components/ui/card',
-              message:
-                'Las pantallas van sobre el fondo, sin tarjetas: usen las secciones de src/components/patterns/lienzo.tsx.',
-            },
-            {
-              name: '@/components/patterns/tarjeta-cifra',
-              message:
-                'Las pantallas van sobre el fondo, sin tarjetas: usen las secciones de src/components/patterns/lienzo.tsx.',
-            },
-          ],
-        },
-      ],
-    },
-  },
 )

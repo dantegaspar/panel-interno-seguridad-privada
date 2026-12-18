@@ -54,9 +54,8 @@ const enterTransition: Transition = { duration: MOTION_DURATION.enter, ease: MOT
 const exitTransition: Transition = { duration: MOTION_DURATION.exit, ease: MOTION_EASE.exit }
 
 /**
- * Pantalla nueva: aparece fundiéndose. No tiene salida, para no retrasar la pantalla que llega. Solo opacidad: un
- * `transform` en el contenedor de la pantalla hace que Chrome pinte el fondo fijo de los encabezados de tabla
- * (`background-attachment: fixed`) relativo a cada celda, y el pintado queda así aunque el `transform` termine.
+ * Pantalla nueva: aparece fundiéndose, sin desplazarse. No tiene salida, para no retrasar la pantalla que llega.
+ * Nada de `transform` en el contenedor de la pantalla: rompería lo que pinte un fondo fijo a la ventana dentro de ella.
  */
 export const pageEnter: Variants = {
   hidden: { opacity: 0 },
