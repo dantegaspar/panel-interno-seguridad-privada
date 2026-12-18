@@ -65,7 +65,11 @@ export function ShellEmpresa() {
               onClick={() => setAbiertoEnMovil(false)}
             />
             <motion.div variants={drawerLeft} className="absolute inset-y-3 left-3 w-64">
-              <MenuLateral plegado={false} alNavegar={() => setAbiertoEnMovil(false)} className="h-full" />
+              <MenuLateral
+                plegado={false}
+                alNavegar={() => setAbiertoEnMovil(false)}
+                className="vidrio-sobre-contenido h-full"
+              />
             </motion.div>
           </motion.div>
         ) : null}
