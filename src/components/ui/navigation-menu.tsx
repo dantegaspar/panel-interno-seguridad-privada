@@ -90,15 +90,25 @@ export function NavigationMenuContent({
 
 export function NavigationMenuViewport({
   className,
+  material = 'solido',
   ...props
-}: ComponentProps<typeof NavigationMenuPrimitive.Viewport>) {
+}: ComponentProps<typeof NavigationMenuPrimitive.Viewport> & {
+  /**
+   * `vidrio`: el vidrio de la navegación, para un menú que flota sobre el contenido. La refracción, si se quiere, la
+   * agrega quien lo usa (app/shell/vidrio-liquido.tsx) con la referencia y los atributos de la vista.
+   */
+  material?: 'solido' | 'vidrio'
+}) {
   return (
     <div className="absolute top-full left-0 z-50 flex justify-center">
       <NavigationMenuPrimitive.Viewport
         className={cn(
           // Sin animación de entrada: dentro de la barra de vidrio (backdrop-filter), Chromium deja de pintar el
           // contenido si la vista se anima con transform. Aparece de inmediato, como un menú nativo.
-          'relative mt-2 h-(--radix-navigation-menu-viewport-height) w-full origin-top-left overflow-hidden rounded-xl border border-borde bg-superficie-elevada text-texto shadow-elevada md:w-(--radix-navigation-menu-viewport-width)',
+          'relative mt-2 h-(--radix-navigation-menu-viewport-height) w-full origin-top-left overflow-hidden text-texto md:w-(--radix-navigation-menu-viewport-width)',
+          material === 'vidrio'
+            ? 'vidrio vidrio-sobre-contenido vidrio-recortado rounded-2xl'
+            : 'rounded-xl border border-borde bg-superficie-elevada shadow-elevada',
           className,
         )}
         {...props}

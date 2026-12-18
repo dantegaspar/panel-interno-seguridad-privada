@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, Search } from 'lucide-react'
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -22,6 +22,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  NavigationMenuViewport,
 } from '@/components/ui/navigation-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
@@ -47,7 +48,13 @@ interface BarraSuperiorProps {
  * proporción que cabe. El bisel no pasa de la mitad del alto de la barra (56 px): los de arriba y abajo se encimarían
  * y quedaría un corte a media altura.
  */
-const VIDRIO_BARRA = { radio: 16, bisel: 24, grosor: 52 }
+const VIDRIO_BARRA = { radio: 20, bisel: 24, grosor: 52 }
+
+/**
+ * El canto del desplegable de accesos rápidos: el mismo radio y la losa de la barra. Es un menú que flota sobre el
+ * contenido, así que su vidrio es el más denso (`vidrio-sobre-contenido` en styles.css).
+ */
+const VIDRIO_ACCESOS = { radio: 20, bisel: 24, grosor: 52 }
 
 /**
  * La barra sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): a la izquierda se funde
@@ -132,7 +139,7 @@ function AccesosRapidos() {
   const grupos = accesosVisibles(sesion?.personal.papeles ?? [])
   if (grupos.length === 0) return null
   return (
-    <NavigationMenu className="ml-3 max-lg:hidden">
+    <NavigationMenu viewport={false} className="ml-3 max-lg:hidden">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger className="bg-transparent">
@@ -163,7 +170,25 @@ function AccesosRapidos() {
           </NavigationMenuContent>
         </NavigationMenuItem>
       </NavigationMenuList>
+      <VistaAccesos />
     </NavigationMenu>
+  )
+}
+
+/**
+ * Donde se abre el desplegable: vidrio, porque siempre flota sobre otros componentes. La vista solo existe mientras
+ * el menú está abierto, así que la refracción se engancha al elemento cuando aparece y se suelta cuando se va.
+ */
+function VistaAccesos() {
+  const [vista, setVista] = useState<HTMLDivElement | null>(null)
+  const referencia = useMemo(() => ({ current: vista }), [vista])
+  const { filtro, atributos } = useVidrioLiquido(referencia, VIDRIO_ACCESOS)
+  // El filtro va aparte: Radix pone sus propios hijos en la vista.
+  return (
+    <>
+      {filtro}
+      <NavigationMenuViewport ref={setVista} material="vidrio" {...atributos} />
+    </>
   )
 }
 
