@@ -568,25 +568,30 @@
 }
 
 /*
-  Vidrio del menú lateral flotante: una lámina fina de vidrio esmerilado, no una lente. Todo lo que le da cuerpo es
-  CSS que cualquier navegador pinta: el desenfoque de lo que pasa por debajo, una reflexión diagonal neutra, un
-  micro-grano fijo, el brillo de 1 px en el canto y dos sombras cortas. La refracción del canto es un extra que solo
-  agrega Chromium (ver `--vidrio-liquido` abajo). Sin `backdrop-filter`, o si el sistema pide menos transparencia,
-  queda sólido.
+  Vidrio del menú lateral flotante: una losa gruesa de vidrio que flota sobre el fondo. Lo que le da cuerpo sin
+  depender de lo que haya detrás es CSS que cualquier navegador pinta: el brillo del canto, la luz que entra por una
+  orilla y la sombra del grosor en la opuesta, la sombra bajo la losa, una reflexión diagonal neutra y un micro-grano
+  fijo. La refracción del canto es un extra que solo agrega Chromium (ver `--vidrio-liquido` abajo): ahí el vidrio se
+  aclara para que lo doblado se reconozca; en los demás queda esmerilado. Sin `backdrop-filter`, o si el sistema pide
+  menos transparencia, queda sólido.
 */
 @utility vidrio {
   /*
-    El brillo del canto: la luz cae de arriba y un poco de la izquierda, así que la orilla brilla arriba y se apaga
-    hacia abajo a la derecha. En claro termina en una línea gris tenue, la orilla que queda en sombra.
+    El brillo del canto: la luz entra por arriba a la izquierda, cruza la losa y sale por abajo a la derecha, así que
+    la orilla brilla en esas dos esquinas y se apaga entre ellas. En claro, el tramo apagado es una línea gris tenue.
   */
   --vidrio-canto: linear-gradient(
-    160deg,
+    135deg,
     rgb(255 255 255 / 1),
-    rgb(255 255 255 / 0.8) 26%,
-    rgb(255 255 255 / 0.35) 62%,
-    rgb(15 23 42 / 0.07)
+    rgb(255 255 255 / 0.7) 22%,
+    rgb(15 23 42 / 0.06) 50%,
+    rgb(255 255 255 / 0.7) 78%,
+    rgb(255 255 255 / 1)
   );
-  background-color: color-mix(in oklab, var(--superficie) 34%, transparent);
+  /* Cuánto tiñe la superficie y cuánto desenfoca; con refracción (`data-liquido`), más tinte y casi sin desenfoque. */
+  --vidrio-tinte: 34%;
+  --vidrio-desenfoque: 16px;
+  background-color: color-mix(in oklab, var(--superficie) var(--vidrio-tinte), transparent);
   /*
     Encima, el micro-grano (ver scripts/generar-grano.mjs); debajo, la reflexión de la superficie: de un poco más
     clara arriba a la izquierda a un poco más oscura abajo a la derecha, sin color.
@@ -600,20 +605,30 @@
   /* Desde la orilla: la reflexión no se repite bajo el borde transparente. */
   background-origin: border-box;
   /*
-    Esmerilado: lo que pasa por debajo se desenfoca hasta no poder leerse. `--vidrio-liquido` es el filtro SVG que
-    dobla lo de atrás en el canto; solo lo define Chromium (app/shell/vidrio-liquido.tsx) y en los demás no agrega
-    nada. Va después del desenfoque: al revés, el desenfoque toma por transparente lo de fuera del filtro y junto a
-    las orillas deja ver nítido lo de atrás.
+    `--vidrio-liquido` es el filtro SVG que dobla lo de atrás en el canto; solo lo define Chromium
+    (app/shell/vidrio-liquido.tsx) y en los demás no agrega nada. Va después del desenfoque: al revés, el desenfoque
+    toma por transparente lo de fuera del filtro y junto a las orillas deja ver nítido lo de atrás.
   */
-  -webkit-backdrop-filter: blur(16px) var(--vidrio-liquido,) saturate(190%) brightness(1.04);
-  backdrop-filter: blur(16px) var(--vidrio-liquido,) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%)
+    brightness(1.04);
+  backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%) brightness(1.04);
   /* El borde solo guarda el lugar: la línea la pinta `::after` con el brillo del canto. */
   border: 1px solid transparent;
-  /* Lámina de 2 a 3 mm: una línea de sombra por dentro, del lado opuesto a la luz, y una sombra corta por fuera. */
+  /*
+    El grosor de la losa. Por dentro, la luz que entra por arriba a la izquierda y, del lado opuesto, la sombra del
+    canto. Por fuera, la sombra de algo que flota: una línea de contacto y dos sombras suaves que caen hacia abajo a
+    la derecha.
+  */
   box-shadow:
-    inset -1px -1px 0 rgb(15 23 42 / 0.045),
-    0 1px 2px rgb(15 23 42 / 0.06),
-    0 6px 14px -8px rgb(15 23 42 / 0.2);
+    inset 2px 2px 3px -1px rgb(255 255 255 / 0.95),
+    inset -3px -4px 8px -3px rgb(15 23 42 / 0.13),
+    0 1px 2px rgb(15 23 42 / 0.07),
+    6px 14px 32px -10px rgb(15 23 42 / 0.2),
+    0 28px 56px -20px rgb(15 23 42 / 0.22);
+  &[data-liquido] {
+    --vidrio-tinte: 44%;
+    --vidrio-desenfoque: 3px;
+  }
   &::after {
     content: '';
     position: absolute;
@@ -633,22 +648,28 @@
   }
   .dark & {
     --vidrio-canto: linear-gradient(
-      160deg,
-      rgb(255 255 255 / 0.12),
-      rgb(255 255 255 / 0.075) 26%,
-      rgb(255 255 255 / 0.035) 62%,
-      rgb(255 255 255 / 0.025)
+      135deg,
+      rgb(255 255 255 / 0.6),
+      rgb(255 255 255 / 0.24) 22%,
+      rgb(255 255 255 / 0.05) 50%,
+      rgb(255 255 255 / 0.18) 78%,
+      rgb(255 255 255 / 0.42)
     );
-    background-color: color-mix(in oklab, var(--superficie) 40%, transparent);
+    --vidrio-tinte: 40%;
     background-image:
       url('/texturas/grano.png'),
       linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.012) 46%, rgb(0 0 0 / 0.1));
-    -webkit-backdrop-filter: blur(16px) var(--vidrio-liquido,) saturate(190%);
-    backdrop-filter: blur(16px) var(--vidrio-liquido,) saturate(190%);
+    -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%);
+    backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%);
     box-shadow:
-      inset -1px -1px 0 rgb(0 0 0 / 0.2),
-      0 1px 2px rgb(0 0 0 / 0.4),
-      0 6px 14px -8px rgb(0 0 0 / 0.55);
+      inset 1.5px 1.5px 2px -0.5px rgb(255 255 255 / 0.16),
+      inset -3px -4px 8px -3px rgb(0 0 0 / 0.5),
+      0 1px 2px rgb(0 0 0 / 0.5),
+      6px 14px 32px -10px rgb(0 0 0 / 0.6),
+      0 28px 56px -20px rgb(0 0 0 / 0.55);
+  }
+  .dark &[data-liquido] {
+    --vidrio-tinte: 50%;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: var(--superficie);
@@ -833,16 +854,37 @@
 }
 
 /*
-  El vidrio apenas se insinúa: desenfoca lo de atrás, casi sin tinte. Es la misma lámina fina del menú: una línea de
-  sombra por dentro, del lado opuesto a la luz; el brillo del canto y la sombra de fuera los pinta `.barra-canto`.
-  `--vidrio-liquido` es la refracción del canto, que solo define Chromium (ver `vidrio` arriba).
+  La misma losa gruesa del menú, con menos tinte. Por dentro, la luz que entra por la orilla de arriba y la sombra del
+  grosor abajo a la derecha; el brillo del canto y la sombra de fuera los pinta `.barra-canto`. `--vidrio-liquido` es
+  la refracción del canto, que solo define Chromium (ver `vidrio` arriba): con ella (`data-liquido`) el vidrio casi no
+  desenfoca, para que lo doblado se reconozca, y tiñe un poco más para que los botones se sigan leyendo.
 */
+.barra-fundida {
+  --barra-tinte: 16%;
+  --barra-desenfoque: 12px;
+}
+
+.barra-fundida[data-liquido] {
+  --barra-tinte: 26%;
+  --barra-desenfoque: 3px;
+}
+
+.dark .barra-fundida {
+  --barra-tinte: 18%;
+}
+
+.dark .barra-fundida[data-liquido] {
+  --barra-tinte: 30%;
+}
+
 .barra-fundida::after {
   z-index: -1;
-  background-color: color-mix(in oklab, var(--superficie) 16%, transparent);
-  -webkit-backdrop-filter: blur(12px) var(--vidrio-liquido,) saturate(170%);
-  backdrop-filter: blur(12px) var(--vidrio-liquido,) saturate(170%);
-  box-shadow: inset -1px -1px 0 rgb(15 23 42 / 0.04);
+  background-color: color-mix(in oklab, var(--superficie) var(--barra-tinte), transparent);
+  -webkit-backdrop-filter: blur(var(--barra-desenfoque)) var(--vidrio-liquido,) saturate(170%);
+  backdrop-filter: blur(var(--barra-desenfoque)) var(--vidrio-liquido,) saturate(170%);
+  box-shadow:
+    inset 0 2px 3px -1px rgb(255 255 255 / 0.9),
+    inset -2px -3px 6px -3px rgb(15 23 42 / 0.14);
   /*
     Entra de a poco y queda entero donde el fondo de `::before` empieza a irse: mientras el vidrio está a medias, lo
     de atrás se vería nítido a través de él, y ahí el fondo todavía lo tapa.
@@ -852,26 +894,24 @@
 }
 
 .dark .barra-fundida::after {
-  background-color: color-mix(in oklab, var(--superficie) 18%, transparent);
-  -webkit-backdrop-filter: blur(12px) var(--vidrio-liquido,) saturate(160%);
-  backdrop-filter: blur(12px) var(--vidrio-liquido,) saturate(160%);
-  box-shadow: inset -1px -1px 0 rgb(0 0 0 / 0.18);
+  -webkit-backdrop-filter: blur(var(--barra-desenfoque)) var(--vidrio-liquido,) saturate(160%);
+  backdrop-filter: blur(var(--barra-desenfoque)) var(--vidrio-liquido,) saturate(160%);
+  box-shadow:
+    inset 0 1.5px 2px -0.5px rgb(255 255 255 / 0.14),
+    inset -2px -3px 6px -3px rgb(0 0 0 / 0.5);
 }
 
 /*
   Canto de la parte de vidrio de la barra, en un elemento aparte porque el vidrio ya usa su máscara para fundirse.
-  `::before` es el brillo de 1 px: la luz cae de arriba, así que la orilla de arriba brilla y la de abajo casi no. Nace
-  con el vidrio (a la izquierda no hay canto) y se apaga hacia la derecha. `::after` es la sombra corta bajo la
-  lámina, que nace igual. No reciben clics.
+  `::before` es el brillo de 1 px: la luz entra por la orilla de arriba y sale por la esquina de abajo a la derecha,
+  así que brillan esas dos y la orilla de abajo queda apagada hasta llegar a la esquina. Nace con el vidrio (a la
+  izquierda no hay canto). `::after` es la sombra bajo la losa, que nace igual. No reciben clics.
 */
 .barra-canto {
-  --barra-canto-luz: linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 1),
-    rgb(255 255 255 / 0.45) 55%,
-    rgb(15 23 42 / 0.07)
-  );
-  --barra-canto-sombra: 0 1px 2px rgb(15 23 42 / 0.04), 0 5px 12px -8px rgb(15 23 42 / 0.14);
+  --barra-canto-luz:
+    radial-gradient(34% 160% at 100% 100%, rgb(255 255 255 / 1), transparent 72%),
+    linear-gradient(to bottom, rgb(255 255 255 / 1), rgb(255 255 255 / 0.5) 45%, rgb(15 23 42 / 0.08));
+  --barra-canto-sombra: 0 1px 2px rgb(15 23 42 / 0.06), 4px 14px 30px -12px rgb(15 23 42 / 0.24);
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -879,8 +919,10 @@
 }
 
 .dark .barra-canto {
-  --barra-canto-luz: linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.025));
-  --barra-canto-sombra: 0 1px 2px rgb(0 0 0 / 0.35), 0 5px 12px -8px rgb(0 0 0 / 0.5);
+  --barra-canto-luz:
+    radial-gradient(34% 160% at 100% 100%, rgb(255 255 255 / 0.42), transparent 72%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12) 45%, rgb(255 255 255 / 0.05));
+  --barra-canto-sombra: 0 1px 2px rgb(0 0 0 / 0.45), 4px 14px 30px -12px rgb(0 0 0 / 0.6);
 }
 
 .barra-canto::before,
@@ -895,10 +937,8 @@
   padding: 1px;
   background: var(--barra-canto-luz);
   /* El anillo: la franja que se funde, menos el interior. */
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 25%, #000 60%, rgb(0 0 0 / 0.5)), linear-gradient(#000 0 0);
-  mask-image:
-    linear-gradient(to right, transparent 25%, #000 60%, rgb(0 0 0 / 0.5)), linear-gradient(#000 0 0);
+  -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 60%), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(to right, transparent 25%, #000 60%), linear-gradient(#000 0 0);
   -webkit-mask-clip: border-box, content-box;
   mask-clip: border-box, content-box;
   -webkit-mask-composite: source-out;
@@ -913,8 +953,8 @@
     La sombra cae fuera de la caja, así que la máscara no recorta ahí y se alarga un poco a la derecha y hacia abajo
     para cubrirla. No se repite: a la izquierda de la barra no queda sombra.
   */
-  -webkit-mask-size: calc(100% + 1.5rem) calc(100% + 1.5rem);
-  mask-size: calc(100% + 1.5rem) calc(100% + 1.5rem);
+  -webkit-mask-size: calc(100% + 2.5rem) calc(100% + 2.5rem);
+  mask-size: calc(100% + 2.5rem) calc(100% + 2.5rem);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   mask-clip: no-clip;

@@ -50,7 +50,8 @@ export interface OpcionesMapa {
 
 /**
  * El mapa de un rectángulo redondeado, en RGBA, y la escala de `feDisplacementMap` que lo convierte en el
- * corrimiento real. Cada píxel del bisel apunta hacia adentro, perpendicular al borde más cercano.
+ * corrimiento real. Cada píxel del bisel apunta hacia adentro: perpendicular al lado más cercano y, en las esquinas,
+ * girando de un lado al otro.
  */
 export function mapaRefraccion({ ancho, alto, radio, bisel, grosor }: OpcionesMapa) {
   const datos = new Uint8ClampedArray(ancho * alto * 4)
@@ -59,6 +60,9 @@ export function mapaRefraccion({ ancho, alto, radio, bisel, grosor }: OpcionesMa
   const radioReal = Math.min(radio, ancho / 2, alto / 2)
   const medioAncho = ancho / 2
   const medioAlto = alto / 2
+  // Si el bisel es más ancho que el radio, la dirección gira en toda la zona donde se cruzan los biseles de dos
+  // lados, como si la esquina tuviera el radio del bisel. Con la del lado más cercano quedaría un corte en diagonal.
+  const giro = Math.max(bisel - radioReal, 0)
   for (let y = 0; y < alto; y++) {
     for (let x = 0; x < ancho; x++) {
       const i = (y * ancho + x) * 4
@@ -68,24 +72,18 @@ export function mapaRefraccion({ ancho, alto, radio, bisel, grosor }: OpcionesMa
       datos[i + 3] = 255
       const dx = x + 0.5 - medioAncho
       const dy = y + 0.5 - medioAlto
-      // Distancia al borde del rectángulo redondeado (positiva adentro) y la normal hacia afuera.
+      // Distancia al borde del rectángulo redondeado (positiva adentro).
       const qx = Math.abs(dx) - (medioAncho - radioReal)
       const qy = Math.abs(dy) - (medioAlto - radioReal)
       const fuera = Math.hypot(Math.max(qx, 0), Math.max(qy, 0))
       const distancia = radioReal - fuera - Math.min(Math.max(qx, qy), 0)
       if (distancia <= 0 || distancia >= bisel) continue
-      let nx: number
-      let ny: number
-      if (qx > 0 && qy > 0) {
-        nx = qx / fuera
-        ny = qy / fuera
-      } else if (qx > qy) {
-        nx = 1
-        ny = 0
-      } else {
-        nx = 0
-        ny = 1
-      }
+      // La normal hacia afuera: junto a un lado recto solo cuenta ese lado; en la esquina, los dos.
+      const haciaX = Math.max(qx + giro, 0)
+      const haciaY = Math.max(qy + giro, 0)
+      const largo = Math.hypot(haciaX, haciaY) || 1
+      const nx = haciaX / largo
+      const ny = haciaY / largo
       const magnitud = perfil[Math.round((distancia / bisel) * MUESTRAS)]! / maximo
       // Hacia adentro: lo que se ve en el canto viene de más cerca del centro.
       datos[i] = 128 - Math.sign(dx) * nx * magnitud * 127
