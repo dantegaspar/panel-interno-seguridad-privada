@@ -40,8 +40,9 @@ function pintarMapa(opciones: OpcionesMapa): Mapa | null {
  * se vuelve a pintar cuando cambia (por ejemplo, al plegar el menú), una vez por cuadro como máximo.
  *
  * Devuelve el filtro, que se monta dentro del panel, y los atributos del panel: la variable `--vidrio-liquido`, que
- * `styles.css` pone en su `backdrop-filter` después del desenfoque. Mientras no hay mapa no hay variable y el
- * `backdrop-filter` queda igual que en un navegador sin refracción.
+ * `styles.css` pone en su `backdrop-filter` después del desenfoque, y `data-liquido`, con el que el vidrio se aclara
+ * para que lo doblado se reconozca. Mientras no hay mapa no hay ninguno de los dos y el vidrio queda igual que en un
+ * navegador sin refracción.
  */
 export function useVidrioLiquido(panel: RefObject<HTMLElement | null>, opciones: OpcionesVidrio) {
   const id = `vidrio-${useId().replaceAll(':', '')}`
@@ -104,7 +105,9 @@ export function useVidrioLiquido(panel: RefObject<HTMLElement | null>, opciones:
     </svg>
   ) : null
 
-  const atributos = mapa ? { style: { '--vidrio-liquido': `url(#${id})` } as CSSProperties } : {}
+  const atributos = mapa
+    ? { 'data-liquido': '', style: { '--vidrio-liquido': `url(#${id})` } as CSSProperties }
+    : {}
 
   return { filtro, atributos }
 }

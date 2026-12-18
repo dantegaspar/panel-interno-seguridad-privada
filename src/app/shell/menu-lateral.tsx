@@ -26,8 +26,11 @@ interface MenuLateralProps {
   className?: string
 }
 
-/** El canto del menú: el radio de `rounded-2xl` y un bisel que dobla lo de atrás en los primeros 18 px. */
-const VIDRIO_MENU = { radio: 16, bisel: 18, grosor: 40 }
+/**
+ * El canto del menú: el radio de `rounded-2xl` y una losa gruesa, con un bisel que dobla lo de atrás en los primeros
+ * 30 px y lo corre hasta unos 40 px hacia adentro.
+ */
+const VIDRIO_MENU = { radio: 16, bisel: 30, grosor: 70 }
 
 /**
  * El menú de vidrio: la marca, las secciones según los papeles de la persona y, abajo, el botón de plegar. El tema,

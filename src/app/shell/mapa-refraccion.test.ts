@@ -31,4 +31,27 @@ describe('mapa de refracción del vidrio líquido', () => {
     expect(pixel(datos, 76, 20)[0]).toBeLessThan(128)
     expect(pixel(datos, 40, 36)[1]).toBeLessThan(128)
   })
+
+  it('junto a un lado recto solo corre en perpendicular a él', () => {
+    const { datos } = mapaRefraccion(OPCIONES)
+    expect(pixel(datos, 3, 20)[1]).toBe(128)
+    expect(pixel(datos, 40, 3)[0]).toBe(128)
+  })
+
+  it('con el bisel más ancho que el radio, la esquina gira sin corte en la diagonal', () => {
+    const ancho = 120
+    const { datos } = mapaRefraccion({ ancho, alto: 120, radio: 8, bisel: 30, grosor: 60 })
+    const rojo = (x: number, y: number) => datos[(y * ancho + x) * 4]!
+    const verde = (x: number, y: number) => datos[(y * ancho + x) * 4 + 1]!
+    // Dos puntos vecinos, uno a cada lado de la diagonal de la esquina de arriba a la izquierda.
+    const [rojoA, verdeA] = [rojo(12, 13), verde(12, 13)]
+    const [rojoB, verdeB] = [rojo(13, 12), verde(13, 12)]
+    // Los dos corren hacia adentro en ambos ejes y casi lo mismo.
+    for (const valor of [rojoA, verdeA, rojoB, verdeB]) expect(valor).toBeGreaterThan(128)
+    expect(Math.abs(rojoA - rojoB)).toBeLessThan(12)
+    expect(Math.abs(verdeA - verdeB)).toBeLessThan(12)
+    // Y son simétricos respecto a la diagonal.
+    expect(rojoA).toBe(verdeB)
+    expect(verdeA).toBe(rojoB)
+  })
 })
