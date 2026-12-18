@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ListFilter } from 'lucide-react'
+import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 
 import type { ClaveSeccion } from '@/entities/sesion/secciones'
@@ -14,7 +15,16 @@ import {
 import { cn } from '@/utils/cn'
 import { formatDayMonth } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  AnimatedTableRow,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
@@ -126,7 +136,10 @@ function useColumnas(): Columna[] {
   ]
 }
 
-/** Una fila por fraccionamiento con el estado de cada frente; primero los que tienen más problemas. */
+/**
+ * Una fila por fraccionamiento con el estado de cada frente; primero los que tienen más problemas. Con «Solo con
+ * incidencias», las filas sin problemas se desvanecen y las demás suben a su lugar.
+ */
 export function TablaFraccionamientos() {
   const { t } = useTranslation('inicio')
   const puedeVer = usePuedeVer()
@@ -155,34 +168,36 @@ export function TablaFraccionamientos() {
         </Button>
       }
     >
-      {filas.length === 0 ? (
-        <p className="py-6 text-center text-sm text-texto-suave">{t('fraccionamientos.sinProblemas')}</p>
-      ) : (
-        <div className="-mx-5 sm:-mx-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-40 pl-5 sm:pl-6">
-                  {t('fraccionamientos.columnas.fraccionamiento')}
-                </TableHead>
-                {columnas.map((columna) => (
-                  <TableHead
-                    key={columna.clave}
-                    className={cn('last:pr-5 sm:last:pr-6', columna.alinear === 'derecha' && 'text-right')}
-                  >
-                    {t(`fraccionamientos.columnas.${columna.clave}`)}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filas.map((fila) => (
-                <FilaFraccionamiento key={fila.id} fila={fila} columnas={columnas} />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <TableCard>
+        {filas.length === 0 ? (
+          <p className="py-6 text-center text-sm text-texto-suave">{t('fraccionamientos.sinProblemas')}</p>
+        ) : (
+          <LayoutGroup>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-40">{t('fraccionamientos.columnas.fraccionamiento')}</TableHead>
+                  {columnas.map((columna) => (
+                    <TableHead
+                      key={columna.clave}
+                      className={cn(columna.alinear === 'derecha' && 'text-right')}
+                    >
+                      {t(`fraccionamientos.columnas.${columna.clave}`)}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <AnimatePresence initial={false}>
+                  {filas.map((fila) => (
+                    <FilaFraccionamiento key={fila.id} fila={fila} columnas={columnas} />
+                  ))}
+                </AnimatePresence>
+              </TableBody>
+            </Table>
+          </LayoutGroup>
+        )}
+      </TableCard>
     </LienzoSeccion>
   )
 }
@@ -197,8 +212,8 @@ function FilaFraccionamiento({
   const puedeVer = usePuedeVer()
   const conEnlace = puedeVer(SECCION_FRACCIONAMIENTOS)
   return (
-    <TableRow>
-      <TableCell className="pl-5 sm:pl-6">
+    <AnimatedTableRow>
+      <TableCell>
         <span className="flex flex-col">
           {conEnlace ? (
             <Link to="/fraccionamientos" className="font-medium hover:text-marca-texto hover:underline">
@@ -213,11 +228,11 @@ function FilaFraccionamiento({
       {columnas.map((columna) => (
         <TableCell
           key={columna.clave}
-          className={cn('text-sm last:pr-5 sm:last:pr-6', columna.alinear === 'derecha' && 'text-right')}
+          className={cn('text-sm', columna.alinear === 'derecha' && 'text-right')}
         >
           {columna.celda(fila)}
         </TableCell>
       ))}
-    </TableRow>
+    </AnimatedTableRow>
   )
 }

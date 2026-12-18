@@ -1,12 +1,15 @@
+import { motion } from 'motion/react'
 import { useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react'
 
 import { cn } from '@/utils/cn'
+import { Card } from '@/components/ui/card'
+import { rowPresence, SPRING } from '@/components/motion/variants'
 
 /**
  * La tabla y su contenedor. Mientras la tabla cabe, el contenedor no recorta nada y el encabezado se queda fijo
  * bajo la barra superior al desplazar la página. Si no cabe, el contenedor se desplaza a lo ancho y lo que se queda
- * fijo es la primera columna, para no perder de vista de qué fila es cada dato. Los estilos están en `styles.css`
- * (`.tabla-contenedor`).
+ * fijo es la primera columna, para no perder de vista de qué fila es cada dato. Va sobre una `TableCard`. Los estilos
+ * están en `styles.css` (`.tabla-contenedor`).
  */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   const contenedor = useRef<HTMLDivElement>(null)
@@ -16,6 +19,15 @@ export function Table({ className, ...props }: ComponentProps<'table'>) {
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   )
+}
+
+/**
+ * La tarjeta de una tabla (o de su estado vacío). Recorta con `overflow: clip` para que el encabezado y la última
+ * fila sigan las esquinas redondeadas: a diferencia de `overflow: hidden`, no crea un contenedor de desplazamiento y
+ * el encabezado se sigue quedando fijo bajo la barra al desplazar la página.
+ */
+export function TableCard({ className, ...props }: ComponentProps<typeof Card>) {
+  return <Card className={cn('overflow-clip', className)} {...props} />
 }
 
 /** Si la tabla es más ancha que su contenedor. Se mide antes de pintar para no mostrar un recorte de un cuadro. */
@@ -47,9 +59,30 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <tr
       className={cn(
-        'border-b border-borde transition-colors duration-(--mov-rapido) data-[expandida]:bg-fondo/50 data-[interactiva]:hover:bg-fondo/70 data-[interactiva]:active:bg-fondo data-[state=selected]:bg-marca-suave/40',
+        'border-b border-borde transition-colors duration-(--mov-rapido) data-[expandida]:bg-texto/[0.025] data-[interactiva]:hover:bg-texto/[0.04] data-[interactiva]:active:bg-texto/[0.07] data-[state=selected]:bg-marca-suave/40',
         className,
       )}
+      {...props}
+    />
+  )
+}
+
+const MotionTableRow = motion.create(TableRow)
+
+/**
+ * Fila de una lista que cambia (filtros, búsqueda): entra y sale fundiéndose y, cuando otras salen, se recoloca con
+ * un resorte sin rebote en lugar de saltar. Va dentro de `<AnimatePresence initial={false}>` (así no se anima al
+ * cargar) y la tabla dentro de un `<LayoutGroup>`, que avisa a las demás filas cuando una termina de salir.
+ */
+export function AnimatedTableRow(props: ComponentProps<typeof MotionTableRow>) {
+  return (
+    <MotionTableRow
+      layout="position"
+      variants={rowPresence}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      transition={{ layout: SPRING.layout }}
       {...props}
     />
   )

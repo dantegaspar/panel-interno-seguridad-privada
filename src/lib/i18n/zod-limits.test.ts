@@ -8,13 +8,13 @@ const mensaje = (esquema: z.ZodType, valor: unknown) => esquema.safeParse(valor)
 
 describe('los límites sin texto propio', () => {
   it('un máximo de texto, con uno y con varios', () => {
-    expect(mensaje(z.string().max(1), 'ab')).toBe('Escriba como máximo 1 carácter.')
-    expect(mensaje(z.string().max(100), 'a'.repeat(101))).toBe('Escriba como máximo 100 caracteres.')
+    expect(mensaje(z.string().max(1), 'ab')).toBe('Ingrese como máximo 1 carácter.')
+    expect(mensaje(z.string().max(100), 'a'.repeat(101))).toBe('Ingrese como máximo 100 caracteres.')
   })
 
   it('un mínimo de texto, con uno y con varios', () => {
-    expect(mensaje(z.string().min(1), '')).toBe('Escriba al menos 1 carácter.')
-    expect(mensaje(z.string().min(2), 'a')).toBe('Escriba al menos 2 caracteres.')
+    expect(mensaje(z.string().min(1), '')).toBe('Ingrese al menos 1 carácter.')
+    expect(mensaje(z.string().min(2), 'a')).toBe('Ingrese al menos 2 caracteres.')
   })
 
   it('un máximo de número, con las cifras como las escribe el panel', () => {
@@ -52,11 +52,11 @@ describe('un número mal escrito', () => {
     ['vacío', Number.NaN],
     ['que no es número', 'abc'],
   ])('%s pide un número', (_caso, valor) => {
-    expect(mensaje(entero, valor)).toBe('Escriba un número.')
+    expect(mensaje(entero, valor)).toBe('Ingrese un número.')
   })
 
   it('con decimales pide un número entero', () => {
-    expect(mensaje(entero, 2.5)).toBe('Escriba un número entero.')
+    expect(mensaje(entero, 2.5)).toBe('Ingrese un número entero.')
   })
 
   it('con decimales y fuera del rango, dice primero su límite', () => {

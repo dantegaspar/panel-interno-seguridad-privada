@@ -1,4 +1,5 @@
 import { ChevronDown, Keyboard, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -18,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Avatar, Kbd } from '@/components/ui/misc'
+import { iconSwap } from '@/components/motion/variants'
 
 import { useTemaOscuro, useTextoAtajo } from './atajos'
 import { useSalir } from './use-salir'
@@ -31,7 +33,10 @@ function esTema(valor: string): valor is Tema {
 
 const ICONO_TEMA = { light: Sun, dark: Moon, system: Monitor } as const
 
-/** Claro, oscuro o el del sistema: un menú con opción única (el "mode toggle" de shadcn). */
+/**
+ * Claro, oscuro o el del sistema: un menú con opción única (el "mode toggle" de shadcn). Al cambiar, el sol y la luna
+ * se relevan girando y los dos temas se funden (ver `applyTheme`).
+ */
 export function MenuTema() {
   const { t } = useTranslation('shell')
   const tema = useUiPreferences((estado) => estado.theme)
@@ -41,7 +46,20 @@ export function MenuTema() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="hover:bg-texto/5" aria-label={t('barra.tema.abrir')}>
-          {oscuro ? <Moon aria-hidden /> : <Sun aria-hidden />}
+          <span className="relative size-4" aria-hidden>
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={oscuro ? 'luna' : 'sol'}
+                variants={iconSwap}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                {oscuro ? <Moon /> : <Sun />}
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
@@ -77,12 +95,16 @@ export function MenuUsuario() {
           <Button
             ref={disparador}
             variant="ghost"
-            className="h-9 gap-2 px-1.5 hover:bg-texto/5"
+            className="group h-9 gap-2 px-1.5 hover:bg-texto/5"
             aria-label={t('barra.usuario.abrir', { nombre })}
           >
             <Avatar name={nombre} className="size-7" />
             <span className="max-w-32 truncate text-sm font-medium text-texto max-xl:hidden">{nombre}</span>
-            <ChevronDown className="text-texto-tenue max-sm:hidden" aria-hidden />
+            {/* La flecha gira al abrir: indica que el menú está abierto y por dónde se cierra. */}
+            <ChevronDown
+              className="text-texto-tenue transition-transform duration-(--mov-interaccion) ease-(--mov-curva-entrada) group-data-[state=open]:rotate-180 max-sm:hidden motion-reduce:transition-none"
+              aria-hidden
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">

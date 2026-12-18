@@ -98,7 +98,7 @@ export function PaginaFraccionamientos() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.fraccionamientos')}
         acciones={
@@ -110,7 +110,6 @@ export function PaginaFraccionamientos() {
       />
       <Lienzo>
         <LienzoSeccion
-          titulo={t('lista')}
           descripcion={[
             t('resumen.total', { count: FRACCIONAMIENTOS.length }),
             t('resumen.sinLatido', { count: sinLatido }),

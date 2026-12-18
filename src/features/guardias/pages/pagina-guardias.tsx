@@ -11,6 +11,7 @@ import {
 } from '@/mocks/pantallas/guardias'
 import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
@@ -67,7 +68,7 @@ export function PaginaGuardias() {
   ]
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.guardias')}
         acciones={
@@ -94,21 +95,23 @@ export function PaginaGuardias() {
             />
           </LienzoSeccion>
           <LienzoSeccion titulo={t('cobertura.titulo')}>
-            <ul className="flex flex-col divide-y divide-borde">
-              {HUECOS_COBERTURA.map((hueco) => (
-                <li key={hueco.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium">{hueco.caseta}</span>
-                    <span className="text-xs text-texto-tenue">
-                      {`${formatDate(hueco.fecha)} · ${hueco.horario}`}
-                    </span>
-                  </div>
-                  <Button size="sm" variant="secondary" onClick={() => setHuecoElegido(hueco)}>
-                    {t('cobertura.asignar')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <Card>
+              <ul className="flex flex-col divide-y divide-borde">
+                {HUECOS_COBERTURA.map((hueco) => (
+                  <li key={hueco.id} className="flex items-center gap-3 px-4 py-3">
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-sm font-medium text-pretty">{hueco.caseta}</span>
+                      <span className="text-xs text-texto-tenue">
+                        {`${formatDate(hueco.fecha)} · ${hueco.horario}`}
+                      </span>
+                    </div>
+                    <Button size="sm" variant="secondary" onClick={() => setHuecoElegido(hueco)}>
+                      {t('cobertura.asignar')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           </LienzoSeccion>
         </LienzoColumnas>
       </Lienzo>

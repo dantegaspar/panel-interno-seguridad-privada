@@ -15,6 +15,7 @@
     "contrato:api:actualizar": "node scripts/api-contract.mjs update",
     "contrato:api:tipos": "node scripts/api-contract.mjs generate",
     "contrato:api:revisar": "node scripts/api-contract.mjs check",
+    "textura:grano": "node scripts/generar-grano.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "capas:verificar": "depcruise src --config .dependency-cruiser.cjs",

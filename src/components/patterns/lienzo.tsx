@@ -1,9 +1,17 @@
 /**
- * El lienzo: la única superficie de una pantalla.
+ * El lienzo: el fondo mate de la página. Sobre él van directo el título de la página, las cifras y el encabezado de
+ * cada sección; lo que se recorre o se llena (tablas, listas, formularios) va sobre una tarjeta (`Card`, o
+ * `TableCard` para una tabla). Un solo nivel de superficie: ni una tarjeta que envuelva toda la pantalla ni una
+ * tarjeta dentro de otra (Dante, 17 dic 2026); dentro de una tarjeta se separa con líneas y aire.
  *
- * Regla: una página = un lienzo. Dentro solo hay secciones, filas de cifras, columnas y listas, separadas por
- * espacio y líneas divisorias; nunca una Card dentro de otra Card. Las Card quedan para elementos sueltos fuera
- * del lienzo (diálogos, avisos).
+ * Niveles, de mayor a menor:
+ * 1. El título de la página y su acción principal (`EncabezadoPagina`).
+ * 2. Las cifras que piden actuar ahora (`FilaCifras`), solo en Inicio y Cobranza, directo sobre el lienzo.
+ * 3. Las secciones (`LienzoSeccion`): título, una línea de resumen y acciones sobre el lienzo; debajo, su tarjeta.
+ * 4. El lateral (`LienzoColumnas`): lo secundario, más angosto.
+ *
+ * Lo cercano se agrupa con poco aire y lo distinto se separa con mucho (proximidad). Diálogos, hojas y menús siguen
+ * con su superficie: flotan sobre la página.
  */
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
@@ -21,25 +29,15 @@ const CLASES_VALOR_POR_TONO: Record<TonoEstado, string> = {
   peligro: 'text-danger-texto',
 }
 
-/**
- * La superficie de la página. Sus hijos directos se separan con una línea, no con bordes propios. Recorta con
- * `overflow: clip` y no con `hidden`: así no se vuelve un contenedor de desplazamiento y los encabezados de tabla y
- * el lateral pueden quedarse fijos al desplazar la página.
- */
+/** El cuerpo de la página: las secciones una debajo de otra, separadas por aire y no por cajas. */
 export function Lienzo({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      className={cn(
-        'divide-y divide-borde overflow-clip rounded-2xl border border-borde bg-superficie shadow-sutil',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <div className={cn('flex min-w-0 flex-col gap-12', className)} {...props} />
 }
 
 interface LienzoSeccionProps {
+  /** Se omite cuando la página tiene una sola sección: repetiría el título de la página. */
   titulo?: ReactNode
+  /** Una línea de resumen (conteos), no una explicación. */
   descripcion?: ReactNode
   /** Botones o filtros a la derecha del encabezado. */
   acciones?: ReactNode
@@ -47,20 +45,20 @@ interface LienzoSeccionProps {
   className?: string
 }
 
-/** Una franja del lienzo: encabezado opcional y contenido. No tiene borde ni fondo propio. */
+/** Una sección: el encabezado opcional sobre el lienzo y, debajo, su contenido. La sección no tiene borde ni fondo. */
 export function LienzoSeccion({ titulo, descripcion, acciones, children, className }: LienzoSeccionProps) {
   const idTitulo = useId()
   const hayEncabezado = Boolean(titulo || descripcion || acciones)
   return (
     <section
-      className={cn('flex flex-col gap-4 p-5 sm:p-6', className)}
+      className={cn('flex min-w-0 flex-col gap-4', className)}
       aria-labelledby={titulo ? idTitulo : undefined}
     >
       {hayEncabezado ? (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
             {titulo ? (
-              <h2 id={idTitulo} className="text-base font-semibold">
+              <h2 id={idTitulo} className="text-lg leading-snug font-semibold tracking-tight">
                 {titulo}
               </h2>
             ) : null}
@@ -88,11 +86,11 @@ interface FilaCifrasProps {
 }
 
 /**
- * Fila de cifras: una franja baja con líneas de 1 px entre celdas, sin íconos ni cajas. Úsese solo donde un número
+ * Fila de cifras sobre el fondo: cada una bajo una línea de 1 px, sin cajas ni íconos. Úsese solo donde un número
  * cambia lo que la persona hace ahora (Inicio, Cobranza); en un listado, el resumen va en una línea de texto.
  */
 export function FilaCifras({ columnas = 4, children, className }: FilaCifrasProps) {
-  return <div className={cn('grid gap-px bg-borde', CLASES_COLUMNAS[columnas], className)}>{children}</div>
+  return <div className={cn('grid gap-x-8 gap-y-6', CLASES_COLUMNAS[columnas], className)}>{children}</div>
 }
 
 interface CifraProps {
@@ -107,9 +105,14 @@ interface CifraProps {
 /** Una cifra que se lee de un vistazo: qué es, cuánto y, debajo, el contexto que ayuda a decidir. */
 export function Cifra({ etiqueta, valor, detalle, tono = 'neutro', className }: CifraProps) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-0.5 bg-superficie px-5 py-3', className)}>
-      <span className="truncate text-xs text-texto-suave">{etiqueta}</span>
-      <span className={cn('cifras text-lg leading-snug font-semibold', CLASES_VALOR_POR_TONO[tono])}>
+    <div className={cn('flex min-w-0 flex-col gap-1 border-t border-borde-fuerte/70 pt-3', className)}>
+      <span className="truncate text-sm text-texto-suave">{etiqueta}</span>
+      <span
+        className={cn(
+          'cifras text-2xl leading-tight font-semibold tracking-tight',
+          CLASES_VALOR_POR_TONO[tono],
+        )}
+      >
         {valor}
       </span>
       {detalle ? <span className="text-xs text-pretty text-texto-tenue">{detalle}</span> : null}
@@ -118,16 +121,16 @@ export function Cifra({ etiqueta, valor, detalle, tono = 'neutro', className }: 
 }
 
 /**
- * Dos columnas dentro del lienzo: la principal y un lateral de 22 rem, separadas por una línea vertical. En
- * escritorio el lateral acompaña al desplazar: se queda bajo la barra superior mientras la columna principal sigue
- * y, si es más alto que la ventana, se desplaza por dentro.
+ * Dos columnas: la principal y un lateral angosto para lo secundario. En escritorio el lateral acompaña al desplazar:
+ * se queda bajo la barra superior mientras la columna principal sigue y, si es más alto que la ventana, se desplaza
+ * por dentro.
  */
 export function LienzoColumnas({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'grid divide-y divide-borde xl:grid-cols-[1fr_22rem] xl:divide-x xl:divide-y-0',
-        'xl:[&>:last-child]:sticky xl:[&>:last-child]:top-(--alto-barra-fija) xl:[&>:last-child]:max-h-[calc(100dvh-var(--alto-barra-fija))] xl:[&>:last-child]:self-start xl:[&>:last-child]:overflow-y-auto',
+        'grid gap-12 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-8',
+        'xl:[&>:last-child]:sticky xl:[&>:last-child]:top-[calc(var(--alto-barra-fija)+1.5rem)] xl:[&>:last-child]:max-h-[calc(100dvh-var(--alto-barra-fija)-3rem)] xl:[&>:last-child]:self-start xl:[&>:last-child]:overflow-y-auto',
         className,
       )}
       {...props}

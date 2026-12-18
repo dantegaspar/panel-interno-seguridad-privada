@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, Search } from 'lucide-react'
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -22,6 +22,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  NavigationMenuViewport,
 } from '@/components/ui/navigation-menu'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
@@ -30,6 +31,7 @@ import { ariaAtajo, useAtajo, useTextoAtajo } from './atajos'
 import { Avisos } from './avisos'
 import { MenuTema, MenuUsuario } from './menus-barra'
 import type { ClaveSeccion } from './navegacion'
+import { useVidrioLiquido } from './vidrio-liquido'
 
 // El buscador (cmdk) se descarga la primera vez que se abre: no pesa en la carga inicial del sistema.
 const Buscador = lazy(() => import('./buscador').then((modulo) => ({ default: modulo.Buscador })))
@@ -40,6 +42,19 @@ interface BarraSuperiorProps {
   alAbrirMenuMovil: () => void
   className?: string
 }
+
+/**
+ * El canto de la parte de vidrio de la barra: el radio de `rounded-2xl` y la misma losa gruesa del menú, en la
+ * proporción que cabe. El bisel no pasa de la mitad del alto de la barra (56 px): los de arriba y abajo se encimarían
+ * y quedaría un corte a media altura.
+ */
+const VIDRIO_BARRA = { radio: 20, bisel: 24, grosor: 52 }
+
+/**
+ * El canto del desplegable de accesos rápidos: el mismo radio y la losa de la barra. Es un menú que flota sobre el
+ * contenido, así que su vidrio es el más denso (`vidrio-sobre-contenido` en styles.css).
+ */
+const VIDRIO_ACCESOS = { radio: 20, bisel: 24, grosor: 52 }
 
 /**
  * La barra sobre el contenido (el "header" de los bloques de shadcn junto a `SidebarInset`): a la izquierda se funde
@@ -53,12 +68,18 @@ export function BarraSuperior({
   className,
 }: BarraSuperiorProps) {
   const { t } = useTranslation('shell')
+  const barra = useRef<HTMLElement>(null)
+  const { filtro: filtroVidrio, atributos: vidrio } = useVidrioLiquido(barra, VIDRIO_BARRA)
   return (
     <TooltipProvider delayDuration={200}>
       <header
+        ref={barra}
+        {...vidrio}
         aria-label={t('barra.etiqueta')}
         className={cn('barra-fundida flex h-14 items-center gap-1 rounded-2xl pr-2 pl-2 md:pl-5', className)}
       >
+        {/* El brillo del canto y la sombra de la parte de vidrio. */}
+        <span aria-hidden className="barra-canto" />
         <Button
           variant="ghost"
           size="icon"
@@ -69,6 +90,7 @@ export function BarraSuperior({
         >
           <Menu aria-hidden />
         </Button>
+        {filtroVidrio}
         <Migas seccionActual={seccionActual} />
         <AccesosRapidos />
         <div className="ml-auto flex items-center gap-1">
@@ -117,7 +139,7 @@ function AccesosRapidos() {
   const grupos = accesosVisibles(sesion?.personal.papeles ?? [])
   if (grupos.length === 0) return null
   return (
-    <NavigationMenu className="ml-3 max-lg:hidden">
+    <NavigationMenu viewport={false} className="ml-3 max-lg:hidden">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger className="bg-transparent">
@@ -148,7 +170,25 @@ function AccesosRapidos() {
           </NavigationMenuContent>
         </NavigationMenuItem>
       </NavigationMenuList>
+      <VistaAccesos />
     </NavigationMenu>
+  )
+}
+
+/**
+ * Donde se abre el desplegable: vidrio, porque siempre flota sobre otros componentes. La vista solo existe mientras
+ * el menú está abierto, así que la refracción se engancha al elemento cuando aparece y se suelta cuando se va.
+ */
+function VistaAccesos() {
+  const [vista, setVista] = useState<HTMLDivElement | null>(null)
+  const referencia = useMemo(() => ({ current: vista }), [vista])
+  const { filtro, atributos } = useVidrioLiquido(referencia, VIDRIO_ACCESOS)
+  // El filtro va aparte: Radix pone sus propios hijos en la vista.
+  return (
+    <>
+      {filtro}
+      <NavigationMenuViewport ref={setVista} material="vidrio" {...atributos} />
+    </>
   )
 }
 

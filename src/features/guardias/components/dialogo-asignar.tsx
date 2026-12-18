@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { GUARDIAS, type HuecoCobertura } from '@/mocks/pantallas/guardias'
 import { formatDate } from '@/utils/format'
+import { Checkbox } from '@/components/ui/checkbox'
 import { NativeSelect } from '@/components/ui/input'
 import { Campo } from '@/components/patterns/formulario'
 import { DialogoFormulario, useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
@@ -73,15 +74,16 @@ export function DialogoAsignar({ hueco, alCerrar }: { hueco: HuecoCobertura | nu
           ))}
         </NativeSelect>
       </Campo>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+      <div className="flex items-center gap-2 text-sm">
+        <Checkbox
+          id={`${id}-avisar`}
           checked={avisarGuardia}
-          onChange={(evento) => setAvisarGuardia(evento.target.checked)}
-          className="size-4 accent-marca"
+          onCheckedChange={(marcada) => setAvisarGuardia(marcada === true)}
         />
-        {t('asignar.avisar')}
-      </label>
+        <label htmlFor={`${id}-avisar`} className="cursor-pointer">
+          {t('asignar.avisar')}
+        </label>
+      </div>
     </DialogoFormulario>
   )
 }

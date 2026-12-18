@@ -7,7 +7,15 @@ import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/misc'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 import { SeccionFormulario } from './formulario'
 import { CLASES_CELDA_POR_NIVEL, type NivelColumna } from './tabla-datos-columnas'
@@ -223,7 +231,7 @@ export function EstadoCargandoTabla({
       aria-live="polite"
       aria-label={t('estados.cargando')}
     >
-      <div className="hidden overflow-hidden rounded-xl border border-borde bg-superficie shadow-sutil @[42rem]:block">
+      <TableCard className="hidden @[42rem]:block">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -254,7 +262,7 @@ export function EstadoCargandoTabla({
             ))}
           </TableBody>
         </Table>
-      </div>
+      </TableCard>
       <div className="flex flex-col gap-2 @[42rem]:hidden">
         {Array.from({ length: Math.min(filas, 4) }).map((_, indice) => (
           <TarjetaFilaEsqueleto key={indice} retraso={indice * PASO_ONDA_MS} conAccion={hayAccion} />

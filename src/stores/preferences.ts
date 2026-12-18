@@ -64,10 +64,24 @@ export const useUiPreferences = create<UiPreferences>()(
   ),
 )
 
-export function applyTheme(theme: Theme) {
+/**
+ * Pone el tema en la página. Con `animate`, si el tema de verdad cambia, el claro y el oscuro se funden (View
+ * Transitions, duración en `app/styles.css`) en lugar de saltar de golpe a otro brillo. Al cargar no se anima.
+ */
+export function applyTheme(theme: Theme, { animate = false }: { animate?: boolean } = {}) {
   const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
   const isDark = theme === 'dark' || (theme === 'system' && prefersDark)
-  document.documentElement.classList.toggle('dark', isDark)
-  // La barra del navegador toma el color del fondo (tokens --fondo de app/styles.css).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0f1217' : '#f4f5f7')
+  const apply = () => {
+    document.documentElement.classList.toggle('dark', isDark)
+    // La barra del navegador toma el color del fondo (tokens --fondo de app/styles.css).
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', isDark ? '#0b0d10' : '#f2f3f5')
+  }
+  const changes = document.documentElement.classList.contains('dark') !== isDark
+  if (animate && changes && 'startViewTransition' in document) {
+    document.startViewTransition(apply)
+    return
+  }
+  apply()
 }

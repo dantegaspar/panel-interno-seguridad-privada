@@ -1,10 +1,20 @@
 import { Search } from 'lucide-react'
+import { AnimatePresence, LayoutGroup } from 'motion/react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/utils/cn'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  AnimatedTableRow,
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 import { EstadoVacio } from './estados'
 import { CLASES_CELDA_POR_NIVEL, type NivelColumna } from './tabla-datos-columnas'
@@ -45,9 +55,10 @@ function normalizar(texto: string) {
 }
 
 /**
- * Lista de las pantallas maquetadas: buscador, tabla y estado vacío, dibujada plana dentro de una
- * `LienzoSeccion` (sin borde ni fondo propios). Filtra en el navegador; al conectar con el API se cambia por la
- * tabla con paginación del servidor.
+ * Lista de las pantallas maquetadas: el buscador sobre el lienzo y, debajo, la tabla (o el estado vacío) en su
+ * tarjeta, dentro de una `LienzoSeccion`. Filtra en el navegador; al conectar con el API se cambia por la
+ * tabla con paginación del servidor. Al buscar o filtrar, las filas que sobran se desvanecen y las demás suben a su
+ * lugar.
  */
 export function ListadoMaqueta<Fila>({
   columnas,
@@ -97,44 +108,50 @@ export function ListadoMaqueta<Fila>({
           ) : null}
         </div>
       ) : null}
-      {visibles.length === 0 ? (
-        <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
-      ) : (
-        <Table className="text-tabla">
-          <TableHeader>
-            <TableRow>
-              {columnas.map((columna) => (
-                <TableHead
-                  key={columna.clave}
-                  className={cn(
-                    CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
-                    columna.alinear === 'derecha' && 'text-right',
-                  )}
-                >
-                  {columna.encabezado}
-                </TableHead>
-              ))}
-              {accionesFila ? (
-                <TableHead className="w-12">
-                  <span className="sr-only">{t('listado.acciones')}</span>
-                </TableHead>
-              ) : null}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visibles.map((fila) => (
-              <FilaListado
-                key={obtenerId(fila)}
-                fila={fila}
-                columnas={columnas}
-                accionesFila={accionesFila}
-                alSeleccionar={alSeleccionar}
-                nombreFila={nombreFila}
-              />
-            ))}
-          </TableBody>
-        </Table>
-      )}
+      <TableCard>
+        {visibles.length === 0 ? (
+          <EstadoVacio titulo={t('listado.sinResultados')} className="border-0" />
+        ) : (
+          <LayoutGroup>
+            <Table className="text-tabla">
+              <TableHeader>
+                <TableRow>
+                  {columnas.map((columna) => (
+                    <TableHead
+                      key={columna.clave}
+                      className={cn(
+                        CLASES_CELDA_POR_NIVEL[columna.nivel ?? 'importante'],
+                        columna.alinear === 'derecha' && 'text-right',
+                      )}
+                    >
+                      {columna.encabezado}
+                    </TableHead>
+                  ))}
+                  {accionesFila ? (
+                    <TableHead className="w-12">
+                      <span className="sr-only">{t('listado.acciones')}</span>
+                    </TableHead>
+                  ) : null}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <AnimatePresence initial={false}>
+                  {visibles.map((fila) => (
+                    <FilaListado
+                      key={obtenerId(fila)}
+                      fila={fila}
+                      columnas={columnas}
+                      accionesFila={accionesFila}
+                      alSeleccionar={alSeleccionar}
+                      nombreFila={nombreFila}
+                    />
+                  ))}
+                </AnimatePresence>
+              </TableBody>
+            </Table>
+          </LayoutGroup>
+        )}
+      </TableCard>
     </div>
   )
 }
@@ -156,7 +173,7 @@ function FilaListado<Fila>({
 }: FilaListadoProps<Fila>) {
   const { t } = useTranslation('patrones')
   return (
-    <TableRow data-interactiva="" className={cn(alSeleccionar && 'relative cursor-pointer')}>
+    <AnimatedTableRow data-interactiva="" className={cn(alSeleccionar && 'relative cursor-pointer')}>
       {columnas.map((columna, indice) => (
         <TableCell
           key={columna.clave}
@@ -180,7 +197,7 @@ function FilaListado<Fila>({
         </TableCell>
       ))}
       {accionesFila ? <TableCell className="w-12 text-right">{accionesFila(fila)}</TableCell> : null}
-    </TableRow>
+    </AnimatedTableRow>
   )
 }
 

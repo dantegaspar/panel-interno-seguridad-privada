@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from '@/lib/i18n'
 import { COLA_ATENCION, SECCION_POR_TIPO, type ElementoCola, type Severidad } from '@/mocks/pantallas/tablero'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
@@ -17,15 +18,17 @@ export function ColaAtencion() {
   const cola = COLA_ATENCION.filter((elemento) => puedeVer(SECCION_POR_TIPO[elemento.tipo]))
   return (
     <LienzoSeccion titulo={t('cola.titulo')}>
-      {cola.length === 0 ? (
-        <p className="py-6 text-center text-sm text-texto-suave">{t('cola.vacia')}</p>
-      ) : (
-        <ol className="-my-3 divide-y divide-borde">
-          {cola.map((elemento) => (
-            <ElementoDeCola key={elemento.id} elemento={elemento} />
-          ))}
-        </ol>
-      )}
+      <Card>
+        {cola.length === 0 ? (
+          <p className="py-6 text-center text-sm text-texto-suave">{t('cola.vacia')}</p>
+        ) : (
+          <ol className="divide-y divide-borde">
+            {cola.map((elemento) => (
+              <ElementoDeCola key={elemento.id} elemento={elemento} />
+            ))}
+          </ol>
+        )}
+      </Card>
     </LienzoSeccion>
   )
 }
@@ -39,7 +42,7 @@ function ElementoDeCola({ elemento }: { elemento: ElementoCola }) {
     .map((papel) => t(`shell:usuario.papeles.${papel}`))
     .join(', ')
   return (
-    <li className="flex flex-col gap-3 py-3 sm:flex-row sm:items-start">
+    <li className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <ChipEstado tono={TONO_SEVERIDAD[elemento.severidad]}>

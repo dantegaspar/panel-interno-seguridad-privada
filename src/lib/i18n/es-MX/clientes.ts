@@ -21,13 +21,12 @@ export const clientes = {
   estado: { activo: 'Activo', suspendido: 'Suspendido', baja: 'Dado de baja' },
   cupo: '{{usados}} de {{maximo}}',
   cupoSinMaximo: '{{usados}}',
-  lista: 'Clientes',
   nuevoCliente: {
     titulo: 'Nuevo cliente',
     razonSocial: 'Razón social',
     rfc: 'RFC',
     tipo: 'Tipo de cliente',
-    elegirTipo: 'Elija el tipo',
+    elegirTipo: 'Seleccione el tipo',
     contacto: 'Persona de contacto',
     correo: 'Correo de contacto',
     guardar: 'Registrar cliente',
@@ -35,7 +34,7 @@ export const clientes = {
     errores: {
       requerido: 'Obligatorio.',
       rfc: 'Revise el RFC.',
-      tipo: 'Elija el tipo.',
+      tipo: 'Seleccione el tipo.',
       correo: 'Revise el correo.',
     },
   },

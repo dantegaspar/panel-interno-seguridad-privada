@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -8,6 +9,7 @@ import type { shell } from '@/lib/i18n/es-MX/shell'
 import { cn } from '@/utils/cn'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { badgePop } from '@/components/motion/variants'
 import { IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
 
 import { navegacionVisible, type ClaveSeccion } from './navegacion'
@@ -38,7 +40,10 @@ function useAvisosVisibles() {
   return AVISOS.filter((aviso) => secciones.has(aviso.seccion))
 }
 
-/** La campana: lo que pide atención, cada aviso con un enlace a su sección. */
+/**
+ * La campana: lo que pide atención, cada aviso con un enlace a su sección. Cuando cambia el número de avisos, el
+ * globo nuevo aparece creciendo; al cargar no se anima.
+ */
 export function Avisos() {
   const { t } = useTranslation('shell')
   const [abierto, setAbierto] = useState(false)
@@ -50,23 +55,30 @@ export function Avisos() {
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" className="relative hover:bg-texto/5" aria-label={etiqueta}>
           <Bell aria-hidden />
-          {avisos.length > 0 ? (
-            <span
-              aria-hidden
-              className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-danger text-[0.625rem] font-semibold text-sobre-danger"
-            >
-              {avisos.length}
-            </span>
-          ) : null}
+          <AnimatePresence initial={false}>
+            {avisos.length > 0 ? (
+              <motion.span
+                key={avisos.length}
+                variants={badgePop}
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                aria-hidden
+                className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-danger text-[0.625rem] font-semibold text-sobre-danger"
+              >
+                {avisos.length}
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <div className="flex items-center gap-2 border-b border-borde px-4 py-3">
+        <div className="flex items-center gap-2 border-b border-texto/10 px-4 py-3">
           <h2 className="flex-1 text-sm font-semibold">{t('barra.avisos.titulo')}</h2>
           <IconoDatosDePrueba />
         </div>
         <ListaAvisos avisos={avisos} alElegir={() => setAbierto(false)} />
-        <div className="border-t border-borde p-2">
+        <div className="border-t border-texto/10 p-2">
           <Button asChild variant="ghost" size="sm" className="w-full">
             <Link to="/" onClick={() => setAbierto(false)}>
               {t('barra.avisos.verTodo')}
@@ -90,7 +102,7 @@ function ListaAvisos({ avisos, alElegir }: { avisos: readonly Aviso[]; alElegir:
           <Link
             to={a}
             onClick={alElegir}
-            className="flex gap-3 px-4 py-3 text-sm transition-colors duration-(--mov-rapido) hover:bg-fondo focus-visible:bg-fondo focus-visible:outline-none"
+            className="flex gap-3 px-4 py-3 text-sm transition-colors duration-(--mov-rapido) hover:bg-texto/7 focus-visible:bg-texto/7 focus-visible:outline-none"
           >
             <span
               aria-hidden

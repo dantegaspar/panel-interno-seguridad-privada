@@ -25,20 +25,20 @@ export const shell = {
       tecnico: 'Equipo y soporte',
     },
     accesos: {
-      asignarGuardia: 'Cubrir un hueco',
+      asignarGuardia: 'Asignar guardia',
       resolverAclaraciones: 'Resolver aclaraciones',
       nuevoCliente: 'Nuevo cliente',
       registrarPago: 'Registrar pago',
-      equipoSinLatido: 'Equipo sin señal',
+      equipoSinLatido: 'Equipo desconectado',
       buscarResidente: 'Buscar residente',
     },
     buscador: {
       abrir: 'Buscar',
       boton: 'Buscar…',
       titulo: 'Buscar en el sistema',
-      descripcion: 'Escriba para ir a una sección, empezar una acción o cambiar una preferencia.',
+      descripcion: 'Ingrese para ir a una sección, empezar una acción o cambiar una preferencia.',
       placeholder: 'Sección, acción o preferencia…',
-      sinResultados: 'Nada coincide con esa búsqueda.',
+      sinResultados: 'Sin resultados para la búsqueda.',
       irA: 'Ir a',
       acciones: 'Acciones',
       preferencias: 'Preferencias',
@@ -49,15 +49,15 @@ export const shell = {
       abrirConCuenta_other: 'Avisos: {{count}} pendientes',
       titulo: 'Avisos',
       vacio: 'No hay avisos pendientes.',
-      verTodo: 'Ver todo en Inicio',
+      verTodo: 'Ver todos en Inicio',
       urgente: 'Urgente',
       lista: {
         sinLatido: {
-          texto: 'El controlador de Bosques del Valle II no envía señal.',
+          texto: 'Controlador de Bosques del Valle II desconectado.',
           cuando: 'Hace 25 min',
         },
         hueco: {
-          texto: 'La caseta norte de Altavista Residencial no tiene guardia mañana de 07:00 a 19:00.',
+          texto: 'Caseta norte de Altavista Residencial sin guardia mañana de 07:00 a 19:00.',
           cuando: 'Hace 1 h',
         },
         vencido: {
@@ -65,11 +65,11 @@ export const shell = {
           cuando: 'Hoy',
         },
         aclaracion: {
-          texto: 'Marco Antonio Ruiz pidió una aclaración de su registro del 15 de diciembre.',
+          texto: 'Marco Antonio Ruiz solicitó aclaración de su registro del 15 de diciembre.',
           cuando: 'Ayer',
         },
         atencion: {
-          texto: 'Un residente de Cumbres Elite no puede entrar a la app.',
+          texto: 'Un residente de Cumbres Elite reporta falla de acceso a la aplicación.',
           cuando: 'Ayer',
         },
       },
@@ -80,7 +80,7 @@ export const shell = {
       opciones: {
         light: 'Claro',
         dark: 'Oscuro',
-        system: 'Como el sistema',
+        system: 'Según el sistema',
       },
       usarClaro: 'Usar el tema claro',
       usarOscuro: 'Usar el tema oscuro',
@@ -102,13 +102,14 @@ export const shell = {
     },
   },
   errorAplicacion: {
-    falloAlSalir: 'No se pudo cerrar la sesión. Revise su conexión e inténtelo de nuevo.',
+    falloAlSalir: 'No se pudo cerrar la sesión. Verifique su conexión e intente de nuevo.',
   },
   espera: {
     cerrandoSesion: 'Cerrando sesión…',
     noSeCompleto: 'No se pudo completar',
-    sesionTerminada: 'Su sesión terminó. Pasando al inicio de sesión…',
-    sesionTerminadaFallo: 'No se pudo pasar al inicio de sesión. Revise su conexión e inténtelo de nuevo.',
+    sesionTerminada: 'Sesión finalizada. Redirigiendo al inicio de sesión…',
+    sesionTerminadaFallo:
+      'No se pudo redirigir al inicio de sesión. Verifique su conexión e intente de nuevo.',
   },
   noEncontrado: {
     titulo: 'Esta página no existe',

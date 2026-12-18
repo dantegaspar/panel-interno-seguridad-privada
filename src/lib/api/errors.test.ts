@@ -8,25 +8,29 @@ import { ApiError } from './http/api-error'
 import { NetworkError } from './http/http-transport'
 import { DOCUMENTED_PROBLEM_SLUGS, RUNTIME_PROBLEM_SLUGS, type ProblemSlug } from './http/problem'
 
-const GENERICO = 'Algo salió mal. Inténtelo de nuevo.'
-const SIN_CONEXION = 'No se pudo conectar. Revise su conexión a internet e inténtelo de nuevo.'
-const SOLICITUD_INVALIDA = 'No se pudo completar la acción. Recargue la página e inténtelo de nuevo.'
+const GENERICO = 'Ocurrió un error. Intente de nuevo.'
+const SIN_CONEXION = 'No se pudo conectar. Revise su conexión a internet e intente de nuevo.'
+const SOLICITUD_INVALIDA = 'No se pudo completar la acción. Recargue la página e intente de nuevo.'
 
 /** Los `type` que el panel explica con su propio texto: slug, estado típico y lo que se espera ver. */
 const CON_TEXTO_PROPIO: [slug: ProblemSlug, status: number, texto: string][] = [
-  ['no-autenticado', 401, 'Su sesión terminó. Vuelva a iniciar sesión.'],
-  ['sesion-expirada', 403, 'Su sesión venció. Recargue la página e inténtelo de nuevo.'],
+  ['no-autenticado', 401, 'Sesión finalizada. Inicie sesión de nuevo.'],
+  ['sesion-expirada', 403, 'Su sesión venció. Recargue la página e intente de nuevo.'],
   ['prohibido', 403, 'No tiene permiso para hacer esto.'],
-  ['no-encontrado', 404, 'No se encontró. Puede que alguien lo haya dado de baja; recargue la página.'],
+  ['no-encontrado', 404, 'Registro no encontrado. Pudo haberse dado de baja; recargue la página.'],
   ['solicitud-invalida', 400, SOLICITUD_INVALIDA],
   ['metodo-no-permitido', 405, SOLICITUD_INVALIDA],
   [
     'demasiado-grande',
     413,
-    'Lo que intenta enviar es demasiado grande. Si es un archivo, elija uno más ligero.',
+    'El envío excede el tamaño permitido. Si es un archivo, seleccione uno de menor tamaño.',
   ],
-  ['error-interno', 500, 'Algo falló de nuestro lado. Inténtelo de nuevo en unos minutos.'],
-  ['no-disponible', 503, 'Por el momento no podemos atenderle. Inténtelo de nuevo en unos minutos.'],
+  ['error-interno', 500, 'Ocurrió un error en el sistema. Intente de nuevo en unos minutos.'],
+  [
+    'no-disponible',
+    503,
+    'El sistema está fuera de servicio por el momento. Intente de nuevo en unos minutos.',
+  ],
 ]
 
 /** Los `type` cuyo `detail` ya viene en español propio del API y es el que se muestra. */
@@ -237,14 +241,14 @@ describe('getErrorMessage: fallas del servidor que no son del API', () => {
     const ajeno = new ApiError(500, { type: 'about:blank', title: 'Interno', detail: 'host-interno-7 falló' })
 
     expect(getErrorMessage(new ApiError(500))).toBe(
-      'Algo falló de nuestro lado. Inténtelo de nuevo en unos minutos.',
+      'Ocurrió un error en el sistema. Intente de nuevo en unos minutos.',
     )
-    expect(getErrorMessage(ajeno)).toBe('Algo falló de nuestro lado. Inténtelo de nuevo en unos minutos.')
+    expect(getErrorMessage(ajeno)).toBe('Ocurrió un error en el sistema. Intente de nuevo en unos minutos.')
   })
 
   it('un 503 con el `type` `no-disponible` del API conserva su texto propio', () => {
     expect(getErrorMessage(createApiError(503, 'no-disponible'))).toBe(
-      'Por el momento no podemos atenderle. Inténtelo de nuevo en unos minutos.',
+      'El sistema está fuera de servicio por el momento. Intente de nuevo en unos minutos.',
     )
   })
 })
@@ -312,28 +316,28 @@ describe('getErrorMessage: espera de los 429', () => {
     )
 
   it.each([
-    [30, 'Hubo demasiados intentos seguidos. Inténtelo de nuevo en 1 minuto.'],
-    [60, 'Hubo demasiados intentos seguidos. Inténtelo de nuevo en 1 minuto.'],
-    [125, 'Hubo demasiados intentos seguidos. Inténtelo de nuevo en 3 minutos.'],
+    [30, 'Hubo demasiados intentos seguidos. Intente de nuevo en 1 minuto.'],
+    [60, 'Hubo demasiados intentos seguidos. Intente de nuevo en 1 minuto.'],
+    [125, 'Hubo demasiados intentos seguidos. Intente de nuevo en 3 minutos.'],
   ])('con %i segundos de espera, redondea hacia arriba a minutos', (segundos, texto) => {
     expect(getErrorMessage(conEspera('demasiadas-solicitudes', segundos))).toBe(texto)
   })
 
   it('una cuenta bloqueada con espera usa el mismo mensaje de minutos', () => {
     expect(getErrorMessage(conEspera('cuenta-bloqueada', 900))).toBe(
-      'Hubo demasiados intentos seguidos. Inténtelo de nuevo en 15 minutos.',
+      'Hubo demasiados intentos seguidos. Intente de nuevo en 15 minutos.',
     )
   })
 
   it('con cero segundos pide esperar al menos 1 minuto', () => {
     expect(getErrorMessage(conEspera('demasiadas-solicitudes', 0))).toBe(
-      'Hubo demasiados intentos seguidos. Inténtelo de nuevo en 1 minuto.',
+      'Hubo demasiados intentos seguidos. Intente de nuevo en 1 minuto.',
     )
   })
 
   it.each(CON_ESPERA)('%s sin `Retry-After` no da un tiempo', (slug) => {
     expect(getErrorMessage(conEspera(slug))).toBe(
-      'Hubo demasiados intentos seguidos. Espere un momento e inténtelo de nuevo.',
+      'Hubo demasiados intentos seguidos. Espere un momento e intente de nuevo.',
     )
   })
 })
