@@ -53,8 +53,6 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
         aria-label={t('lateral.menuPrincipal')}
         className={cn('vidrio contorno-luminoso relative flex flex-col rounded-2xl p-3', className)}
       >
-        {/* El halo difuso que sigue a la luz del contorno: un elemento aparte para poder desenfocar el anillo. */}
-        <span aria-hidden className="contorno-halo" />
         {filtroVidrio}
         <div className={cn('relative mb-5 flex items-center gap-2.5', plegado ? 'justify-center' : 'px-1.5')}>
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-marca text-sobre-marca shadow-media">
