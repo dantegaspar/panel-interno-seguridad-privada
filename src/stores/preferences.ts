@@ -76,7 +76,7 @@ export function applyTheme(theme: Theme, { animate = false }: { animate?: boolea
     // La barra del navegador toma el color del fondo (tokens --fondo de app/styles.css).
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', isDark ? '#0f1217' : '#f4f5f7')
+      ?.setAttribute('content', isDark ? '#0b0d10' : '#f2f3f5')
   }
   const changes = document.documentElement.classList.contains('dark') !== isDark
   if (animate && changes && 'startViewTransition' in document) {

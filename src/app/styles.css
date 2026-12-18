@@ -229,7 +229,7 @@
   --sombra-sutil: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.04);
   --sombra-media: 0 2px 4px rgb(15 23 42 / 0.05), 0 8px 18px rgb(15 23 42 / 0.08);
   --sombra-elevada: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.16);
-  --fondo: #f4f5f7;
+  --fondo: #f2f3f5;
   --superficie: #ffffff;
   --superficie-elevada: #ffffff;
   --borde: #e2e5ea;
@@ -276,7 +276,7 @@
   --sombra-sutil: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
   --sombra-media: 0 2px 4px rgb(0 0 0 / 0.35), 0 8px 18px rgb(0 0 0 / 0.4);
   --sombra-elevada: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.55);
-  --fondo: #0f1217;
+  --fondo: #0b0d10;
   --superficie: #161a21;
   --superficie-elevada: #1c2129;
   --borde: #262c36;
@@ -617,68 +617,27 @@
 }
 
 /*
-  Fondo: un reflector con el azul de marca apunta desde arriba a la izquierda, detrás del logotipo. Del foco salen
-  dos haces en cono, más intensos al centro: uno baja por detrás del menú lateral (sin color detrás, el vidrio no
-  se nota) y otro cruza la parte alta de la página. Entre los dos queda una franja sin luz para
-  el título y la luz se apaga con la distancia: lejos del foco queda el fondo neutro, así las tablas se leen parejo.
-
-  Capas, de arriba abajo: la caída de la luz con la distancia (antes de llegar a las tablas ya es el fondo neutro), el
-  resplandor de la lámpara y los dos haces, de bordes nítidos para que se lean como un reflector y no como una mancha.
-  Van en una variable: la barra superior y el encabezado fijo de las tablas pintan la misma variable, fija a la
-  ventana, y coinciden pixel por pixel con lo que tapan.
+  Fondo: una superficie mate y profunda (--fondo) con una luz ambiental casi imperceptible que entra por la esquina
+  superior izquierda, detrás del logotipo. Es el azul de marca a 6 % como máximo y se apaga despacio, sin borde ni
+  mancha, antes de llegar al contenido. Va en una variable: la barra superior pinta el mismo fondo, fijo a la ventana,
+  y coincide pixel por pixel con lo que tapa.
 */
-.fondo-reflector {
-  --foco: -3rem -7rem;
-  --haz-fuerza: 30%;
-  --nucleo-fuerza: 44%;
-  --foco-fuerza: 38%;
-  --haz: color-mix(in oklab, var(--marca) var(--haz-fuerza), transparent);
-  --nucleo: color-mix(in oklab, var(--marca) var(--nucleo-fuerza), transparent);
-  --haz-lateral: var(--haz);
-  --nucleo-lateral: var(--nucleo);
+.fondo-ambiente {
+  --luz-1: 6%;
+  --luz-2: 3.5%;
+  --luz-3: 1.2%;
   --lienzo-base:
     radial-gradient(
-      circle at var(--foco),
-      transparent 18rem,
-      color-mix(in oklab, var(--fondo) 50%, transparent) 54rem,
-      var(--fondo) 88rem
-    ),
-    radial-gradient(
-      24rem circle at var(--foco),
-      color-mix(in oklab, var(--marca) var(--foco-fuerza), transparent),
-      transparent 75%
-    ),
-    conic-gradient(
-      from 0deg at var(--foco),
-      transparent 98deg,
-      var(--haz) 101deg,
-      var(--nucleo) 106deg,
-      var(--haz) 111deg,
-      transparent 114deg,
-      transparent 158deg,
-      var(--haz-lateral) 161deg,
-      var(--nucleo-lateral) 165deg,
-      var(--haz-lateral) 169deg,
-      transparent 172deg
+      ellipse 72rem 44rem at 0 0,
+      color-mix(in oklab, var(--marca) var(--luz-1), transparent),
+      color-mix(in oklab, var(--marca) var(--luz-2), transparent) 32%,
+      color-mix(in oklab, var(--marca) var(--luz-3), transparent) 64%,
+      transparent
     ),
     var(--fondo);
   background: var(--lienzo-base);
-  /* Fijo a la ventana: el reflector no se mueve al desplazar y el menú lateral siempre tiene luz detrás. */
+  /* Fija a la ventana: la luz no se mueve al desplazar. */
   background-attachment: fixed;
-}
-
-.dark .fondo-reflector {
-  --haz-fuerza: 34%;
-  --nucleo-fuerza: 50%;
-  --foco-fuerza: 50%;
-}
-
-/* En el teléfono el menú lateral no está fijo: sin el haz que baja, la luz se queda arriba y no cruza las tablas. */
-@media (width < 48rem) {
-  .fondo-reflector {
-    --haz-lateral: transparent;
-    --nucleo-lateral: transparent;
-  }
 }
 
 /*
@@ -774,27 +733,26 @@
   por debajo queda oculto a la izquierda y desenfocado a la derecha.
 */
 /*
-  Tablas. El encabezado se queda fijo bajo la barra superior mientras la tabla está a la vista. Si la tabla no cabe
-  a lo ancho, se desplaza dentro de su contenedor y lo fijo pasa a ser la primera columna. El fondo del encabezado
-  es opaco (no un velo) para que las filas no se transparenten al pasar por debajo, y su línea inferior es una sombra
-  interna porque el borde de la fila no acompaña a una celda fija. Las tablas van sobre el fondo de la página, sin
-  tarjeta: lo fijo pinta ese mismo fondo (fijo a la ventana, como la barra superior), así tapa las filas que pasan por
-  debajo sin verse como una franja.
+  Tablas. Van sobre una tarjeta (`TableCard`). El encabezado se queda fijo bajo la barra superior mientras la tabla
+  está a la vista; si la tabla no cabe a lo ancho, se desplaza dentro de su contenedor y lo fijo pasa a ser la primera
+  columna. Lo fijo pinta la superficie de la tarjeta, opaca, para que las filas no se transparenten al pasar por
+  debajo; el encabezado lleva un velo apenas más oscuro que la separa de las filas. Su línea inferior es una sombra
+  interna porque el borde de la fila no acompaña a una celda fija.
 */
 .tabla-contenedor thead tr {
   border-bottom-width: 0;
 }
 
 .tabla-contenedor thead th {
-  background: var(--lienzo-base, var(--superficie));
-  background-attachment: fixed;
-  box-shadow: inset 0 -1px 0 var(--borde-fuerte);
+  background: color-mix(in oklab, var(--texto) 2.5%, var(--superficie));
+  box-shadow: inset 0 -1px 0 var(--borde);
 }
 
+/* Encima de los botones de las filas (`z-10`, sobre el enlace que cubre la fila) y debajo de la barra (`z-30`). */
 .tabla-contenedor:not([data-desborda]) thead th {
   position: sticky;
   top: var(--alto-barra-fija);
-  z-index: 2;
+  z-index: 20;
 }
 
 .tabla-contenedor[data-desborda] {
@@ -809,23 +767,19 @@
 }
 
 .tabla-contenedor[data-desborda] td:first-child {
-  background: var(--lienzo-base, var(--superficie));
-  background-attachment: fixed;
+  background: var(--superficie);
   box-shadow: inset -1px 0 0 var(--borde);
 }
 
 .tabla-contenedor[data-desborda] th:first-child {
   box-shadow:
     inset -1px 0 0 var(--borde),
-    inset 0 -1px 0 var(--borde-fuerte);
+    inset 0 -1px 0 var(--borde);
 }
 
-/* El mismo velo que la fila (`bg-texto/[0.04]` en TableRow) sobre el fondo fijo. */
+/* El mismo velo que la fila (`bg-texto/[0.04]` en TableRow), opaco sobre la superficie. */
 .tabla-contenedor[data-desborda] tr[data-interactiva]:hover > td:first-child {
-  background:
-    linear-gradient(color-mix(in oklab, var(--texto) 4%, transparent) 0 0),
-    var(--lienzo-base, var(--superficie));
-  background-attachment: fixed;
+  background: color-mix(in oklab, var(--texto) 4%, var(--superficie));
 }
 
 .barra-fundida {
@@ -880,19 +834,10 @@
   border-color: rgb(255 255 255 / 0.06);
 }
 
-/*
-  iOS no fija fondos a la ventana: pintaría el reflector entero dentro de cada celda y de la barra. Ahí lo que tapa
-  usa el fondo neutro.
-*/
+/* iOS no fija fondos a la ventana: pintaría la luz entera dentro de la barra. Ahí la barra usa el fondo liso. */
 @supports (-webkit-touch-callout: none) {
-  .barra-fundida::before,
-  .tabla-contenedor thead th,
-  .tabla-contenedor[data-desborda] td:first-child {
+  .barra-fundida::before {
     background: var(--fondo);
-  }
-
-  .tabla-contenedor[data-desborda] tr[data-interactiva]:hover > td:first-child {
-    background: color-mix(in oklab, var(--texto) 4%, var(--fondo));
   }
 }
 

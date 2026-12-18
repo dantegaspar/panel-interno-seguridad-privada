@@ -1,13 +1,29 @@
-import type { ComponentProps } from 'react'
+import { createContext, useContext, type ComponentProps } from 'react'
 
 import { cn } from '@/utils/cn'
 
+/** Si lo que se dibuja ya está sobre una tarjeta. */
+const ContextoTarjeta = createContext(false)
+
+/**
+ * Tarjeta: la superficie donde va una tabla, una lista o un formulario sobre el lienzo. Un solo nivel: una tarjeta no
+ * va dentro de otra (Dante, 17 dic 2026). Lo que ya está sobre una tarjeta se separa con líneas y aire, no con otra
+ * caja; en desarrollo, anidarla avisa en la consola.
+ */
 export function Card({ className, ...props }: ComponentProps<'div'>) {
+  const anidada = useContext(ContextoTarjeta)
+  if (anidada && import.meta.env.DEV) {
+    console.error(
+      'Tarjeta dentro de otra tarjeta: no se anidan. Separe el contenido con líneas y aire (src/components/patterns/lienzo.tsx).',
+    )
+  }
   return (
-    <div
-      className={cn('rounded-xl border border-borde bg-superficie text-texto shadow-sutil', className)}
-      {...props}
-    />
+    <ContextoTarjeta.Provider value>
+      <div
+        className={cn('rounded-xl border border-borde bg-superficie text-texto shadow-sutil', className)}
+        {...props}
+      />
+    </ContextoTarjeta.Provider>
   )
 }
 

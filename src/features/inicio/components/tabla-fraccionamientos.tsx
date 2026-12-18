@@ -19,6 +19,7 @@ import {
   AnimatedTableRow,
   Table,
   TableBody,
+  TableCard,
   TableCell,
   TableHead,
   TableHeader,
@@ -167,11 +168,11 @@ export function TablaFraccionamientos() {
         </Button>
       }
     >
-      {filas.length === 0 ? (
-        <p className="py-6 text-center text-sm text-texto-suave">{t('fraccionamientos.sinProblemas')}</p>
-      ) : (
-        <LayoutGroup>
-          <div className="-mx-3">
+      <TableCard>
+        {filas.length === 0 ? (
+          <p className="py-6 text-center text-sm text-texto-suave">{t('fraccionamientos.sinProblemas')}</p>
+        ) : (
+          <LayoutGroup>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -194,9 +195,9 @@ export function TablaFraccionamientos() {
                 </AnimatePresence>
               </TableBody>
             </Table>
-          </div>
-        </LayoutGroup>
-      )}
+          </LayoutGroup>
+        )}
+      </TableCard>
     </LienzoSeccion>
   )
 }
