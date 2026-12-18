@@ -45,8 +45,8 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
   const grupo = `${useId()}-seccion`
   const panel = useRef<HTMLElement>(null)
   const { filtro: filtroVidrio, atributos: vidrio } = useVidrioLiquido(panel, VIDRIO_MENU)
-  // El destello de prisma acompaña el cambio de sección que la persona hace en este menú, no la primera vez que se
-  // pinta (al cargar la página o al abrir el del teléfono).
+  // La burbuja con destello acompaña el cambio de sección que la persona hace en este menú, no la primera vez que
+  // se pinta (al cargar la página o al abrir el del teléfono).
   const elegidoRef = useRef(false)
 
   return (
@@ -75,7 +75,9 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
 
         <motion.ul
           layoutScroll
-          className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto"
+          // El margen negativo con su relleno deja 4 px alrededor: la burbuja de la marca crece un poco al cambiar de
+          // sección y la lista, que recorta lo que se sale, no debe cortarla.
+          className="relative -m-1 flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1"
         >
           {navegacionVisible(papeles).map((elemento) => (
             <li key={elemento.seccion}>
@@ -184,13 +186,7 @@ function EnlaceSeccion({
               className="bg-superficie/80 shadow-sutil dark:bg-white/10"
             />
           ) : null}
-          <span
-            className={cn(
-              'relative flex min-w-0 items-center gap-2.5',
-              !plegado && 'flex-1',
-              isActive && elegidoRef.current && 'texto-prisma',
-            )}
-          >
+          <span className={cn('relative flex min-w-0 items-center gap-2.5', !plegado && 'flex-1')}>
             <Icono className="size-4.5 shrink-0" aria-hidden />
             {plegado ? null : (
               <>

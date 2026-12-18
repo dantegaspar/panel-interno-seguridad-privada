@@ -10,7 +10,7 @@ interface IndicadorActivoProps {
   grupo: string
   /** Radio de las esquinas en px. Motion lo corrige mientras la marca cambia de ancho para que no se deforme. */
   radio: number
-  /** Al llegar a una opción nueva, el canto de la marca se enciende un instante como un prisma (styles.css). */
+  /** Al cambiar de opción, la marca viaja inflada como una burbuja de vidrio con un destello cromático tenue. */
   destello?: boolean
   className?: string
 }
