@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import type { EstadoEquipo, Modalidad } from '@/mocks/pantallas/inventario'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 export const ESTADOS: readonly EstadoEquipo[] = [
@@ -97,8 +98,10 @@ function Casilla({
 }) {
   return (
     <div className="flex items-center gap-2 text-sm">
-      <input id={id} type="checkbox" checked={marcada} onChange={alCambiar} className="size-4 accent-marca" />
-      <label htmlFor={id}>{etiqueta}</label>
+      <Checkbox id={id} checked={marcada} onCheckedChange={alCambiar} />
+      <label htmlFor={id} className="cursor-pointer">
+        {etiqueta}
+      </label>
     </div>
   )
 }

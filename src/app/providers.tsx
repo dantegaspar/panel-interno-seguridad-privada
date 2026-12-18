@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import type { ReactNode } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Toaster } from 'sonner'
 
 import { applyTheme, useUiPreferences } from '@/stores/preferences'
@@ -39,16 +39,21 @@ export function AppProviders({ queryClient, children }: AppProvidersProps) {
   )
 }
 
-/** Aplica el tema (claro, oscuro o el del sistema) y la densidad de las tablas que la persona eligió. */
+/**
+ * Aplica el tema (claro, oscuro o el del sistema) y la densidad de las tablas que la persona eligió. El tema se pone
+ * sin transición al cargar; después, cada cambio (de la persona o del sistema) funde un tema con el otro.
+ */
 function useVisualPreferences() {
   const theme = useUiPreferences((state) => state.theme)
   const density = useUiPreferences((state) => state.density)
+  const loaded = useRef(false)
 
   useEffect(() => {
-    applyTheme(theme)
+    applyTheme(theme, { animate: loaded.current })
+    loaded.current = true
     if (theme !== 'system') return
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    const reapply = () => applyTheme('system')
+    const reapply = () => applyTheme('system', { animate: true })
     mediaQuery.addEventListener('change', reapply)
     return () => mediaQuery.removeEventListener('change', reapply)
   }, [theme])

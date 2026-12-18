@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useId } from 'react'
 
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { useTranslation } from '@/lib/i18n'
@@ -7,6 +9,7 @@ import { useUiPreferences } from '@/stores/preferences'
 import { cn } from '@/utils/cn'
 import { Kbd } from '@/components/ui/misc'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { IndicadorActivo } from '@/components/motion/indicador-activo'
 import { IconoDatosDePrueba } from '@/components/patterns/datos-de-prueba'
 
 import { ariaAtajo, useTextoAtajo } from './atajos'
@@ -24,16 +27,21 @@ interface MenuLateralProps {
 
 /**
  * El menú de vidrio: la marca, las secciones según los papeles de la persona y, abajo, el botón de plegar. El tema,
- * la cuenta y la salida viven en la barra superior, así el único botón suelto del menú es el de plegar.
+ * la cuenta y la salida viven en la barra superior, así el único botón suelto del menú es el de plegar. Al cambiar de
+ * sección, la marca de la sección activa se desliza desde la anterior.
  */
 export function MenuLateral({ plegado, alNavegar, plegable = false, className }: MenuLateralProps) {
   const { t } = useTranslation('shell')
   const { data: sesion } = useSesion()
   const papeles = sesion?.personal.papeles ?? []
+  // Cada menú (el fijo y el del teléfono) mueve su propia marca: no se pasa de uno a otro.
+  const grupo = `${useId()}-seccion`
 
   return (
     <TooltipProvider delayDuration={200}>
-      <nav
+      {/* `layoutRoot`: el menú queda fijo a la ventana, así la marca se mide contra él y no contra la página. */}
+      <motion.nav
+        layoutRoot
         aria-label={t('lateral.menuPrincipal')}
         className={cn('vidrio contorno-luminoso relative flex flex-col rounded-2xl p-3', className)}
       >
@@ -44,22 +52,25 @@ export function MenuLateral({ plegado, alNavegar, plegable = false, className }:
             <ShieldCheck className="size-5" aria-hidden />
           </span>
           {plegado ? null : (
-            <span className="flex min-w-0 flex-col leading-tight">
+            <span className="flex min-w-0 animate-capa-entra flex-col leading-tight">
               <span className="truncate text-sm font-semibold">{t('producto')}</span>
               <span className="truncate text-xs text-texto-suave">{t('empresa')}</span>
             </span>
           )}
         </div>
 
-        <ul className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto">
+        <motion.ul
+          layoutScroll
+          className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto"
+        >
           {navegacionVisible(papeles).map((elemento) => (
             <li key={elemento.seccion}>
-              <EnlaceSeccion elemento={elemento} plegado={plegado} alNavegar={alNavegar} />
+              <EnlaceSeccion elemento={elemento} plegado={plegado} grupo={grupo} alNavegar={alNavegar} />
             </li>
           ))}
-        </ul>
+        </motion.ul>
         {plegable ? <BotonPlegar plegado={plegado} /> : null}
-      </nav>
+      </motion.nav>
     </TooltipProvider>
   )
 }
@@ -88,10 +99,10 @@ function BotonPlegar({ plegado }: { plegado: boolean }) {
     >
       <Icono className="size-4.5 shrink-0" aria-hidden />
       {plegado ? null : (
-        <>
+        <span className="flex flex-1 animate-capa-entra items-center gap-2.5">
           <span className="flex-1 truncate text-left">{etiqueta}</span>
           <Kbd>{atajo}</Kbd>
-        </>
+        </span>
       )}
     </button>
   )
@@ -112,10 +123,13 @@ function BotonPlegar({ plegado }: { plegado: boolean }) {
 function EnlaceSeccion({
   elemento,
   plegado,
+  grupo,
   alNavegar,
 }: {
   elemento: ElementoNavegacion
   plegado: boolean
+  /** El nombre de la marca de sección activa de este menú. */
+  grupo: string
   alNavegar?: () => void
 }) {
   const { t } = useTranslation('navegacion')
@@ -128,17 +142,30 @@ function EnlaceSeccion({
       activeOptions={{ exact: a === '/' }}
       aria-label={plegado ? nombre : undefined}
       className={cn(
-        'flex h-9 items-center gap-2.5 rounded-xl text-sm text-texto-suave transition-colors duration-(--mov-rapido)',
+        'relative flex h-9 items-center rounded-xl text-sm text-texto-suave transition-colors duration-(--mov-rapido)',
         'hover:bg-texto/5 hover:text-texto',
-        'data-[status=active]:bg-superficie/80 data-[status=active]:font-medium data-[status=active]:text-marca-texto data-[status=active]:shadow-sutil dark:data-[status=active]:bg-white/10',
+        'data-[status=active]:font-medium data-[status=active]:text-marca-texto',
         plegado ? 'justify-center' : 'px-2.5',
       )}
     >
-      <Icono className="size-4.5 shrink-0" aria-hidden />
-      {plegado ? null : (
+      {({ isActive }) => (
         <>
-          <span className="flex-1 truncate">{nombre}</span>
-          {seccionDePrueba(seccion) ? <IconoDatosDePrueba /> : null}
+          {isActive ? (
+            <IndicadorActivo
+              grupo={grupo}
+              radio={12}
+              className="bg-superficie/80 shadow-sutil dark:bg-white/10"
+            />
+          ) : null}
+          <span className={cn('relative flex min-w-0 items-center gap-2.5', !plegado && 'flex-1')}>
+            <Icono className="size-4.5 shrink-0" aria-hidden />
+            {plegado ? null : (
+              <>
+                <span className="flex-1 animate-capa-entra truncate">{nombre}</span>
+                {seccionDePrueba(seccion) ? <IconoDatosDePrueba /> : null}
+              </>
+            )}
+          </span>
         </>
       )}
     </Link>

@@ -1,6 +1,16 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from 'react'
+import { motion } from 'motion/react'
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type RefObject,
+} from 'react'
 
 import { cn } from '@/utils/cn'
+import { rowPresence, SPRING } from '@/components/motion/variants'
 
 /**
  * La tabla y su contenedor. Mientras la tabla cabe, el contenedor no recorta nada y el encabezado se queda fijo
@@ -13,10 +23,15 @@ export function Table({ className, ...props }: ComponentProps<'table'>) {
   const desborda = useDesbordeHorizontal(contenedor)
   return (
     <div ref={contenedor} data-desborda={desborda || undefined} className="tabla-contenedor relative w-full">
-      <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      <ContextoDesborde.Provider value={desborda}>
+        <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      </ContextoDesborde.Provider>
     </div>
   )
 }
+
+/** Si la tabla se desplaza a lo ancho (y su primera columna se queda fija con el fondo de la página). */
+const ContextoDesborde = createContext(false)
 
 /** Si la tabla es más ancha que su contenedor. Se mide antes de pintar para no mostrar un recorte de un cuadro. */
 function useDesbordeHorizontal(contenedor: RefObject<HTMLDivElement | null>) {
@@ -50,6 +65,30 @@ export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
         'border-b border-borde transition-colors duration-(--mov-rapido) data-[expandida]:bg-texto/[0.025] data-[interactiva]:hover:bg-texto/[0.04] data-[interactiva]:active:bg-texto/[0.07] data-[state=selected]:bg-marca-suave/40',
         className,
       )}
+      {...props}
+    />
+  )
+}
+
+const MotionTableRow = motion.create(TableRow)
+
+/**
+ * Fila de una lista que cambia (filtros, búsqueda): entra y sale fundiéndose y, cuando otras salen, se recoloca con
+ * un resorte sin rebote en lugar de saltar. Va dentro de `<AnimatePresence initial={false}>` (así no se anima al
+ * cargar) y la tabla dentro de un `<LayoutGroup>`, que avisa a las demás filas cuando una termina de salir.
+ * Si la tabla se desplaza a lo ancho, las filas no se desplazan al recolocarse: su primera celda pinta el fondo fijo
+ * de la página y un `transform` en la fila lo descuadraría.
+ */
+export function AnimatedTableRow(props: ComponentProps<typeof MotionTableRow>) {
+  const desborda = useContext(ContextoDesborde)
+  return (
+    <MotionTableRow
+      layout={desborda ? false : 'position'}
+      variants={rowPresence}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      transition={{ layout: SPRING.layout }}
       {...props}
     />
   )

@@ -212,7 +212,7 @@
   /* Hasta dónde llega la barra superior fija (top-3 + h-14): lo que se fija al desplazar se queda justo debajo. */
   --alto-barra-fija: 4.25rem;
   /*
-    Tokens de movimiento. Reflejan DURACION y CURVA de src/components/motion/variantes.ts.
+    Tokens de movimiento. Reflejan MOTION_DURATION y MOTION_EASE de src/components/motion/variants.ts.
     rapido: presión y color; interaccion: menús y errores; entrada/salida: capas y detalle.
   */
   --mov-rapido: 120ms;
@@ -390,6 +390,40 @@
     --mov-entrada: 80ms;
     --mov-salida: 60ms;
     --mov-interaccion: 80ms;
+  }
+}
+
+/*
+  La palomita de una casilla se traza de izquierda a derecha al marcarla: confirma la selección en el mismo gesto.
+  El trazo mide 1 (`pathLength="1"`), así la animación no depende del tamaño del ícono.
+*/
+.marca-trazo {
+  stroke-dasharray: 1;
+  animation: marca-trazo var(--mov-interaccion) var(--mov-curva-entrada) both;
+}
+@keyframes marca-trazo {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+  Al cambiar de tema, el claro y el oscuro se funden en lugar de saltar de golpe a otro brillo (View Transitions;
+  ver `applyTheme`). Es solo opacidad, así que se conserva con movimiento reducido.
+*/
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* La palomita aparece completa, sin trazarse. */
+  .marca-trazo {
+    animation: none;
   }
 }
 

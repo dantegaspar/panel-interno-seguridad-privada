@@ -1,9 +1,11 @@
 import { Outlet, useMatches } from '@tanstack/react-router'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { useUiPreferences } from '@/stores/preferences'
 import { cn } from '@/utils/cn'
+import { drawerLeft, pageEnter, scrimFade } from '@/components/motion/variants'
 import { ContextoSeccionDePrueba } from '@/components/patterns/datos-de-prueba'
 
 import { useAtajo } from './atajos'
@@ -14,14 +16,16 @@ import { seccionDePrueba } from './navegacion'
 /**
  * El marco de las pantallas con sesión. El menú es un panel de vidrio que flota sobre el fondo, separado de los
  * bordes; el contenido corre por debajo y se ve desenfocado a través de él. En pantallas angostas el menú se
- * abre encima del contenido con el botón de la barra superior. La barra también es de vidrio y se queda arriba al
- * desplazar.
+ * abre encima del contenido con el botón de la barra superior, como un cajón que entra y sale por la izquierda. La
+ * barra también es de vidrio y se queda arriba al desplazar. Cada pantalla nueva aparece fundiéndose: confirma el
+ * cambio sin hacer esperar.
  */
 export function ShellEmpresa() {
   const { t } = useTranslation('shell')
   const plegado = useUiPreferences((estado) => estado.sidebarCollapsed)
   const [abiertoEnMovil, setAbiertoEnMovil] = useState(false)
   const seccionActual = useMatches({ select: (matches) => matches.at(-1)?.staticData.seccion })
+  const rutaActual = useMatches({ select: (matches) => matches.at(-1)?.routeId })
   const alternarMenu = useUiPreferences((estado) => estado.toggleSidebar)
   useAtajo('b', alternarMenu)
 
@@ -44,21 +48,28 @@ export function ShellEmpresa() {
         )}
       />
 
-      {abiertoEnMovil ? (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            type="button"
-            aria-label={t('lateral.cerrarMenu')}
-            className="absolute inset-0 bg-texto/20"
-            onClick={() => setAbiertoEnMovil(false)}
-          />
-          <MenuLateral
-            plegado={false}
-            alNavegar={() => setAbiertoEnMovil(false)}
-            className="absolute inset-y-3 left-3 w-64"
-          />
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {abiertoEnMovil ? (
+          <motion.div
+            key="menu-movil"
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            className="fixed inset-0 z-40 md:hidden"
+          >
+            <motion.button
+              type="button"
+              variants={scrimFade}
+              aria-label={t('lateral.cerrarMenu')}
+              className="absolute inset-0 bg-texto/20"
+              onClick={() => setAbiertoEnMovil(false)}
+            />
+            <motion.div variants={drawerLeft} className="absolute inset-y-3 left-3 w-64">
+              <MenuLateral plegado={false} alNavegar={() => setAbiertoEnMovil(false)} className="h-full" />
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       <div
         className={cn(
@@ -74,7 +85,9 @@ export function ShellEmpresa() {
         />
         <main id="contenido" className="@container mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-10 md:px-6">
           <ContextoSeccionDePrueba.Provider value={seccionDePrueba(seccionActual)}>
-            <Outlet />
+            <motion.div key={rutaActual} variants={pageEnter} initial="hidden" animate="visible">
+              <Outlet />
+            </motion.div>
           </ContextoSeccionDePrueba.Provider>
         </main>
       </div>
