@@ -591,6 +591,7 @@
   /* Cuánto tiñe la superficie y cuánto desenfoca; con refracción (`data-liquido`), más tinte y casi sin desenfoque. */
   --vidrio-tinte: 34%;
   --vidrio-desenfoque: 16px;
+  --vidrio-saturacion: 190%;
   background-color: color-mix(in oklab, var(--superficie) var(--vidrio-tinte), transparent);
   /*
     Encima, el micro-grano (ver scripts/generar-grano.mjs); debajo, la reflexión de la superficie: de un poco más
@@ -609,9 +610,10 @@
     (app/shell/vidrio-liquido.tsx) y en los demás no agrega nada. Va después del desenfoque: al revés, el desenfoque
     toma por transparente lo de fuera del filtro y junto a las orillas deja ver nítido lo de atrás.
   */
-  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%)
+  -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,)
+    saturate(var(--vidrio-saturacion)) brightness(1.04);
+  backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(var(--vidrio-saturacion))
     brightness(1.04);
-  backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%) brightness(1.04);
   /* El borde solo guarda el lugar: la línea la pinta `::after` con el brillo del canto. */
   border: 1px solid transparent;
   /*
@@ -659,8 +661,9 @@
     background-image:
       url('/texturas/grano.png'),
       linear-gradient(135deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.012) 46%, rgb(0 0 0 / 0.1));
-    -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%);
-    backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(190%);
+    -webkit-backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,)
+      saturate(var(--vidrio-saturacion));
+    backdrop-filter: blur(var(--vidrio-desenfoque)) var(--vidrio-liquido,) saturate(var(--vidrio-saturacion));
     box-shadow:
       inset 1.5px 1.5px 2px -0.5px rgb(255 255 255 / 0.16),
       inset -3px -4px 8px -3px rgb(0 0 0 / 0.5),
@@ -670,6 +673,36 @@
   }
   .dark &[data-liquido] {
     --vidrio-tinte: 50%;
+  }
+  /*
+    Vidrio que flota sobre el contenido (el menú del teléfono, los desplegables): debajo pasan botones y textos del
+    color de marca. Con la saturación del menú fijo, que en escritorio solo tiene el lienzo detrás, ese color se
+    vuelve una mancha intensa que parece un prisma. Aquí la saturación casi no sube, el tinte es más denso y el
+    desenfoque no baja tanto con la refracción, para que lo de atrás no se lea.
+  */
+  &.vidrio-sobre-contenido {
+    --vidrio-saturacion: 110%;
+    --vidrio-tinte: 58%;
+  }
+  &.vidrio-sobre-contenido[data-liquido] {
+    --vidrio-tinte: 62%;
+    --vidrio-desenfoque: 8px;
+  }
+  .dark &.vidrio-sobre-contenido {
+    --vidrio-tinte: 64%;
+  }
+  .dark &.vidrio-sobre-contenido[data-liquido] {
+    --vidrio-tinte: 68%;
+  }
+  /*
+    Para un vidrio que recorta su contenido (`overflow: hidden`, como la vista del menú de navegación, que cambia de
+    tamaño): el recorte se comería el canto, que va sobre el borde. Sin borde, el canto se pinta justo por dentro.
+  */
+  &.vidrio-recortado {
+    border-width: 0;
+    &::after {
+      inset: 0;
+    }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: var(--superficie);
