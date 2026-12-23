@@ -61,22 +61,21 @@ export const esquemaCorreo = z.object({
   correo: z.email({ error: () => i18n.t('inicioSesion:validacion.correo') }),
 })
 
-/** Reglas de la contraseña del sistema que se pueden revisar en el navegador; la de filtraciones solo la valida el backend. */
+const LONGITUD_MINIMA_CONTRASENA = 12
+
+/**
+ * Reglas de la contraseña que se revisan en el navegador: solo la longitud mínima.
+ * El sistema valida al guardar que no sea una contraseña común ni el correo de la cuenta.
+ */
 export const REGLAS_CONTRASENA = {
-  longitud: (valor: string) => valor.length >= 12,
-  mayuscula: (valor: string) => /\p{Lu}/u.test(valor),
-  minuscula: (valor: string) => /\p{Ll}/u.test(valor),
-  numero: (valor: string) => /\d/.test(valor),
-  simbolo: (valor: string) => /[^\p{L}\d\s]/u.test(valor),
+  longitud: (valor: string) => valor.length >= LONGITUD_MINIMA_CONTRASENA,
 } as const
 
 export const esquemaNuevaContrasena = z
   .object({
-    contrasena: z
-      .string()
-      .refine((valor) => Object.values(REGLAS_CONTRASENA).every((cumple) => cumple(valor)), {
-        error: () => i18n.t('inicioSesion:validacion.contrasenaRequisitos'),
-      }),
+    contrasena: z.string().refine(REGLAS_CONTRASENA.longitud, {
+      error: () => i18n.t('inicioSesion:validacion.contrasenaLongitud'),
+    }),
     contrasenaConfirmacion: z.string(),
   })
   .refine((datos) => datos.contrasena === datos.contrasenaConfirmacion, {
