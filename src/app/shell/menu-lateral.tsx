@@ -40,7 +40,7 @@ const VIDRIO_MENU = { radio: 20, bisel: 30, grosor: 70 }
 export function MenuLateral({ plegado, alNavegar, plegable = false, className }: MenuLateralProps) {
   const { t } = useTranslation('shell')
   const { data: sesion } = useSesion()
-  const papeles = sesion?.personal.papeles ?? []
+  const papeles = sesion?.papeles ?? []
   // Cada menú (el fijo y el del teléfono) mueve su propia marca: no se pasa de uno a otro.
   const grupo = `${useId()}-seccion`
   const panel = useRef<HTMLElement>(null)

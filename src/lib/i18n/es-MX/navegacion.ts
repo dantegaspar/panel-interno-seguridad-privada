@@ -8,6 +8,7 @@ export const navegacion = {
     guardias: 'Guardias',
     jornada: 'Registro de jornada',
     soporte: 'Soporte',
+    personal: 'Personal',
     cobranza: 'Planes y cobranza',
   },
 } as const

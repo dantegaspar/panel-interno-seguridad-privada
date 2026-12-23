@@ -96,7 +96,7 @@ export const shell = {
       direccion: 'Dirección',
       operacion: 'Operación',
       tecnico: 'Técnico',
-      coordinacion: 'Coordinación de guardias',
+      coordinacion_guardias: 'Coordinación de guardias',
       soporte: 'Soporte',
       cobranza: 'Cobranza',
     },

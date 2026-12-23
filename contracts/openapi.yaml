@@ -8,66 +8,11 @@ info:
     publique, quedan en `contracts/api/openapi.json` y se borran de aquí.
 servers:
   - url: /api/v1
-tags:
-  - name: sesion
 
-paths:
-  /empresa/sesion:
-    get:
-      tags: [sesion]
-      operationId: obtenerSesionEmpresa
-      responses:
-        '200':
-          description: Sesión actual del personal.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SesionEmpresa' }
-        '401': { $ref: '#/components/responses/NoAutorizado' }
-    delete:
-      tags: [sesion]
-      operationId: cerrarSesionEmpresa
-      responses:
-        '204': { description: Sesión cerrada. }
-  /empresa/sesion/ingresar:
-    post:
-      tags: [sesion]
-      operationId: ingresarEmpresa
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/Credenciales' }
-      responses:
-        '200':
-          description: Contraseña correcta; falta el código del autenticador.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/IngresarRespuesta' }
-        '401': { $ref: '#/components/responses/NoAutorizado' }
-  /empresa/sesion/verificar:
-    post:
-      tags: [sesion]
-      operationId: verificarEmpresa
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/CodigoAutenticador' }
-      responses:
-        '200':
-          description: Sesión abierta.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SesionEmpresa' }
-        '401': { $ref: '#/components/responses/NoAutorizado' }
+# Todo lo que el panel usa ya lo publica el API. La siguiente ruta que haga falta y no exista se propone aquí.
+paths: {}
 
 components:
-  responses:
-    NoAutorizado:
-      description: Sin sesión o credenciales incorrectas.
-      content:
-        application/problem+json:
-          schema: { $ref: '#/components/schemas/Problema' }
   schemas:
     Problema:
       type: object
@@ -93,39 +38,3 @@ components:
         pagina: { type: integer }
         porPagina: { type: integer }
         total: { type: integer }
-    Papel:
-      type: string
-      enum: [direccion, operacion, tecnico, coordinacion, soporte, cobranza]
-    SesionEmpresa:
-      type: object
-      required: [personal, dobleFactorVerificado, expiraEn]
-      properties:
-        personal:
-          type: object
-          required: [id, nombre, correo, papeles]
-          properties:
-            id: { type: string }
-            nombre: { type: string }
-            correo: { type: string }
-            papeles:
-              type: array
-              items: { $ref: '#/components/schemas/Papel' }
-        dobleFactorVerificado: { type: boolean }
-        expiraEn: { type: string, format: date-time }
-    Credenciales:
-      type: object
-      required: [correo, contrasena]
-      properties:
-        correo: { type: string, format: email }
-        contrasena: { type: string }
-    CodigoAutenticador:
-      type: object
-      required: [codigo]
-      properties:
-        codigo: { type: string, pattern: '^\d{6}$' }
-    IngresarRespuesta:
-      type: object
-      required: [requiereDobleFactor, requiereAltaDobleFactor]
-      properties:
-        requiereDobleFactor: { type: boolean }
-        requiereAltaDobleFactor: { type: boolean }

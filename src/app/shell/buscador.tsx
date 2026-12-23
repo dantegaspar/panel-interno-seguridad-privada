@@ -55,7 +55,7 @@ export function Buscador({ abierto, alCambiar }: BuscadorProps) {
 
 function usePapeles() {
   const { data: sesion } = useSesion()
-  return sesion?.personal.papeles ?? []
+  return sesion?.papeles ?? []
 }
 
 function GrupoSecciones({ alElegir }: { alElegir: (a: LinkProps['to']) => void }) {

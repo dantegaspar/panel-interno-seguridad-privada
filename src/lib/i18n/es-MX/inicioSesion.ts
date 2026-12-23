@@ -1,4 +1,4 @@
-/** Inicio de sesión y verificación en dos pasos. */
+/** Inicio de sesión, verificación en dos pasos y recuperación de acceso. */
 export const inicioSesion = {
   ingresar: {
     titulo: 'Iniciar sesión',
@@ -6,6 +6,7 @@ export const inicioSesion = {
     correo: 'Correo electrónico',
     contrasena: 'Contraseña',
     continuar: 'Continuar',
+    olvidoContrasena: '¿Olvidó su contraseña?',
     sesionTerminada: {
       titulo: 'Sesión finalizada',
       detalle: 'Inicie sesión de nuevo para continuar. Los cambios no guardados se perdieron.',
@@ -16,14 +17,76 @@ export const inicioSesion = {
     descripcion: 'Ingrese el código de 6 dígitos de su aplicación de autenticación.',
     codigo: 'Código',
     verificar: 'Verificar',
+    usarRecuperacion: 'Usar un código de recuperación',
+  },
+  recuperacion: {
+    titulo: 'Entrar con un código de recuperación',
+    descripcion:
+      'Use uno de los códigos que guardó al activar la verificación en dos pasos. Cada código sirve una sola vez.',
+    codigo: 'Código de recuperación',
+    ejemplo: 'xxxxx-xxxxx',
+    verificar: 'Verificar',
+    usarAutenticador: 'Usar la aplicación de autenticación',
+  },
+  altaDobleFactor: {
+    titulo: 'Active la verificación en dos pasos',
+    descripcion: 'Su cuenta la necesita para entrar al sistema. Le tomará un par de minutos.',
+    paso1: '1. Escanee este código con su aplicación de autenticación',
+    aplicaciones: 'Por ejemplo, Google Authenticator, Microsoft Authenticator o 1Password.',
+    qr: 'Código QR para configurar la aplicación de autenticación',
+    sinCamara: '¿No puede escanearlo? Ingrese esta clave en la aplicación:',
+    clave: 'Clave de configuración',
+    marcadorClave: '•••• •••• •••• ••••',
+    paso2: '2. Ingrese el código de 6 dígitos que muestra la aplicación',
+    codigo: 'Código',
+    confirmar: 'Confirmar y activar',
+  },
+  codigosRecuperacion: {
+    titulo: 'Guarde sus códigos de recuperación',
+    descripcion: 'Si pierde el teléfono, podrá entrar con uno de estos códigos. Cada uno sirve una sola vez.',
+    aviso: 'Solo se muestran ahora. Guárdelos en un lugar seguro antes de continuar.',
+    lista: 'Códigos de recuperación',
+    copiar: 'Copiar',
+    descargar: 'Descargar .txt',
+    confirmacion: 'Ya guardé mis códigos en un lugar seguro',
+    continuar: 'Entrar al sistema',
+    copiados: 'Códigos copiados al portapapeles',
+    errorCopiar: 'No se pudieron copiar. Selecciónelos y cópielos a mano.',
   },
   espera: {
     ingresando: 'Validando credenciales…',
     verificando: 'Verificando el código…',
+    entrando: 'Entrando al sistema…',
+  },
+  olvido: {
+    titulo: 'Restablecer contraseña',
+    descripcion: 'Recibirá un enlace en el correo con el que se le dio de alta.',
+    correo: 'Correo electrónico',
+    enviar: 'Enviar enlace',
+    volver: 'Volver a iniciar sesión',
+  },
+  definir: {
+    titulo: 'Defina su contraseña',
+    contrasena: 'Contraseña nueva',
+    confirmacion: 'Confirme la contraseña',
+    requisitos: 'Requisitos de la contraseña:',
+    sugerencia: 'Puede usar una frase larga fácil de recordar.',
+    guardar: 'Guardar contraseña',
+    guardada: 'Contraseña guardada. Ya puede iniciar sesión.',
+    cumplido: 'cumplido',
+    enlaceInvalido: 'El enlace está incompleto. Ábralo de nuevo desde el correo o pida otro.',
+    pedirOtroEnlace: 'Pedir otro enlace',
+  },
+  requisitosContrasena: {
+    longitud: 'Al menos 12 caracteres',
+    comunOCorreo: 'Que no sea una contraseña común ni su correo',
   },
   validacion: {
     correo: 'Ingrese un correo electrónico válido',
     contrasena: 'Ingrese su contraseña',
     codigo: 'El código tiene 6 dígitos',
+    codigoRecuperacion: 'Ingrese uno de sus códigos de recuperación',
+    contrasenaLongitud: 'La contraseña debe tener al menos 12 caracteres',
+    contrasenaConfirmacion: 'Las contraseñas no coinciden',
   },
 } as const

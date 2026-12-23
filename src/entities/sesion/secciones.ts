@@ -13,9 +13,10 @@ export const PAPELES_POR_SECCION: Partial<Record<ClaveSeccion, readonly Papel[]>
   clientes: ['direccion', 'operacion', 'cobranza'],
   fraccionamientos: ['direccion', 'operacion', 'soporte'],
   inventario: ['direccion', 'operacion', 'tecnico'],
-  guardias: ['direccion', 'coordinacion'],
-  jornada: ['direccion', 'coordinacion'],
+  guardias: ['direccion', 'coordinacion_guardias'],
+  jornada: ['direccion', 'coordinacion_guardias'],
   soporte: ['direccion', 'soporte'],
+  personal: ['direccion'],
   cobranza: ['direccion', 'cobranza'],
 }
 

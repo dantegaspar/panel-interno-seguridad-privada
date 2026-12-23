@@ -9,6 +9,7 @@ import { inventario } from './inventario'
 import { jornada } from './jornada'
 import { navegacion } from './navegacion'
 import { patrones } from './patrones'
+import { personal } from './personal'
 import { shell } from './shell'
 import { soporte } from './soporte'
 
@@ -26,5 +27,6 @@ export const recursosEsMX = {
   guardias,
   jornada,
   soporte,
+  personal,
   cobranza,
 }

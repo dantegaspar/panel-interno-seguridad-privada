@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const PROBLEM_TYPE_PREFIX = 'urn:seguridad-privada:problema:'
 
 /**
- * Los 122 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
+ * Los 140 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
  * («(`type`: `…`)»). Van por área para que sea fácil ver qué agregó cada especificación del API.
  */
 export const DOCUMENTED_PROBLEM_SLUGS = [
@@ -144,6 +144,26 @@ export const DOCUMENTED_PROBLEM_SLUGS = [
   'firma-requerida',
   // Lo que quedó para revisión tras registrarse sin conexión.
   'pendiente-ya-revisado',
+  // Sistema interno de la empresa (spec 015).
+  'papel-sin-permiso',
+  'administrador-no-encontrado',
+  'alta-sin-ficha',
+  // Lo demás que agregó el contrato del 22 de diciembre: el panel no lo usa, pero el contrato lo documenta.
+  'alerta-abierta',
+  'carril-con-senales',
+  'cuenta-con-otro-papel',
+  'demasiados-mensajes',
+  'descanso-abierto',
+  'descanso-repetido',
+  'estancia-vencida',
+  'familiares-por-confirmar',
+  'hora-antes-del-codigo',
+  'invitacion-no-vigente',
+  'mensaje-con-otros-datos',
+  'residente-dado-de-baja',
+  'sin-descanso-abierto',
+  'tablet-revocada',
+  'telefono-ocupado',
 ] as const
 
 /** Los 3 que el API devuelve en la práctica y su contrato no documenta. */

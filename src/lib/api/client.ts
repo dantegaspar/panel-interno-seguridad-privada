@@ -25,12 +25,15 @@ const clientConfig: ApiClientConfig = {
   baseUrl: apiBaseUrl,
   // Lo que el panel ya conectó (`src/lib/api/connected-routes.ts`) va al API; lo demás lo responden los datos
   // de prueba de `src/mocks` (`registerMocks`).
-  transport: createMockTransport(createAxiosTransport(), { baseUrl: apiBaseUrl }),
+  transport: createMockTransport(createAxiosTransport({ csrfCookieName: 'XSRF-TOKEN-EMPRESA' }), {
+    baseUrl: apiBaseUrl,
+  }),
   invalidResponseTitle: () => i18n.t('comun:estados.respuestaNoValida'),
-  // El API exige CSRF en las peticiones que cambian datos: `GET /sesion/csrf` deja la cookie XSRF-TOKEN y
+  // El API exige CSRF en las peticiones que cambian datos: `GET /empresa/sesion/csrf` deja la cookie
+  // XSRF-TOKEN-EMPRESA, propia del sistema interno para no chocar con la de panel-admin, y
   // axios la copia al encabezado X-XSRF-TOKEN solo en peticiones al mismo origen (de ahí el proxy); con
   // fetch habría que hacerlo en su adaptador.
-  csrfCookieUrl: `${apiBaseUrl}/sesion/csrf`,
+  csrfCookieUrl: `${apiBaseUrl}/empresa/sesion/csrf`,
 }
 
 /**

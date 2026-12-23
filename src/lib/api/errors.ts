@@ -24,6 +24,7 @@ const MESSAGE_BY_SLUG: Partial<Record<ProblemSlug, ErrorMessageKey>> = {
   'no-autenticado': 'sesionTerminada',
   'sesion-expirada': 'sesionExpirada',
   prohibido: 'sinPermiso',
+  'papel-sin-permiso': 'sinPermiso',
   'no-encontrado': 'noEncontrado',
   'solicitud-invalida': 'solicitudInvalida',
   'metodo-no-permitido': 'solicitudInvalida',
@@ -70,11 +71,12 @@ const MESSAGE_KEY_BY_KIND = {
 } as const satisfies Partial<Record<ErrorKind, string>>
 
 /**
- * El API negó la acción por permisos: problema con `type` `prohibido` (llega con 403). Se decide por el
+ * El API negó la acción por permisos: problema con `type` `prohibido` o, en las rutas `/empresa`,
+ * `papel-sin-permiso` (los dos llegan con 403). Se decide por el
  * `type`: `sesion-expirada`, también 403, no cuenta.
  */
 export function isPermissionDenied(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'prohibido'
+  return error instanceof ApiError && (error.slug === 'prohibido' || error.slug === 'papel-sin-permiso')
 }
 
 /**

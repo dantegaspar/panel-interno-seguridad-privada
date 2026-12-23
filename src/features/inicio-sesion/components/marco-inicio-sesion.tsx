@@ -5,7 +5,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useDocumentTitle } from '@/components/motion/tab-title'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
-/** Pantalla centrada para ingresar, verificar y elegir fraccionamiento. */
+/** Pantalla centrada para ingresar, verificar y configurar el acceso. */
 export function MarcoInicioSesion({
   titulo,
   descripcion,

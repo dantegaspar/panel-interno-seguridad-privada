@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Package,
   ShieldCheck,
+  UsersRound,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -43,7 +44,7 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'fraccionamientos',
     a: '/fraccionamientos',
     icono: Building2,
-    maqueta: true,
+    consulta: '/empresa/fraccionamientos',
   },
   {
     seccion: 'inventario',
@@ -64,6 +65,7 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     maqueta: true,
   },
   { seccion: 'soporte', a: '/soporte', icono: Headset, maqueta: true },
+  { seccion: 'personal', a: '/personal', icono: UsersRound, consulta: '/empresa/personal' },
   { seccion: 'cobranza', a: '/cobranza', icono: Wallet, maqueta: true },
 ]
 

@@ -1,4 +1,4 @@
-import { ApiError, proposedApiClient } from '@/lib/api/client'
+import { ApiError, apiClient } from '@/lib/api/client'
 
 import { esquemaSesion, type Sesion } from '../types'
 
@@ -8,7 +8,7 @@ import { esquemaSesion, type Sesion } from '../types'
  */
 export async function obtenerSesion(signal?: AbortSignal): Promise<Sesion | null> {
   try {
-    const respuesta = await proposedApiClient.GET('/empresa/sesion', { signal })
+    const respuesta = await apiClient.GET('/empresa/sesion', { signal })
     return esquemaSesion.parse(respuesta)
   } catch (error) {
     if (error instanceof ApiError && error.isUnauthorized) return null
@@ -18,5 +18,5 @@ export async function obtenerSesion(signal?: AbortSignal): Promise<Sesion | null
 
 /** Cierra la sesión en el backend; la cookie deja de servir. */
 export async function cerrarSesion() {
-  await proposedApiClient.DELETE('/empresa/sesion')
+  await apiClient.DELETE('/empresa/sesion')
 }

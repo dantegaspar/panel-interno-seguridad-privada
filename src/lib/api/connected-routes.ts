@@ -1,22 +1,43 @@
 import type { paths as ApiPaths } from '@/types/api'
-import type { paths as ProposedPaths } from '@/types/schema'
 
 import type { HttpMethod } from './http/http-transport'
 
 /** Una ruta que el API publica: solo estas se pueden dar por conectadas. */
 type ApiRoute = keyof ApiPaths
 
-/** Una ruta de cualquiera de los dos contratos: las pantallas también preguntan por lo que el API aún no publica. */
-export type ContractRoute = keyof ApiPaths | keyof ProposedPaths
+/**
+ * Una ruta por la que pregunta una pantalla. Al proponer una en `contracts/openapi.yaml`, se le suma
+ * `keyof ProposedPaths`; vacío, ese tipo aceptaría cualquier texto.
+ */
+export type ContractRoute = ApiRoute
 
 /** Decide por método y ruta, esta sin el prefijo del API ni la query. */
 export type RouteCriterion = (method: HttpMethod, path: string) => boolean
 
 /**
  * Lo que el sistema interno ya conectó con el API. Cada ruta entra en el commit en que su pantalla deja los
- * datos de prueba; empieza vacía porque el API todavía no publica las rutas `/empresa`.
+ * datos de prueba.
  */
-export const CONNECTED_API_ROUTES: readonly { path: ApiRoute; methods: readonly HttpMethod[] }[] = []
+export const CONNECTED_API_ROUTES: readonly { path: ApiRoute; methods: readonly HttpMethod[] }[] = [
+  { path: '/empresa/sesion', methods: ['GET', 'DELETE'] },
+  { path: '/empresa/sesion/csrf', methods: ['GET'] },
+  { path: '/empresa/sesion/ingresar', methods: ['POST'] },
+  { path: '/empresa/sesion/verificar', methods: ['POST'] },
+  { path: '/empresa/sesion/doble-factor/alta', methods: ['POST'] },
+  { path: '/empresa/sesion/doble-factor/confirmacion', methods: ['POST'] },
+  { path: '/empresa/sesion/contrasena/olvido', methods: ['POST'] },
+  { path: '/empresa/sesion/contrasena/definir', methods: ['POST'] },
+  { path: '/empresa/personal', methods: ['GET', 'POST'] },
+  { path: '/empresa/personal/{personalId}/papeles', methods: ['PUT'] },
+  { path: '/empresa/personal/{personalId}/baja', methods: ['POST'] },
+  { path: '/empresa/fraccionamientos', methods: ['GET'] },
+  { path: '/empresa/fraccionamientos/{fraccionamientoId}', methods: ['GET'] },
+  { path: '/empresa/fraccionamientos/{fraccionamientoId}/administradores', methods: ['POST'] },
+  {
+    path: '/empresa/fraccionamientos/{fraccionamientoId}/administradores/{administradorId}/baja',
+    methods: ['POST'],
+  },
+]
 
 const CONNECTED_PATTERNS = CONNECTED_API_ROUTES.map(({ path, methods }) => ({
   pattern: new RegExp(`^${path.replace(/\{[^}]+\}/g, '[^/]+')}$`),

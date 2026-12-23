@@ -136,7 +136,7 @@ function Migas({ seccionActual }: { seccionActual: ClaveSeccion | undefined }) {
 function AccesosRapidos() {
   const { t } = useTranslation('shell')
   const { data: sesion } = useSesion()
-  const grupos = accesosVisibles(sesion?.personal.papeles ?? [])
+  const grupos = accesosVisibles(sesion?.papeles ?? [])
   if (grupos.length === 0) return null
   return (
     <NavigationMenu viewport={false} className="ml-3 max-lg:hidden">

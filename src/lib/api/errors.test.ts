@@ -17,6 +17,7 @@ const CON_TEXTO_PROPIO: [slug: ProblemSlug, status: number, texto: string][] = [
   ['no-autenticado', 401, 'Sesión finalizada. Inicie sesión de nuevo.'],
   ['sesion-expirada', 403, 'Su sesión venció. Recargue la página e intente de nuevo.'],
   ['prohibido', 403, 'No tiene permiso para hacer esto.'],
+  ['papel-sin-permiso', 403, 'No tiene permiso para hacer esto.'],
   ['no-encontrado', 404, 'Registro no encontrado. Pudo haberse dado de baja; recargue la página.'],
   ['solicitud-invalida', 400, SOLICITUD_INVALIDA],
   ['metodo-no-permitido', 405, SOLICITUD_INVALIDA],
@@ -149,6 +150,23 @@ const CON_DETAIL_DEL_API: ProblemSlug[] = [
   'solo-el-propietario-pide-obra',
   'firma-requerida',
   'orden-no-valida',
+  'administrador-no-encontrado',
+  'alta-sin-ficha',
+  'alerta-abierta',
+  'carril-con-senales',
+  'cuenta-con-otro-papel',
+  'demasiados-mensajes',
+  'descanso-abierto',
+  'descanso-repetido',
+  'estancia-vencida',
+  'familiares-por-confirmar',
+  'hora-antes-del-codigo',
+  'invitacion-no-vigente',
+  'mensaje-con-otros-datos',
+  'residente-dado-de-baja',
+  'sin-descanso-abierto',
+  'tablet-revocada',
+  'telefono-ocupado',
 ]
 
 /** Los que explican cuánto esperar. */
@@ -295,11 +313,11 @@ describe('getErrorMessage: un texto por cada type del API', () => {
     },
   )
 
-  it('las tres tablas cubren exactamente los 125 type del API', () => {
+  it('las tres tablas cubren exactamente los 143 type del API', () => {
     const clasificados = [...CON_TEXTO_PROPIO.map(([slug]) => slug), ...CON_DETAIL_DEL_API, ...CON_ESPERA]
 
-    expect(clasificados).toHaveLength(125)
-    expect(new Set(clasificados).size).toBe(125)
+    expect(clasificados).toHaveLength(143)
+    expect(new Set(clasificados).size).toBe(143)
     expect(clasificados.toSorted()).toEqual(
       [...DOCUMENTED_PROBLEM_SLUGS, ...RUNTIME_PROBLEM_SLUGS].toSorted(),
     )

@@ -1,0 +1,74 @@
+import { apiClient } from '@/lib/api/client'
+
+import {
+  esquemaFichaFraccionamiento,
+  esquemaListaFraccionamientos,
+  esquemaRespuestaAltaAdministrador,
+  type DatosAltaAdministrador,
+  type DatosBajaAdministrador,
+  type FichaFraccionamiento,
+  type ListaFraccionamientos,
+  type RespuestaAltaAdministrador,
+} from '../types'
+
+export const POR_PAGINA_FRACCIONAMIENTOS = 20
+
+/** Lista paginada de fraccionamientos de la empresa, validada con Zod. */
+export async function listarFraccionamientos(
+  { pagina, porPagina = POR_PAGINA_FRACCIONAMIENTOS }: { pagina: number; porPagina?: number },
+  signal?: AbortSignal,
+): Promise<ListaFraccionamientos> {
+  const respuesta = await apiClient.GET('/empresa/fraccionamientos', {
+    params: { query: { pagina, porPagina } },
+    signal,
+  })
+  return esquemaListaFraccionamientos.parse(respuesta)
+}
+
+/** Ficha de un fraccionamiento con domicilio, cliente y administradores vigentes. */
+export async function obtenerFichaFraccionamiento(
+  fraccionamientoId: string,
+  signal?: AbortSignal,
+): Promise<FichaFraccionamiento> {
+  const respuesta = await apiClient.GET('/empresa/fraccionamientos/{fraccionamientoId}', {
+    params: { path: { fraccionamientoId } },
+    signal,
+  })
+  return esquemaFichaFraccionamiento.parse(respuesta)
+}
+
+/** Da de alta al primer administrador de un fraccionamiento sin administración vigente. */
+export async function darDeAltaAdministrador(
+  fraccionamientoId: string,
+  datos: DatosAltaAdministrador,
+): Promise<RespuestaAltaAdministrador> {
+  const respuesta = await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/administradores', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      codigo: datos.codigo,
+      nombre: datos.nombre.trim(),
+      correo: datos.correo.trim(),
+      telefono: `+52${datos.telefono.trim()}`,
+      puedeGestionarListaRestringida: datos.puedeGestionarListaRestringida,
+    },
+  })
+  return esquemaRespuestaAltaAdministrador.parse(respuesta)
+}
+
+/** Da de baja a un administrador vigente de un fraccionamiento (204 sin cuerpo). */
+export async function darDeBajaAdministrador(
+  fraccionamientoId: string,
+  administradorId: string,
+  datos: DatosBajaAdministrador,
+): Promise<void> {
+  await apiClient.POST(
+    '/empresa/fraccionamientos/{fraccionamientoId}/administradores/{administradorId}/baja',
+    {
+      params: { path: { fraccionamientoId, administradorId } },
+      body: {
+        codigo: datos.codigo,
+        motivo: { clave: datos.clave, texto: datos.texto.trim() },
+      },
+    },
+  )
+}
