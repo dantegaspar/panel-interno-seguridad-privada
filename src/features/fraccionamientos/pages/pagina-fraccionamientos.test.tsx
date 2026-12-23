@@ -48,16 +48,21 @@ function renderizar(papeles: Papel[], rutaInicial = '/fraccionamientos') {
     }),
     component: PaginaFraccionamientos,
   })
+  const history = createMemoryHistory({ initialEntries: [rutaInicial] })
   const router = createRouter({
     routeTree: rootRoute.addChildren([privadoRoute.addChildren([rutaFracc])]),
-    history: createMemoryHistory({ initialEntries: [rutaInicial] }),
+    history,
   })
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  return {
+    router,
+    history,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    ),
+  }
 }
 
 const FICHA_VACIA = {
@@ -209,6 +214,7 @@ describe('PaginaFraccionamientos', () => {
     expect(await screen.findByText('El código no es válido.')).toBeInTheDocument()
     expect(campoCodigo).toHaveValue('')
     expect(campoCodigo).toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => expect(campoCodigo).toHaveFocus())
 
     await user.type(campoCodigo, '123456')
     await user.click(screen.getByRole('button', { name: 'Agregar administrador' }))
@@ -268,5 +274,97 @@ describe('PaginaFraccionamientos', () => {
     await user.click(screen.getByRole('button', { name: 'Dar de baja' }))
 
     expect(await screen.findByText(/último administrador vigente/i)).toBeInTheDocument()
+  })
+
+  it('enfoca el teléfono tras un 422 con error en telefono y vacía el código', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+        HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: 'f-1',
+              nombre: 'Bosques del Valle',
+              municipio: 'Puebla',
+              estaActivo: true,
+              creadoEn: '2026-10-01T15:00:00Z',
+              administradoresVigentes: 0,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(FICHA_VACIA)),
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/administradores`, () =>
+        problemHttpResponse(422, 'validacion', {
+          errores: [{ campo: 'telefono', mensaje: 'El teléfono no es válido.' }],
+        }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Bosques del Valle/i }))
+    await user.click(await screen.findByRole('button', { name: /Agregar administrador/i }))
+
+    await user.type(screen.getByLabelText(/Nombre completo/i), 'Laura Pérez')
+    await user.type(screen.getByLabelText(/Correo electrónico/i), 'laura@bosques.mx')
+    const campoTelefono = screen.getByLabelText(/Teléfono/i)
+    await user.type(campoTelefono, '2221234567')
+    const campoCodigo = screen.getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '123456')
+    await user.click(screen.getByRole('button', { name: 'Agregar administrador' }))
+
+    expect(await screen.findByText('El teléfono no es válido.')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoTelefono).toHaveFocus())
+  })
+
+  it('redirige con replace a la última página si la URL pide una página fuera de rango', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, ({ request }) => {
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? '1')
+        if (pagina === 2) {
+          return HttpResponse.json({
+            fraccionamientos: [
+              {
+                id: 'f-21',
+                nombre: 'Lomas del Sur',
+                municipio: 'Puebla',
+                estaActivo: true,
+                creadoEn: '2026-10-01T15:00:00Z',
+                administradoresVigentes: 1,
+                cliente: null,
+              },
+            ],
+            pagina: 2,
+            porPagina: 20,
+            total: 21,
+          })
+        }
+        return HttpResponse.json({ fraccionamientos: [], pagina, porPagina: 20, total: 21 })
+      }),
+    )
+
+    const { router, history } = renderizar(['direccion'], '/fraccionamientos?pagina=99')
+
+    expect(await screen.findByText('Lomas del Sur')).toBeInTheDocument()
+    expect(screen.queryByText('Sin fraccionamientos registrados')).not.toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ pagina: 2 })
+    expect(history.length).toBe(1)
+  })
+
+  it('muestra el estado vacío solo cuando el total es cero', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+        HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+    )
+
+    renderizar(['direccion'], '/fraccionamientos')
+
+    expect(await screen.findByText('Sin fraccionamientos registrados')).toBeInTheDocument()
   })
 })

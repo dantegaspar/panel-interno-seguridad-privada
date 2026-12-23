@@ -10,6 +10,11 @@ export interface DatosPaginacion {
   total: number
 }
 
+export function calcularTotalPaginas(total: number, porPagina: number): number {
+  if (porPagina <= 0) return 1
+  return Math.max(1, Math.ceil(total / porPagina))
+}
+
 export function Paginacion({
   datos,
   alCambiarPagina,
@@ -18,7 +23,7 @@ export function Paginacion({
   alCambiarPagina: (pagina: number) => void
 }) {
   const { t } = useTranslation('patrones')
-  const totalPaginas = Math.max(1, Math.ceil(datos.total / datos.porPagina))
+  const totalPaginas = calcularTotalPaginas(datos.total, datos.porPagina)
   const desde = datos.total === 0 ? 0 : (datos.pagina - 1) * datos.porPagina + 1
   const hasta = Math.min(datos.total, datos.pagina * datos.porPagina)
 

@@ -1,5 +1,5 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { useListaFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -28,7 +28,7 @@ import {
 } from '@/components/patterns/estados'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 import { CeldaDoble } from '@/components/patterns/listado-maqueta'
-import { Paginacion } from '@/components/patterns/paginacion'
+import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { DetalleFraccionamiento } from '../components/detalle-fraccionamiento'
 
@@ -53,6 +53,21 @@ export function PaginaFraccionamientos() {
   const puedeGestionarAdministradores = papeles.includes('direccion') || papeles.includes('operacion')
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
   const consulta = useListaFraccionamientos(pagina, { enabled: puedeVer })
+  const totalPaginas =
+    consulta.data && !consulta.isError && consulta.data.total > 0
+      ? calcularTotalPaginas(consulta.data.total, consulta.data.porPagina)
+      : null
+  const paginaFueraDeRango = totalPaginas !== null && !consulta.isPlaceholderData && pagina > totalPaginas
+
+  // Si la URL apunta a una página que ya no existe, reemplaza el historial por la última disponible.
+  useEffect(() => {
+    if (!paginaFueraDeRango || totalPaginas === null) return
+    void navigate({
+      to: '/fraccionamientos',
+      search: totalPaginas > 1 ? { pagina: totalPaginas } : {},
+      replace: true,
+    })
+  }, [paginaFueraDeRango, totalPaginas, navigate])
 
   function cambiarPagina(nuevaPagina: number) {
     void navigate({
@@ -70,8 +85,11 @@ export function PaginaFraccionamientos() {
       if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
       return <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} />
     }
-    if (consulta.data.fraccionamientos.length === 0) {
+    if (consulta.data.total === 0) {
       return <EstadoVacio titulo={t('lista.vaciaTitulo')} descripcion={t('lista.vaciaDescripcion')} />
+    }
+    if (paginaFueraDeRango || consulta.data.fraccionamientos.length === 0) {
+      return <EstadoCargandoTabla columnas={COLUMNAS_ESQUELETO} paginacion />
     }
 
     const { fraccionamientos, porPagina, total } = consulta.data

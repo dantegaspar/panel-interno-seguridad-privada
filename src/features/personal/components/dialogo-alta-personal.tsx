@@ -8,9 +8,9 @@ import {
   type DatosAltaPersonal,
   type RespuestaAltaPersonal,
 } from '@/entities/personal/types'
-import { ApiError, getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
@@ -21,10 +21,6 @@ import { SelectorPapeles } from './selector-papeles'
 
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosAltaPersonal> = {
   fields: ['nombre', 'correo', 'telefono', 'papeles', 'codigo'],
-}
-
-function esCodigoInvalido(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'codigo-invalido'
 }
 
 interface DialogoAltaPersonalProps {
@@ -68,6 +64,7 @@ function FormularioAltaPersonal({ alCerrar }: Pick<DialogoAltaPersonalProps, 'al
     defaultValues: { nombre: '', correo: '', telefono: '', papeles: [], codigo: '' },
   })
   const { errors } = formulario.formState
+  const errorGeneral = useErroresFormularioCodigo(formulario, alta, OPCIONES_ERRORES)
 
   function enviar(datos: DatosAltaPersonal) {
     if (alta.isPending) return
@@ -76,23 +73,8 @@ function FormularioAltaPersonal({ alCerrar }: Pick<DialogoAltaPersonalProps, 'al
         notificarAlta(respuesta, datos.nombre.trim(), datos.correo.trim(), t)
         alCerrar()
       },
-      onError: (error) => {
-        // El código sirve una sola vez: se vacía antes de fijar los errores para no borrar el suyo.
-        formulario.resetField('codigo')
-        if (esCodigoInvalido(error)) {
-          formulario.setError('codigo', { message: getErrorMessage(error) })
-          formulario.setFocus('codigo')
-          return
-        }
-        applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES)
-        formulario.setFocus('codigo')
-      },
     })
   }
-
-  const errorGeneral = esCodigoInvalido(alta.error)
-    ? ''
-    : getGeneralApiErrors(alta.error, OPCIONES_ERRORES).join('\n')
 
   return (
     <FormularioDialogo

@@ -32,7 +32,7 @@ function sesionCon(papeles: Papel[], id = 'yo'): Sesion {
   }
 }
 
-function renderizar(papeles: Papel[], id = 'yo') {
+function renderizar(papeles: Papel[], id = 'yo', rutaInicial = '/personal') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -48,13 +48,16 @@ function renderizar(papeles: Papel[], id = 'yo') {
     }),
     component: PaginaPersonal,
   })
+  const history = createMemoryHistory({ initialEntries: [rutaInicial] })
   const router = createRouter({
     routeTree: rootRoute.addChildren([privadoRoute.addChildren([rutaPersonal])]),
-    history: createMemoryHistory({ initialEntries: ['/personal'] }),
+    history,
   })
 
   return {
     queryClient,
+    router,
+    history,
     ...render(
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
@@ -193,6 +196,7 @@ describe('PaginaPersonal', () => {
 
     expect(await screen.findByText('Código incorrecto.')).toBeInTheDocument()
     expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoCodigo).toHaveFocus())
 
     await user.type(campoCodigo, '654321')
     await user.click(screen.getByRole('button', { name: 'Dar de alta' }))
@@ -206,5 +210,78 @@ describe('PaginaPersonal', () => {
       ),
     )
     avisoSpy.mockRestore()
+  })
+
+  it('enfoca el teléfono tras un 422 con error en telefono y vacía el código', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/personal`, () =>
+        HttpResponse.json({ personal: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/personal`, () =>
+        problemHttpResponse(422, 'validacion', {
+          errores: [{ campo: 'telefono', mensaje: 'El teléfono ya existe.' }],
+        }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('button', { name: /Dar de alta/i }))
+    await user.type(screen.getByLabelText(/Nombre completo/i), 'Luis Vega')
+    await user.type(screen.getByLabelText(/Correo electrónico/i), 'luis@islasgower.mx')
+    const campoTelefono = screen.getByLabelText(/Teléfono/i)
+    await user.type(campoTelefono, '2229876543')
+    await user.click(screen.getByLabelText('Técnico'))
+    const campoCodigo = screen.getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '123456')
+    await user.click(screen.getByRole('button', { name: 'Dar de alta' }))
+
+    expect(await screen.findByText('El teléfono ya existe.')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoTelefono).toHaveFocus())
+  })
+
+  it('redirige con replace a la última página si la URL pide una página fuera de rango', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/personal`, ({ request }) => {
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? '1')
+        if (pagina === 2) {
+          return HttpResponse.json({
+            personal: [
+              {
+                id: 'p-21',
+                nombre: 'Marta Ruiz',
+                correo: 'marta@islasgower.mx',
+                papeles: ['soporte'],
+                altaEn: '2026-10-01T15:00:00Z',
+              },
+            ],
+            pagina: 2,
+            porPagina: 20,
+            total: 21,
+          })
+        }
+        return HttpResponse.json({ personal: [], pagina, porPagina: 20, total: 21 })
+      }),
+    )
+
+    const { router, history } = renderizar(['direccion'], 'yo', '/personal?pagina=99')
+
+    expect(await screen.findByText('Marta Ruiz')).toBeInTheDocument()
+    expect(screen.queryByText('Sin personal registrado')).not.toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ pagina: 2 })
+    expect(history.length).toBe(1)
+  })
+
+  it('muestra el estado vacío solo cuando el total es cero', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/personal`, () =>
+        HttpResponse.json({ personal: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+    )
+
+    renderizar(['direccion'], 'yo', '/personal')
+
+    expect(await screen.findByText('Sin personal registrado')).toBeInTheDocument()
   })
 })

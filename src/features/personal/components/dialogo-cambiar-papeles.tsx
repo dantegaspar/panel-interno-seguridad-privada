@@ -8,9 +8,9 @@ import {
   type DatosCambiarPapeles,
   type PersonaPersonal,
 } from '@/entities/personal/types'
-import { ApiError, getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -19,10 +19,6 @@ import { SelectorPapeles } from './selector-papeles'
 
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosCambiarPapeles> = {
   fields: ['papeles', 'codigo'],
-}
-
-function esCodigoInvalido(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'codigo-invalido'
 }
 
 interface DialogoCambiarPapelesProps {
@@ -57,6 +53,7 @@ function FormularioCambiarPapeles({
     defaultValues: { papeles: persona.papeles, codigo: '' },
   })
   const { errors } = formulario.formState
+  const errorGeneral = useErroresFormularioCodigo(formulario, cambiarPapeles, OPCIONES_ERRORES)
 
   function enviar(datos: DatosCambiarPapeles) {
     if (cambiarPapeles.isPending) return
@@ -67,24 +64,9 @@ function FormularioCambiarPapeles({
           toast.success(t('cambiarPapeles.toastTitulo', { nombre: nombreVisible }))
           alCerrar()
         },
-        onError: (error) => {
-          // El código sirve una sola vez: se vacía antes de fijar los errores para no borrar el suyo.
-          formulario.resetField('codigo')
-          if (esCodigoInvalido(error)) {
-            formulario.setError('codigo', { message: getErrorMessage(error) })
-            formulario.setFocus('codigo')
-            return
-          }
-          applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES)
-          formulario.setFocus('codigo')
-        },
       },
     )
   }
-
-  const errorGeneral = esCodigoInvalido(cambiarPapeles.error)
-    ? ''
-    : getGeneralApiErrors(cambiarPapeles.error, OPCIONES_ERRORES).join('\n')
 
   return (
     <FormularioDialogo

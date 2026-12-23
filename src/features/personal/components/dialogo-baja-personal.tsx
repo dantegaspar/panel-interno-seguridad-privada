@@ -4,9 +4,9 @@ import { toast } from 'sonner'
 
 import { useDarDeBajaPersonal } from '@/entities/personal/hooks/use-personal'
 import { esquemaBajaPersonal, type DatosBajaPersonal, type PersonaPersonal } from '@/entities/personal/types'
-import { ApiError, getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
@@ -14,10 +14,6 @@ import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosBajaPersonal> = {
   fields: ['codigo'],
-}
-
-function esCodigoInvalido(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'codigo-invalido'
 }
 
 interface DialogoBajaPersonalProps {
@@ -48,6 +44,7 @@ function FormularioBajaPersonal({
     defaultValues: { codigo: '' },
   })
   const { errors } = formulario.formState
+  const errorGeneral = useErroresFormularioCodigo(formulario, baja, OPCIONES_ERRORES)
 
   function enviar(datos: DatosBajaPersonal) {
     if (baja.isPending) return
@@ -58,24 +55,9 @@ function FormularioBajaPersonal({
           toast.success(t('baja.toastTitulo', { nombre: nombreVisible }))
           alCerrar()
         },
-        onError: (error) => {
-          // El código sirve una sola vez: se vacía antes de fijar los errores para no borrar el suyo.
-          formulario.resetField('codigo')
-          if (esCodigoInvalido(error)) {
-            formulario.setError('codigo', { message: getErrorMessage(error) })
-            formulario.setFocus('codigo')
-            return
-          }
-          applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES)
-          formulario.setFocus('codigo')
-        },
       },
     )
   }
-
-  const errorGeneral = esCodigoInvalido(baja.error)
-    ? ''
-    : getGeneralApiErrors(baja.error, OPCIONES_ERRORES).join('\n')
 
   return (
     <FormularioDialogo

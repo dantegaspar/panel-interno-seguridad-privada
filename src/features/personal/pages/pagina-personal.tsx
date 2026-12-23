@@ -1,6 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { ShieldCog, UserMinus, UserPlus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { useListaPersonal } from '@/entities/personal/hooks/use-personal'
 import type { PersonaPersonal } from '@/entities/personal/types'
@@ -33,7 +33,7 @@ import {
 import { MenuFila } from '@/components/patterns/interacciones-maqueta'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 import { CeldaDoble } from '@/components/patterns/listado-maqueta'
-import { Paginacion } from '@/components/patterns/paginacion'
+import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { DialogoAltaPersonal } from '../components/dialogo-alta-personal'
 import { DialogoBajaPersonal } from '../components/dialogo-baja-personal'
@@ -61,6 +61,21 @@ export function PaginaPersonal() {
   const [personaPapeles, setPersonaPapeles] = useState<PersonaPersonal | null>(null)
   const [personaBaja, setPersonaBaja] = useState<PersonaPersonal | null>(null)
   const consulta = useListaPersonal(pagina, { enabled: puedeVer })
+  const totalPaginas =
+    consulta.data && !consulta.isError && consulta.data.total > 0
+      ? calcularTotalPaginas(consulta.data.total, consulta.data.porPagina)
+      : null
+  const paginaFueraDeRango = totalPaginas !== null && !consulta.isPlaceholderData && pagina > totalPaginas
+
+  // Si la URL apunta a una página que ya no existe, reemplaza el historial por la última disponible.
+  useEffect(() => {
+    if (!paginaFueraDeRango || totalPaginas === null) return
+    void navigate({
+      to: '/personal',
+      search: totalPaginas > 1 ? { pagina: totalPaginas } : {},
+      replace: true,
+    })
+  }, [paginaFueraDeRango, totalPaginas, navigate])
 
   function cambiarPagina(nuevaPagina: number) {
     void navigate({
@@ -78,8 +93,11 @@ export function PaginaPersonal() {
       if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
       return <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} />
     }
-    if (consulta.data.personal.length === 0) {
+    if (consulta.data.total === 0) {
       return <EstadoVacio titulo={t('lista.vaciaTitulo')} descripcion={t('lista.vaciaDescripcion')} />
+    }
+    if (paginaFueraDeRango || consulta.data.personal.length === 0) {
+      return <EstadoCargandoTabla columnas={COLUMNAS_ESQUELETO} paginacion />
     }
 
     const { personal, porPagina, total } = consulta.data

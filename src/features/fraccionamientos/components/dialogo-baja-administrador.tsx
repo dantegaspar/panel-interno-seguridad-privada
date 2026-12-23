@@ -9,9 +9,9 @@ import {
   type AdministradorFraccionamiento,
   type DatosBajaAdministrador,
 } from '@/entities/fraccionamiento-empresa/types'
-import { ApiError, getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { NativeSelect, Textarea } from '@/components/ui/input'
@@ -22,10 +22,6 @@ import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosBajaAdministrador> = {
   fields: ['clave', 'texto', 'codigo'],
   fieldMap: { 'motivo.clave': 'clave', 'motivo.texto': 'texto' },
-}
-
-function esCodigoInvalido(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'codigo-invalido'
 }
 
 interface DialogoBajaAdministradorProps {
@@ -78,6 +74,7 @@ function FormularioBaja({
     },
   })
   const { errors } = formulario.formState
+  const errorGeneral = useErroresFormularioCodigo(formulario, baja, OPCIONES_ERRORES)
 
   function enviar(datos: DatosBajaAdministrador) {
     if (baja.isPending) return
@@ -88,24 +85,9 @@ function FormularioBaja({
           toast.success(t('bajaAdministrador.toastTitulo', { nombre: nombreVisible }))
           alCerrar()
         },
-        onError: (error) => {
-          // El código sirve una sola vez: se vacía antes de fijar los errores para no borrar el suyo.
-          formulario.resetField('codigo')
-          if (esCodigoInvalido(error)) {
-            formulario.setError('codigo', { message: getErrorMessage(error) })
-            formulario.setFocus('codigo')
-            return
-          }
-          applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES)
-          formulario.setFocus('codigo')
-        },
       },
     )
   }
-
-  const errorGeneral = esCodigoInvalido(baja.error)
-    ? ''
-    : getGeneralApiErrors(baja.error, OPCIONES_ERRORES).join('\n')
 
   return (
     <FormularioDialogo

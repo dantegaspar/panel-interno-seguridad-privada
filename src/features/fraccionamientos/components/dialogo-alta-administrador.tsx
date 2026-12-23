@@ -7,9 +7,9 @@ import {
   esquemaAltaAdministrador,
   type DatosAltaAdministrador,
 } from '@/entities/fraccionamiento-empresa/types'
-import { ApiError, getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -20,10 +20,6 @@ import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosAltaAdministrador> = {
   fields: ['nombre', 'correo', 'telefono', 'puedeGestionarListaRestringida', 'codigo'],
-}
-
-function esCodigoInvalido(error: unknown): boolean {
-  return error instanceof ApiError && error.slug === 'codigo-invalido'
 }
 
 interface DialogoAltaAdministradorProps {
@@ -64,6 +60,7 @@ function FormularioAlta({
     },
   })
   const { errors } = formulario.formState
+  const errorGeneral = useErroresFormularioCodigo(formulario, alta, OPCIONES_ERRORES)
 
   function enviar(datos: DatosAltaAdministrador) {
     if (alta.isPending) return
@@ -80,23 +77,8 @@ function FormularioAlta({
         }
         alCerrar()
       },
-      onError: (error) => {
-        // El código sirve una sola vez: se vacía antes de fijar los errores para no borrar el suyo.
-        formulario.resetField('codigo')
-        if (esCodigoInvalido(error)) {
-          formulario.setError('codigo', { message: getErrorMessage(error) })
-          formulario.setFocus('codigo')
-          return
-        }
-        applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES)
-        formulario.setFocus('codigo')
-      },
     })
   }
-
-  const errorGeneral = esCodigoInvalido(alta.error)
-    ? ''
-    : getGeneralApiErrors(alta.error, OPCIONES_ERRORES).join('\n')
 
   return (
     <FormularioDialogo
