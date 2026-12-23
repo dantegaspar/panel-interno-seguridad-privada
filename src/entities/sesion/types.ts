@@ -48,3 +48,40 @@ export const esquemaCodigoDobleFactor = z.object({
     .string()
     .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('inicioSesion:validacion.codigo') }),
 })
+
+export const esquemaCodigoRecuperacion = z.object({
+  codigo: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('inicioSesion:validacion.codigoRecuperacion') })
+    .max(32, { error: () => i18n.t('inicioSesion:validacion.codigoRecuperacion') }),
+})
+
+export const esquemaCorreo = z.object({
+  correo: z.email({ error: () => i18n.t('inicioSesion:validacion.correo') }),
+})
+
+/** Reglas de la contraseña del sistema que se pueden revisar en el navegador; la de filtraciones solo la valida el backend. */
+export const REGLAS_CONTRASENA = {
+  longitud: (valor: string) => valor.length >= 12,
+  mayuscula: (valor: string) => /\p{Lu}/u.test(valor),
+  minuscula: (valor: string) => /\p{Ll}/u.test(valor),
+  numero: (valor: string) => /\d/.test(valor),
+  simbolo: (valor: string) => /[^\p{L}\d\s]/u.test(valor),
+} as const
+
+export const esquemaNuevaContrasena = z
+  .object({
+    contrasena: z
+      .string()
+      .refine((valor) => Object.values(REGLAS_CONTRASENA).every((cumple) => cumple(valor)), {
+        error: () => i18n.t('inicioSesion:validacion.contrasenaRequisitos'),
+      }),
+    contrasenaConfirmacion: z.string(),
+  })
+  .refine((datos) => datos.contrasena === datos.contrasenaConfirmacion, {
+    path: ['contrasenaConfirmacion'],
+    error: () => i18n.t('inicioSesion:validacion.contrasenaConfirmacion'),
+  })
+
+export type NuevaContrasena = z.infer<typeof esquemaNuevaContrasena>

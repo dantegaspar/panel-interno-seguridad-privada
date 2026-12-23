@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { esquemaCredenciales, type Credenciales } from '@/entities/sesion/types'
 import { getErrorMessage } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
+import { cn } from '@/utils/cn'
 import { safeRedirectTarget } from '@/utils/internal-path'
 import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Campo } from '@/components/patterns/formulario'
 
 import { AnuncioDeEspera } from '../components/anuncio-de-espera'
+import { CLASES_ENLACE_INACTIVO } from '../components/enlace-inactivo'
 import { MarcoInicioSesion } from '../components/marco-inicio-sesion'
 import { useIngresar } from '../hooks/use-ingresar'
 
@@ -35,6 +37,10 @@ export function PaginaIngresar() {
     if (!isSubmitting && ingresar.isError) setFocus('contrasena')
   }, [isSubmitting, ingresar.isError, setFocus])
 
+  /**
+   * El formulario queda inactivo (y el botón en espera) hasta que la navegación termina, no solo hasta que
+   * responde el API: `isSubmitting` abarca toda esta función.
+   */
   async function enviar(credenciales: Credenciales) {
     let respuesta
     try {
@@ -42,11 +48,14 @@ export function PaginaIngresar() {
     } catch {
       return // El error se muestra con `ingresar.error`.
     }
-    // El alta del autenticador (`requiereAltaDobleFactor`) se agrega con su pantalla, tomada de panel-admin.
-    if (respuesta.requiereDobleFactor) await navigate({ to: '/verificar', search: { volver } })
+    // Sin autenticador dado de alta, primero se configura; el alta tiene prioridad sobre la verificación.
+    if (respuesta.requiereAltaDobleFactor) await navigate({ to: '/doble-factor', search: { volver } })
+    else if (respuesta.requiereDobleFactor) await navigate({ to: '/verificar', search: { volver } })
     else await navigate({ href: safeRedirectTarget(volver) })
   }
 
+  // Si el envío no pasa la validación, el rechazo anterior ya no dice nada de lo que hay escrito, y dejarlo
+  // haría competir su foco con el del campo que falta.
   const descartarRechazo = () => ingresar.reset()
   const mensajeError = ingresar.error ? getErrorMessage(ingresar.error) : null
 
@@ -95,6 +104,13 @@ export function PaginaIngresar() {
           <Button type="submit" loading={isSubmitting} className="w-full">
             {t('ingresar.continuar')}
           </Button>
+          <Link
+            to="/olvido"
+            disabled={isSubmitting}
+            className={cn(buttonVariants({ variant: 'link', size: 'sm' }), CLASES_ENLACE_INACTIVO)}
+          >
+            {t('ingresar.olvidoContrasena')}
+          </Link>
         </fieldset>
       </form>
     </MarcoInicioSesion>

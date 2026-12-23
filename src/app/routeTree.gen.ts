@@ -10,7 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PrivadoRouteRouteImport } from './routes/_privado/route'
+import { Route as CodigosRecuperacionRouteImport } from './routes/codigos-recuperacion'
+import { Route as DefinirContrasenaRouteImport } from './routes/definir-contrasena'
+import { Route as DobleFactorRouteImport } from './routes/doble-factor'
 import { Route as IngresarRouteImport } from './routes/ingresar'
+import { Route as OlvidoRouteImport } from './routes/olvido'
+import { Route as RecuperacionRouteImport } from './routes/recuperacion'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as PrivadoIndexRouteImport } from './routes/_privado/index'
 import { Route as PrivadoClientesRouteImport } from './routes/_privado/clientes'
@@ -25,9 +30,34 @@ const PrivadoRouteRoute = PrivadoRouteRouteImport.update({
   id: '/_privado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodigosRecuperacionRoute = CodigosRecuperacionRouteImport.update({
+  id: '/codigos-recuperacion',
+  path: '/codigos-recuperacion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DefinirContrasenaRoute = DefinirContrasenaRouteImport.update({
+  id: '/definir-contrasena',
+  path: '/definir-contrasena',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DobleFactorRoute = DobleFactorRouteImport.update({
+  id: '/doble-factor',
+  path: '/doble-factor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IngresarRoute = IngresarRouteImport.update({
   id: '/ingresar',
   path: '/ingresar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OlvidoRoute = OlvidoRouteImport.update({
+  id: '/olvido',
+  path: '/olvido',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperacionRoute = RecuperacionRouteImport.update({
+  id: '/recuperacion',
+  path: '/recuperacion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerificarRoute = VerificarRouteImport.update({
@@ -78,7 +108,12 @@ const PrivadoSoporteRoute = PrivadoSoporteRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivadoIndexRoute
+  '/codigos-recuperacion': typeof CodigosRecuperacionRoute
+  '/definir-contrasena': typeof DefinirContrasenaRoute
+  '/doble-factor': typeof DobleFactorRoute
   '/ingresar': typeof IngresarRoute
+  '/olvido': typeof OlvidoRoute
+  '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
   '/clientes': typeof PrivadoClientesRoute
   '/cobranza': typeof PrivadoCobranzaRoute
@@ -89,7 +124,12 @@ export interface FileRoutesByFullPath {
   '/soporte': typeof PrivadoSoporteRoute
 }
 export interface FileRoutesByTo {
+  '/codigos-recuperacion': typeof CodigosRecuperacionRoute
+  '/definir-contrasena': typeof DefinirContrasenaRoute
+  '/doble-factor': typeof DobleFactorRoute
   '/ingresar': typeof IngresarRoute
+  '/olvido': typeof OlvidoRoute
+  '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
   '/clientes': typeof PrivadoClientesRoute
   '/cobranza': typeof PrivadoCobranzaRoute
@@ -103,7 +143,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_privado': typeof PrivadoRouteRouteWithChildren
+  '/codigos-recuperacion': typeof CodigosRecuperacionRoute
+  '/definir-contrasena': typeof DefinirContrasenaRoute
+  '/doble-factor': typeof DobleFactorRoute
   '/ingresar': typeof IngresarRoute
+  '/olvido': typeof OlvidoRoute
+  '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
   '/_privado/clientes': typeof PrivadoClientesRoute
   '/_privado/cobranza': typeof PrivadoCobranzaRoute
@@ -118,7 +163,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/codigos-recuperacion'
+    | '/definir-contrasena'
+    | '/doble-factor'
     | '/ingresar'
+    | '/olvido'
+    | '/recuperacion'
     | '/verificar'
     | '/clientes'
     | '/cobranza'
@@ -129,7 +179,12 @@ export interface FileRouteTypes {
     | '/soporte'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/codigos-recuperacion'
+    | '/definir-contrasena'
+    | '/doble-factor'
     | '/ingresar'
+    | '/olvido'
+    | '/recuperacion'
     | '/verificar'
     | '/clientes'
     | '/cobranza'
@@ -142,7 +197,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_privado'
+    | '/codigos-recuperacion'
+    | '/definir-contrasena'
+    | '/doble-factor'
     | '/ingresar'
+    | '/olvido'
+    | '/recuperacion'
     | '/verificar'
     | '/_privado/clientes'
     | '/_privado/cobranza'
@@ -156,7 +216,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   PrivadoRouteRoute: typeof PrivadoRouteRouteWithChildren
+  CodigosRecuperacionRoute: typeof CodigosRecuperacionRoute
+  DefinirContrasenaRoute: typeof DefinirContrasenaRoute
+  DobleFactorRoute: typeof DobleFactorRoute
   IngresarRoute: typeof IngresarRoute
+  OlvidoRoute: typeof OlvidoRoute
+  RecuperacionRoute: typeof RecuperacionRoute
   VerificarRoute: typeof VerificarRoute
 }
 
@@ -169,11 +234,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/codigos-recuperacion': {
+      id: '/codigos-recuperacion'
+      path: '/codigos-recuperacion'
+      fullPath: '/codigos-recuperacion'
+      preLoaderRoute: typeof CodigosRecuperacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/definir-contrasena': {
+      id: '/definir-contrasena'
+      path: '/definir-contrasena'
+      fullPath: '/definir-contrasena'
+      preLoaderRoute: typeof DefinirContrasenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doble-factor': {
+      id: '/doble-factor'
+      path: '/doble-factor'
+      fullPath: '/doble-factor'
+      preLoaderRoute: typeof DobleFactorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ingresar': {
       id: '/ingresar'
       path: '/ingresar'
       fullPath: '/ingresar'
       preLoaderRoute: typeof IngresarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/olvido': {
+      id: '/olvido'
+      path: '/olvido'
+      fullPath: '/olvido'
+      preLoaderRoute: typeof OlvidoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperacion': {
+      id: '/recuperacion'
+      path: '/recuperacion'
+      fullPath: '/recuperacion'
+      preLoaderRoute: typeof RecuperacionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verificar': {
@@ -270,7 +370,12 @@ const PrivadoRouteRouteWithChildren = PrivadoRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   PrivadoRouteRoute: PrivadoRouteRouteWithChildren,
+  CodigosRecuperacionRoute: CodigosRecuperacionRoute,
+  DefinirContrasenaRoute: DefinirContrasenaRoute,
+  DobleFactorRoute: DobleFactorRoute,
   IngresarRoute: IngresarRoute,
+  OlvidoRoute: OlvidoRoute,
+  RecuperacionRoute: RecuperacionRoute,
   VerificarRoute: VerificarRoute,
 }
 export const routeTree = rootRouteImport

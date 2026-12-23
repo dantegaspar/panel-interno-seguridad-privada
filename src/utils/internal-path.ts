@@ -18,7 +18,8 @@ export function isInternalPath(value: string): boolean {
  * Las pantallas de acceso y el enlace de activación, que lleva a una de ellas. Sin distinguir mayúsculas, como
  * el router.
  */
-const PUBLIC_PATH = /^\/(ingresar|verificar|definir-contrasena)(\/|$)/i
+const PUBLIC_PATH =
+  /^\/(ingresar|verificar|doble-factor|codigos-recuperacion|recuperacion|olvido|definir-contrasena)(\/|$)/i
 
 /** Ruta que no exige sesión. */
 export function isPublicPath(pathname: string): boolean {
