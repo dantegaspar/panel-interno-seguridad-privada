@@ -1,132 +1,156 @@
-import { Plus } from 'lucide-react'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { useState, type ReactNode } from 'react'
 
+import { useListaFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
+import { useSesion } from '@/entities/sesion/hooks/use-sesion'
+import { puedeVerSeccion } from '@/entities/sesion/secciones'
+import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
+import { formatDateTime } from '@/utils/format'
 import {
-  FRACCIONAMIENTOS,
-  type EstadoEquipoCaseta,
-  type FraccionamientoMaqueta,
-} from '@/mocks/pantallas/fraccionamientos'
-import { Button } from '@/components/ui/button'
-import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { ChipEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
-import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
+import {
+  BarraProgreso,
+  EstadoCargandoTabla,
+  EstadoError,
+  EstadoSinPermiso,
+  EstadoVacio,
+  type ColumnaEsqueleto,
+} from '@/components/patterns/estados'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { CeldaDoble } from '@/components/patterns/listado-maqueta'
+import { Paginacion } from '@/components/patterns/paginacion'
 
-const TONO_EQUIPO: Record<EstadoEquipoCaseta, TonoEstado> = {
-  'en-linea': 'exito',
-  'sin-latido': 'peligro',
-  'sin-instalar': 'neutro',
-}
+import { DetalleFraccionamiento } from '../components/detalle-fraccionamiento'
 
-/** Todos los fraccionamientos, con el estado de su caseta y de sus guardias de hoy. */
+const ruta = getRouteApi('/_privado/fraccionamientos')
+
+const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
+  { forma: 'identidad', nivel: 'principal' },
+  { forma: 'cifra', nivel: 'importante' },
+  { forma: 'texto', nivel: 'secundaria' },
+  { forma: 'chip', nivel: 'importante' },
+]
+
+/** Lista paginada de fraccionamientos de la empresa, con ficha lateral para gestionar sus administradores. */
 export function PaginaFraccionamientos() {
   const { t } = useTranslation(['fraccionamientos', 'navegacion'])
-  const sinLatido = FRACCIONAMIENTOS.filter(
-    (fraccionamiento) => fraccionamiento.equipo === 'sin-latido',
-  ).length
-  const porInstalar = FRACCIONAMIENTOS.filter(
-    (fraccionamiento) => fraccionamiento.equipo === 'sin-instalar',
-  ).length
-  const incompletas = FRACCIONAMIENTOS.filter(
-    (fraccionamiento) => fraccionamiento.guardiasHoy < fraccionamiento.guardiasProgramados,
-  ).length
+  const { pagina: paginaUrl } = ruta.useSearch()
+  const pagina = paginaUrl ?? 1
+  const navigate = useNavigate()
+  const { data: sesion } = useSesion()
+  const papeles = sesion?.papeles ?? []
+  const puedeVer = puedeVerSeccion(papeles, 'fraccionamientos')
+  const puedeGestionarAdministradores = papeles.includes('direccion') || papeles.includes('operacion')
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
+  const consulta = useListaFraccionamientos(pagina, { enabled: puedeVer })
 
-  const columnas: ColumnaMaqueta<FraccionamientoMaqueta>[] = [
-    {
-      clave: 'fraccionamiento',
-      encabezado: t('columnas.fraccionamiento'),
-      nivel: 'principal',
-      celda: (fraccionamiento) => (
-        <CeldaDoble
-          principal={fraccionamiento.nombre}
-          secundario={`${fraccionamiento.cliente} · ${fraccionamiento.municipio}`}
+  function cambiarPagina(nuevaPagina: number) {
+    void navigate({
+      to: '/fraccionamientos',
+      search: nuevaPagina > 1 ? { pagina: nuevaPagina } : {},
+    })
+  }
+
+  function renderContenido(): ReactNode {
+    if (!puedeVer) return <EstadoSinPermiso />
+    if (consulta.isPending) {
+      return <EstadoCargandoTabla columnas={COLUMNAS_ESQUELETO} paginacion />
+    }
+    if (consulta.isError) {
+      if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+      return <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} />
+    }
+    if (consulta.data.fraccionamientos.length === 0) {
+      return <EstadoVacio titulo={t('lista.vaciaTitulo')} descripcion={t('lista.vaciaDescripcion')} />
+    }
+
+    const { fraccionamientos, porPagina, total } = consulta.data
+    return (
+      <div className="@container flex flex-col gap-4">
+        <TableCard className="relative">
+          {consulta.isFetching ? <BarraProgreso /> : null}
+          <Table className="text-tabla">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="min-w-48">{t('columnas.fraccionamiento')}</TableHead>
+                <TableHead className="text-right">{t('columnas.administradores')}</TableHead>
+                <TableHead className="hidden @[52rem]:table-cell">{t('columnas.fechaAlta')}</TableHead>
+                <TableHead>{t('columnas.estado')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {fraccionamientos.map((fraccionamiento) => {
+                const cliente = fraccionamiento.cliente
+                  ? fraccionamiento.cliente.razonSocial
+                  : t('sinCliente')
+                return (
+                  <TableRow key={fraccionamiento.id} data-interactiva="" className="relative cursor-pointer">
+                    <TableCell className="min-w-48">
+                      <button
+                        type="button"
+                        onClick={() => setSeleccionadoId(fraccionamiento.id)}
+                        className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
+                      >
+                        <CeldaDoble
+                          principal={fraccionamiento.nombre}
+                          secundario={`${cliente} · ${fraccionamiento.municipio}`}
+                        />
+                      </button>
+                    </TableCell>
+                    <TableCell className="cifras text-right">
+                      {fraccionamiento.administradoresVigentes === 0 ? (
+                        <ChipEstado tono="aviso">0</ChipEstado>
+                      ) : (
+                        fraccionamiento.administradoresVigentes
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden @[52rem]:table-cell">
+                      {formatDateTime(fraccionamiento.creadoEn)}
+                    </TableCell>
+                    <TableCell>
+                      <ChipEstado tono={fraccionamiento.estaActivo ? 'exito' : 'neutro'}>
+                        {fraccionamiento.estaActivo ? t('estado.activo') : t('estado.baja')}
+                      </ChipEstado>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </TableCard>
+        <Paginacion
+          datos={{ pagina: consulta.data.pagina, porPagina, total }}
+          alCambiarPagina={cambiarPagina}
         />
-      ),
-    },
-    {
-      clave: 'administradores',
-      encabezado: t('columnas.administradores'),
-      nivel: 'secundaria',
-      alinear: 'derecha',
-      celda: (fraccionamiento) => fraccionamiento.administradores,
-    },
-    {
-      clave: 'casetas',
-      encabezado: t('columnas.casetas'),
-      nivel: 'opcional',
-      alinear: 'derecha',
-      celda: (fraccionamiento) => fraccionamiento.casetas,
-    },
-    {
-      clave: 'equipo',
-      encabezado: t('columnas.equipo'),
-      celda: (fraccionamiento) => (
-        <ChipEstado tono={TONO_EQUIPO[fraccionamiento.equipo]}>
-          {t(`equipo.${fraccionamiento.equipo}`)}
-        </ChipEstado>
-      ),
-    },
-    {
-      clave: 'guardias',
-      encabezado: t('columnas.guardias'),
-      alinear: 'derecha',
-      celda: (fraccionamiento) => (
-        <span
-          className={
-            fraccionamiento.guardiasHoy < fraccionamiento.guardiasProgramados
-              ? 'font-medium text-danger-texto'
-              : ''
-          }
-        >
-          {t('guardiasHoy', {
-            presentes: fraccionamiento.guardiasHoy,
-            programados: fraccionamiento.guardiasProgramados,
-          })}
-        </span>
-      ),
-    },
-    {
-      clave: 'estado',
-      encabezado: t('columnas.estado'),
-      celda: (fraccionamiento) =>
-        fraccionamiento.suspendido ? (
-          <ChipEstado tono="aviso">{t('estado.suspendido')}</ChipEstado>
-        ) : (
-          <ChipEstado tono="exito">{t('estado.activo')}</ChipEstado>
-        ),
-    },
-  ]
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoPagina
-        titulo={t('navegacion:secciones.fraccionamientos')}
-        acciones={
-          <Button>
-            <Plus aria-hidden />
-            {t('nuevo')}
-          </Button>
-        }
-      />
+      <EncabezadoPagina titulo={t('navegacion:secciones.fraccionamientos')} />
       <Lienzo>
         <LienzoSeccion
-          descripcion={[
-            t('resumen.total', { count: FRACCIONAMIENTOS.length }),
-            t('resumen.sinLatido', { count: sinLatido }),
-            t('resumen.incompletas', { count: incompletas }),
-            t('resumen.porInstalar', { count: porInstalar }),
-          ].join(' · ')}
+          descripcion={consulta.data ? t('resumen.total', { count: consulta.data.total }) : undefined}
         >
-          <ListadoMaqueta
-            columnas={columnas}
-            filas={FRACCIONAMIENTOS}
-            obtenerId={(fraccionamiento) => fraccionamiento.id}
-            textoBusqueda={(fraccionamiento) =>
-              `${fraccionamiento.nombre} ${fraccionamiento.cliente} ${fraccionamiento.municipio}`
-            }
-          />
+          {renderContenido()}
         </LienzoSeccion>
       </Lienzo>
+      <DetalleFraccionamiento
+        fraccionamientoId={seleccionadoId}
+        puedeGestionarAdministradores={puedeGestionarAdministradores}
+        alCerrar={() => setSeleccionadoId(null)}
+      />
     </div>
   )
 }

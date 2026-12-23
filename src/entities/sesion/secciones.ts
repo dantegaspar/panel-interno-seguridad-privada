@@ -16,6 +16,7 @@ export const PAPELES_POR_SECCION: Partial<Record<ClaveSeccion, readonly Papel[]>
   guardias: ['direccion', 'coordinacion_guardias'],
   jornada: ['direccion', 'coordinacion_guardias'],
   soporte: ['direccion', 'soporte'],
+  personal: ['direccion'],
   cobranza: ['direccion', 'cobranza'],
 }
 

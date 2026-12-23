@@ -24,6 +24,7 @@ import { Route as PrivadoFraccionamientosRouteImport } from './routes/_privado/f
 import { Route as PrivadoGuardiasRouteImport } from './routes/_privado/guardias'
 import { Route as PrivadoInventarioRouteImport } from './routes/_privado/inventario'
 import { Route as PrivadoJornadaRouteImport } from './routes/_privado/jornada'
+import { Route as PrivadoPersonalRouteImport } from './routes/_privado/personal'
 import { Route as PrivadoSoporteRouteImport } from './routes/_privado/soporte'
 
 const PrivadoRouteRoute = PrivadoRouteRouteImport.update({
@@ -100,6 +101,11 @@ const PrivadoJornadaRoute = PrivadoJornadaRouteImport.update({
   path: '/jornada',
   getParentRoute: () => PrivadoRouteRoute,
 } as any)
+const PrivadoPersonalRoute = PrivadoPersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
+  getParentRoute: () => PrivadoRouteRoute,
+} as any)
 const PrivadoSoporteRoute = PrivadoSoporteRouteImport.update({
   id: '/soporte',
   path: '/soporte',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/guardias': typeof PrivadoGuardiasRoute
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
+  '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
 }
 export interface FileRoutesByTo {
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/guardias': typeof PrivadoGuardiasRoute
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
+  '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
   '/': typeof PrivadoIndexRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_privado/guardias': typeof PrivadoGuardiasRoute
   '/_privado/inventario': typeof PrivadoInventarioRoute
   '/_privado/jornada': typeof PrivadoJornadaRoute
+  '/_privado/personal': typeof PrivadoPersonalRoute
   '/_privado/soporte': typeof PrivadoSoporteRoute
   '/_privado/': typeof PrivadoIndexRoute
 }
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/guardias'
     | '/inventario'
     | '/jornada'
+    | '/personal'
     | '/soporte'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/guardias'
     | '/inventario'
     | '/jornada'
+    | '/personal'
     | '/soporte'
     | '/'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_privado/guardias'
     | '/_privado/inventario'
     | '/_privado/jornada'
+    | '/_privado/personal'
     | '/_privado/soporte'
     | '/_privado/'
   fileRoutesById: FileRoutesById
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoJornadaRouteImport
       parentRoute: typeof PrivadoRouteRoute
     }
+    '/_privado/personal': {
+      id: '/_privado/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof PrivadoPersonalRouteImport
+      parentRoute: typeof PrivadoRouteRoute
+    }
     '/_privado/soporte': {
       id: '/_privado/soporte'
       path: '/soporte'
@@ -349,6 +368,7 @@ interface PrivadoRouteRouteChildren {
   PrivadoGuardiasRoute: typeof PrivadoGuardiasRoute
   PrivadoInventarioRoute: typeof PrivadoInventarioRoute
   PrivadoJornadaRoute: typeof PrivadoJornadaRoute
+  PrivadoPersonalRoute: typeof PrivadoPersonalRoute
   PrivadoSoporteRoute: typeof PrivadoSoporteRoute
   PrivadoIndexRoute: typeof PrivadoIndexRoute
 }
@@ -360,6 +380,7 @@ const PrivadoRouteRouteChildren: PrivadoRouteRouteChildren = {
   PrivadoGuardiasRoute: PrivadoGuardiasRoute,
   PrivadoInventarioRoute: PrivadoInventarioRoute,
   PrivadoJornadaRoute: PrivadoJornadaRoute,
+  PrivadoPersonalRoute: PrivadoPersonalRoute,
   PrivadoSoporteRoute: PrivadoSoporteRoute,
   PrivadoIndexRoute: PrivadoIndexRoute,
 }
