@@ -4,7 +4,14 @@ import { REGEXP_CODIGO_AUTENTICADOR } from '@/components/patterns/campo-codigo-a
 import { i18n } from '@/lib/i18n'
 
 /** Los papeles del personal de Islas Gower. Deciden qué secciones del menú ve cada persona. */
-export const PAPELES = ['direccion', 'operacion', 'tecnico', 'coordinacion', 'soporte', 'cobranza'] as const
+export const PAPELES = [
+  'direccion',
+  'operacion',
+  'tecnico',
+  'coordinacion_guardias',
+  'soporte',
+  'cobranza',
+] as const
 export type Papel = (typeof PAPELES)[number]
 
 function esPapel(valor: string): valor is Papel {
@@ -15,13 +22,10 @@ function esPapel(valor: string): valor is Papel {
 const esquemaPapeles = z.array(z.string()).transform((papeles) => papeles.filter(esPapel))
 
 export const esquemaSesion = z.object({
-  personal: z.object({
-    id: z.string(),
-    nombre: z.string(),
-    correo: z.string(),
-    papeles: esquemaPapeles,
-  }),
-  dobleFactorVerificado: z.boolean(),
+  id: z.string(),
+  nombre: z.string(),
+  correo: z.string(),
+  papeles: esquemaPapeles,
   expiraEn: z.string(),
 })
 

@@ -20,7 +20,7 @@ export const RUTA_POR_SECCION: Record<ClaveSeccion, LinkProps['to']> = {
 
 export function usePapeles(): readonly Papel[] {
   const { data: sesion } = useSesion()
-  return sesion?.personal.papeles ?? []
+  return sesion?.papeles ?? []
 }
 
 /** Cada bloque del tablero aparece solo si la persona ve la sección donde se resuelve. */

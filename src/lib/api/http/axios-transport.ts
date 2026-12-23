@@ -6,8 +6,10 @@ import { NetworkError, type HttpRequest, type HttpResponse, type HttpTransport }
  * Adaptador con axios. Se le quitan sus comportamientos propios para que se comporte igual que
  * `fetch`: no lanza por estado HTTP y no interpreta el cuerpo (eso lo hace `ApiClient`).
  */
-export function createAxiosTransport(): HttpTransport {
+export function createAxiosTransport({ csrfCookieName }: { csrfCookieName?: string } = {}): HttpTransport {
   const instance = axios.create({
+    // Sin nombre propio, axios lee la cookie `XSRF-TOKEN`.
+    ...(csrfCookieName ? { xsrfCookieName: csrfCookieName } : {}),
     withCredentials: true,
     validateStatus: () => true,
     responseType: 'text',

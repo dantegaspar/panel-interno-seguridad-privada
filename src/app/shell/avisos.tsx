@@ -34,9 +34,7 @@ const AVISOS: readonly Aviso[] = [
 
 function useAvisosVisibles() {
   const { data: sesion } = useSesion()
-  const secciones = new Set(
-    navegacionVisible(sesion?.personal.papeles ?? []).map((elemento) => elemento.seccion),
-  )
+  const secciones = new Set(navegacionVisible(sesion?.papeles ?? []).map((elemento) => elemento.seccion))
   return AVISOS.filter((aviso) => secciones.has(aviso.seccion))
 }
 

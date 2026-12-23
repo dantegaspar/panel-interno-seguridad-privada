@@ -87,7 +87,7 @@ export function MenuUsuario() {
   const salir = useSalir()
   const disparador = useRef<HTMLButtonElement>(null)
   const [verAtajos, setVerAtajos] = useState(false)
-  const nombre = sesion?.personal.nombre ?? ''
+  const nombre = sesion?.nombre ?? ''
   return (
     <>
       <DropdownMenu modal={false}>
@@ -108,11 +108,7 @@ export function MenuUsuario() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <Identidad
-            nombre={nombre}
-            correo={sesion?.personal.correo ?? ''}
-            papeles={sesion?.personal.papeles ?? []}
-          />
+          <Identidad nombre={nombre} correo={sesion?.correo ?? ''} papeles={sesion?.papeles ?? []} />
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setVerAtajos(true)}>
             <Keyboard aria-hidden />
