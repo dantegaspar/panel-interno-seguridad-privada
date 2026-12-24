@@ -5,6 +5,7 @@ export const navegacion = {
     clientes: 'Clientes y contratos',
     fraccionamientos: 'Fraccionamientos',
     inventario: 'Inventario de equipo',
+    ordenes: 'Órdenes de servicio',
     guardias: 'Guardias',
     jornada: 'Registro de jornada',
     soporte: 'Soporte',

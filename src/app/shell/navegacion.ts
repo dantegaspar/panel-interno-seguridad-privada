@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   UsersRound,
   Wallet,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -54,6 +55,12 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     consulta: '/empresa/equipos',
   },
   {
+    seccion: 'ordenes',
+    a: '/ordenes',
+    icono: Wrench,
+    consulta: '/empresa/ordenes-servicio',
+  },
+  {
     seccion: 'guardias',
     a: '/guardias',
     icono: ShieldCheck,
@@ -63,7 +70,7 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'jornada',
     a: '/jornada',
     icono: CalendarClock,
-    maqueta: true,
+    consulta: '/empresa/asistencia',
   },
   { seccion: 'soporte', a: '/soporte', icono: Headset },
   { seccion: 'personal', a: '/personal', icono: UsersRound, consulta: '/empresa/personal' },

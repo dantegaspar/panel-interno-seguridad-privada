@@ -9,6 +9,9 @@ Cuando Pablo cierre las rutas de una sección:
 2. La página pasa a pedirlos con `proposedApiClient` o `apiClient` en su `features/<sección>/api`.
 3. Se quita `maqueta: true` de su entrada en `src/app/shell/navegacion.ts` y se borra su archivo de aquí.
 
+Hoy siguen aquí Inicio, la plantilla de guardias, los cargos de cobranza y las aclaraciones de jornada. Cuando solo una
+pestaña lee estos datos, el matraz va en la pestaña y en su título, no en el menú.
+
 Todos los nombres, RFC y cifras son inventados.
 
 ## El tablero de Inicio (`tablero.ts`)

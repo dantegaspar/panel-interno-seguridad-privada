@@ -6,7 +6,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -31,6 +31,29 @@ function sesionCon(papeles: Papel[]): Sesion {
   }
 }
 
+function mockFraccionamiento() {
+  server.use(
+    http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+      HttpResponse.json({
+        fraccionamientos: [
+          {
+            id: 'f-1',
+            nombre: 'Bosques del Valle',
+            municipio: 'Puebla',
+            estaActivo: true,
+            creadoEn: '2026-10-01T15:00:00Z',
+            administradoresVigentes: 1,
+            cliente: null,
+          },
+        ],
+        pagina: 1,
+        porPagina: 50,
+        total: 1,
+      }),
+    ),
+  )
+}
+
 function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -43,7 +66,12 @@ function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
     getParentRoute: () => privadoRoute,
     path: '/guardias',
     validateSearch: (search: Record<string, unknown>) => ({
-      seccion: search.seccion === 'retiros' || search.seccion === 'plantilla' ? search.seccion : undefined,
+      seccion:
+        search.seccion === 'retiros' || search.seccion === 'cobertura' || search.seccion === 'plantilla'
+          ? search.seccion
+          : undefined,
+      fraccionamientoId: typeof search.fraccionamientoId === 'string' ? search.fraccionamientoId : undefined,
+      desde: typeof search.desde === 'string' ? search.desde : undefined,
       pagina: typeof search.pagina === 'number' ? search.pagina : undefined,
     }),
     component: PaginaGuardias,
@@ -66,7 +94,7 @@ function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
 }
 
 describe('PaginaGuardias', () => {
-  it('bloquea papeles sin permiso sin consultar retiros ni fraccionamientos', async () => {
+  it('bloquea papeles sin permiso sin consultar retiros, cobertura ni fraccionamientos', async () => {
     let llamadas = 0
     server.use(
       http.get(`${baseUrl}/empresa/retiros-guardia`, () => {
@@ -77,6 +105,10 @@ describe('PaginaGuardias', () => {
         llamadas += 1
         return HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 })
       }),
+      http.get(`${baseUrl}/empresa/fraccionamientos/:id/cobertura`, () => {
+        llamadas += 1
+        return HttpResponse.json({ zonaHoraria: 'America/Mexico_City', dias: [] })
+      }),
     )
 
     renderizar(['soporte'])
@@ -86,25 +118,8 @@ describe('PaginaGuardias', () => {
   })
 
   it('muestra retiros por omisión, abre ficha del guardia y oculta Nuevo guardia fuera de plantilla', async () => {
+    mockFraccionamiento()
     server.use(
-      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
-        HttpResponse.json({
-          fraccionamientos: [
-            {
-              id: 'f-1',
-              nombre: 'Bosques del Valle',
-              municipio: 'Puebla',
-              estaActivo: true,
-              creadoEn: '2026-10-01T15:00:00Z',
-              administradoresVigentes: 1,
-              cliente: null,
-            },
-          ],
-          pagina: 1,
-          porPagina: 50,
-          total: 1,
-        }),
-      ),
       http.get(`${baseUrl}/empresa/retiros-guardia`, () =>
         HttpResponse.json({
           retiros: [
@@ -170,7 +185,7 @@ describe('PaginaGuardias', () => {
     expect(await screen.findByText('Sin retiros registrados')).toBeInTheDocument()
   })
 
-  it('permite cambiar a la pestaña Plantilla y muestra Nuevo guardia y la marca de prueba', async () => {
+  it('permite cambiar a la pestaña Plantilla sin huecos maqueta de cobertura', async () => {
     server.use(
       http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
         HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 }),
@@ -183,9 +198,16 @@ describe('PaginaGuardias', () => {
     const user = userEvent.setup()
     const { router } = renderizar(['direccion'])
 
-    await user.click(await screen.findByRole('tab', { name: /Plantilla/i }))
+    const plantillaTab = await screen.findByRole('tab', { name: /Plantilla/i })
+    const pestanas = screen.getAllByRole('tab').map((tab) => tab.textContent)
+    expect(pestanas[0]).toContain('Retiros')
+    expect(pestanas[1]).toContain('Cobertura')
+    expect(pestanas[2]).toContain('Plantilla')
+
+    await user.click(plantillaTab)
 
     expect(await screen.findByRole('button', { name: /Nuevo guardia/i })).toBeInTheDocument()
+    expect(screen.queryByText('Turnos sin guardia')).not.toBeInTheDocument()
     expect(router.state.location.search).toEqual({ seccion: 'plantilla' })
   })
 
@@ -223,5 +245,176 @@ describe('PaginaGuardias', () => {
     expect(screen.queryByText('f-desconocido')).not.toBeInTheDocument()
     expect(router.state.location.search).toEqual({ pagina: 2 })
     expect(history.length).toBe(1)
+  })
+
+  it('muestra cobertura semanal para dirección con nombres de caseta, medianoche a 24:00 y navegación de semana', async () => {
+    mockFraccionamiento()
+    const consultas: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () =>
+        HttpResponse.json({
+          casetas: [
+            {
+              id: 'c-1',
+              nombre: 'Caseta Norte',
+              tipoRed: 'ethernet',
+              carriles: [],
+              controladores: [],
+              tablets: [],
+            },
+          ],
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/cobertura`, ({ request }) => {
+        consultas.push(request.url)
+        return HttpResponse.json({
+          zonaHoraria: 'America/Tijuana',
+          dias: [
+            {
+              casetaId: 'c-1',
+              fecha: '2026-12-17',
+              huecos: [
+                {
+                  // En America/Tijuana (UTC-8 en dic): 2026-12-18T03:00:00Z = 19:00 del 17 dic;
+                  // 2026-12-18T08:00:00Z = 00:00 del 18 dic -> 24:00.
+                  desde: '2026-12-18T03:00:00Z',
+                  hasta: '2026-12-18T08:00:00Z',
+                },
+              ],
+            },
+            {
+              casetaId: 'c-1',
+              fecha: '2026-12-18',
+              huecos: [],
+            },
+            {
+              casetaId: 'c-oculta',
+              fecha: '2026-12-17',
+              huecos: [],
+            },
+          ],
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    const { router } = renderizar(['direccion'], '/guardias?seccion=cobertura')
+
+    expect(await screen.findByText('Elija un fraccionamiento')).toBeInTheDocument()
+    expect(consultas).toHaveLength(0)
+
+    await screen.findByRole('option', { name: 'Bosques del Valle' })
+    await user.selectOptions(screen.getByLabelText('Fraccionamiento'), 'f-1')
+    await user.clear(screen.getByLabelText('Inicio de semana'))
+    await user.type(screen.getByLabelText('Inicio de semana'), '2026-12-17')
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        seccion: 'cobertura',
+        fraccionamientoId: 'f-1',
+        desde: '2026-12-17',
+      }),
+    )
+
+    expect(await screen.findByText('Caseta Norte')).toBeInTheDocument()
+    expect(screen.getByText('Caseta 1')).toBeInTheDocument()
+    expect(screen.queryByText('c-oculta')).not.toBeInTheDocument()
+    expect(screen.getByText('19:00 – 24:00')).toBeInTheDocument()
+    expect(screen.getAllByText('Cubierto').length).toBeGreaterThanOrEqual(2)
+    expect(
+      screen.getByText('Las horas se muestran en la zona horaria del fraccionamiento (America/Tijuana).'),
+    ).toBeInTheDocument()
+    expect(consultas.some((url) => url.includes('desde=2026-12-17&hasta=2026-12-23'))).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: /Semana siguiente/i }))
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        seccion: 'cobertura',
+        fraccionamientoId: 'f-1',
+        desde: '2026-12-24',
+      }),
+    )
+
+    await user.click(screen.getByRole('button', { name: /Semana anterior/i }))
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        seccion: 'cobertura',
+        fraccionamientoId: 'f-1',
+        desde: '2026-12-17',
+      }),
+    )
+  })
+
+  it('numera casetas en cobertura para coordinación sin llamar a casetas y maneja error con reintento', async () => {
+    mockFraccionamiento()
+    let llamoCasetas = false
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () => {
+        llamoCasetas = true
+        return HttpResponse.json({ casetas: [] })
+      }),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/cobertura`, () => {
+        if (fallo) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          zonaHoraria: 'America/Mexico_City',
+          dias: [
+            { casetaId: 'c-a', fecha: '2026-12-17', huecos: [] },
+            { casetaId: 'c-b', fecha: '2026-12-17', huecos: [] },
+          ],
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(
+      ['coordinacion_guardias'],
+      '/guardias?seccion=cobertura&fraccionamientoId=f-1&desde=2026-12-17',
+    )
+
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+    fallo = false
+    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
+
+    expect(await screen.findByText('Caseta 1')).toBeInTheDocument()
+    expect(screen.getByText('Caseta 2')).toBeInTheDocument()
+    expect(screen.queryByText('c-a')).not.toBeInTheDocument()
+    expect(llamoCasetas).toBe(false)
+  })
+
+  it('muestra error con reintento cuando falla la carga de fraccionamientos en cobertura', async () => {
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
+        if (fallo) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: 'f-1',
+              nombre: 'Bosques del Valle',
+              municipio: 'Puebla',
+              estaActivo: true,
+              creadoEn: '2026-10-01T15:00:00Z',
+              administradoresVigentes: 1,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'], '/guardias?seccion=cobertura')
+
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Fraccionamiento')).toBeDisabled()
+
+    fallo = false
+    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
+
+    await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
+    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
   })
 })

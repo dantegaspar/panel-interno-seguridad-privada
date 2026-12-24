@@ -25,6 +25,7 @@ import { Route as PrivadoFraccionamientosRouteImport } from './routes/_privado/f
 import { Route as PrivadoGuardiasRouteImport } from './routes/_privado/guardias'
 import { Route as PrivadoInventarioRouteImport } from './routes/_privado/inventario'
 import { Route as PrivadoJornadaRouteImport } from './routes/_privado/jornada'
+import { Route as PrivadoOrdenesRouteImport } from './routes/_privado/ordenes'
 import { Route as PrivadoPersonalRouteImport } from './routes/_privado/personal'
 import { Route as PrivadoSoporteRouteImport } from './routes/_privado/soporte'
 import { Route as PrivadoFraccionamientosFraccionamientoIdRouteImport } from './routes/_privado/fraccionamientos_.$fraccionamientoId'
@@ -108,6 +109,11 @@ const PrivadoJornadaRoute = PrivadoJornadaRouteImport.update({
   path: '/jornada',
   getParentRoute: () => PrivadoRouteRoute,
 } as any)
+const PrivadoOrdenesRoute = PrivadoOrdenesRouteImport.update({
+  id: '/ordenes',
+  path: '/ordenes',
+  getParentRoute: () => PrivadoRouteRoute,
+} as any)
 const PrivadoPersonalRoute = PrivadoPersonalRouteImport.update({
   id: '/personal',
   path: '/personal',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/guardias': typeof PrivadoGuardiasRoute
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
+  '/ordenes': typeof PrivadoOrdenesRoute
   '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
   '/fraccionamientos/$fraccionamientoId': typeof PrivadoFraccionamientosFraccionamientoIdRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/guardias': typeof PrivadoGuardiasRoute
   '/inventario': typeof PrivadoInventarioRoute
   '/jornada': typeof PrivadoJornadaRoute
+  '/ordenes': typeof PrivadoOrdenesRoute
   '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
   '/': typeof PrivadoIndexRoute
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_privado/guardias': typeof PrivadoGuardiasRoute
   '/_privado/inventario': typeof PrivadoInventarioRoute
   '/_privado/jornada': typeof PrivadoJornadaRoute
+  '/_privado/ordenes': typeof PrivadoOrdenesRoute
   '/_privado/personal': typeof PrivadoPersonalRoute
   '/_privado/soporte': typeof PrivadoSoporteRoute
   '/_privado/': typeof PrivadoIndexRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/guardias'
     | '/inventario'
     | '/jornada'
+    | '/ordenes'
     | '/personal'
     | '/soporte'
     | '/fraccionamientos/$fraccionamientoId'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/guardias'
     | '/inventario'
     | '/jornada'
+    | '/ordenes'
     | '/personal'
     | '/soporte'
     | '/'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/_privado/guardias'
     | '/_privado/inventario'
     | '/_privado/jornada'
+    | '/_privado/ordenes'
     | '/_privado/personal'
     | '/_privado/soporte'
     | '/_privado/'
@@ -376,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoJornadaRouteImport
       parentRoute: typeof PrivadoRouteRoute
     }
+    '/_privado/ordenes': {
+      id: '/_privado/ordenes'
+      path: '/ordenes'
+      fullPath: '/ordenes'
+      preLoaderRoute: typeof PrivadoOrdenesRouteImport
+      parentRoute: typeof PrivadoRouteRoute
+    }
     '/_privado/personal': {
       id: '/_privado/personal'
       path: '/personal'
@@ -408,6 +427,7 @@ interface PrivadoRouteRouteChildren {
   PrivadoGuardiasRoute: typeof PrivadoGuardiasRoute
   PrivadoInventarioRoute: typeof PrivadoInventarioRoute
   PrivadoJornadaRoute: typeof PrivadoJornadaRoute
+  PrivadoOrdenesRoute: typeof PrivadoOrdenesRoute
   PrivadoPersonalRoute: typeof PrivadoPersonalRoute
   PrivadoSoporteRoute: typeof PrivadoSoporteRoute
   PrivadoIndexRoute: typeof PrivadoIndexRoute
@@ -422,6 +442,7 @@ const PrivadoRouteRouteChildren: PrivadoRouteRouteChildren = {
   PrivadoGuardiasRoute: PrivadoGuardiasRoute,
   PrivadoInventarioRoute: PrivadoInventarioRoute,
   PrivadoJornadaRoute: PrivadoJornadaRoute,
+  PrivadoOrdenesRoute: PrivadoOrdenesRoute,
   PrivadoPersonalRoute: PrivadoPersonalRoute,
   PrivadoSoporteRoute: PrivadoSoporteRoute,
   PrivadoIndexRoute: PrivadoIndexRoute,

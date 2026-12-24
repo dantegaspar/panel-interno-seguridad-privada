@@ -14,6 +14,7 @@ import {
   listarLotesTags,
   listarMovimientosEquipo,
   listarReportesEquipo,
+  listarTodosLosReportesEquipo,
   obtenerEquipo,
   POR_PAGINA_ATENCION,
   POR_PAGINA_INVENTARIO,
@@ -212,6 +213,15 @@ export function useReportesEquipo(
     queryKey: equipoKeys.reportesPagina(pagina, porPagina),
     queryFn: ({ signal }) => listarReportesEquipo({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Todos los reportes de falla abiertos de la empresa, para filtrar por fraccionamiento en selectores. */
+export function useTodosLosReportesEquipo({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: equipoKeys.reportesTodos(),
+    queryFn: ({ signal }) => listarTodosLosReportesEquipo(signal),
     enabled,
   })
 }

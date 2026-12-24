@@ -10,6 +10,7 @@ import { instalacion } from './instalacion'
 import { inventario } from './inventario'
 import { jornada } from './jornada'
 import { navegacion } from './navegacion'
+import { ordenes } from './ordenes'
 import { patrones } from './patrones'
 import { personal } from './personal'
 import { shell } from './shell'
@@ -26,6 +27,7 @@ export const recursosEsMX = {
   clientes,
   fraccionamientos,
   inventario,
+  ordenes,
   guardias,
   jornada,
   soporte,
