@@ -12,6 +12,7 @@ export const RUTA_POR_SECCION: Record<ClaveSeccion, LinkProps['to']> = {
   clientes: '/clientes',
   fraccionamientos: '/fraccionamientos',
   inventario: '/inventario',
+  ordenes: '/ordenes',
   guardias: '/guardias',
   jornada: '/jornada',
   soporte: '/soporte',

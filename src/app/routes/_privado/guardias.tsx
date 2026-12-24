@@ -5,7 +5,9 @@ import { z } from 'zod'
 import { PaginaGuardias } from '@/features/guardias/pages/pagina-guardias'
 
 const esquemaBusqueda = z.object({
-  seccion: z.enum(['retiros', 'plantilla']).optional().catch(undefined),
+  seccion: z.enum(['retiros', 'cobertura', 'plantilla']).optional().catch(undefined),
+  fraccionamientoId: z.string().optional().catch(undefined),
+  desde: z.string().optional().catch(undefined),
   pagina: z.coerce.number().int().min(1).optional().catch(undefined),
 })
 

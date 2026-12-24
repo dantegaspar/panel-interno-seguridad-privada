@@ -109,7 +109,13 @@ export const CONNECTED_API_ROUTES: readonly { path: ApiRoute; methods: readonly 
   { path: '/empresa/lotes-tags', methods: ['GET', 'POST'] },
   { path: '/empresa/lotes-tags/{loteTagsId}/entregas', methods: ['GET', 'POST'] },
   { path: '/empresa/retiros-guardia', methods: ['GET'] },
-  { path: '/empresa/ordenes-servicio', methods: ['GET'] },
+  { path: '/empresa/ordenes-servicio', methods: ['GET', 'POST'] },
+  { path: '/empresa/ordenes-servicio/{ordenServicioId}/cierre', methods: ['POST'] },
+  { path: '/empresa/ordenes-servicio/{ordenServicioId}/cancelacion', methods: ['POST'] },
+  { path: '/empresa/fraccionamientos/{fraccionamientoId}/levantamientos', methods: ['GET', 'POST'] },
+  { path: '/empresa/asistencia', methods: ['GET'] },
+  { path: '/empresa/limites-jornada/{anio}', methods: ['GET', 'PUT'] },
+  { path: '/empresa/fraccionamientos/{fraccionamientoId}/cobertura', methods: ['GET'] },
 ]
 
 const CONNECTED_PATTERNS = CONNECTED_API_ROUTES.map(({ path, methods }) => ({
