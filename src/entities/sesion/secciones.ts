@@ -18,7 +18,7 @@ export const PAPELES_POR_SECCION: Partial<Record<ClaveSeccion, readonly Papel[]>
   soporte: ['direccion', 'soporte'],
   personal: ['direccion'],
   bitacora: ['direccion'],
-  cobranza: ['direccion', 'cobranza'],
+  cobranza: ['direccion', 'cobranza', 'operacion'],
 }
 
 /** ¿Alguien con estos papeles ve la sección? */
