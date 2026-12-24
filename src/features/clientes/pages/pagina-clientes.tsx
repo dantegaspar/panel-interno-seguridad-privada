@@ -1,118 +1,178 @@
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
+import { useListaClientes } from '@/entities/cliente/hooks/use-clientes'
+import type { EstadoCliente } from '@/entities/cliente/types'
+import { useSesion } from '@/entities/sesion/hooks/use-sesion'
+import { puedeVerSeccion } from '@/entities/sesion/secciones'
+import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { CLIENTES, type ClienteMaqueta, type EstadoCliente } from '@/mocks/pantallas/clientes'
-import { PLANES } from '@/mocks/pantallas/cobranza'
-import { formatCurrency } from '@/utils/format'
 import { Button } from '@/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCard,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
-import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
+import {
+  BarraProgreso,
+  EstadoCargandoTabla,
+  EstadoError,
+  EstadoSinPermiso,
+  EstadoVacio,
+  type ColumnaEsqueleto,
+} from '@/components/patterns/estados'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { CeldaDoble } from '@/components/patterns/listado-maqueta'
+import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { DetalleCliente } from '../components/detalle-cliente'
 import { DialogoNuevoCliente } from '../components/dialogo-nuevo-cliente'
-import { MenuCliente } from '../components/menu-cliente'
+
+const ruta = getRouteApi('/_privado/clientes')
 
 const TONO_ESTADO: Record<EstadoCliente, TonoEstado> = {
   activo: 'exito',
   suspendido: 'peligro',
-  baja: 'neutro',
+  dado_de_baja: 'neutro',
 }
 
-/** Clientes y contratos: quién contrata, con qué plan, cuántos fraccionamientos usa de su cupo y cuánto debe. */
-export function PaginaClientes() {
-  const { t } = useTranslation(['clientes', 'navegacion', 'cobranza'])
-  const activos = CLIENTES.filter((cliente) => cliente.estado === 'activo')
-  const suspendidos = CLIENTES.filter((cliente) => cliente.estado === 'suspendido')
-  const porCobrar = CLIENTES.reduce((total, cliente) => total + cliente.saldo, 0)
-  const resumen = [
-    t('resumen.activos', { count: activos.length }),
-    t('resumen.suspendidos', { count: suspendidos.length }),
-    t('resumen.porCobrar', { monto: formatCurrency(porCobrar) }),
-  ].join(' · ')
-  const [nuevoAbierto, setNuevoAbierto] = useState(false)
-  const [detalle, setDetalle] = useState<ClienteMaqueta | null>(null)
+const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
+  { forma: 'identidad', nivel: 'principal' },
+  { forma: 'texto', nivel: 'secundaria' },
+  { forma: 'identidad', nivel: 'opcional' },
+  { forma: 'chip', nivel: 'importante' },
+]
 
-  const columnas: ColumnaMaqueta<ClienteMaqueta>[] = [
-    {
-      clave: 'cliente',
-      encabezado: t('columnas.cliente'),
-      nivel: 'principal',
-      celda: (cliente) => <CeldaDoble principal={cliente.razonSocial} secundario={cliente.rfc} />,
-    },
-    {
-      clave: 'tipo',
-      encabezado: t('columnas.tipo'),
-      nivel: 'secundaria',
-      celda: (cliente) => t(`tipo.${cliente.tipo}`),
-    },
-    {
-      clave: 'plan',
-      encabezado: t('columnas.plan'),
-      celda: (cliente) => <ChipEstado tono="marca">{t(`cobranza:planes.${cliente.plan}`)}</ChipEstado>,
-    },
-    {
-      clave: 'fraccionamientos',
-      encabezado: t('columnas.fraccionamientos'),
-      alinear: 'derecha',
-      celda: (cliente) => {
-        const maximo = PLANES.find((plan) => plan.clave === cliente.plan)?.maximo
-        return maximo === null || maximo === undefined
-          ? t('cupoSinMaximo', { usados: cliente.fraccionamientos })
-          : t('cupo', { usados: cliente.fraccionamientos, maximo })
-      },
-    },
-    {
-      clave: 'contacto',
-      encabezado: t('columnas.contacto'),
-      nivel: 'opcional',
-      celda: (cliente) => cliente.contacto,
-    },
-    {
-      clave: 'saldo',
-      encabezado: t('columnas.saldo'),
-      alinear: 'derecha',
-      celda: (cliente) => formatCurrency(cliente.saldo),
-    },
-    {
-      clave: 'estado',
-      encabezado: t('columnas.estado'),
-      celda: (cliente) => (
-        <ChipEstado tono={TONO_ESTADO[cliente.estado]}>{t(`estado.${cliente.estado}`)}</ChipEstado>
-      ),
-    },
-  ]
+/** Lista paginada de clientes de la empresa, con ficha lateral para editar datos, estado y contratos. */
+export function PaginaClientes() {
+  const { t } = useTranslation(['clientes', 'navegacion'])
+  const { pagina: paginaUrl } = ruta.useSearch()
+  const pagina = paginaUrl ?? 1
+  const navigate = useNavigate()
+  const { data: sesion } = useSesion()
+  const papeles = sesion?.papeles ?? []
+  const puedeVer = puedeVerSeccion(papeles, 'clientes')
+  const puedeCrear = papeles.includes('direccion') || papeles.includes('operacion')
+  const [nuevoAbierto, setNuevoAbierto] = useState(false)
+  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
+  const consulta = useListaClientes(pagina, { enabled: puedeVer })
+
+  const totalPaginas =
+    consulta.data && !consulta.isError && consulta.data.total > 0
+      ? calcularTotalPaginas(consulta.data.total, consulta.data.porPagina)
+      : null
+  const paginaFueraDeRango = totalPaginas !== null && !consulta.isPlaceholderData && pagina > totalPaginas
+
+  // Si la URL apunta a una página que ya no existe, reemplaza el historial por la última disponible.
+  useEffect(() => {
+    if (!paginaFueraDeRango || totalPaginas === null) return
+    void navigate({
+      to: '/clientes',
+      search: totalPaginas > 1 ? { pagina: totalPaginas } : {},
+      replace: true,
+    })
+  }, [paginaFueraDeRango, totalPaginas, navigate])
+
+  function cambiarPagina(nuevaPagina: number) {
+    void navigate({
+      to: '/clientes',
+      search: nuevaPagina > 1 ? { pagina: nuevaPagina } : {},
+    })
+  }
+
+  function renderContenido(): ReactNode {
+    if (!puedeVer) return <EstadoSinPermiso />
+    if (consulta.isPending) {
+      return <EstadoCargandoTabla columnas={COLUMNAS_ESQUELETO} paginacion />
+    }
+    if (consulta.isError) {
+      if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+      return <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} />
+    }
+    if (consulta.data.total === 0) {
+      return <EstadoVacio titulo={t('lista.vaciaTitulo')} descripcion={t('lista.vaciaDescripcion')} />
+    }
+    if (paginaFueraDeRango || consulta.data.clientes.length === 0) {
+      return <EstadoCargandoTabla columnas={COLUMNAS_ESQUELETO} paginacion />
+    }
+
+    const { clientes, porPagina, total } = consulta.data
+    return (
+      <div className="@container flex flex-col gap-4">
+        <TableCard className="relative">
+          {consulta.isFetching ? <BarraProgreso /> : null}
+          <Table className="text-tabla">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="min-w-48">{t('columnas.cliente')}</TableHead>
+                <TableHead className="hidden @[42rem]:table-cell">{t('columnas.tipo')}</TableHead>
+                <TableHead className="hidden @[52rem]:table-cell">{t('columnas.contacto')}</TableHead>
+                <TableHead>{t('columnas.estado')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {clientes.map((cliente) => (
+                <TableRow key={cliente.id} data-interactiva="" className="relative cursor-pointer">
+                  <TableCell className="min-w-48">
+                    <button
+                      type="button"
+                      onClick={() => setSeleccionadoId(cliente.id)}
+                      className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
+                    >
+                      <CeldaDoble principal={cliente.razonSocial} secundario={cliente.rfc} />
+                    </button>
+                  </TableCell>
+                  <TableCell className="hidden @[42rem]:table-cell">{t(`tipo.${cliente.tipo}`)}</TableCell>
+                  <TableCell className="hidden @[52rem]:table-cell">
+                    <CeldaDoble principal={cliente.contacto.nombre} secundario={cliente.contacto.correo} />
+                  </TableCell>
+                  <TableCell>
+                    <ChipEstado tono={TONO_ESTADO[cliente.estado]}>
+                      {t(`estado.${cliente.estado}`)}
+                    </ChipEstado>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableCard>
+        <Paginacion
+          datos={{ pagina: consulta.data.pagina, porPagina, total }}
+          alCambiarPagina={cambiarPagina}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-8">
       <EncabezadoPagina
         titulo={t('navegacion:secciones.clientes')}
         acciones={
-          <Button onClick={() => setNuevoAbierto(true)}>
-            <Plus aria-hidden />
-            {t('nuevo')}
-          </Button>
+          puedeCrear ? (
+            <Button onClick={() => setNuevoAbierto(true)}>
+              <Plus aria-hidden />
+              {t('nuevo')}
+            </Button>
+          ) : null
         }
       />
       <Lienzo>
-        <LienzoSeccion descripcion={resumen}>
-          <ListadoMaqueta
-            columnas={columnas}
-            filas={CLIENTES}
-            obtenerId={(cliente) => cliente.id}
-            textoBusqueda={(cliente) => `${cliente.razonSocial} ${cliente.rfc} ${cliente.contacto}`}
-            alSeleccionar={setDetalle}
-            nombreFila={(cliente) => cliente.razonSocial}
-            accionesFila={(cliente) => (
-              <MenuCliente cliente={cliente} alVerDetalle={() => setDetalle(cliente)} />
-            )}
-          />
+        <LienzoSeccion
+          descripcion={consulta.data ? t('resumen.total', { count: consulta.data.total }) : undefined}
+        >
+          {renderContenido()}
         </LienzoSeccion>
       </Lienzo>
-      <DialogoNuevoCliente abierto={nuevoAbierto} alCambiar={setNuevoAbierto} />
-      <DetalleCliente cliente={detalle} alCerrar={() => setDetalle(null)} />
+      <DialogoNuevoCliente abierto={nuevoAbierto} alCerrar={() => setNuevoAbierto(false)} />
+      <DetalleCliente clienteId={seleccionadoId} papeles={papeles} alCerrar={() => setSeleccionadoId(null)} />
     </div>
   )
 }
