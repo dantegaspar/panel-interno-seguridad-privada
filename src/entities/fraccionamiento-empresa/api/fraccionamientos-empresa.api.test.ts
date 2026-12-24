@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createMswServer } from '@/lib/testing/msw-server'
 
 import {
+  cambiarContratoFraccionamiento,
   darDeAltaAdministrador,
   darDeBajaAdministrador,
   darDeBajaFraccionamiento,
@@ -212,5 +213,47 @@ describe('fraccionamientos-empresa.api', () => {
     await desconectarEquipoFraccionamiento('f-1', 'e-1', { codigo: '654321', tabletId: 't-9' })
 
     expect(cuerpos).toEqual([{ codigo: '123456' }, { codigo: '654321', tabletId: 't-9' }])
+  })
+
+  it('cambia el contrato de un fraccionamiento y valida la ficha devuelta', async () => {
+    let rutaRecibida = ''
+    let cuerpoRecibido: unknown
+    server.use(
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/cambio-contrato`, async ({ request }) => {
+        rutaRecibida = request.url
+        cuerpoRecibido = await request.json()
+        return HttpResponse.json({
+          fraccionamiento: {
+            id: 'f-1',
+            nombre: 'Altavista',
+            domicilio: {
+              calle: 'Av. Reforma',
+              numeroExterior: '100',
+              numeroInterior: null,
+              colonia: 'Centro',
+              codigoPostal: '72000',
+              municipio: 'Puebla',
+              entidadFederativaClave: '21',
+            },
+            zonaHoraria: 'America/Mexico_City',
+            estaActivo: true,
+            creadoEn: '2026-10-01T15:00:00Z',
+            actualizadoEn: '2026-12-23T15:00:00Z',
+            tienePerimetro: false,
+          },
+          cliente: { clienteId: 'cli-2', razonSocial: 'Grupo Nuevo' },
+          administradores: [],
+        })
+      }),
+    )
+
+    const ficha = await cambiarContratoFraccionamiento('f-1', {
+      contratoId: 'con-9',
+      codigo: '123456',
+    })
+
+    expect(rutaRecibida).toBe(`${baseUrl}/empresa/fraccionamientos/f-1/cambio-contrato`)
+    expect(cuerpoRecibido).toEqual({ codigo: '123456', contratoId: 'con-9' })
+    expect(ficha.cliente).toEqual({ clienteId: 'cli-2', razonSocial: 'Grupo Nuevo' })
   })
 })

@@ -154,6 +154,8 @@ export const instalacion = {
     equipoNuevo: 'Controlador nuevo que reemplaza al actual',
     equipoNuevoPlaceholder: 'Seleccione el controlador nuevo',
     equipoNuevoUnico: 'Se asignará el controlador nuevo: {{equipo}}',
+    equipoNuevoSinDatos: 'Controlador nuevo (sin datos)',
+    equipoNuevoSinDatosNumerado: 'Controlador nuevo {{numero}} (sin datos)',
     enviar: 'Retirar certificado',
     toastTitulo: 'Certificado retirado de {{serie}}',
   },

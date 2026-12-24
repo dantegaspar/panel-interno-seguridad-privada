@@ -26,7 +26,7 @@ import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-aute
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
-import { contratoEstaVigente, fechaHoyLocal } from '../utils/contratos'
+import { contratoEstaVigente, fechaHoyLocal } from '@/entities/cliente/utils/contratos'
 
 const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosFormularioContrato> = {
   fields: ['planId', 'paqueteIds', 'vigenteDesde', 'vigenteHasta', 'modalidadDeTablets', 'codigo'],
@@ -180,6 +180,7 @@ function FormularioContrato({
         <CamposPlanYFechas
           formulario={formulario}
           planes={planes}
+          contrato={contrato}
           bloquearPlan={soloCobranza || clienteSuspendido}
           bloquearFechas={soloCobranza}
         />
@@ -187,6 +188,7 @@ function FormularioContrato({
         <CampoPaquetesContrato
           formulario={formulario}
           paquetes={paquetes}
+          contrato={contrato}
           deshabilitado={clienteSuspendido}
           alCambiar={limpiarSinCambios}
         />
@@ -205,16 +207,20 @@ function FormularioContrato({
 function CamposPlanYFechas({
   formulario,
   planes,
+  contrato,
   bloquearPlan,
   bloquearFechas,
 }: {
   formulario: UseFormReturn<DatosFormularioContrato>
   planes: readonly PlanCatalogo[]
+  contrato?: Contrato
   bloquearPlan: boolean
   bloquearFechas: boolean
 }) {
   const { t } = useTranslation('clientes')
   const { errors } = formulario.formState
+  const planFaltante =
+    contrato && !planes.some((plan) => plan.id === contrato.plan.planId) ? contrato.plan : null
   return (
     <>
       <Campo id="contrato-plan" etiqueta={t('contrato.plan')} error={errors.planId?.message} requerido>
@@ -222,6 +228,14 @@ function CamposPlanYFechas({
           <option value="" disabled>
             {t('contrato.elegirPlan')}
           </option>
+          {planFaltante ? (
+            <option value={planFaltante.planId}>
+              {t('contrato.opcionPlan', {
+                nombre: t('detalle.planDesconocido'),
+                precio: formatCurrency(planFaltante.precioPactadoEnCentavos / 100),
+              })}
+            </option>
+          ) : null}
           {planes.map((plan) => (
             <option key={plan.id} value={plan.id}>
               {t('contrato.opcionPlan', {
@@ -283,16 +297,33 @@ function CamposPlanYFechas({
 function CampoPaquetesContrato({
   formulario,
   paquetes,
+  contrato,
   deshabilitado,
   alCambiar,
 }: {
   formulario: UseFormReturn<DatosFormularioContrato>
   paquetes: readonly PaqueteCatalogo[]
+  contrato?: Contrato
   deshabilitado: boolean
   alCambiar: () => void
 }) {
   const { t } = useTranslation('clientes')
   const { errors } = formulario.formState
+  const paquetesEnCatalogo = new Set(paquetes.map((paquete) => paquete.id))
+  const opciones = [
+    ...(contrato?.paquetes ?? [])
+      .filter((paquete) => !paquetesEnCatalogo.has(paquete.paqueteId))
+      .map((paquete) => ({
+        id: paquete.paqueteId,
+        nombre: t('detalle.paqueteDesconocido'),
+        precioEnCentavos: paquete.precioPactadoEnCentavos,
+      })),
+    ...paquetes.map((paquete) => ({
+      id: paquete.id,
+      nombre: paquete.nombre,
+      precioEnCentavos: paquete.precioVigente.precioEnCentavos,
+    })),
+  ]
 
   return (
     <Controller
@@ -301,11 +332,11 @@ function CampoPaquetesContrato({
       render={({ field }) => (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-texto">{t('contrato.paquetes')}</span>
-          {paquetes.length === 0 ? (
+          {opciones.length === 0 ? (
             <p className="text-xs text-texto-tenue">{t('contrato.sinPaquetesCatalogo')}</p>
           ) : (
             <div className="flex flex-col gap-2">
-              {paquetes.map((paquete) => {
+              {opciones.map((paquete) => {
                 const marcado = field.value.includes(paquete.id)
                 const idCheckbox = `contrato-paquete-${paquete.id}`
                 return (
@@ -323,7 +354,7 @@ function CampoPaquetesContrato({
                     <Label htmlFor={idCheckbox} className="cursor-pointer font-normal">
                       {t('contrato.opcionPaquete', {
                         nombre: paquete.nombre,
-                        precio: formatCurrency(paquete.precioVigente.precioEnCentavos / 100),
+                        precio: formatCurrency(paquete.precioEnCentavos / 100),
                       })}
                     </Label>
                   </div>

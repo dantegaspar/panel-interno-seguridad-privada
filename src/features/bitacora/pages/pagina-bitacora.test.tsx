@@ -261,4 +261,80 @@ describe('PaginaBitacora', () => {
 
     expect(await screen.findByText('Sin acciones registradas')).toBeInTheDocument()
   })
+
+  it('limpia filtros escritos sin aplicar y trae todas las páginas del personal', async () => {
+    const urlsPersonal: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+        HttpResponse.json({
+          fraccionamientos: [],
+          pagina: 1,
+          porPagina: 50,
+          total: 0,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/personal`, ({ request }) => {
+        urlsPersonal.push(request.url)
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? '1')
+        if (pagina === 1) {
+          return HttpResponse.json({
+            personal: [
+              {
+                id: 'p-1',
+                nombre: 'Ana Dirección',
+                correo: 'ana@islasgower.mx',
+                papeles: ['direccion'],
+                altaEn: '2026-09-01T15:00:00Z',
+              },
+            ],
+            pagina: 1,
+            porPagina: 50,
+            total: 2,
+          })
+        }
+        return HttpResponse.json({
+          personal: [
+            {
+              id: 'p-2',
+              nombre: 'Bruno Página Dos',
+              correo: 'bruno@islasgower.mx',
+              papeles: ['soporte'],
+              altaEn: '2026-09-02T15:00:00Z',
+            },
+          ],
+          pagina: 2,
+          porPagina: 50,
+          total: 2,
+        })
+      }),
+      http.get(`${baseUrl}/empresa/acciones`, () =>
+        HttpResponse.json({
+          acciones: [],
+          pagina: 1,
+          porPagina: 20,
+          total: 0,
+          desde: '2026-12-17',
+          hasta: '2026-12-23',
+        }),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    expect(await screen.findByRole('option', { name: 'Bruno Página Dos' })).toBeInTheDocument()
+    expect(urlsPersonal).toEqual([
+      `${baseUrl}/empresa/personal?pagina=1&porPagina=50`,
+      `${baseUrl}/empresa/personal?pagina=2&porPagina=50`,
+    ])
+
+    const campoDesde = screen.getByLabelText('Desde')
+    const selectorPersona = screen.getByLabelText('Persona')
+    await user.type(campoDesde, '2026-01-01')
+    await user.selectOptions(selectorPersona, 'p-2')
+    await user.click(screen.getByRole('button', { name: 'Limpiar' }))
+
+    expect(campoDesde).toHaveValue('')
+    expect(selectorPersona).toHaveValue('')
+  })
 })

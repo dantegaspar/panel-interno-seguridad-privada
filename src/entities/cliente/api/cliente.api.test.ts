@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createMswServer } from '@/lib/testing/msw-server'
 
+import { contratoEstaVigente, estadoDelContrato } from '../utils/contratos'
 import {
   actualizarCliente,
   actualizarContrato,
@@ -14,6 +15,7 @@ import {
   darDeBajaCliente,
   listarClientes,
   listarContratosCliente,
+  listarTodosLosClientes,
   obtenerFichaCliente,
   reactivarCliente,
 } from './cliente.api'
@@ -353,5 +355,48 @@ describe('cliente.api', () => {
       puedeGestionarListaRestringida: true,
     })
     expect(respuesta.correoEnviado).toBe(false)
+  })
+
+  it('recorre todas las páginas al listar todos los clientes', async () => {
+    const urls: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/clientes`, ({ request }) => {
+        urls.push(request.url)
+        const pagina = Number(new URL(request.url).searchParams.get('pagina'))
+        if (pagina === 1) {
+          return HttpResponse.json({
+            clientes: [{ ...CLIENTE_EJEMPLO, id: 'cli-1', razonSocial: 'Cliente Uno' }],
+            pagina: 1,
+            porPagina: 50,
+            total: 2,
+          })
+        }
+        return HttpResponse.json({
+          clientes: [{ ...CLIENTE_EJEMPLO, id: 'cli-2', razonSocial: 'Cliente Dos' }],
+          pagina: 2,
+          porPagina: 50,
+          total: 2,
+        })
+      }),
+    )
+
+    const todos = await listarTodosLosClientes()
+
+    expect(urls).toEqual([
+      `${baseUrl}/empresa/clientes?pagina=1&porPagina=50`,
+      `${baseUrl}/empresa/clientes?pagina=2&porPagina=50`,
+    ])
+    expect(todos.map((cliente) => cliente.id)).toEqual(['cli-1', 'cli-2'])
+  })
+
+  it('determina si un contrato está vigente usando la fecha local', () => {
+    expect(estadoDelContrato(CONTRATO_EJEMPLO, '2026-10-01')).toBe('vigente')
+    expect(contratoEstaVigente(CONTRATO_EJEMPLO, '2026-10-01')).toBe(true)
+    expect(estadoDelContrato({ ...CONTRATO_EJEMPLO, estaAnulado: true }, '2026-10-01')).toBe('anulado')
+    expect(contratoEstaVigente({ ...CONTRATO_EJEMPLO, estaAnulado: true }, '2026-10-01')).toBe(false)
+    expect(estadoDelContrato(CONTRATO_EJEMPLO, '2026-09-30')).toBe('por_iniciar')
+    expect(estadoDelContrato({ ...CONTRATO_EJEMPLO, vigenteHasta: '2026-11-01' }, '2026-11-02')).toBe(
+      'terminado',
+    )
   })
 })

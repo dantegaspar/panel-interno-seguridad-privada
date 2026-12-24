@@ -124,6 +124,14 @@ export const esquemaCodigoFraccionamiento = z.object({
 })
 export type DatosCodigoFraccionamiento = z.infer<typeof esquemaCodigoFraccionamiento>
 
+export const esquemaCambioContrato = z.object({
+  contratoId: z.string().min(1, { error: () => i18n.t('fraccionamientos:validacion.contratoRequerido') }),
+  codigo: z
+    .string()
+    .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
+})
+export type DatosCambioContrato = z.infer<typeof esquemaCambioContrato>
+
 export const TIPOS_EQUIPO_FRACCIONAMIENTO = ['controlador', 'lector_tags', 'tablet', 'centinela'] as const
 export type TipoEquipoFraccionamiento = (typeof TIPOS_EQUIPO_FRACCIONAMIENTO)[number]
 

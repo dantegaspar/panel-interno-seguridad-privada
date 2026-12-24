@@ -103,6 +103,16 @@ export async function listarClientes(
   return esquemaListaClientes.parse(respuesta)
 }
 
+/** Recorre todas las páginas de clientes, con el tope de 50 por página del API. */
+export async function listarTodosLosClientes(signal?: AbortSignal): Promise<Cliente[]> {
+  const todos: Cliente[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarClientes({ pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.clientes)
+    if (respuesta.clientes.length === 0 || todos.length >= respuesta.total) return todos
+  }
+}
+
 /** Ficha de un cliente con total de fraccionamientos y sus contratos si el papel tiene acceso. */
 export async function obtenerFichaCliente(clienteId: string, signal?: AbortSignal): Promise<FichaCliente> {
   const respuesta = await apiClient.GET('/empresa/clientes/{clienteId}', {

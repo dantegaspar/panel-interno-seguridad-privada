@@ -12,7 +12,7 @@ import {
   type AccionPersonal,
 } from '@/entities/accion-personal/types'
 import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
-import { useListaPersonal } from '@/entities/personal/hooks/use-personal'
+import { useOpcionesPersonal } from '@/entities/personal/hooks/use-personal'
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { puedeVerSeccion } from '@/entities/sesion/secciones'
 import { isPermissionDenied } from '@/lib/api/client'
@@ -146,7 +146,7 @@ export function PaginaBitacora() {
 function useCatalogosBitacora() {
   const { t } = useTranslation('bitacora')
   const opcionesFraccionamientos = useOpcionesFraccionamientos()
-  const listaPersonal = useListaPersonal(1, { porPagina: 50 })
+  const opcionesPersonal = useOpcionesPersonal()
 
   const nombresFraccionamientos = useMemo(() => {
     const mapa = new Map<string, string>()
@@ -156,15 +156,15 @@ function useCatalogosBitacora() {
 
   const nombresPersonas = useMemo(() => {
     const mapa = new Map<string, string>()
-    for (const persona of listaPersonal.data?.personal ?? []) {
+    for (const persona of opcionesPersonal.data ?? []) {
       mapa.set(persona.id, persona.nombre ?? persona.correo ?? t('personaDesconocida'))
     }
     return mapa
-  }, [listaPersonal.data?.personal, t])
+  }, [opcionesPersonal.data, t])
 
   return {
     fraccionamientos: opcionesFraccionamientos.data ?? [],
-    personas: listaPersonal.data?.personal ?? [],
+    personas: opcionesPersonal.data ?? [],
     nombresFraccionamientos,
     nombresPersonas,
   }
@@ -441,6 +441,16 @@ function FormularioFiltros({
     })
   }
 
+  function manejarLimpiar() {
+    setDesde('')
+    setHasta('')
+    setFraccionamientoId('')
+    setPersonalId('')
+    setAccion('')
+    setErrorFechas('')
+    alLimpiar()
+  }
+
   return (
     <Card className="p-4">
       <form className="flex flex-col gap-4" onSubmit={manejarEnvio} noValidate>
@@ -509,7 +519,7 @@ function FormularioFiltros({
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit">{t('filtros.aplicar')}</Button>
-          <Button type="button" variant="secondary" onClick={alLimpiar}>
+          <Button type="button" variant="secondary" onClick={manejarLimpiar}>
             {t('filtros.limpiar')}
           </Button>
         </div>

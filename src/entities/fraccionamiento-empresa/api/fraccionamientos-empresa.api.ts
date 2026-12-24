@@ -7,6 +7,7 @@ import {
   esquemaRespuestaAltaAdministrador,
   type DatosAltaAdministrador,
   type DatosBajaAdministrador,
+  type DatosCambioContrato,
   type DatosCodigoFraccionamiento,
   type DatosDesconectarEquipo,
   type EquipoFraccionamiento,
@@ -112,6 +113,21 @@ export async function reactivarFraccionamiento(
     params: { path: { fraccionamientoId } },
     body: { codigo: datos.codigo },
   })
+}
+
+/** Pasa un fraccionamiento a otro contrato vigente (o le asigna el primero si no tenía cliente). */
+export async function cambiarContratoFraccionamiento(
+  fraccionamientoId: string,
+  datos: DatosCambioContrato,
+): Promise<FichaFraccionamiento> {
+  const respuesta = await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/cambio-contrato', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      codigo: datos.codigo,
+      contratoId: datos.contratoId,
+    },
+  })
+  return esquemaFichaFraccionamiento.parse(respuesta)
 }
 
 /** Lista paginada del equipo de la empresa asignado a un fraccionamiento, validada con Zod. */

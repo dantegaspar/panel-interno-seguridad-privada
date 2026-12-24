@@ -15,7 +15,11 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EstadoCargandoDetalle, EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 
-import { contratoEstaVigente, estadoDelContrato, type EstadoContrato } from '../utils/contratos'
+import {
+  contratoEstaVigente,
+  estadoDelContrato,
+  type EstadoContrato,
+} from '@/entities/cliente/utils/contratos'
 import { DialogoAltaFraccionamiento } from './dialogo-alta-fraccionamiento'
 import { DialogoBajaCliente } from './dialogo-baja-cliente'
 import { DialogoContrato } from './dialogo-contrato'

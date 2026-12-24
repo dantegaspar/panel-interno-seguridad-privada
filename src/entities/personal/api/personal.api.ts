@@ -8,6 +8,7 @@ import {
   type DatosBajaPersonal,
   type DatosCambiarPapeles,
   type ListaPersonal,
+  type PersonaPersonal,
   type RespuestaAltaPersonal,
   type RespuestaPapeles,
 } from '../types'
@@ -24,6 +25,16 @@ export async function listarPersonal(
     signal,
   })
   return esquemaListaPersonal.parse(respuesta)
+}
+
+/** Recorre todas las páginas del personal vigente, con el tope de 50 por página del API. */
+export async function listarTodoElPersonal(signal?: AbortSignal): Promise<PersonaPersonal[]> {
+  const todos: PersonaPersonal[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarPersonal({ pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.personal)
+    if (respuesta.personal.length === 0 || todos.length >= respuesta.total) return todos
+  }
 }
 
 /** Da de alta a una persona en el personal de la empresa. */

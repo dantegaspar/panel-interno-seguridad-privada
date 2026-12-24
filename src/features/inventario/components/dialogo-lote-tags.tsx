@@ -11,6 +11,7 @@ import {
   type LoteTags,
 } from '@/entities/equipo/types'
 import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
+import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { formatNumber } from '@/utils/format'
@@ -18,6 +19,7 @@ import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codig
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
+import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
@@ -186,13 +188,22 @@ function FormularioEntregarTags({
       cargando={entregar.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
+      <ErrorCargaFraccionamientos
+        consulta={fraccionamientos}
+        alReintentar={() => void fraccionamientos.refetch()}
+      />
+
       <Campo
         id="entregar-tags-fraccionamiento"
         etiqueta={t('entregarTags.fraccionamiento')}
         error={errors.fraccionamientoId?.message}
         requerido
       >
-        <NativeSelect id="entregar-tags-fraccionamiento" {...formulario.register('fraccionamientoId')}>
+        <NativeSelect
+          id="entregar-tags-fraccionamiento"
+          disabled={fraccionamientos.isPending || fraccionamientos.isError}
+          {...formulario.register('fraccionamientoId')}
+        >
           <option value="">{t('entregarTags.fraccionamientoPlaceholder')}</option>
           {(fraccionamientos.data ?? []).map((fraccionamiento) => (
             <option key={fraccionamiento.id} value={fraccionamiento.id}>
@@ -224,4 +235,16 @@ function FormularioEntregarTags({
       />
     </FormularioDialogo>
   )
+}
+
+function ErrorCargaFraccionamientos({
+  consulta,
+  alReintentar,
+}: {
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }

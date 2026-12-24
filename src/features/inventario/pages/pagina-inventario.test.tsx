@@ -557,4 +557,113 @@ describe('PaginaInventario', () => {
       `/fraccionamientos/${FRACC_ID}`,
     )
   })
+
+  it('muestra error con reintento en los diálogos de asignar equipo y entregar tags si falla la carga de fraccionamientos', async () => {
+    let falloFracc = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
+        if (falloFracc) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: FRACC_ID,
+              nombre: 'Bosques del Sur',
+              municipio: 'Zapopan',
+              estaActivo: true,
+              creadoEn: '2026-01-01T12:00:00Z',
+              administradoresVigentes: 1,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+      http.get(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json({
+          equipos: [
+            {
+              id: EQUIPO_ID,
+              tipo: 'controlador',
+              modelo: 'IG-C100',
+              numeroSerie: 'SER-01',
+              costoEnCentavos: 250000,
+              estado: 'en_almacen',
+              asignacion: null,
+              finGarantia: null,
+              creadoEn: '2026-12-01T12:00:00Z',
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/equipos/${EQUIPO_ID}`, () =>
+        HttpResponse.json({
+          id: EQUIPO_ID,
+          tipo: 'controlador',
+          modelo: 'IG-C100',
+          numeroSerie: 'SER-01',
+          costoEnCentavos: 250000,
+          estado: 'en_almacen',
+          asignacion: null,
+          finGarantia: null,
+          creadoEn: '2026-12-01T12:00:00Z',
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/equipos/${EQUIPO_ID}/movimientos`, () =>
+        HttpResponse.json({ movimientos: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/lotes-tags`, () =>
+        HttpResponse.json({
+          lotes: [
+            {
+              id: LOTE_ID,
+              proveedor: 'TagMX',
+              tipoDeTag: 'RFID',
+              cantidad: 100,
+              entregados: 20,
+              disponibles: 80,
+              creadoEn: '2026-12-01T12:00:00Z',
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/lotes-tags/${LOTE_ID}/entregas`, () =>
+        HttpResponse.json({ entregas: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+    )
+
+    const user = userEvent.setup()
+    const vistaEquipos = renderizar(['tecnico'])
+
+    await user.click(await screen.findByRole('button', { name: /IG-C100/i }))
+    await user.click(await screen.findByRole('button', { name: 'Asignar' }))
+    const dialogoAsignar = await screen.findByRole('dialog')
+    const selectorAsignar = within(dialogoAsignar).getByLabelText(/Fraccionamiento/i)
+    expect(selectorAsignar).toBeDisabled()
+    expect(await within(dialogoAsignar).findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+
+    falloFracc = false
+    await user.click(within(dialogoAsignar).getByRole('button', { name: /Reintentar/i }))
+    expect(await within(dialogoAsignar).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    vistaEquipos.unmount()
+
+    falloFracc = true
+    renderizar(['tecnico'], '/inventario?seccion=lotes')
+    await user.click(await screen.findByRole('button', { name: /TagMX/i }))
+    await user.click(await screen.findByRole('button', { name: 'Entregar tags' }))
+    const dialogoTags = await screen.findByRole('dialog')
+    expect(within(dialogoTags).getByLabelText(/Fraccionamiento/i)).toBeDisabled()
+    expect(await within(dialogoTags).findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+
+    falloFracc = false
+    await user.click(within(dialogoTags).getByRole('button', { name: /Reintentar/i }))
+    expect(await within(dialogoTags).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+  })
 })

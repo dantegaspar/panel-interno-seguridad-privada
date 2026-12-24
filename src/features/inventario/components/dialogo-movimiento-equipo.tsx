@@ -28,6 +28,7 @@ import {
   type Equipo,
 } from '@/entities/equipo/types'
 import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
+import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
@@ -35,6 +36,7 @@ import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
+import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
@@ -99,13 +101,22 @@ function FormularioAsignarEquipo({ equipo, alCerrar }: { equipo: Equipo; alCerra
       cargando={asignar.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
+      <ErrorCargaFraccionamientos
+        consulta={fraccionamientos}
+        alReintentar={() => void fraccionamientos.refetch()}
+      />
+
       <Campo
         id="asignar-equipo-fraccionamiento"
         etiqueta={t('asignar.fraccionamiento')}
         error={errors.fraccionamientoId?.message}
         requerido
       >
-        <NativeSelect id="asignar-equipo-fraccionamiento" {...formulario.register('fraccionamientoId')}>
+        <NativeSelect
+          id="asignar-equipo-fraccionamiento"
+          disabled={fraccionamientos.isPending || fraccionamientos.isError}
+          {...formulario.register('fraccionamientoId')}
+        >
           <option value="">{t('asignar.fraccionamientoPlaceholder')}</option>
           {(fraccionamientos.data ?? []).map((fraccionamiento) => (
             <option key={fraccionamiento.id} value={fraccionamiento.id}>
@@ -163,6 +174,18 @@ function FormularioAsignarEquipo({ equipo, alCerrar }: { equipo: Equipo; alCerra
       />
     </FormularioDialogo>
   )
+}
+
+function ErrorCargaFraccionamientos({
+  consulta,
+  alReintentar,
+}: {
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }
 
 type DatosMotivoGenerico = DatosDevolverEquipo | DatosRepararEquipo | DatosPerdidaEquipo | DatosBajaEquipo

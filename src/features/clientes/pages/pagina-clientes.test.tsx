@@ -504,4 +504,32 @@ describe('PaginaClientes', () => {
     expect(invalidarSpy).toHaveBeenCalledWith({ queryKey: ['fraccionamientos-empresa'] })
     avisoSpy.mockRestore()
   })
+
+  it('muestra el plan y los paquetes con su precio pactado aunque ya no vengan en el catálogo al editar', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/planes`, () => HttpResponse.json([])),
+      http.get(`${baseUrl}/empresa/paquetes`, () => HttpResponse.json([])),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [CLIENTE_ACTIVO], pagina: 1, porPagina: 20, total: 1 }),
+      ),
+      http.get(`${baseUrl}/empresa/clientes/cli-1`, () =>
+        HttpResponse.json({
+          ...CLIENTE_ACTIVO,
+          totalDeFraccionamientos: 1,
+          contratos: [CONTRATO_VIGENTE],
+        }),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['cobranza'])
+
+    await user.click(await screen.findByRole('button', { name: /Administradora Bosques/i }))
+    await user.click(await screen.findByRole('button', { name: /Editar contrato/i }))
+
+    expect(screen.getByLabelText(/^Plan/i)).toHaveValue('plan-1')
+    expect(screen.getByRole('option', { name: /Plan del catálogo.*19,500\.00/i })).toBeInTheDocument()
+    const checkboxPaquete = screen.getByRole('checkbox', { name: /Paquete del catálogo.*1,200\.00/i })
+    expect(checkboxPaquete).toBeChecked()
+  })
 })

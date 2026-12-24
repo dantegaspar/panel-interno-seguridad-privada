@@ -17,20 +17,32 @@ import { formatearDomicilio } from '../utils/domicilio'
 import { DialogoAltaAdministrador } from './dialogo-alta-administrador'
 import { DialogoBajaAdministrador } from './dialogo-baja-administrador'
 import { DialogoBajaFraccionamiento } from './dialogo-baja-fraccionamiento'
+import { DialogoCambioContrato } from './dialogo-cambio-contrato'
 import { DialogoReactivarFraccionamiento } from './dialogo-reactivar-fraccionamiento'
+import { DialogoReenviarEnlace } from './dialogo-reenviar-enlace'
 
 interface SeccionDatosProps {
   ficha: FichaFraccionamiento
   puedeGestionarAdministradores: boolean
+  puedeReenviarEnlace: boolean
+  puedeCambiarContrato: boolean
   esDireccion: boolean
 }
 
 /** Pestaña Datos del fraccionamiento: ficha general, baja/reactivación y administradores vigentes. */
-export function SeccionDatos({ ficha, puedeGestionarAdministradores, esDireccion }: SeccionDatosProps) {
+export function SeccionDatos({
+  ficha,
+  puedeGestionarAdministradores,
+  puedeReenviarEnlace,
+  puedeCambiarContrato,
+  esDireccion,
+}: SeccionDatosProps) {
   const { t } = useTranslation('fraccionamientos')
   const { fraccionamiento, cliente, administradores } = ficha
   const [altaAdminAbierta, setAltaAdminAbierta] = useState(false)
   const [adminABaja, setAdminABaja] = useState<AdministradorFraccionamiento | null>(null)
+  const [adminEnlace, setAdminEnlace] = useState<AdministradorFraccionamiento | null>(null)
+  const [cambioContratoAbierto, setCambioContratoAbierto] = useState(false)
   const [bajaFraccAbierta, setBajaFraccAbierta] = useState(false)
   const [reactivarAbierta, setReactivarAbierta] = useState(false)
   const [bajaPendienteSesiones, setBajaPendienteSesiones] = useState(false)
@@ -53,9 +65,12 @@ export function SeccionDatos({ ficha, puedeGestionarAdministradores, esDireccion
 
       <LienzoSeccion
         acciones={
-          <AccionEstadoFraccionamiento
+          <AccionesDatosFraccionamiento
             esDireccion={esDireccion}
             estaActivo={fraccionamiento.estaActivo}
+            tieneCliente={cliente !== null}
+            puedeCambiarContrato={puedeCambiarContrato}
+            alCambiarContrato={() => setCambioContratoAbierto(true)}
             alDarDeBaja={() => setBajaFraccAbierta(true)}
             alReactivar={() => setReactivarAbierta(true)}
           />
@@ -92,46 +107,13 @@ export function SeccionDatos({ ficha, puedeGestionarAdministradores, esDireccion
           ) : null
         }
       >
-        {administradores.length === 0 ? (
-          <p className="text-sm text-texto-suave">{t('detalle.sinAdministradores')}</p>
-        ) : (
-          <Card>
-            <ul className="divide-y divide-borde">
-              {administradores.map((administrador) => (
-                <li key={administrador.id} className="flex flex-col gap-2 p-4 text-sm">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-col">
-                      <span className="font-medium text-texto">{administrador.nombre ?? t('sinNombre')}</span>
-                      <span className="truncate text-xs text-texto-suave">
-                        {administrador.correo ?? t('sinCorreo')}
-                      </span>
-                    </div>
-                    {puedeGestionarAdministradores ? (
-                      <Button variant="dangerSoft" size="sm" onClick={() => setAdminABaja(administrador)}>
-                        {t('detalle.darDeBajaAdministrador')}
-                      </Button>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <ChipEstado tono={administrador.tieneDobleFactor ? 'exito' : 'aviso'}>
-                      {administrador.tieneDobleFactor
-                        ? t('detalle.dobleFactorActivo')
-                        : t('detalle.dobleFactorSinActivar')}
-                    </ChipEstado>
-                    <ChipEstado tono={administrador.puedeGestionarListaRestringida ? 'info' : 'neutro'}>
-                      {administrador.puedeGestionarListaRestringida
-                        ? t('detalle.listaRestringidaSi')
-                        : t('detalle.listaRestringidaNo')}
-                    </ChipEstado>
-                  </div>
-                  <p className="text-xs text-texto-tenue">
-                    {t('detalle.desde', { fecha: formatDateTime(administrador.desde) })}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+        <ListaAdministradores
+          administradores={administradores}
+          puedeGestionarAdministradores={puedeGestionarAdministradores}
+          puedeReenviarEnlace={puedeReenviarEnlace}
+          alReenviarEnlace={setAdminEnlace}
+          alDarDeBaja={setAdminABaja}
+        />
       </LienzoSeccion>
 
       <DialogoAltaAdministrador
@@ -144,6 +126,18 @@ export function SeccionDatos({ ficha, puedeGestionarAdministradores, esDireccion
         administrador={adminABaja}
         esUltimo={administradores.length === 1}
         alCerrar={() => setAdminABaja(null)}
+      />
+      <DialogoReenviarEnlace
+        fraccionamientoId={fraccionamiento.id}
+        administrador={adminEnlace}
+        alCerrar={() => setAdminEnlace(null)}
+      />
+      <DialogoCambioContrato
+        fraccionamientoId={fraccionamiento.id}
+        nombreFraccionamiento={fraccionamiento.nombre}
+        tieneCliente={cliente !== null}
+        abierto={cambioContratoAbierto}
+        alCerrar={() => setCambioContratoAbierto(false)}
       />
       <DialogoBajaFraccionamiento
         fraccionamientoId={fraccionamiento.id}
@@ -164,11 +158,114 @@ export function SeccionDatos({ ficha, puedeGestionarAdministradores, esDireccion
   )
 }
 
+function ListaAdministradores({
+  administradores,
+  puedeGestionarAdministradores,
+  puedeReenviarEnlace,
+  alReenviarEnlace,
+  alDarDeBaja,
+}: {
+  administradores: AdministradorFraccionamiento[]
+  puedeGestionarAdministradores: boolean
+  puedeReenviarEnlace: boolean
+  alReenviarEnlace: (administrador: AdministradorFraccionamiento) => void
+  alDarDeBaja: (administrador: AdministradorFraccionamiento) => void
+}) {
+  const { t } = useTranslation('fraccionamientos')
+  if (administradores.length === 0) {
+    return <p className="text-sm text-texto-suave">{t('detalle.sinAdministradores')}</p>
+  }
+  return (
+    <Card>
+      <ul className="divide-y divide-borde">
+        {administradores.map((administrador) => (
+          <li key={administrador.id} className="flex flex-col gap-2 p-4 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-col">
+                <span className="font-medium text-texto">{administrador.nombre ?? t('sinNombre')}</span>
+                <span className="truncate text-xs text-texto-suave">
+                  {administrador.correo ?? t('sinCorreo')}
+                </span>
+              </div>
+              {puedeReenviarEnlace || puedeGestionarAdministradores ? (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {puedeReenviarEnlace ? (
+                    <Button variant="secondary" size="sm" onClick={() => alReenviarEnlace(administrador)}>
+                      {t('detalle.reenviarEnlaceAdministrador')}
+                    </Button>
+                  ) : null}
+                  {puedeGestionarAdministradores ? (
+                    <Button variant="dangerSoft" size="sm" onClick={() => alDarDeBaja(administrador)}>
+                      {t('detalle.darDeBajaAdministrador')}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ChipEstado tono={administrador.tieneDobleFactor ? 'exito' : 'aviso'}>
+                {administrador.tieneDobleFactor
+                  ? t('detalle.dobleFactorActivo')
+                  : t('detalle.dobleFactorSinActivar')}
+              </ChipEstado>
+              <ChipEstado tono={administrador.puedeGestionarListaRestringida ? 'info' : 'neutro'}>
+                {administrador.puedeGestionarListaRestringida
+                  ? t('detalle.listaRestringidaSi')
+                  : t('detalle.listaRestringidaNo')}
+              </ChipEstado>
+            </div>
+            <p className="text-xs text-texto-tenue">
+              {t('detalle.desde', { fecha: formatDateTime(administrador.desde) })}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5">
       <dt className="shrink-0 text-texto-suave">{etiqueta}</dt>
       <dd className="text-right font-medium">{children}</dd>
+    </div>
+  )
+}
+
+function AccionesDatosFraccionamiento({
+  esDireccion,
+  estaActivo,
+  tieneCliente,
+  puedeCambiarContrato,
+  alCambiarContrato,
+  alDarDeBaja,
+  alReactivar,
+}: {
+  esDireccion: boolean
+  estaActivo: boolean
+  tieneCliente: boolean
+  puedeCambiarContrato: boolean
+  alCambiarContrato: () => void
+  alDarDeBaja: () => void
+  alReactivar: () => void
+}) {
+  const { t } = useTranslation('fraccionamientos')
+  const mostrarContrato = puedeCambiarContrato && estaActivo
+  if (!mostrarContrato && !esDireccion) return null
+  return (
+    <div className="flex flex-wrap gap-2">
+      {mostrarContrato ? (
+        <Button variant="secondary" size="sm" onClick={alCambiarContrato}>
+          {tieneCliente ? t('detalle.cambiarContrato') : t('detalle.asignarContrato')}
+        </Button>
+      ) : null}
+      <AccionEstadoFraccionamiento
+        esDireccion={esDireccion}
+        estaActivo={estaActivo}
+        alDarDeBaja={alDarDeBaja}
+        alReactivar={alReactivar}
+      />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
   darDeAltaPersonal,
   darDeBajaPersonal,
   listarPersonal,
+  listarTodoElPersonal,
   POR_PAGINA_PERSONAL,
 } from '../api/personal.api'
 import type { DatosAltaPersonal, DatosBajaPersonal, DatosCambiarPapeles } from '../types'
@@ -17,6 +18,15 @@ export function useListaPersonal(pagina: number, { porPagina = POR_PAGINA_PERSON
     queryKey: personalKeys.lista(pagina, porPagina),
     queryFn: ({ signal }) => listarPersonal({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Todo el personal vigente, para los selectores de otras pantallas. */
+export function useOpcionesPersonal({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: personalKeys.opciones(),
+    queryFn: ({ signal }) => listarTodoElPersonal(signal),
     enabled,
   })
 }

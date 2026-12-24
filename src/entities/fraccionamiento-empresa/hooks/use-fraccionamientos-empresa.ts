@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ApiError } from '@/lib/api/client'
 
 import {
+  cambiarContratoFraccionamiento,
   darDeAltaAdministrador,
   darDeBajaAdministrador,
   darDeBajaFraccionamiento,
@@ -19,6 +20,7 @@ import {
 import type {
   DatosAltaAdministrador,
   DatosBajaAdministrador,
+  DatosCambioContrato,
   DatosCodigoFraccionamiento,
   DatosDesconectarEquipo,
 } from '../types'
@@ -120,6 +122,22 @@ export function useReactivarFraccionamiento(fraccionamientoId: string) {
     meta: { silent: true },
     gcTime: 0,
     mutationFn: (datos: DatosCodigoFraccionamiento) => reactivarFraccionamiento(fraccionamientoId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
+      ])
+    },
+  })
+}
+
+/** Pasa un fraccionamiento a otro contrato vigente e invalida sus consultas. */
+export function useCambiarContratoFraccionamiento(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosCambioContrato) => cambiarContratoFraccionamiento(fraccionamientoId, datos),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),

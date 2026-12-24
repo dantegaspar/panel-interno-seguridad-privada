@@ -9,5 +9,6 @@ export {
   useDarDeBajaCliente,
   useFichaCliente,
   useListaClientes,
+  useOpcionesClientes,
   useReactivarCliente,
 } from './use-clientes'

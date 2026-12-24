@@ -97,10 +97,14 @@ function FormularioRetirarCertificado({
   const controladoresNuevos = obtenerControladoresNuevos(ordenSeleccionada, equipoPorId)
   const requiereElegirEquipoNuevo = controladoresNuevos.length > 1
 
-  function describirEquipo(equipoId: string): string {
+  function describirEquipo(equipoId: string, indice: number, total: number): string {
     const equipo = equipoPorId.get(equipoId)
-    if (!equipo) return equipoId
-    return t('altaControlador.opcionEquipo', { modelo: equipo.modelo, serie: equipo.numeroSerie })
+    if (equipo) {
+      return t('altaControlador.opcionEquipo', { modelo: equipo.modelo, serie: equipo.numeroSerie })
+    }
+    return total > 1
+      ? t('retirarCertificado.equipoNuevoSinDatosNumerado', { numero: indice + 1 })
+      : t('retirarCertificado.equipoNuevoSinDatos')
   }
 
   function enviar(datos: DatosRetirarCertificado) {
@@ -150,6 +154,10 @@ function FormularioRetirarCertificado({
         <EstadoError error={ordenes.error} alReintentar={() => void ordenes.refetch()} />
       ) : null}
 
+      {equipos.isError ? (
+        <EstadoError error={equipos.error} alReintentar={() => void equipos.refetch()} />
+      ) : null}
+
       <Controller
         control={formulario.control}
         name="ordenServicioId"
@@ -187,7 +195,7 @@ function FormularioRetirarCertificado({
       {controladoresNuevos.length === 1 ? (
         <Alert tone="info">
           {t('retirarCertificado.equipoNuevoUnico', {
-            equipo: describirEquipo(controladoresNuevos[0]!),
+            equipo: describirEquipo(controladoresNuevos[0]!, 0, 1),
           })}
         </Alert>
       ) : null}
@@ -201,9 +209,9 @@ function FormularioRetirarCertificado({
         >
           <NativeSelect id="retiro-equipo-nuevo" {...formulario.register('equipoNuevoId')}>
             <option value="">{t('retirarCertificado.equipoNuevoPlaceholder')}</option>
-            {controladoresNuevos.map((equipoId) => (
+            {controladoresNuevos.map((equipoId, indice) => (
               <option key={equipoId} value={equipoId}>
-                {describirEquipo(equipoId)}
+                {describirEquipo(equipoId, indice, controladoresNuevos.length)}
               </option>
             ))}
           </NativeSelect>

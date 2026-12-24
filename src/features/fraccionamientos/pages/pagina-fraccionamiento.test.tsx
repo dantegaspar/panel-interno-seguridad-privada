@@ -800,4 +800,372 @@ describe('PaginaFraccionamiento', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(cuerposDesconexion).toEqual([{ codigo: '123456' }, { codigo: '654321', tabletId: 'tab-no-reg' }])
   })
+
+  it('asigna o cambia de contrato con clientes activos, contratos vigentes, manejo de errores e invalidación de caché', async () => {
+    const avisoSpy = vi.spyOn(toast, 'success')
+    let falloClientes = true
+    let falloContratos = true
+    let intentoCambio = 0
+    let cuerpoCambio: unknown
+
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
+      http.get(`${baseUrl}/empresa/planes`, () =>
+        HttpResponse.json([
+          {
+            id: 'plan-1',
+            nombre: 'Plan Residencial',
+            minimoFraccionamientos: 1,
+            maximoFraccionamientos: 5,
+            incluyeGuardias: true,
+            precioVigente: { precioEnCentavos: 500000, vigenteDesde: '2026-01-01', vigenteHasta: null },
+          },
+        ]),
+      ),
+      http.get(`${baseUrl}/empresa/clientes`, ({ request }) => {
+        if (falloClientes) {
+          falloClientes = false
+          return problemHttpResponse(500, 'error-interno')
+        }
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? '1')
+        if (pagina === 1) {
+          return HttpResponse.json({
+            clientes: [
+              {
+                id: 'cli-susp',
+                razonSocial: 'Cliente Suspendido',
+                rfc: 'CSU180412K21',
+                tipo: 'junta_vecinal',
+                contacto: { nombre: 'A', correo: 'a@x.mx', telefono: '+525512345678' },
+                domicilioFiscal: 'Calle 1',
+                estado: 'suspendido',
+                creadoEn: '2026-01-01T12:00:00Z',
+              },
+            ],
+            pagina: 1,
+            porPagina: 50,
+            total: 2,
+          })
+        }
+        return HttpResponse.json({
+          clientes: [
+            {
+              id: 'cli-act',
+              razonSocial: 'Cliente Activo',
+              rfc: 'CAC180412K21',
+              tipo: 'empresa_administradora',
+              contacto: { nombre: 'B', correo: 'b@x.mx', telefono: '+525512345679' },
+              domicilioFiscal: 'Calle 2',
+              estado: 'activo',
+              creadoEn: '2026-01-02T12:00:00Z',
+            },
+          ],
+          pagina: 2,
+          porPagina: 50,
+          total: 2,
+        })
+      }),
+      http.get(`${baseUrl}/empresa/clientes/cli-act/contratos`, () => {
+        if (falloContratos) {
+          falloContratos = false
+          return problemHttpResponse(500, 'error-interno')
+        }
+        return HttpResponse.json([
+          {
+            id: 'con-anulado',
+            clienteId: 'cli-act',
+            plan: {
+              planId: 'plan-1',
+              precioPactadoEnCentavos: 500000,
+              maximoVigenteDesde: '2026-01-01',
+              precioDesdeElPeriodo: '2026-01',
+            },
+            paquetes: [],
+            vigenteDesde: '2026-01-01',
+            vigenteHasta: null,
+            modalidadDeTablets: 'renta',
+            estaAnulado: true,
+          },
+          {
+            id: 'con-vigente',
+            clienteId: 'cli-act',
+            plan: {
+              planId: 'plan-1',
+              precioPactadoEnCentavos: 500000,
+              maximoVigenteDesde: '2026-01-01',
+              precioDesdeElPeriodo: '2026-01',
+            },
+            paquetes: [],
+            vigenteDesde: '2026-01-01',
+            vigenteHasta: null,
+            modalidadDeTablets: 'renta',
+            estaAnulado: false,
+          },
+        ])
+      }),
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/cambio-contrato`, async ({ request }) => {
+        intentoCambio += 1
+        cuerpoCambio = await request.json()
+        if (intentoCambio === 1) {
+          return problemHttpResponse(401, 'codigo-invalido', { detail: 'Código inválido.' })
+        }
+        if (intentoCambio === 2) {
+          return problemHttpResponse(422, 'validacion', {
+            errores: [{ campo: 'contratoId', mensaje: 'El contrato no tiene lugar.' }],
+          })
+        }
+        return HttpResponse.json({
+          ...crearFicha(),
+          cliente: { clienteId: 'cli-act', razonSocial: 'Cliente Activo' },
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    const { queryClient } = renderizar(['operacion'])
+    const invalidarSpy = vi.spyOn(queryClient, 'invalidateQueries')
+
+    await user.click(await screen.findByRole('button', { name: 'Asignar contrato' }))
+
+    const dialogo = await screen.findByRole('dialog')
+    await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
+
+    const selectorCliente = await within(dialogo).findByLabelText(/Cliente activo/i)
+    expect(
+      within(selectorCliente).queryByRole('option', { name: 'Cliente Suspendido' }),
+    ).not.toBeInTheDocument()
+    await user.selectOptions(selectorCliente, 'cli-act')
+
+    await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
+    const selectorContrato = await within(dialogo).findByLabelText(/Contrato vigente/i)
+    expect(within(selectorContrato).getAllByRole('option')).toHaveLength(2)
+    expect(within(selectorContrato).getByRole('option', { name: /Plan Residencial/i })).toBeInTheDocument()
+    await user.selectOptions(selectorContrato, 'con-vigente')
+
+    const campoCodigo = within(dialogo).getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '000000')
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar contrato' }))
+
+    expect(await within(dialogo).findByText('Código inválido.')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoCodigo).toHaveFocus())
+
+    await user.type(campoCodigo, '111111')
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar contrato' }))
+
+    expect(await within(dialogo).findByText('El contrato no tiene lugar.')).toBeInTheDocument()
+    await waitFor(() => expect(selectorContrato).toHaveFocus())
+    expect(campoCodigo).toHaveValue('')
+
+    await user.type(campoCodigo, '654321')
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar contrato' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(cuerpoCambio).toEqual({ codigo: '654321', contratoId: 'con-vigente' })
+    expect(invalidarSpy).toHaveBeenCalledWith({ queryKey: ['fraccionamientos-empresa', 'lista'] })
+    expect(invalidarSpy).toHaveBeenCalledWith({ queryKey: ['fraccionamientos-empresa', 'ficha', 'f-1'] })
+    expect(invalidarSpy).toHaveBeenCalledWith({ queryKey: ['clientes'] })
+    expect(avisoSpy).toHaveBeenCalledWith('Contrato asignado a Bosques del Valle')
+    avisoSpy.mockRestore()
+  })
+
+  it('muestra Cambiar de contrato cuando tiene cliente y lo oculta si está dado de baja o sin permiso', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json({
+          ...crearFicha(),
+          cliente: { clienteId: 'cli-1', razonSocial: 'Grupo Altavista' },
+        }),
+      ),
+    )
+    const vistaDireccion = renderizar(['direccion'])
+    expect(await screen.findByRole('button', { name: 'Cambiar de contrato' })).toBeInTheDocument()
+    vistaDireccion.unmount()
+
+    const vistaSoporte = renderizar(['soporte'])
+    expect(await screen.findByText('Grupo Altavista')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /contrato/i })).not.toBeInTheDocument()
+    vistaSoporte.unmount()
+
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json({
+          ...crearFicha({ estaActivo: false }),
+          cliente: { clienteId: 'cli-1', razonSocial: 'Grupo Altavista' },
+        }),
+      ),
+    )
+    renderizar(['direccion'])
+    expect(await screen.findByText('Grupo Altavista')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /contrato/i })).not.toBeInTheDocument()
+  })
+
+  it('muestra estado vacío en el diálogo de cambio de contrato sin clientes activos ni contratos vigentes', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
+      http.get(`${baseUrl}/empresa/planes`, () => HttpResponse.json([])),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 50, total: 0 }),
+      ),
+    )
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: 'Asignar contrato' }))
+    expect(await screen.findByText('No hay clientes activos registrados.')).toBeInTheDocument()
+  })
+
+  it('permite a soporte reenviar enlace de contraseña sin mostrar baja, atiende enlace-reenviado-hace-poco y avisa si el correo no salió', async () => {
+    const avisoExito = vi.spyOn(toast, 'success')
+    const avisoAlerta = vi.spyOn(toast, 'warning')
+    let intento = 0
+
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json({
+          ...crearFicha(),
+          administradores: [
+            {
+              id: 'a-1',
+              nombre: 'Mario Soto',
+              correo: 'mario@bosques.mx',
+              puedeGestionarListaRestringida: true,
+              tieneDobleFactor: true,
+              desde: '2026-10-03T18:00:00Z',
+            },
+          ],
+        }),
+      ),
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/administradores/a-1/enlace-contrasena`, () => {
+        intento += 1
+        if (intento === 1) {
+          return problemHttpResponse(429, 'enlace-reenviado-hace-poco', {
+            detail: 'Se pidió un enlace hace menos de un minuto.',
+          })
+        }
+        if (intento === 2) {
+          return HttpResponse.json({ correoEnviado: false }, { status: 202 })
+        }
+        return HttpResponse.json({ correoEnviado: true }, { status: 202 })
+      }),
+    )
+
+    const user = userEvent.setup()
+    const vistaSoporte = renderizar(['soporte'])
+
+    expect(await screen.findByText('Mario Soto')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Dar de baja' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reenviar enlace de contraseña' }))
+    const campoCodigo = screen.getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '123456')
+    await user.click(screen.getByRole('button', { name: 'Reenviar enlace' }))
+
+    expect(await screen.findByText('Se pidió un enlace hace menos de un minuto.')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoCodigo).toHaveFocus())
+
+    await user.type(campoCodigo, '654321')
+    await user.click(screen.getByRole('button', { name: 'Reenviar enlace' }))
+
+    await waitFor(() =>
+      expect(avisoAlerta).toHaveBeenCalledWith(
+        'El correo con el enlace no salió',
+        expect.objectContaining({ description: expect.stringContaining('después de un minuto') }),
+      ),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Reenviar enlace de contraseña' }))
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '222333')
+    await user.click(screen.getByRole('button', { name: 'Reenviar enlace' }))
+
+    await waitFor(() =>
+      expect(avisoExito).toHaveBeenCalledWith('Enlace reenviado a Mario Soto', expect.anything()),
+    )
+    vistaSoporte.unmount()
+
+    renderizar(['tecnico'])
+    expect(await screen.findByText('Mario Soto')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reenviar enlace de contraseña' })).not.toBeInTheDocument()
+
+    avisoExito.mockRestore()
+    avisoAlerta.mockRestore()
+  })
+
+  it('oculta ids de equipos nuevos desconocidos y muestra error con reintento si falla la consulta de equipos al retirar certificado', async () => {
+    let falloEquipos = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () =>
+        HttpResponse.json({
+          casetas: [
+            {
+              id: 'cas-1',
+              nombre: 'Caseta Norte',
+              tipoRed: 'ethernet',
+              carriles: [],
+              controladores: [
+                {
+                  id: 'ctl-1',
+                  modelo: 'ZK-C3',
+                  numeroSerie: 'CTRL-01',
+                  tieneCertificado: true,
+                  tieneRespaldo4g: false,
+                },
+              ],
+              tablets: [],
+            },
+          ],
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/ordenes-servicio`, () =>
+        HttpResponse.json({
+          ordenes: [
+            {
+              id: 'ord-rep',
+              fraccionamientoId: 'f-1',
+              tipo: 'reemplazo',
+              casetaId: 'cas-1',
+              equipos: ['eq-old', 'id-secreto-nuevo'],
+              equiposNuevos: ['id-secreto-nuevo'],
+              reporteEquipoId: null,
+              tecnicoId: 'tec-1',
+              estado: 'abierta',
+              abiertaEn: '2026-12-22T10:00:00Z',
+              cerradaEn: null,
+              canceladaEn: null,
+              motivoCancelacion: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/equipos`, () => {
+        if (falloEquipos) {
+          falloEquipos = false
+          return problemHttpResponse(500, 'error-interno')
+        }
+        return HttpResponse.json({
+          equipos: [],
+          pagina: 1,
+          porPagina: 50,
+          total: 0,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['tecnico'], '/fraccionamientos/f-1?seccion=instalacion')
+
+    await user.click(await screen.findByRole('button', { name: 'Retirar certificado' }))
+    const dialogo = await screen.findByRole('dialog')
+    const botonReintentar = await within(dialogo).findByRole('button', { name: /Reintentar/i })
+    await user.click(botonReintentar)
+
+    await user.selectOptions(await within(dialogo).findByLabelText(/Orden de servicio/i), 'ord-rep')
+    expect(await within(dialogo).findByText(/Controlador nuevo \(sin datos\)/i)).toBeInTheDocument()
+    expect(within(dialogo).queryByText(/id-secreto-nuevo/)).not.toBeInTheDocument()
+  })
 })

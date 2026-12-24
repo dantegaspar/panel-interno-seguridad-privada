@@ -11,6 +11,7 @@ import {
   darDeBajaCliente,
   listarClientes,
   listarContratosCliente,
+  listarTodosLosClientes,
   obtenerFichaCliente,
   POR_PAGINA_CLIENTES,
   reactivarCliente,
@@ -34,6 +35,15 @@ export function useListaClientes(pagina: number, { porPagina = POR_PAGINA_CLIENT
     queryKey: clienteKeys.lista(pagina, porPagina),
     queryFn: ({ signal }) => listarClientes({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Todos los clientes, para los selectores de otras pantallas. */
+export function useOpcionesClientes({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: clienteKeys.opciones(),
+    queryFn: ({ signal }) => listarTodosLosClientes(signal),
     enabled,
   })
 }
