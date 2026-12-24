@@ -8,16 +8,9 @@ import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { puedeVerSeccion } from '@/entities/sesion/secciones'
 import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import {
-  GUARDIAS,
-  HUECOS_COBERTURA,
-  type EstadoGuardia,
-  type GuardiaMaqueta,
-  type HuecoCobertura,
-} from '@/mocks/pantallas/guardias'
-import { formatDate, formatDateTime } from '@/utils/format'
+import { GUARDIAS, type EstadoGuardia, type GuardiaMaqueta } from '@/mocks/pantallas/guardias'
+import { formatDateTime } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -39,13 +32,13 @@ import {
   EstadoVacio,
   type ColumnaEsqueleto,
 } from '@/components/patterns/estados'
-import { Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
+import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
-import { DialogoAsignar } from '../components/dialogo-asignar'
 import { DialogoFichaGuardia } from '../components/dialogo-ficha-guardia'
 import { MenuGuardia } from '../components/menu-guardia'
+import { SeccionCobertura } from '../components/seccion-cobertura'
 
 const ruta = getRouteApi('/_privado/guardias')
 
@@ -63,10 +56,10 @@ const COLUMNAS_ESQUELETO_RETIROS: ColumnaEsqueleto[] = [
   { forma: 'accion', nivel: 'accion' },
 ]
 
-/** Guardias: pestaña de retiros reales (por omisión) y pestaña de plantilla (datos de prueba). */
+/** Guardias: retiros reales, cobertura semanal real por caseta y plantilla (datos de prueba). */
 export function PaginaGuardias() {
   const { t } = useTranslation(['guardias', 'navegacion'])
-  const { seccion: seccionUrl, pagina: paginaUrl } = ruta.useSearch()
+  const { seccion: seccionUrl, fraccionamientoId, desde, pagina: paginaUrl } = ruta.useSearch()
   const seccion = seccionUrl ?? 'retiros'
   const pagina = paginaUrl ?? 1
   const navigate = useNavigate()
@@ -75,11 +68,15 @@ export function PaginaGuardias() {
   const puedeVer = puedeVerSeccion(papeles, 'guardias')
 
   function cambiarSeccion(valor: string) {
-    const nuevaSeccion = valor === 'plantilla' ? 'plantilla' : 'retiros'
-    void navigate({
-      to: '/guardias',
-      search: nuevaSeccion === 'plantilla' ? { seccion: 'plantilla' } : {},
-    })
+    if (valor === 'cobertura') {
+      void navigate({ to: '/guardias', search: { seccion: 'cobertura' } })
+      return
+    }
+    if (valor === 'plantilla') {
+      void navigate({ to: '/guardias', search: { seccion: 'plantilla' } })
+      return
+    }
+    void navigate({ to: '/guardias', search: {} })
   }
 
   function cambiarPaginaRetiros(nuevaPagina: number) {
@@ -109,6 +106,7 @@ export function PaginaGuardias() {
         <Tabs value={seccion} onValueChange={cambiarSeccion} className="flex flex-col gap-6">
           <TabsList>
             <TabsTrigger value="retiros">{t('pestanas.retiros')}</TabsTrigger>
+            <TabsTrigger value="cobertura">{t('pestanas.cobertura')}</TabsTrigger>
             <TabsTrigger value="plantilla">
               {t('pestanas.plantilla')}
               <IconoDatosDePrueba />
@@ -118,12 +116,32 @@ export function PaginaGuardias() {
           <TabsContent value="retiros" className="mt-0">
             <SeccionRetiros
               pagina={pagina}
+              activa={seccion === 'retiros'}
               alCambiarPagina={cambiarPaginaRetiros}
               alCorregirPagina={(ultima) =>
                 void navigate({
                   to: '/guardias',
                   search: ultima > 1 ? { pagina: ultima } : {},
                   replace: true,
+                })
+              }
+            />
+          </TabsContent>
+
+          <TabsContent value="cobertura" className="mt-0">
+            <SeccionCobertura
+              fraccionamientoId={fraccionamientoId}
+              desde={desde}
+              papeles={papeles}
+              activa={seccion === 'cobertura'}
+              alCambiarFiltros={(filtros) =>
+                void navigate({
+                  to: '/guardias',
+                  search: {
+                    seccion: 'cobertura',
+                    ...(filtros.fraccionamientoId ? { fraccionamientoId: filtros.fraccionamientoId } : {}),
+                    ...(filtros.desde ? { desde: filtros.desde } : {}),
+                  },
                 })
               }
             />
@@ -140,10 +158,12 @@ export function PaginaGuardias() {
 
 function SeccionRetiros({
   pagina,
+  activa,
   alCambiarPagina,
   alCorregirPagina,
 }: {
   pagina: number
+  activa: boolean
   alCambiarPagina: (pagina: number) => void
   alCorregirPagina: (pagina: number) => void
 }) {
@@ -152,8 +172,8 @@ function SeccionRetiros({
     fraccionamientoId: string
     guardiaId: string
   } | null>(null)
-  const consulta = useListaRetirosGuardia(pagina)
-  const opcionesFraccionamientos = useOpcionesFraccionamientos()
+  const consulta = useListaRetirosGuardia(pagina, { enabled: activa })
+  const opcionesFraccionamientos = useOpcionesFraccionamientos({ enabled: activa })
 
   const nombresFraccionamientos = useMemo(() => {
     const mapa = new Map<string, string>()
@@ -167,7 +187,8 @@ function SeccionRetiros({
     consulta.data && !consulta.isError && consulta.data.total > 0
       ? calcularTotalPaginas(consulta.data.total, consulta.data.porPagina)
       : null
-  const paginaFueraDeRango = totalPaginas !== null && !consulta.isPlaceholderData && pagina > totalPaginas
+  const paginaFueraDeRango =
+    activa && totalPaginas !== null && !consulta.isPlaceholderData && pagina > totalPaginas
 
   useEffect(() => {
     if (!paginaFueraDeRango || totalPaginas === null) return
@@ -267,7 +288,6 @@ function SeccionPlantilla() {
   const { t } = useTranslation('guardias')
   const asignados = GUARDIAS.filter((guardia) => guardia.estado === 'asignado').length
   const sinAsignar = GUARDIAS.filter((guardia) => guardia.estado === 'sin-asignar').length
-  const [huecoElegido, setHuecoElegido] = useState<HuecoCobertura | null>(null)
 
   const columnas: ColumnaMaqueta<GuardiaMaqueta>[] = [
     {
@@ -305,47 +325,25 @@ function SeccionPlantilla() {
 
   return (
     <Lienzo>
-      <LienzoColumnas>
-        <LienzoSeccion
-          titulo={
-            <span className="inline-flex items-center gap-2">
-              {t('lista')}
-              <MarcaDatosDePrueba />
-            </span>
+      <LienzoSeccion
+        titulo={
+          <span className="inline-flex items-center gap-2">
+            {t('lista')}
+            <MarcaDatosDePrueba />
+          </span>
+        }
+        descripcion={`${t('resumen.asignados', { count: asignados })} · ${t('resumen.sinAsignar', { count: sinAsignar })}`}
+      >
+        <ListadoMaqueta
+          columnas={columnas}
+          filas={GUARDIAS}
+          obtenerId={(guardia) => guardia.id}
+          textoBusqueda={(guardia) =>
+            `${guardia.nombre} ${guardia.numeroEmpleado} ${guardia.fraccionamientos.join(' ')}`
           }
-          descripcion={`${t('resumen.asignados', { count: asignados })} · ${t('resumen.sinAsignar', { count: sinAsignar })}`}
-        >
-          <ListadoMaqueta
-            columnas={columnas}
-            filas={GUARDIAS}
-            obtenerId={(guardia) => guardia.id}
-            textoBusqueda={(guardia) =>
-              `${guardia.nombre} ${guardia.numeroEmpleado} ${guardia.fraccionamientos.join(' ')}`
-            }
-            accionesFila={(guardia) => <MenuGuardia guardia={guardia} />}
-          />
-        </LienzoSeccion>
-        <LienzoSeccion titulo={t('cobertura.titulo')}>
-          <Card>
-            <ul className="flex flex-col divide-y divide-borde">
-              {HUECOS_COBERTURA.map((hueco) => (
-                <li key={hueco.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-sm font-medium text-pretty">{hueco.caseta}</span>
-                    <span className="text-xs text-texto-tenue">
-                      {`${formatDate(hueco.fecha)} · ${hueco.horario}`}
-                    </span>
-                  </div>
-                  <Button size="sm" variant="secondary" onClick={() => setHuecoElegido(hueco)}>
-                    {t('cobertura.asignar')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </LienzoSeccion>
-      </LienzoColumnas>
-      <DialogoAsignar hueco={huecoElegido} alCerrar={() => setHuecoElegido(null)} />
+          accionesFila={(guardia) => <MenuGuardia guardia={guardia} />}
+        />
+      </LienzoSeccion>
     </Lienzo>
   )
 }

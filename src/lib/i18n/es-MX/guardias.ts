@@ -1,7 +1,8 @@
-/** Guardias: retiros reales, plantilla de prueba y guardias por fraccionamiento. */
+/** Guardias: retiros reales, cobertura real por caseta y plantilla de prueba. */
 export const guardias = {
   pestanas: {
     retiros: 'Retiros',
+    cobertura: 'Cobertura',
     plantilla: 'Plantilla',
   },
   retiros: {
@@ -25,6 +26,24 @@ export const guardias = {
       reduccion_de_puestos: 'Reducción de puestos',
       otro: 'Otro',
     },
+  },
+  cobertura: {
+    fraccionamiento: 'Fraccionamiento',
+    elegirFraccionamiento: 'Seleccione un fraccionamiento',
+    desde: 'Inicio de semana',
+    semanaAnterior: 'Semana anterior',
+    semanaSiguiente: 'Semana siguiente',
+    rangoSemana: 'Del {{desde}} al {{hasta}}',
+    avisoZonaHoraria: 'Las horas se muestran en la zona horaria del fraccionamiento ({{zona}}).',
+    sinFraccionamientoTitulo: 'Elija un fraccionamiento',
+    sinFraccionamientoDescripcion:
+      'Seleccione un fraccionamiento para consultar la cobertura semanal de sus casetas.',
+    vaciaTitulo: 'Sin casetas activas',
+    vaciaDescripcion: 'Este fraccionamiento no tiene casetas activas en las fechas elegidas.',
+    casetaColumna: 'Caseta',
+    casetaGenerica: 'Caseta {{numero}}',
+    cubierto: 'Cubierto',
+    sinDato: '—',
   },
   ficha: {
     titulo: 'Ficha del guardia',
@@ -96,23 +115,7 @@ export const guardias = {
   sinTurno: 'Sin turno',
   sinFraccionamiento: 'Ninguno',
   retiro: 'Retirado de {{fraccionamiento}}: {{motivo}}',
-  cobertura: {
-    titulo: 'Turnos sin guardia',
-    asignar: 'Asignar',
-  },
   lista: 'Plantilla',
-  asignar: {
-    titulo: 'Asignar guardia',
-    descripcion: '{{caseta}} · {{fecha}}, {{horario}}',
-    guardia: 'Guardia',
-    elegir: 'Seleccione un guardia',
-    disponible: '{{nombre}} · disponible',
-    conTurno: '{{nombre}} · asignado al turno de {{turno}}',
-    avisar: 'Notificar al guardia en la aplicación',
-    guardar: 'Asignar',
-    requerido: 'Seleccione un guardia.',
-    hecho: '{{nombre}} asignado a {{caseta}}',
-  },
   menu: {
     moverA: 'Asignar a fraccionamiento',
     movido: '{{nombre}} asignado a {{fraccionamiento}}',
