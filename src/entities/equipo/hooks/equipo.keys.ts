@@ -20,4 +20,5 @@ export const equipoKeys = {
   reportes: () => [...equipoKeys.all, 'reportes'] as const,
   reportesPagina: (pagina: number, porPagina: number) =>
     [...equipoKeys.reportes(), { pagina, porPagina }] as const,
+  reportesTodos: () => [...equipoKeys.reportes(), 'todos'] as const,
 }

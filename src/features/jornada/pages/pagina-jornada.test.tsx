@@ -532,4 +532,71 @@ describe('PaginaJornada', () => {
 
     avisoSpy.mockRestore()
   })
+
+  it('muestra error con reintento cuando falla la carga de fraccionamientos en asistencia', async () => {
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
+        if (fallo) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: 'f-1',
+              nombre: 'Bosques del Valle',
+              municipio: 'Puebla',
+              estaActivo: true,
+              creadoEn: '2026-10-01T15:00:00Z',
+              administradoresVigentes: 1,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Fraccionamiento/i)).toBeDisabled()
+
+    fallo = false
+    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
+
+    await waitFor(() => expect(screen.getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
+    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
+  })
+
+  it('limpia también lo escrito y aún no aplicado en los filtros de asistencia', async () => {
+    mockFraccionamientos()
+    const user = userEvent.setup()
+    const { router } = renderizar(['direccion'])
+
+    await screen.findByRole('option', { name: 'Bosques del Valle' })
+    const campoFracc = screen.getByLabelText(/Fraccionamiento/i)
+    const campoDesde = screen.getByLabelText(/Desde/i)
+    const campoHasta = screen.getByLabelText(/Hasta/i)
+    const desdeInicial = (campoDesde as HTMLInputElement).value
+    const hastaInicial = (campoHasta as HTMLInputElement).value
+
+    await user.selectOptions(campoFracc, 'f-1')
+    await user.clear(campoDesde)
+    await user.type(campoDesde, '2026-01-01')
+    await user.clear(campoHasta)
+    await user.type(campoHasta, '2026-06-01')
+    await user.click(screen.getByRole('button', { name: 'Consultar' }))
+
+    expect(await screen.findByText('El rango de fechas no puede pasar de 93 días.')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({})
+
+    await user.click(screen.getByRole('button', { name: 'Limpiar' }))
+
+    expect(campoFracc).toHaveValue('')
+    expect(campoDesde).toHaveValue(desdeInicial)
+    expect(campoHasta).toHaveValue(hastaInicial)
+    expect(screen.queryByText('El rango de fechas no puede pasar de 93 días.')).not.toBeInTheDocument()
+  })
 })

@@ -380,4 +380,41 @@ describe('PaginaGuardias', () => {
     expect(screen.queryByText('c-a')).not.toBeInTheDocument()
     expect(llamoCasetas).toBe(false)
   })
+
+  it('muestra error con reintento cuando falla la carga de fraccionamientos en cobertura', async () => {
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
+        if (fallo) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: 'f-1',
+              nombre: 'Bosques del Valle',
+              municipio: 'Puebla',
+              estaActivo: true,
+              creadoEn: '2026-10-01T15:00:00Z',
+              administradoresVigentes: 1,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'], '/guardias?seccion=cobertura')
+
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Fraccionamiento')).toBeDisabled()
+
+    fallo = false
+    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
+
+    await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
+    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
+  })
 })

@@ -141,70 +141,77 @@ export function SeccionCobertura({
   return (
     <Lienzo>
       <Card className="p-4">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end">
-          <Campo id={ids.fraccionamiento} etiqueta={t('cobertura.fraccionamiento')}>
-            <NativeSelect
-              id={ids.fraccionamiento}
-              value={fraccionamientoActivo}
-              onChange={(evento) =>
-                alCambiarFiltros({
-                  fraccionamientoId: evento.target.value || undefined,
-                  desde,
-                })
-              }
-            >
-              <option value="">{t('cobertura.elegirFraccionamiento')}</option>
-              {(opcionesFraccionamientos.data ?? []).map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nombre}
-                </option>
-              ))}
-            </NativeSelect>
-          </Campo>
+        <div className="flex flex-col gap-4">
+          <ErrorCargaFraccionamientos
+            consulta={opcionesFraccionamientos}
+            alReintentar={() => void opcionesFraccionamientos.refetch()}
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end">
+            <Campo id={ids.fraccionamiento} etiqueta={t('cobertura.fraccionamiento')}>
+              <NativeSelect
+                id={ids.fraccionamiento}
+                disabled={opcionesFraccionamientos.isPending || opcionesFraccionamientos.isError}
+                value={fraccionamientoActivo}
+                onChange={(evento) =>
+                  alCambiarFiltros({
+                    fraccionamientoId: evento.target.value || undefined,
+                    desde,
+                  })
+                }
+              >
+                <option value="">{t('cobertura.elegirFraccionamiento')}</option>
+                {(opcionesFraccionamientos.data ?? []).map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.nombre}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Campo>
 
-          <Campo id={ids.desde} etiqueta={t('cobertura.desde')}>
-            <CampoFechaSemana
-              key={desdeActivo}
-              id={ids.desde}
-              valor={desdeActivo}
-              alCambiar={(valor) =>
-                alCambiarFiltros({
-                  fraccionamientoId: fraccionamientoActivo || undefined,
-                  desde: valor,
-                })
-              }
-            />
-          </Campo>
+            <Campo id={ids.desde} etiqueta={t('cobertura.desde')}>
+              <CampoFechaSemana
+                key={desdeActivo}
+                id={ids.desde}
+                valor={desdeActivo}
+                alCambiar={(valor) =>
+                  alCambiarFiltros({
+                    fraccionamientoId: fraccionamientoActivo || undefined,
+                    desde: valor,
+                  })
+                }
+              />
+            </Campo>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                alCambiarFiltros({
-                  fraccionamientoId: fraccionamientoActivo || undefined,
-                  desde: sumarDiasFecha(desdeActivo, -DIAS_POR_SEMANA),
-                })
-              }
-            >
-              <ChevronLeft aria-hidden />
-              {t('cobertura.semanaAnterior')}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() =>
-                alCambiarFiltros({
-                  fraccionamientoId: fraccionamientoActivo || undefined,
-                  desde: sumarDiasFecha(desdeActivo, DIAS_POR_SEMANA),
-                })
-              }
-            >
-              {t('cobertura.semanaSiguiente')}
-              <ChevronRight aria-hidden />
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  alCambiarFiltros({
+                    fraccionamientoId: fraccionamientoActivo || undefined,
+                    desde: sumarDiasFecha(desdeActivo, -DIAS_POR_SEMANA),
+                  })
+                }
+              >
+                <ChevronLeft aria-hidden />
+                {t('cobertura.semanaAnterior')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  alCambiarFiltros({
+                    fraccionamientoId: fraccionamientoActivo || undefined,
+                    desde: sumarDiasFecha(desdeActivo, DIAS_POR_SEMANA),
+                  })
+                }
+              >
+                {t('cobertura.semanaSiguiente')}
+                <ChevronRight aria-hidden />
+              </Button>
+            </div>
           </div>
         </div>
       </Card>
@@ -321,6 +328,18 @@ function CampoFechaSemana({
       }}
     />
   )
+}
+
+function ErrorCargaFraccionamientos({
+  consulta,
+  alReintentar,
+}: {
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }
 
 function CeldaCoberturaDia({ dia, zonaHoraria }: { dia: CoberturaDia | undefined; zonaHoraria: string }) {

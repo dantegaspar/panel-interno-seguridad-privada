@@ -47,6 +47,18 @@ function resolverPaginaEfectiva(
   return paginaSolicitada > totalPaginas ? totalPaginas : paginaSolicitada
 }
 
+function extraerPaginacionActual(consulta: ReturnType<typeof useListaLevantamientos>) {
+  if (!consulta.data || consulta.isError || consulta.isPlaceholderData) return null
+  return { total: consulta.data.total, porPagina: consulta.data.porPagina }
+}
+
+function mismaPaginacion(
+  anterior: { total: number; porPagina: number } | null,
+  actual: { total: number; porPagina: number },
+): boolean {
+  return anterior?.total === actual.total && anterior?.porPagina === actual.porPagina
+}
+
 interface SeccionLevantamientosProps {
   fraccionamientoId: string
   fraccionamientoActivo: boolean
@@ -67,33 +79,25 @@ export function SeccionLevantamientos({
   const pagina = resolverPaginaEfectiva(paginaSolicitada, ultimaPaginacion)
   const consulta = useListaLevantamientos(fraccionamientoId, pagina)
 
-  const paginacionActual =
-    consulta.data && !consulta.isError && !consulta.isPlaceholderData
-      ? { total: consulta.data.total, porPagina: consulta.data.porPagina }
-      : null
-  if (
-    paginacionActual &&
-    (ultimaPaginacion?.total !== paginacionActual.total ||
-      ultimaPaginacion?.porPagina !== paginacionActual.porPagina)
-  ) {
+  const paginacionActual = extraerPaginacionActual(consulta)
+  if (paginacionActual && !mismaPaginacion(ultimaPaginacion, paginacionActual)) {
     setUltimaPaginacion(paginacionActual)
   }
 
   const nombresCaseta = useMemo(() => new Map(casetas.map((caseta) => [caseta.id, caseta.nombre])), [casetas])
   const total = consulta.data?.total ?? 0
+  const descripcion = consulta.data ? t('levantamientos.resumen', { count: total }) : undefined
 
   return (
     <>
       <LienzoSeccion
         titulo={t('levantamientos.titulo')}
-        descripcion={consulta.data ? t('levantamientos.resumen', { count: total }) : undefined}
+        descripcion={descripcion}
         acciones={
-          fraccionamientoActivo && total > 0 ? (
-            <Button size="sm" onClick={() => setDialogoAbierto(true)}>
-              <Plus aria-hidden />
-              {t('levantamientos.registrar')}
-            </Button>
-          ) : null
+          <AccionRegistrarLevantamiento
+            visible={fraccionamientoActivo && total > 0}
+            alAbrir={() => setDialogoAbierto(true)}
+          />
         }
       >
         <ContenidoLevantamientos
@@ -112,6 +116,17 @@ export function SeccionLevantamientos({
         alCerrar={() => setDialogoAbierto(false)}
       />
     </>
+  )
+}
+
+function AccionRegistrarLevantamiento({ visible, alAbrir }: { visible: boolean; alAbrir: () => void }) {
+  const { t } = useTranslation('ordenes')
+  if (!visible) return null
+  return (
+    <Button size="sm" onClick={alAbrir}>
+      <Plus aria-hidden />
+      {t('levantamientos.registrar')}
+    </Button>
   )
 }
 

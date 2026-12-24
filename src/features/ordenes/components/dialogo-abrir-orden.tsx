@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { useReportesEquipo } from '@/entities/equipo/hooks/use-equipo'
+import { useTodosLosReportesEquipo } from '@/entities/equipo/hooks/use-equipo'
 import {
   useOpcionesFraccionamientos,
   useTodosLosEquiposFraccionamiento,
@@ -18,7 +18,7 @@ import {
   type DatosAbrirOrden,
   type TipoOrdenServicio,
 } from '@/entities/orden-servicio/types'
-import { ApiError } from '@/lib/api/client'
+import { ApiError, isPermissionDenied } from '@/lib/api/client'
 import { classifyError } from '@/lib/api/errors'
 import { useTranslation } from '@/lib/i18n'
 import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
@@ -26,7 +26,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { NativeSelect } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { EstadoCargandoLista, EstadoError } from '@/components/patterns/estados'
+import { EstadoCargandoLista, EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
@@ -78,7 +78,7 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
   const equiposFraccionamiento = useTodosLosEquiposFraccionamiento(fraccionamientoId, {
     enabled: Boolean(fraccionamientoId),
   })
-  const reportes = useReportesEquipo(1, { porPagina: 50, enabled: Boolean(fraccionamientoId) })
+  const reportes = useTodosLosReportesEquipo({ enabled: Boolean(fraccionamientoId) })
 
   const { errors } = formulario.formState
   const { setError, setFocus } = formulario
@@ -102,7 +102,7 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
 
   const errorGeneral = abrir.isError ? getGeneralApiErrors(abrir.error, OPCIONES_ERRORES).join('\n') : ''
 
-  const reportesDelFraccionamiento = (reportes.data?.reportes ?? []).filter(
+  const reportesDelFraccionamiento = (reportes.data ?? []).filter(
     (reporte) => reporte.fraccionamientoId === fraccionamientoId,
   )
   const equipoPorId = new Map((equiposFraccionamiento.data ?? []).map((item) => [item.id, item]))
@@ -144,6 +144,8 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
       cargando={abrir.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
+      <ErrorCargaConsulta consulta={fraccionamientos} alReintentar={() => void fraccionamientos.refetch()} />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Controller
           control={formulario.control}
@@ -157,6 +159,7 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
             >
               <NativeSelect
                 id="abrir-orden-fraccionamiento"
+                disabled={fraccionamientos.isPending || fraccionamientos.isError}
                 value={field.value}
                 onBlur={field.onBlur}
                 onChange={(evento) => cambiarFraccionamiento(evento.target.value)}
@@ -194,20 +197,27 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
         />
       </div>
 
-      <Campo id="abrir-orden-caseta" etiqueta={t('abrir.caseta')} error={errors.casetaId?.message}>
-        <NativeSelect
-          id="abrir-orden-caseta"
-          disabled={!fraccionamientoId || !casetas.isSuccess}
-          {...formulario.register('casetaId')}
-        >
-          <option value="">{t('abrir.casetaPlaceholder')}</option>
-          {(casetas.data?.casetas ?? []).map((caseta) => (
-            <option key={caseta.id} value={caseta.id}>
-              {caseta.nombre}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <div className="flex flex-col gap-2">
+        <ErrorCargaConsulta
+          habilitado={Boolean(fraccionamientoId)}
+          consulta={casetas}
+          alReintentar={() => void casetas.refetch()}
+        />
+        <Campo id="abrir-orden-caseta" etiqueta={t('abrir.caseta')} error={errors.casetaId?.message}>
+          <NativeSelect
+            id="abrir-orden-caseta"
+            disabled={!fraccionamientoId || !casetas.isSuccess}
+            {...formulario.register('casetaId')}
+          >
+            <option value="">{t('abrir.casetaPlaceholder')}</option>
+            {(casetas.data?.casetas ?? []).map((caseta) => (
+              <option key={caseta.id} value={caseta.id}>
+                {caseta.nombre}
+              </option>
+            ))}
+          </NativeSelect>
+        </Campo>
+      </div>
 
       <Controller
         control={formulario.control}
@@ -301,31 +311,52 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
         />
       ) : null}
 
-      <Campo id="abrir-orden-reporte" etiqueta={t('abrir.reporte')} error={errors.reporteEquipoId?.message}>
-        <NativeSelect
-          id="abrir-orden-reporte"
-          disabled={!fraccionamientoId || !reportes.isSuccess}
-          {...formulario.register('reporteEquipoId')}
-        >
-          <option value="">{t('abrir.reportePlaceholder')}</option>
-          {reportesDelFraccionamiento.map((reporte) => (
-            <option key={reporte.id} value={reporte.id}>
-              {reporte.nombreCaseta
-                ? t('abrir.reporteOpcionConCaseta', {
-                    caseta: reporte.nombreCaseta,
-                    motivo: t(`motivosReporte.${reporte.motivo}`),
-                    texto: reporte.texto,
-                  })
-                : t('abrir.reporteOpcion', {
-                    motivo: t(`motivosReporte.${reporte.motivo}`),
-                    texto: reporte.texto,
-                  })}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <div className="flex flex-col gap-2">
+        <ErrorCargaConsulta
+          habilitado={Boolean(fraccionamientoId)}
+          consulta={reportes}
+          alReintentar={() => void reportes.refetch()}
+        />
+        <Campo id="abrir-orden-reporte" etiqueta={t('abrir.reporte')} error={errors.reporteEquipoId?.message}>
+          <NativeSelect
+            id="abrir-orden-reporte"
+            disabled={!fraccionamientoId || !reportes.isSuccess}
+            {...formulario.register('reporteEquipoId')}
+          >
+            <option value="">{t('abrir.reportePlaceholder')}</option>
+            {reportesDelFraccionamiento.map((reporte) => (
+              <option key={reporte.id} value={reporte.id}>
+                {reporte.nombreCaseta
+                  ? t('abrir.reporteOpcionConCaseta', {
+                      caseta: reporte.nombreCaseta,
+                      motivo: t(`motivosReporte.${reporte.motivo}`),
+                      texto: reporte.texto,
+                    })
+                  : t('abrir.reporteOpcion', {
+                      motivo: t(`motivosReporte.${reporte.motivo}`),
+                      texto: reporte.texto,
+                    })}
+              </option>
+            ))}
+          </NativeSelect>
+        </Campo>
+      </div>
     </FormularioDialogo>
   )
+}
+
+function ErrorCargaConsulta({
+  habilitado = true,
+  consulta,
+  alReintentar,
+}: {
+  habilitado?: boolean
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!habilitado || !consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }
 
 function SelectorEquiposFraccionamiento({

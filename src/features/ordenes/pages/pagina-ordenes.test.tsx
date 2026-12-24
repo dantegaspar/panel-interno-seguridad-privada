@@ -733,4 +733,188 @@ describe('PaginaOrdenes', () => {
       motivo: { clave: 'otro', texto: 'El acceso estuvo cerrado por obra.' },
     })
   })
+
+  it('recorre todas las páginas de reportes abiertos y filtra por fraccionamiento al abrir orden', async () => {
+    const paginasPedidas: string[] = []
+    server.use(
+      mockFraccionamientos(),
+      http.get(`${baseUrl}/empresa/ordenes-servicio`, () =>
+        HttpResponse.json({ ordenes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_1}/casetas`, () =>
+        HttpResponse.json({ casetas: [] }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_1}/equipos`, () =>
+        HttpResponse.json({ equipos: [], pagina: 1, porPagina: 50, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/reportes-equipo`, ({ request }) => {
+        const url = new URL(request.url)
+        const pagina = url.searchParams.get('pagina') ?? '1'
+        paginasPedidas.push(`${pagina}:${url.searchParams.get('porPagina')}`)
+        if (pagina === '1') {
+          return HttpResponse.json({
+            reportes: [
+              {
+                id: 'rep-otro',
+                fraccionamientoId: FRACC_2,
+                nombreFraccionamiento: 'Lomas del Sol',
+                equipoId: null,
+                casetaId: null,
+                nombreCaseta: null,
+                motivo: 'danio_visible',
+                texto: 'Reporte de otro fraccionamiento',
+                creadoEn: '2026-12-21T12:00:00Z',
+              },
+            ],
+            pagina: 1,
+            porPagina: 50,
+            total: 2,
+          })
+        }
+        return HttpResponse.json({
+          reportes: [
+            {
+              id: REPORTE_1,
+              fraccionamientoId: FRACC_1,
+              nombreFraccionamiento: 'Bosques del Valle',
+              equipoId: null,
+              casetaId: CASETA_1,
+              nombreCaseta: 'Caseta Sur',
+              motivo: 'no_lee_tags',
+              texto: 'Reporte en segunda página',
+              creadoEn: '2026-12-19T12:00:00Z',
+            },
+          ],
+          pagina: 2,
+          porPagina: 50,
+          total: 2,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['tecnico'])
+
+    await user.click(await screen.findByRole('button', { name: /Abrir orden/i }))
+    const dialogo = await screen.findByRole('dialog')
+    await within(dialogo).findByRole('option', { name: 'Bosques del Valle' })
+    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
+
+    const selectorReporte = within(dialogo).getByLabelText(/Reporte de falla/i)
+    await waitFor(() => expect(selectorReporte).not.toBeDisabled())
+    expect(paginasPedidas).toEqual(['1:50', '2:50'])
+    expect(
+      within(selectorReporte).getByRole('option', {
+        name: /Caseta Sur · No lee tags — Reporte en segunda página/i,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(selectorReporte).queryByRole('option', { name: /Reporte de otro fraccionamiento/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('muestra error con reintento en filtros y al fallar fraccionamientos, casetas o reportes en el diálogo', async () => {
+    let falloFraccionamientos = true
+    let falloCasetas = true
+    let falloReportes = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
+        if (falloFraccionamientos) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          fraccionamientos: [
+            {
+              id: FRACC_1,
+              nombre: 'Bosques del Valle',
+              municipio: 'Puebla',
+              estaActivo: true,
+              creadoEn: '2026-10-01T15:00:00Z',
+              administradoresVigentes: 1,
+              cliente: null,
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+      http.get(`${baseUrl}/empresa/ordenes-servicio`, () =>
+        HttpResponse.json({ ordenes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_1}/casetas`, () => {
+        if (falloCasetas) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          casetas: [
+            {
+              id: CASETA_1,
+              nombre: 'Caseta Norte',
+              tipoRed: 'ethernet',
+              carriles: [],
+              controladores: [],
+              tablets: [],
+            },
+          ],
+        })
+      }),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_1}/equipos`, () =>
+        HttpResponse.json({ equipos: [], pagina: 1, porPagina: 50, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/reportes-equipo`, () => {
+        if (falloReportes) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({
+          reportes: [
+            {
+              id: REPORTE_1,
+              fraccionamientoId: FRACC_1,
+              nombreFraccionamiento: 'Bosques del Valle',
+              equipoId: null,
+              casetaId: null,
+              nombreCaseta: null,
+              motivo: 'otro',
+              texto: 'Falla recuperada',
+              creadoEn: '2026-12-20T12:00:00Z',
+            },
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 1,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['tecnico'])
+
+    // Error en filtro de fraccionamientos de la página principal.
+    const filtroFracc = await screen.findByLabelText('Fraccionamiento')
+    expect(filtroFracc).toBeDisabled()
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+
+    // Dentro del diálogo también muestra el error con reintento y deshabilita fraccionamientos.
+    await user.click(screen.getByRole('button', { name: /Abrir orden/i }))
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByLabelText(/Fraccionamiento/i)).toBeDisabled()
+    falloFraccionamientos = false
+    await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
+
+    await waitFor(() => expect(within(dialogo).getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
+    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
+
+    // Casetas y reportes fallan: ambos muestran error con reintento y quedan deshabilitados.
+    await waitFor(() =>
+      expect(within(dialogo).getAllByRole('button', { name: /Reintentar/i })).toHaveLength(2),
+    )
+    expect(within(dialogo).getByLabelText(/Caseta/i)).toBeDisabled()
+    expect(within(dialogo).getByLabelText(/Reporte de falla/i)).toBeDisabled()
+
+    falloCasetas = false
+    falloReportes = false
+    const botonesReintentar = within(dialogo).getAllByRole('button', { name: /Reintentar/i })
+    await user.click(botonesReintentar[0]!)
+    await user.click(botonesReintentar[1]!)
+
+    await waitFor(() => expect(within(dialogo).getByLabelText(/Caseta/i)).not.toBeDisabled())
+    await waitFor(() => expect(within(dialogo).getByLabelText(/Reporte de falla/i)).not.toBeDisabled())
+    expect(within(dialogo).getByRole('option', { name: 'Caseta Norte' })).toBeInTheDocument()
+    expect(within(dialogo).getByRole('option', { name: /Falla recuperada/i })).toBeInTheDocument()
+  })
 })

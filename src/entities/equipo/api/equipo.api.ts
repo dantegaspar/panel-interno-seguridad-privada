@@ -29,6 +29,7 @@ import {
   type ListaMovimientos,
   type ListaReportesEquipo,
   type LoteTags,
+  type ReporteEquipo,
   type RespuestaEntregaLoteTags,
 } from '../types'
 
@@ -279,4 +280,14 @@ export async function listarReportesEquipo(
     signal,
   })
   return esquemaListaReportesEquipo.parse(respuesta)
+}
+
+/** Recorre todas las páginas de reportes de falla abiertos (tope de 50 por página). */
+export async function listarTodosLosReportesEquipo(signal?: AbortSignal): Promise<ReporteEquipo[]> {
+  const todos: ReporteEquipo[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarReportesEquipo({ pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.reportes)
+    if (respuesta.reportes.length === 0 || todos.length >= respuesta.total) return todos
+  }
 }

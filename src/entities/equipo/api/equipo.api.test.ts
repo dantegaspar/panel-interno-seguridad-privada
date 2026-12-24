@@ -25,6 +25,7 @@ import {
   listarLotesTags,
   listarMovimientosEquipo,
   listarReportesEquipo,
+  listarTodosLosReportesEquipo,
   obtenerEquipo,
   registrarPerdidaEquipo,
   repararEquipo,
@@ -462,5 +463,58 @@ describe('equipo.api', () => {
     const reportes = await listarReportesEquipo({ pagina: 1 })
     expect(reportes.reportes[0]?.equipoId).toBeNull()
     expect(reportes.reportes[0]?.motivo).toBe('no_abre_la_pluma')
+  })
+
+  it('recorre todas las páginas de reportes abiertos con tope de 50', async () => {
+    const consultas: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/reportes-equipo`, ({ request }) => {
+        const url = new URL(request.url)
+        const pagina = url.searchParams.get('pagina') ?? '1'
+        consultas.push(`${pagina}:${url.searchParams.get('porPagina')}`)
+        if (pagina === '1') {
+          return HttpResponse.json({
+            reportes: [
+              {
+                id: 'r-1',
+                fraccionamientoId: FRACC_ID,
+                nombreFraccionamiento: 'Bosques del Sur',
+                equipoId: null,
+                casetaId: null,
+                nombreCaseta: null,
+                motivo: 'no_abre_la_pluma',
+                texto: 'Primero',
+                creadoEn: '2026-12-10T10:00:00Z',
+              },
+            ],
+            pagina: 1,
+            porPagina: 50,
+            total: 2,
+          })
+        }
+        return HttpResponse.json({
+          reportes: [
+            {
+              id: 'r-2',
+              fraccionamientoId: 'otro-fracc',
+              nombreFraccionamiento: 'Norte',
+              equipoId: null,
+              casetaId: null,
+              nombreCaseta: null,
+              motivo: 'otro',
+              texto: 'Segundo',
+              creadoEn: '2026-12-09T10:00:00Z',
+            },
+          ],
+          pagina: 2,
+          porPagina: 50,
+          total: 2,
+        })
+      }),
+    )
+
+    const todos = await listarTodosLosReportesEquipo()
+    expect(consultas).toEqual(['1:50', '2:50'])
+    expect(todos.map((reporte) => reporte.id)).toEqual(['r-1', 'r-2'])
   })
 })

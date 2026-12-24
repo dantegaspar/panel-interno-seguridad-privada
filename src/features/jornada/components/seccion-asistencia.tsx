@@ -143,6 +143,7 @@ function useCatalogosAsistencia(
 
   return {
     fraccionamientos: opcionesFraccionamientos.data ?? [],
+    opcionesFraccionamientos,
     zonaHoraria,
     mostrarAvisoZona,
     nombresGuardias,
@@ -237,6 +238,7 @@ export function SeccionAsistencia({
         desdeInicial={desdeActivo}
         hastaInicial={hastaActivo}
         fraccionamientos={catalogos.fraccionamientos}
+        consultaFraccionamientos={catalogos.opcionesFraccionamientos}
         alAplicar={alAplicarFiltros}
         alLimpiar={alLimpiarFiltros}
       />
@@ -469,6 +471,7 @@ function FormularioFiltrosAsistencia({
   desdeInicial,
   hastaInicial,
   fraccionamientos,
+  consultaFraccionamientos,
   alAplicar,
   alLimpiar,
 }: {
@@ -476,6 +479,12 @@ function FormularioFiltrosAsistencia({
   desdeInicial: string
   hastaInicial: string
   fraccionamientos: { id: string; nombre: string }[]
+  consultaFraccionamientos: {
+    isPending: boolean
+    isError: boolean
+    error: unknown
+    refetch: () => unknown
+  }
   alAplicar: (filtros: { fraccionamientoId: string; desde: string; hasta: string }) => void
   alLimpiar: () => void
 }) {
@@ -507,13 +516,28 @@ function FormularioFiltrosAsistencia({
     alAplicar({ fraccionamientoId, desde, hasta })
   }
 
+  function manejarLimpiar() {
+    const porOmision = resolverFiltrosActivos({})
+    setFraccionamientoId('')
+    setDesde(porOmision.desdeActivo)
+    setHasta(porOmision.hastaActivo)
+    setErrorFiltro('')
+    alLimpiar()
+  }
+
   return (
     <Card className="p-4">
       <form className="flex flex-col gap-4" onSubmit={manejarEnvio} noValidate>
+        <ErrorCargaFraccionamientos
+          consulta={consultaFraccionamientos}
+          alReintentar={() => void consultaFraccionamientos.refetch()}
+        />
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Campo id={ids.fraccionamiento} etiqueta={t('asistencia.filtros.fraccionamiento')} requerido>
             <NativeSelect
               id={ids.fraccionamiento}
+              disabled={consultaFraccionamientos.isPending || consultaFraccionamientos.isError}
               value={fraccionamientoId}
               onChange={(evento) => {
                 setFraccionamientoId(evento.target.value)
@@ -556,11 +580,23 @@ function FormularioFiltrosAsistencia({
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit">{t('asistencia.filtros.aplicar')}</Button>
-          <Button type="button" variant="secondary" onClick={alLimpiar}>
+          <Button type="button" variant="secondary" onClick={manejarLimpiar}>
             {t('asistencia.filtros.limpiar')}
           </Button>
         </div>
       </form>
     </Card>
   )
+}
+
+function ErrorCargaFraccionamientos({
+  consulta,
+  alReintentar,
+}: {
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }

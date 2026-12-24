@@ -7,10 +7,12 @@ import {
   type EstadoOrdenServicio,
   type TipoOrdenServicio,
 } from '@/entities/orden-servicio/types'
+import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 
 export interface FiltrosUrlOrdenes {
   fraccionamientoId?: string
@@ -18,25 +20,45 @@ export interface FiltrosUrlOrdenes {
   estado?: EstadoOrdenServicio
 }
 
+interface EstadoConsultaFraccionamientos {
+  isPending: boolean
+  isError: boolean
+  error: unknown
+  refetch: () => unknown
+}
+
 interface FiltrosOrdenesProps {
   filtros: FiltrosUrlOrdenes
   fraccionamientos: readonly FraccionamientoResumen[]
+  consultaFraccionamientos: EstadoConsultaFraccionamientos
   alCambiar: (cambios: Partial<FiltrosUrlOrdenes>) => void
   alLimpiar: () => void
 }
 
 /** Filtros de órdenes de servicio sincronizados con la URL. */
-export function FiltrosOrdenes({ filtros, fraccionamientos, alCambiar, alLimpiar }: FiltrosOrdenesProps) {
+export function FiltrosOrdenes({
+  filtros,
+  fraccionamientos,
+  consultaFraccionamientos,
+  alCambiar,
+  alLimpiar,
+}: FiltrosOrdenesProps) {
   const { t } = useTranslation('ordenes')
   const hayFiltros = Boolean(filtros.fraccionamientoId || filtros.tipo || filtros.estado)
 
   return (
     <div className="flex flex-col gap-3">
+      <ErrorCargaFraccionamientos
+        consulta={consultaFraccionamientos}
+        alReintentar={() => void consultaFraccionamientos.refetch()}
+      />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-orden-fraccionamiento">{t('filtros.fraccionamiento')}</Label>
           <NativeSelect
             id="filtro-orden-fraccionamiento"
+            disabled={consultaFraccionamientos.isPending || consultaFraccionamientos.isError}
             value={filtros.fraccionamientoId ?? ''}
             onChange={(evento) => alCambiar({ fraccionamientoId: evento.target.value || undefined })}
           >
@@ -96,4 +118,16 @@ export function FiltrosOrdenes({ filtros, fraccionamientos, alCambiar, alLimpiar
       ) : null}
     </div>
   )
+}
+
+function ErrorCargaFraccionamientos({
+  consulta,
+  alReintentar,
+}: {
+  consulta: { isError: boolean; error: unknown }
+  alReintentar: () => void
+}) {
+  if (!consulta.isError) return null
+  if (isPermissionDenied(consulta.error)) return <EstadoSinPermiso />
+  return <EstadoError error={consulta.error} alReintentar={alReintentar} />
 }

@@ -166,6 +166,7 @@ export function PaginaOrdenes() {
           <FiltrosOrdenes
             filtros={filtros}
             fraccionamientos={fraccionamientos.data ?? []}
+            consultaFraccionamientos={fraccionamientos}
             alCambiar={cambiarFiltros}
             alLimpiar={limpiarFiltros}
           />
