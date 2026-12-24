@@ -3,6 +3,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { useLimitesJornada } from '@/entities/jornada/hooks/use-jornada'
 import { ANIO_LIMITES_MAX, ANIO_LIMITES_MIN } from '@/entities/jornada/types'
 import { isPermissionDenied } from '@/lib/api/client'
+import { anioActualEnCdmx } from '@/entities/jornada/utils/fechas-y-nombres'
 import { useTranslation } from '@/lib/i18n'
 import { formatDateTime, formatNumber } from '@/utils/format'
 import { Button } from '@/components/ui/button'
@@ -19,10 +20,16 @@ import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { DialogoLimitesJornada } from './dialogo-limites'
 
-const ANIOS_DISPONIBLES = Array.from(
-  { length: ANIO_LIMITES_MAX - ANIO_LIMITES_MIN + 1 },
-  (_, indice) => ANIO_LIMITES_MIN + indice,
-)
+const ANIOS_ANTERIORES = 5
+
+/** Del año siguiente a cinco años atrás, más el elegido si queda fuera; el más reciente va primero. */
+function aniosDisponibles(anioElegido: number): number[] {
+  const siguiente = anioActualEnCdmx() + 1
+  const cercanos = Array.from({ length: ANIOS_ANTERIORES + 2 }, (_, indice) => siguiente - indice)
+  return [...new Set([...cercanos, anioElegido])]
+    .filter((opcion) => opcion >= ANIO_LIMITES_MIN && opcion <= ANIO_LIMITES_MAX)
+    .sort((a, b) => b - a)
+}
 
 /** Consulta y captura de límites de jornada semanales por año (solo Dirección). */
 export function SeccionLimites({
@@ -87,7 +94,7 @@ export function SeccionLimites({
               value={String(anio)}
               onChange={(evento) => alCambiarAnio(Number(evento.target.value))}
             >
-              {ANIOS_DISPONIBLES.map((opcion) => (
+              {aniosDisponibles(anio).map((opcion) => (
                 <option key={opcion} value={String(opcion)}>
                   {opcion}
                 </option>
