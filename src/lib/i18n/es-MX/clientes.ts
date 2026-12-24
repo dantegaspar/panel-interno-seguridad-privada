@@ -72,7 +72,7 @@ export const clientes = {
     vigenciaRango: 'Del {{desde}} al {{hasta}}',
     vigenciaDesdeTexto: 'Desde {{desde}}',
     precioPlan: 'Cuota del plan: {{precio}} (desde el periodo {{periodo}})',
-    maximoVigenteDesde: 'Máximo vigente desde {{fecha}}',
+    maximoVigenteDesde: 'Máximo de fraccionamientos del plan vigente desde {{fecha}}',
     tablets: 'Tablets: {{modalidad}}',
     paquetesTitulo: 'Paquetes pactados',
     sinPaquetes: 'Sin paquetes adicionales',
