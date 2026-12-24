@@ -1,3 +1,4 @@
+import { bitacora } from './bitacora'
 import { clientes } from './clientes'
 import { cobranza } from './cobranza'
 import { comun } from './comun'
@@ -5,6 +6,7 @@ import { fraccionamientos } from './fraccionamientos'
 import { guardias } from './guardias'
 import { inicio } from './inicio'
 import { inicioSesion } from './inicioSesion'
+import { instalacion } from './instalacion'
 import { inventario } from './inventario'
 import { jornada } from './jornada'
 import { navegacion } from './navegacion'
@@ -28,5 +30,7 @@ export const recursosEsMX = {
   jornada,
   soporte,
   personal,
+  bitacora,
+  instalacion,
   cobranza,
 }

@@ -7,6 +7,7 @@ import {
   type DatosAltaAdministrador,
   type DatosBajaAdministrador,
   type FichaFraccionamiento,
+  type FraccionamientoResumen,
   type ListaFraccionamientos,
   type RespuestaAltaAdministrador,
 } from '../types'
@@ -23,6 +24,18 @@ export async function listarFraccionamientos(
     signal,
   })
   return esquemaListaFraccionamientos.parse(respuesta)
+}
+
+/** Recorre todas las páginas de la lista, con el tope de 50 por página del API. */
+export async function listarTodosLosFraccionamientos(
+  signal?: AbortSignal,
+): Promise<FraccionamientoResumen[]> {
+  const todos: FraccionamientoResumen[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarFraccionamientos({ pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.fraccionamientos)
+    if (respuesta.fraccionamientos.length === 0 || todos.length >= respuesta.total) return todos
+  }
 }
 
 /** Ficha de un fraccionamiento con domicilio, cliente y administradores vigentes. */

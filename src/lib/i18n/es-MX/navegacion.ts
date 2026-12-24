@@ -9,6 +9,7 @@ export const navegacion = {
     jornada: 'Registro de jornada',
     soporte: 'Soporte',
     personal: 'Personal',
+    bitacora: 'Bitácora del personal',
     cobranza: 'Planes y cobranza',
   },
 } as const

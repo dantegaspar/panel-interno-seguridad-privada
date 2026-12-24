@@ -18,6 +18,7 @@ import { Route as OlvidoRouteImport } from './routes/olvido'
 import { Route as RecuperacionRouteImport } from './routes/recuperacion'
 import { Route as VerificarRouteImport } from './routes/verificar'
 import { Route as PrivadoIndexRouteImport } from './routes/_privado/index'
+import { Route as PrivadoBitacoraRouteImport } from './routes/_privado/bitacora'
 import { Route as PrivadoClientesRouteImport } from './routes/_privado/clientes'
 import { Route as PrivadoCobranzaRouteImport } from './routes/_privado/cobranza'
 import { Route as PrivadoFraccionamientosRouteImport } from './routes/_privado/fraccionamientos'
@@ -26,6 +27,7 @@ import { Route as PrivadoInventarioRouteImport } from './routes/_privado/inventa
 import { Route as PrivadoJornadaRouteImport } from './routes/_privado/jornada'
 import { Route as PrivadoPersonalRouteImport } from './routes/_privado/personal'
 import { Route as PrivadoSoporteRouteImport } from './routes/_privado/soporte'
+import { Route as PrivadoFraccionamientosFraccionamientoIdRouteImport } from './routes/_privado/fraccionamientos_.$fraccionamientoId'
 
 const PrivadoRouteRoute = PrivadoRouteRouteImport.update({
   id: '/_privado',
@@ -71,6 +73,11 @@ const PrivadoIndexRoute = PrivadoIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PrivadoRouteRoute,
 } as any)
+const PrivadoBitacoraRoute = PrivadoBitacoraRouteImport.update({
+  id: '/bitacora',
+  path: '/bitacora',
+  getParentRoute: () => PrivadoRouteRoute,
+} as any)
 const PrivadoClientesRoute = PrivadoClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
@@ -111,6 +118,12 @@ const PrivadoSoporteRoute = PrivadoSoporteRouteImport.update({
   path: '/soporte',
   getParentRoute: () => PrivadoRouteRoute,
 } as any)
+const PrivadoFraccionamientosFraccionamientoIdRoute =
+  PrivadoFraccionamientosFraccionamientoIdRouteImport.update({
+    id: '/fraccionamientos_/$fraccionamientoId',
+    path: '/fraccionamientos/$fraccionamientoId',
+    getParentRoute: () => PrivadoRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PrivadoIndexRoute
@@ -121,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/olvido': typeof OlvidoRoute
   '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
+  '/bitacora': typeof PrivadoBitacoraRoute
   '/clientes': typeof PrivadoClientesRoute
   '/cobranza': typeof PrivadoCobranzaRoute
   '/fraccionamientos': typeof PrivadoFraccionamientosRoute
@@ -129,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/jornada': typeof PrivadoJornadaRoute
   '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
+  '/fraccionamientos/$fraccionamientoId': typeof PrivadoFraccionamientosFraccionamientoIdRoute
 }
 export interface FileRoutesByTo {
   '/codigos-recuperacion': typeof CodigosRecuperacionRoute
@@ -138,6 +153,7 @@ export interface FileRoutesByTo {
   '/olvido': typeof OlvidoRoute
   '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
+  '/bitacora': typeof PrivadoBitacoraRoute
   '/clientes': typeof PrivadoClientesRoute
   '/cobranza': typeof PrivadoCobranzaRoute
   '/fraccionamientos': typeof PrivadoFraccionamientosRoute
@@ -147,6 +163,7 @@ export interface FileRoutesByTo {
   '/personal': typeof PrivadoPersonalRoute
   '/soporte': typeof PrivadoSoporteRoute
   '/': typeof PrivadoIndexRoute
+  '/fraccionamientos/$fraccionamientoId': typeof PrivadoFraccionamientosFraccionamientoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +175,7 @@ export interface FileRoutesById {
   '/olvido': typeof OlvidoRoute
   '/recuperacion': typeof RecuperacionRoute
   '/verificar': typeof VerificarRoute
+  '/_privado/bitacora': typeof PrivadoBitacoraRoute
   '/_privado/clientes': typeof PrivadoClientesRoute
   '/_privado/cobranza': typeof PrivadoCobranzaRoute
   '/_privado/fraccionamientos': typeof PrivadoFraccionamientosRoute
@@ -167,6 +185,7 @@ export interface FileRoutesById {
   '/_privado/personal': typeof PrivadoPersonalRoute
   '/_privado/soporte': typeof PrivadoSoporteRoute
   '/_privado/': typeof PrivadoIndexRoute
+  '/_privado/fraccionamientos_/$fraccionamientoId': typeof PrivadoFraccionamientosFraccionamientoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +198,7 @@ export interface FileRouteTypes {
     | '/olvido'
     | '/recuperacion'
     | '/verificar'
+    | '/bitacora'
     | '/clientes'
     | '/cobranza'
     | '/fraccionamientos'
@@ -187,6 +207,7 @@ export interface FileRouteTypes {
     | '/jornada'
     | '/personal'
     | '/soporte'
+    | '/fraccionamientos/$fraccionamientoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/codigos-recuperacion'
@@ -196,6 +217,7 @@ export interface FileRouteTypes {
     | '/olvido'
     | '/recuperacion'
     | '/verificar'
+    | '/bitacora'
     | '/clientes'
     | '/cobranza'
     | '/fraccionamientos'
@@ -205,6 +227,7 @@ export interface FileRouteTypes {
     | '/personal'
     | '/soporte'
     | '/'
+    | '/fraccionamientos/$fraccionamientoId'
   id:
     | '__root__'
     | '/_privado'
@@ -215,6 +238,7 @@ export interface FileRouteTypes {
     | '/olvido'
     | '/recuperacion'
     | '/verificar'
+    | '/_privado/bitacora'
     | '/_privado/clientes'
     | '/_privado/cobranza'
     | '/_privado/fraccionamientos'
@@ -224,6 +248,7 @@ export interface FileRouteTypes {
     | '/_privado/personal'
     | '/_privado/soporte'
     | '/_privado/'
+    | '/_privado/fraccionamientos_/$fraccionamientoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -302,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoIndexRouteImport
       parentRoute: typeof PrivadoRouteRoute
     }
+    '/_privado/bitacora': {
+      id: '/_privado/bitacora'
+      path: '/bitacora'
+      fullPath: '/bitacora'
+      preLoaderRoute: typeof PrivadoBitacoraRouteImport
+      parentRoute: typeof PrivadoRouteRoute
+    }
     '/_privado/clientes': {
       id: '/_privado/clientes'
       path: '/clientes'
@@ -358,10 +390,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivadoSoporteRouteImport
       parentRoute: typeof PrivadoRouteRoute
     }
+    '/_privado/fraccionamientos_/$fraccionamientoId': {
+      id: '/_privado/fraccionamientos_/$fraccionamientoId'
+      path: '/fraccionamientos/$fraccionamientoId'
+      fullPath: '/fraccionamientos/$fraccionamientoId'
+      preLoaderRoute: typeof PrivadoFraccionamientosFraccionamientoIdRouteImport
+      parentRoute: typeof PrivadoRouteRoute
+    }
   }
 }
 
 interface PrivadoRouteRouteChildren {
+  PrivadoBitacoraRoute: typeof PrivadoBitacoraRoute
   PrivadoClientesRoute: typeof PrivadoClientesRoute
   PrivadoCobranzaRoute: typeof PrivadoCobranzaRoute
   PrivadoFraccionamientosRoute: typeof PrivadoFraccionamientosRoute
@@ -371,9 +411,11 @@ interface PrivadoRouteRouteChildren {
   PrivadoPersonalRoute: typeof PrivadoPersonalRoute
   PrivadoSoporteRoute: typeof PrivadoSoporteRoute
   PrivadoIndexRoute: typeof PrivadoIndexRoute
+  PrivadoFraccionamientosFraccionamientoIdRoute: typeof PrivadoFraccionamientosFraccionamientoIdRoute
 }
 
 const PrivadoRouteRouteChildren: PrivadoRouteRouteChildren = {
+  PrivadoBitacoraRoute: PrivadoBitacoraRoute,
   PrivadoClientesRoute: PrivadoClientesRoute,
   PrivadoCobranzaRoute: PrivadoCobranzaRoute,
   PrivadoFraccionamientosRoute: PrivadoFraccionamientosRoute,
@@ -383,6 +425,8 @@ const PrivadoRouteRouteChildren: PrivadoRouteRouteChildren = {
   PrivadoPersonalRoute: PrivadoPersonalRoute,
   PrivadoSoporteRoute: PrivadoSoporteRoute,
   PrivadoIndexRoute: PrivadoIndexRoute,
+  PrivadoFraccionamientosFraccionamientoIdRoute:
+    PrivadoFraccionamientosFraccionamientoIdRoute,
 }
 
 const PrivadoRouteRouteWithChildren = PrivadoRouteRoute._addFileChildren(

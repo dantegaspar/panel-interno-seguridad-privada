@@ -167,6 +167,33 @@ const CON_DETAIL_DEL_API: ProblemSlug[] = [
   'sin-descanso-abierto',
   'tablet-revocada',
   'telefono-ocupado',
+  'aviso-con-otros-datos',
+  'aviso-ya-respondido',
+  'baja-cliente-sin-terminar',
+  'baja-sin-cerrar-sesiones',
+  'centinela-dado-de-baja',
+  'centinela-no-disponible',
+  'centinela-ocupado',
+  'cliente-rfc-repetido',
+  'cuenta-del-personal',
+  'demasiadas-evidencias',
+  'dictamen-ya-registrado',
+  'enlace-reenviado-hace-poco',
+  'evidencia-eliminada',
+  'evidencia-repetida',
+  'modo-vacaciones-encimado',
+  'modo-vacaciones-no-vigente',
+  'no-pide-servicios',
+  'paso-no-permitido',
+  'servicio-cancelado',
+  'servicio-de-otro-turno',
+  'servicio-no-admite-avisos',
+  'servicio-sin-dictamen',
+  'servicio-sin-empezar',
+  'servicio-terminado',
+  'servicio-ya-en-camino',
+  'tope-de-personas-autorizadas',
+  'vivienda-sin-ubicacion',
 ]
 
 /** Los que explican cuánto esperar. */
@@ -313,11 +340,11 @@ describe('getErrorMessage: un texto por cada type del API', () => {
     },
   )
 
-  it('las tres tablas cubren exactamente los 143 type del API', () => {
+  it('las tres tablas cubren exactamente los 170 type del API', () => {
     const clasificados = [...CON_TEXTO_PROPIO.map(([slug]) => slug), ...CON_DETAIL_DEL_API, ...CON_ESPERA]
 
-    expect(clasificados).toHaveLength(143)
-    expect(new Set(clasificados).size).toBe(143)
+    expect(clasificados).toHaveLength(170)
+    expect(new Set(clasificados).size).toBe(170)
     expect(clasificados.toSorted()).toEqual(
       [...DOCUMENTED_PROBLEM_SLUGS, ...RUNTIME_PROBLEM_SLUGS].toSorted(),
     )

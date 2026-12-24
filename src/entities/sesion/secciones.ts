@@ -11,12 +11,13 @@ export type ClaveSeccion = keyof typeof navegacion.secciones
  */
 export const PAPELES_POR_SECCION: Partial<Record<ClaveSeccion, readonly Papel[]>> = {
   clientes: ['direccion', 'operacion', 'cobranza'],
-  fraccionamientos: ['direccion', 'operacion', 'soporte'],
-  inventario: ['direccion', 'operacion', 'tecnico'],
+  fraccionamientos: ['direccion', 'operacion', 'soporte', 'tecnico', 'coordinacion_guardias'],
+  inventario: ['direccion', 'operacion', 'tecnico', 'soporte'],
   guardias: ['direccion', 'coordinacion_guardias'],
   jornada: ['direccion', 'coordinacion_guardias'],
   soporte: ['direccion', 'soporte'],
   personal: ['direccion'],
+  bitacora: ['direccion'],
   cobranza: ['direccion', 'cobranza'],
 }
 

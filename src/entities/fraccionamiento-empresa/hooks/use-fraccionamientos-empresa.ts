@@ -4,6 +4,7 @@ import {
   darDeAltaAdministrador,
   darDeBajaAdministrador,
   listarFraccionamientos,
+  listarTodosLosFraccionamientos,
   obtenerFichaFraccionamiento,
   POR_PAGINA_FRACCIONAMIENTOS,
 } from '../api/fraccionamientos-empresa.api'
@@ -18,6 +19,15 @@ export function useListaFraccionamientos(
     queryKey: fraccionamientosEmpresaKeys.lista(pagina, porPagina),
     queryFn: ({ signal }) => listarFraccionamientos({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Todos los fraccionamientos, para los selectores de otras pantallas. */
+export function useOpcionesFraccionamientos({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: fraccionamientosEmpresaKeys.opciones(),
+    queryFn: ({ signal }) => listarTodosLosFraccionamientos(signal),
     enabled,
   })
 }
