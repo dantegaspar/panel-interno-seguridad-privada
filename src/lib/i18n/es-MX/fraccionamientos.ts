@@ -21,6 +21,16 @@ export const fraccionamientos = {
     vaciaTitulo: 'Sin fraccionamientos registrados',
     vaciaDescripcion: 'Cuando se registre un fraccionamiento, aparecerá en esta lista.',
   },
+  ficha: {
+    volverALista: 'Volver a fraccionamientos',
+    pestanasEtiqueta: 'Secciones del fraccionamiento',
+    pestanas: {
+      datos: 'Datos',
+      instalacion: 'Instalación',
+      equipo: 'Equipo',
+      guardias: 'Guardias',
+    },
+  },
   detalle: {
     cliente: 'Cliente',
     domicilio: 'Domicilio',
@@ -39,6 +49,85 @@ export const fraccionamientos = {
     desde: 'Desde {{fecha}}',
     agregarAdministrador: 'Agregar administrador',
     darDeBajaAdministrador: 'Dar de baja',
+    darDeBajaFraccionamiento: 'Dar de baja fraccionamiento',
+    reactivarFraccionamiento: 'Reactivar fraccionamiento',
+    repetirBajaFraccionamiento: 'Repetir baja',
+    avisoBajaSinCerrarSesiones:
+      'El fraccionamiento ya quedó dado de baja, pero quedaron sesiones de administración sin cerrar. Repita la baja para terminar de cerrarlas.',
+  },
+  bajaFraccionamiento: {
+    titulo: 'Dar de baja {{nombre}}',
+    descripcion: 'Confirme la baja con el código de su autenticador.',
+    queCambia:
+      'El fraccionamiento deja de entrar a su panel y los administradores que no administran otro fraccionamiento activo pierden sus sesiones de inmediato.',
+    queSigueIgual:
+      'Los residentes, la caseta, las tablets, los accesos, las visitas y el pánico siguen operando sin cambios.',
+    enviar: 'Dar de baja',
+    enviarRepetir: 'Repetir baja',
+    toastTitulo: 'Fraccionamiento dado de baja: {{nombre}}',
+  },
+  reactivacionFraccionamiento: {
+    titulo: 'Reactivar {{nombre}}',
+    descripcion:
+      'El fraccionamiento vuelve a entrar a su panel y sus administradores pueden iniciar sesión de nuevo.',
+    avisoContrato: 'Si pertenece a un cliente, su contrato debe seguir vigente y tener lugar en su plan.',
+    enviar: 'Reactivar fraccionamiento',
+    toastTitulo: 'Fraccionamiento reactivado: {{nombre}}',
+  },
+  equipos: {
+    total_one: '{{count}} equipo asignado',
+    total_other: '{{count}} equipos asignados',
+    vacioTitulo: 'Sin equipo asignado',
+    vacioDescripcion: 'Cuando se entregue equipo a este fraccionamiento, aparecerá aquí.',
+    sinFecha: '—',
+    sinModalidad: '—',
+    porRecuperar: 'Por recuperar',
+    desconectar: 'Desconectar',
+    columnas: {
+      equipo: 'Equipo',
+      serie: 'Número de serie',
+      modalidad: 'Modalidad',
+      estado: 'Estado',
+      entrega: 'Entrega',
+      acciones: 'Acciones',
+    },
+    tipo: {
+      controlador: 'Controlador',
+      lector_tags: 'Lector de tags',
+      tablet: 'Tablet',
+      centinela: 'Centinela',
+    },
+    modalidad: {
+      venta: 'Venta',
+      renta: 'Renta',
+      prestamo: 'Préstamo',
+    },
+    estado: {
+      en_almacen: 'En almacén',
+      asignado: 'Asignado',
+      instalado: 'Instalado',
+      en_reparacion: 'En reparación',
+      devuelto: 'Devuelto',
+      perdido: 'Perdido o robado',
+      vendido: 'Vendido',
+      dado_de_baja: 'Dado de baja',
+    },
+    desconexion: {
+      titulo: 'Desconectar {{equipo}}',
+      descripcion:
+        'Serie {{serie}}. Dejará de operar de inmediato en el fraccionamiento para poder registrar su devolución.',
+      tabletEtiqueta: 'Tablet de la caseta a desconectar',
+      tabletPlaceholder: 'Seleccione la tablet correspondiente',
+      tabletAyuda:
+        'Puede haber tablets del cliente. Compruebe cuál corresponde antes de elegirla, porque desconectarla es definitivo.',
+      sinTabletsDisponibles:
+        'No se encontraron tablets sin registrar en las casetas de este fraccionamiento.',
+      tabletOpcion: '{{caseta}} — {{tablet}} ({{estado}})',
+      tabletActivada: 'activada',
+      tabletSinActivar: 'sin activar',
+      enviar: 'Desconectar equipo',
+      toastTitulo: 'Equipo desconectado: {{equipo}}',
+    },
   },
   altaAdministrador: {
     titulo: 'Agregar administrador',
@@ -60,7 +149,6 @@ export const fraccionamientos = {
     avisoUltimo:
       'Este es el último administrador vigente. El fraccionamiento quedará sin administración en su panel hasta que Operación dé de alta a otra persona; los residentes y la caseta siguen operando.',
     motivoClave: 'Motivo',
-    motivoPlaceholder: 'Seleccione un motivo',
     motivos: {
       cambio_de_mesa_directiva: 'Cambio de mesa directiva',
       a_pedido_del_cliente: 'A pedido del cliente',

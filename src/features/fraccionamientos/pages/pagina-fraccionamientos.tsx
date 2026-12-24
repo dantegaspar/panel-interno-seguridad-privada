@@ -1,5 +1,5 @@
-import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState, type ReactNode } from 'react'
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, type ReactNode } from 'react'
 
 import { useListaFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -30,8 +30,6 @@ import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 import { CeldaDoble } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
-import { DetalleFraccionamiento } from '../components/detalle-fraccionamiento'
-
 const ruta = getRouteApi('/_privado/fraccionamientos')
 
 const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
@@ -41,7 +39,7 @@ const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
   { forma: 'chip', nivel: 'importante' },
 ]
 
-/** Lista paginada de fraccionamientos de la empresa, con ficha lateral para gestionar sus administradores. */
+/** Lista paginada de fraccionamientos de la empresa; cada fila enlaza con la página del fraccionamiento. */
 export function PaginaFraccionamientos() {
   const { t } = useTranslation(['fraccionamientos', 'navegacion'])
   const { pagina: paginaUrl } = ruta.useSearch()
@@ -50,8 +48,6 @@ export function PaginaFraccionamientos() {
   const { data: sesion } = useSesion()
   const papeles = sesion?.papeles ?? []
   const puedeVer = puedeVerSeccion(papeles, 'fraccionamientos')
-  const puedeGestionarAdministradores = papeles.includes('direccion') || papeles.includes('operacion')
-  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null)
   const consulta = useListaFraccionamientos(pagina, { enabled: puedeVer })
   const totalPaginas =
     consulta.data && !consulta.isError && consulta.data.total > 0
@@ -114,16 +110,16 @@ export function PaginaFraccionamientos() {
                 return (
                   <TableRow key={fraccionamiento.id} data-interactiva="" className="relative cursor-pointer">
                     <TableCell className="min-w-48">
-                      <button
-                        type="button"
-                        onClick={() => setSeleccionadoId(fraccionamiento.id)}
+                      <Link
+                        to="/fraccionamientos/$fraccionamientoId"
+                        params={{ fraccionamientoId: fraccionamiento.id }}
                         className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
                       >
                         <CeldaDoble
                           principal={fraccionamiento.nombre}
                           secundario={`${cliente} · ${fraccionamiento.municipio}`}
                         />
-                      </button>
+                      </Link>
                     </TableCell>
                     <TableCell className="cifras text-right">
                       {fraccionamiento.administradoresVigentes === 0 ? (
@@ -164,11 +160,6 @@ export function PaginaFraccionamientos() {
           {renderContenido()}
         </LienzoSeccion>
       </Lienzo>
-      <DetalleFraccionamiento
-        fraccionamientoId={seleccionadoId}
-        puedeGestionarAdministradores={puedeGestionarAdministradores}
-        alCerrar={() => setSeleccionadoId(null)}
-      />
     </div>
   )
 }
