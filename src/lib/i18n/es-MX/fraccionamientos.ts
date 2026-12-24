@@ -21,6 +21,16 @@ export const fraccionamientos = {
     vaciaTitulo: 'Sin fraccionamientos registrados',
     vaciaDescripcion: 'Cuando se registre un fraccionamiento, aparecerá en esta lista.',
   },
+  ficha: {
+    volverALista: 'Volver a fraccionamientos',
+    pestanasEtiqueta: 'Secciones del fraccionamiento',
+    pestanas: {
+      datos: 'Datos',
+      instalacion: 'Instalación',
+      equipo: 'Equipo',
+      guardias: 'Guardias',
+    },
+  },
   detalle: {
     cliente: 'Cliente',
     domicilio: 'Domicilio',
@@ -39,6 +49,88 @@ export const fraccionamientos = {
     desde: 'Desde {{fecha}}',
     agregarAdministrador: 'Agregar administrador',
     darDeBajaAdministrador: 'Dar de baja',
+    reenviarEnlaceAdministrador: 'Reenviar enlace de contraseña',
+    asignarContrato: 'Asignar contrato',
+    cambiarContrato: 'Cambiar de contrato',
+    darDeBajaFraccionamiento: 'Dar de baja fraccionamiento',
+    reactivarFraccionamiento: 'Reactivar fraccionamiento',
+    repetirBajaFraccionamiento: 'Repetir baja',
+    avisoBajaSinCerrarSesiones:
+      'El fraccionamiento ya quedó dado de baja, pero quedaron sesiones de administración sin cerrar. Repita la baja para terminar de cerrarlas.',
+  },
+  bajaFraccionamiento: {
+    titulo: 'Dar de baja {{nombre}}',
+    descripcion: 'Confirme la baja con el código de su autenticador.',
+    queCambia:
+      'El fraccionamiento deja de entrar a su panel y los administradores que no administran otro fraccionamiento activo pierden sus sesiones de inmediato.',
+    queSigueIgual:
+      'Los residentes, la caseta, las tablets, los accesos, las visitas y el pánico siguen operando sin cambios.',
+    enviar: 'Dar de baja',
+    enviarRepetir: 'Repetir baja',
+    toastTitulo: 'Fraccionamiento dado de baja: {{nombre}}',
+  },
+  reactivacionFraccionamiento: {
+    titulo: 'Reactivar {{nombre}}',
+    descripcion:
+      'El fraccionamiento vuelve a entrar a su panel y sus administradores pueden iniciar sesión de nuevo.',
+    avisoContrato: 'Si pertenece a un cliente, su contrato debe seguir vigente y tener lugar en su plan.',
+    enviar: 'Reactivar fraccionamiento',
+    toastTitulo: 'Fraccionamiento reactivado: {{nombre}}',
+  },
+  equipos: {
+    total_one: '{{count}} equipo asignado',
+    total_other: '{{count}} equipos asignados',
+    vacioTitulo: 'Sin equipo asignado',
+    vacioDescripcion: 'Cuando se entregue equipo a este fraccionamiento, aparecerá aquí.',
+    sinFecha: '—',
+    sinModalidad: '—',
+    porRecuperar: 'Por recuperar',
+    desconectar: 'Desconectar',
+    columnas: {
+      equipo: 'Equipo',
+      serie: 'Número de serie',
+      modalidad: 'Modalidad',
+      estado: 'Estado',
+      entrega: 'Entrega',
+      acciones: 'Acciones',
+    },
+    tipo: {
+      controlador: 'Controlador',
+      lector_tags: 'Lector de tags',
+      tablet: 'Tablet',
+      centinela: 'Centinela',
+    },
+    modalidad: {
+      venta: 'Venta',
+      renta: 'Renta',
+      prestamo: 'Préstamo',
+    },
+    estado: {
+      en_almacen: 'En almacén',
+      asignado: 'Asignado',
+      instalado: 'Instalado',
+      en_reparacion: 'En reparación',
+      devuelto: 'Devuelto',
+      perdido: 'Perdido o robado',
+      vendido: 'Vendido',
+      dado_de_baja: 'Dado de baja',
+    },
+    desconexion: {
+      titulo: 'Desconectar {{equipo}}',
+      descripcion:
+        'Serie {{serie}}. Dejará de operar de inmediato en el fraccionamiento para poder registrar su devolución.',
+      tabletEtiqueta: 'Tablet de la caseta a desconectar',
+      tabletPlaceholder: 'Seleccione la tablet correspondiente',
+      tabletAyuda:
+        'Puede haber tablets del cliente. Compruebe cuál corresponde antes de elegirla, porque desconectarla es definitivo.',
+      sinTabletsDisponibles:
+        'No se encontraron tablets sin registrar en las casetas de este fraccionamiento.',
+      tabletOpcion: '{{caseta}} — {{tablet}} ({{estado}})',
+      tabletActivada: 'activada',
+      tabletSinActivar: 'sin activar',
+      enviar: 'Desconectar equipo',
+      toastTitulo: 'Equipo desconectado: {{equipo}}',
+    },
   },
   altaAdministrador: {
     titulo: 'Agregar administrador',
@@ -60,7 +152,6 @@ export const fraccionamientos = {
     avisoUltimo:
       'Este es el último administrador vigente. El fraccionamiento quedará sin administración en su panel hasta que Operación dé de alta a otra persona; los residentes y la caseta siguen operando.',
     motivoClave: 'Motivo',
-    motivoPlaceholder: 'Seleccione un motivo',
     motivos: {
       cambio_de_mesa_directiva: 'Cambio de mesa directiva',
       a_pedido_del_cliente: 'A pedido del cliente',
@@ -70,6 +161,37 @@ export const fraccionamientos = {
     motivoTextoAyuda: 'De 10 a 500 caracteres. Queda registrado en la bitácora.',
     enviar: 'Dar de baja',
     toastTitulo: 'Administrador dado de baja: {{nombre}}',
+  },
+  cambioContrato: {
+    tituloAsignar: 'Asignar contrato',
+    tituloCambiar: 'Cambiar de contrato',
+    descripcionAsignar: 'El fraccionamiento quedará vinculado al contrato elegido a partir de hoy.',
+    descripcionCambiar:
+      'El vínculo con el contrato anterior termina ayer y el del nuevo contrato empieza hoy.',
+    cliente: 'Cliente activo',
+    clientePlaceholder: 'Seleccione un cliente',
+    sinClientesActivos: 'No hay clientes activos registrados.',
+    contrato: 'Contrato vigente',
+    contratoPlaceholder: 'Seleccione un contrato',
+    sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
+    planDesconocido: 'Plan del catálogo',
+    vigenciaRango: 'Del {{desde}} al {{hasta}}',
+    vigenciaDesde: 'Desde {{desde}} · sin fecha de fin',
+    enviarAsignar: 'Asignar contrato',
+    enviarCambiar: 'Cambiar de contrato',
+    toastAsignar: 'Contrato asignado a {{nombre}}',
+    toastCambiar: 'Contrato actualizado para {{nombre}}',
+  },
+  reenviarEnlace: {
+    titulo: 'Reenviar enlace de contraseña a {{nombre}}',
+    descripcion:
+      'Envía por correo un enlace nuevo al panel. Vale 24 horas si aún no tiene contraseña y 1 hora si ya la tiene; el anterior deja de servir.',
+    enviar: 'Reenviar enlace',
+    toastEnviado: 'Enlace reenviado a {{nombre}}',
+    toastEnviadoDetalle: 'El correo con el enlace nuevo salió correctamente.',
+    toastNoEnviado: 'El correo con el enlace no salió',
+    toastNoEnviadoDetalle:
+      'El enlace anterior dejó de servir. Puede volver a solicitarlo después de un minuto.',
   },
   codigo: {
     etiqueta: 'Código de su autenticador',
@@ -82,5 +204,6 @@ export const fraccionamientos = {
     codigo: 'Ingrese los 6 dígitos de su aplicación de autenticación.',
     motivoClave: 'Seleccione un motivo.',
     motivoTextoMinimo: 'Ingrese al menos 10 caracteres.',
+    contratoRequerido: 'Seleccione un contrato vigente.',
   },
 } as const

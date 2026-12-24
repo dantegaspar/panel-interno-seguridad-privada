@@ -6,6 +6,7 @@ import {
   Headset,
   LayoutDashboard,
   Package,
+  ScrollText,
   ShieldCheck,
   UsersRound,
   Wallet,
@@ -38,7 +39,7 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'clientes',
     a: '/clientes',
     icono: Handshake,
-    maqueta: true,
+    consulta: '/empresa/clientes',
   },
   {
     seccion: 'fraccionamientos',
@@ -50,13 +51,13 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'inventario',
     a: '/inventario',
     icono: Package,
-    maqueta: true,
+    consulta: '/empresa/equipos',
   },
   {
     seccion: 'guardias',
     a: '/guardias',
     icono: ShieldCheck,
-    maqueta: true,
+    consulta: '/empresa/retiros-guardia',
   },
   {
     seccion: 'jornada',
@@ -64,9 +65,10 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     icono: CalendarClock,
     maqueta: true,
   },
-  { seccion: 'soporte', a: '/soporte', icono: Headset, maqueta: true },
+  { seccion: 'soporte', a: '/soporte', icono: Headset },
   { seccion: 'personal', a: '/personal', icono: UsersRound, consulta: '/empresa/personal' },
-  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, maqueta: true },
+  { seccion: 'bitacora', a: '/bitacora', icono: ScrollText, consulta: '/empresa/acciones' },
+  { seccion: 'cobranza', a: '/cobranza', icono: Wallet, consulta: '/empresa/planes' },
 ]
 
 /** Las secciones que ve alguien con estos papeles, en el orden del menú. */

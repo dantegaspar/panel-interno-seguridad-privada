@@ -1,123 +1,293 @@
-import { useId, useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm, type UseFormReturn } from 'react-hook-form'
+import { toast } from 'sonner'
 
+import { construirCambioCliente } from '@/entities/cliente/api/cliente.api'
+import { useActualizarCliente, useDarDeAltaCliente } from '@/entities/cliente/hooks/use-clientes'
+import {
+  esquemaAltaCliente,
+  esquemaEditarCliente,
+  telefonoParaEditar,
+  TIPOS_CLIENTE,
+  type Cliente,
+  type DatosAltaCliente,
+  type DatosEditarCliente,
+} from '@/entities/cliente/types'
 import { useTranslation } from '@/lib/i18n'
-import type { TipoCliente } from '@/mocks/pantallas/clientes'
+import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, NativeSelect } from '@/components/ui/input'
+import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
-import { DialogoFormulario, useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
+import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
-const RFC = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/
-const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-interface Datos {
-  razonSocial: string
-  rfc: string
-  tipo: TipoCliente | ''
-  contacto: string
-  correo: string
+const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosEditarCliente> = {
+  fields: [
+    'razonSocial',
+    'rfc',
+    'tipo',
+    'domicilioFiscal',
+    'contacto.nombre',
+    'contacto.correo',
+    'contacto.telefono',
+    'codigo',
+  ],
 }
 
-const VACIO: Datos = { razonSocial: '', rfc: '', tipo: '', contacto: '', correo: '' }
-
-type Errores = Partial<Record<keyof Datos, string>>
-
-function validar(datos: Datos, t: (clave: string) => string): Errores {
-  const errores: Errores = {}
-  if (!datos.razonSocial.trim()) errores.razonSocial = t('nuevoCliente.errores.requerido')
-  if (!RFC.test(datos.rfc.trim().toUpperCase())) errores.rfc = t('nuevoCliente.errores.rfc')
-  if (!datos.tipo) errores.tipo = t('nuevoCliente.errores.tipo')
-  if (!datos.contacto.trim()) errores.contacto = t('nuevoCliente.errores.requerido')
-  if (!CORREO.test(datos.correo.trim())) errores.correo = t('nuevoCliente.errores.correo')
-  return errores
-}
-
-/** Alta de un cliente: un diálogo con lo mínimo para empezar el contrato. */
-export function DialogoNuevoCliente({
-  abierto,
-  alCambiar,
-}: {
+interface DialogoNuevoClienteProps {
   abierto: boolean
-  alCambiar: (abierto: boolean) => void
-}) {
-  const { t } = useTranslation('clientes')
-  const avisar = useAvisoMaqueta()
-  const id = useId()
-  const [datos, setDatos] = useState<Datos>(VACIO)
-  const [errores, setErrores] = useState<Errores>({})
+  alCerrar: () => void
+}
 
-  function cambiar(abiertoAhora: boolean) {
-    if (!abiertoAhora) {
-      setDatos(VACIO)
-      setErrores({})
+/** Diálogo para dar de alta un cliente nuevo. */
+export function DialogoNuevoCliente({ abierto, alCerrar }: DialogoNuevoClienteProps) {
+  return (
+    <Dialog open={abierto} onOpenChange={(sigueAbierto) => !sigueAbierto && alCerrar()}>
+      <DialogContent>{abierto ? <FormularioCliente alCerrar={alCerrar} /> : null}</DialogContent>
+    </Dialog>
+  )
+}
+
+interface DialogoEditarClienteProps {
+  cliente: Cliente | null
+  alCerrar: () => void
+}
+
+/** Diálogo para editar los datos generales y de contacto de un cliente. */
+export function DialogoEditarCliente({ cliente, alCerrar }: DialogoEditarClienteProps) {
+  return (
+    <Dialog open={cliente !== null} onOpenChange={(sigueAbierto) => !sigueAbierto && alCerrar()}>
+      <DialogContent>
+        {cliente ? <FormularioCliente cliente={cliente} alCerrar={alCerrar} /> : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function valoresIniciales(cliente?: Cliente): DatosEditarCliente {
+  if (!cliente) {
+    return {
+      razonSocial: '',
+      rfc: '',
+      tipo: TIPOS_CLIENTE[0],
+      domicilioFiscal: '',
+      contacto: { nombre: '', correo: '', telefono: '' },
+      codigo: '',
     }
-    alCambiar(abiertoAhora)
   }
-
-  function guardar() {
-    const encontrados = validar(datos, (clave) => t(clave as never))
-    setErrores(encontrados)
-    if (Object.keys(encontrados).length > 0) return false
-    avisar(t('nuevoCliente.guardado', { nombre: datos.razonSocial.trim() }))
-    setDatos(VACIO)
-    return true
+  return {
+    razonSocial: cliente.razonSocial,
+    rfc: cliente.rfc,
+    tipo: cliente.tipo,
+    domicilioFiscal: cliente.domicilioFiscal,
+    contacto: {
+      nombre: cliente.contacto.nombre,
+      correo: cliente.contacto.correo,
+      telefono: telefonoParaEditar(cliente.contacto.telefono),
+    },
+    codigo: '',
   }
+}
 
-  const campo = (clave: keyof Datos) => ({
-    id: `${id}-${clave}`,
-    value: datos[clave],
-    onChange: (evento: { target: { value: string } }) =>
-      setDatos((actual) => ({ ...actual, [clave]: evento.target.value })),
+function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar: () => void }) {
+  const { t } = useTranslation('clientes')
+  const esEdicion = Boolean(cliente)
+  const alta = useDarDeAltaCliente()
+  const editar = useActualizarCliente(cliente?.id ?? '')
+  const mutacion = esEdicion ? editar : alta
+  const [sinCambios, setSinCambios] = useState('')
+
+  const formulario = useForm<DatosEditarCliente>({
+    resolver: zodResolver(esEdicion ? esquemaEditarCliente : esquemaAltaCliente),
+    defaultValues: valoresIniciales(cliente),
   })
+  const errorApi = useErroresFormularioCodigo(formulario, mutacion, OPCIONES_ERRORES)
 
-  const campos = {
-    razonSocial: campo('razonSocial'),
-    rfc: campo('rfc'),
-    tipo: campo('tipo'),
-    contacto: campo('contacto'),
-    correo: campo('correo'),
+  function enviar(datos: DatosEditarCliente) {
+    if (mutacion.isPending) return
+    if (!cliente) {
+      alta.mutate(datos as DatosAltaCliente, {
+        onSuccess: (creado) => {
+          toast.success(t('formularioCliente.toastAlta', { nombre: creado.razonSocial }))
+          alCerrar()
+        },
+      })
+      return
+    }
+    if (!construirCambioCliente(cliente, datos)) {
+      editar.reset()
+      setSinCambios(t('formularioCliente.sinCambios'))
+      return
+    }
+    setSinCambios('')
+    editar.mutate(
+      { actual: cliente, datos },
+      {
+        onSuccess: (actualizado) => {
+          toast.success(t('formularioCliente.toastEditar', { nombre: actualizado.razonSocial }))
+          alCerrar()
+        },
+      },
+    )
   }
 
   return (
-    <DialogoFormulario
-      abierto={abierto}
-      alCambiar={cambiar}
-      titulo={t('nuevoCliente.titulo')}
-      textoGuardar={t('nuevoCliente.guardar')}
-      alGuardar={guardar}
+    <FormularioDialogo
+      titulo={
+        cliente
+          ? t('formularioCliente.tituloEditar', { nombre: cliente.razonSocial })
+          : t('formularioCliente.tituloAlta')
+      }
+      descripcion={
+        esEdicion ? t('formularioCliente.descripcionEditar') : t('formularioCliente.descripcionAlta')
+      }
+      error={sinCambios || errorApi}
+      alCancelar={alCerrar}
+      etiquetaEnviar={esEdicion ? t('formularioCliente.enviarEditar') : t('formularioCliente.enviarAlta')}
+      cargando={mutacion.isPending}
+      onSubmit={formulario.handleSubmit(enviar)}
     >
+      <div
+        className="flex flex-col gap-4"
+        onChangeCapture={() => {
+          if (sinCambios) setSinCambios('')
+        }}
+      >
+        <CamposDatosCliente formulario={formulario} />
+        <CamposContactoCliente formulario={formulario} esEdicion={esEdicion} />
+        <CampoCodigoAutenticador
+          registro={formulario.register('codigo')}
+          error={formulario.formState.errors.codigo?.message}
+          etiqueta={t('codigo.etiqueta')}
+          ayuda={t('codigo.ayuda')}
+        />
+      </div>
+    </FormularioDialogo>
+  )
+}
+
+function CamposDatosCliente({ formulario }: { formulario: UseFormReturn<DatosEditarCliente> }) {
+  const { t } = useTranslation('clientes')
+  const { errors } = formulario.formState
+  return (
+    <>
       <Campo
-        id={campos.razonSocial.id}
-        etiqueta={t('nuevoCliente.razonSocial')}
-        error={errores.razonSocial}
+        id="cliente-razon-social"
+        etiqueta={t('formularioCliente.razonSocial')}
+        error={errors.razonSocial?.message}
         requerido
       >
-        <Input {...campos.razonSocial} autoComplete="organization" />
+        <Input
+          id="cliente-razon-social"
+          maxLength={200}
+          autoComplete="organization"
+          {...formulario.register('razonSocial')}
+        />
       </Campo>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id={campos.rfc.id} etiqueta={t('nuevoCliente.rfc')} error={errores.rfc} requerido>
-          <Input {...campos.rfc} className="uppercase" autoComplete="off" />
-        </Campo>
-        <Campo id={campos.tipo.id} etiqueta={t('nuevoCliente.tipo')} error={errores.tipo} requerido>
-          <NativeSelect {...campos.tipo}>
-            <option value="" disabled>
-              {t('nuevoCliente.elegirTipo')}
-            </option>
-            <option value="administradora">{t('tipo.administradora')}</option>
-            <option value="junta">{t('tipo.junta')}</option>
-          </NativeSelect>
+        <Campo id="cliente-rfc" etiqueta={t('formularioCliente.rfc')} error={errors.rfc?.message} requerido>
+          <Input
+            id="cliente-rfc"
+            maxLength={13}
+            className="uppercase"
+            autoComplete="off"
+            {...formulario.register('rfc')}
+          />
         </Campo>
         <Campo
-          id={campos.contacto.id}
-          etiqueta={t('nuevoCliente.contacto')}
-          error={errores.contacto}
+          id="cliente-tipo"
+          etiqueta={t('formularioCliente.tipo')}
+          error={errors.tipo?.message}
           requerido
         >
-          <Input {...campos.contacto} autoComplete="name" />
-        </Campo>
-        <Campo id={campos.correo.id} etiqueta={t('nuevoCliente.correo')} error={errores.correo} requerido>
-          <Input {...campos.correo} type="email" autoComplete="email" />
+          <NativeSelect id="cliente-tipo" {...formulario.register('tipo')}>
+            {TIPOS_CLIENTE.map((tipo) => (
+              <option key={tipo} value={tipo}>
+                {t(`tipo.${tipo}`)}
+              </option>
+            ))}
+          </NativeSelect>
         </Campo>
       </div>
-    </DialogoFormulario>
+
+      <Campo
+        id="cliente-domicilio-fiscal"
+        etiqueta={t('formularioCliente.domicilioFiscal')}
+        error={errors.domicilioFiscal?.message}
+        requerido
+      >
+        <Input
+          id="cliente-domicilio-fiscal"
+          maxLength={300}
+          autoComplete="off"
+          {...formulario.register('domicilioFiscal')}
+        />
+      </Campo>
+    </>
+  )
+}
+
+function CamposContactoCliente({
+  formulario,
+  esEdicion,
+}: {
+  formulario: UseFormReturn<DatosEditarCliente>
+  esEdicion: boolean
+}) {
+  const { t } = useTranslation('clientes')
+  const { errors } = formulario.formState
+  return (
+    <>
+      <Campo
+        id="cliente-contacto-nombre"
+        etiqueta={t('formularioCliente.contactoNombre')}
+        error={errors.contacto?.nombre?.message}
+        requerido
+      >
+        <Input
+          id="cliente-contacto-nombre"
+          maxLength={150}
+          autoComplete="off"
+          {...formulario.register('contacto.nombre')}
+        />
+      </Campo>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo
+          id="cliente-contacto-correo"
+          etiqueta={t('formularioCliente.contactoCorreo')}
+          error={errors.contacto?.correo?.message}
+          requerido
+        >
+          <Input
+            id="cliente-contacto-correo"
+            type="email"
+            maxLength={254}
+            autoComplete="off"
+            spellCheck={false}
+            {...formulario.register('contacto.correo')}
+          />
+        </Campo>
+        <Campo
+          id="cliente-contacto-telefono"
+          etiqueta={t('formularioCliente.contactoTelefono')}
+          ayuda={t('formularioCliente.telefonoAyuda')}
+          error={errors.contacto?.telefono?.message}
+          requerido
+        >
+          <Input
+            id="cliente-contacto-telefono"
+            type="tel"
+            inputMode="numeric"
+            maxLength={esEdicion ? 16 : 10}
+            autoComplete="off"
+            {...formulario.register('contacto.telefono')}
+          />
+        </Campo>
+      </div>
+    </>
   )
 }

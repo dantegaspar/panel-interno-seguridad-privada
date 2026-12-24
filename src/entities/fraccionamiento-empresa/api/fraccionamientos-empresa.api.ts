@@ -2,16 +2,24 @@ import { apiClient } from '@/lib/api/client'
 
 import {
   esquemaFichaFraccionamiento,
+  esquemaListaEquiposFraccionamiento,
   esquemaListaFraccionamientos,
   esquemaRespuestaAltaAdministrador,
   type DatosAltaAdministrador,
   type DatosBajaAdministrador,
+  type DatosCambioContrato,
+  type DatosCodigoFraccionamiento,
+  type DatosDesconectarEquipo,
+  type EquipoFraccionamiento,
   type FichaFraccionamiento,
+  type FraccionamientoResumen,
+  type ListaEquiposFraccionamiento,
   type ListaFraccionamientos,
   type RespuestaAltaAdministrador,
 } from '../types'
 
 export const POR_PAGINA_FRACCIONAMIENTOS = 20
+export const POR_PAGINA_EQUIPOS_FRACCIONAMIENTO = 20
 
 /** Lista paginada de fraccionamientos de la empresa, validada con Zod. */
 export async function listarFraccionamientos(
@@ -23,6 +31,18 @@ export async function listarFraccionamientos(
     signal,
   })
   return esquemaListaFraccionamientos.parse(respuesta)
+}
+
+/** Recorre todas las páginas de la lista, con el tope de 50 por página del API. */
+export async function listarTodosLosFraccionamientos(
+  signal?: AbortSignal,
+): Promise<FraccionamientoResumen[]> {
+  const todos: FraccionamientoResumen[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarFraccionamientos({ pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.fraccionamientos)
+    if (respuesta.fraccionamientos.length === 0 || todos.length >= respuesta.total) return todos
+  }
 }
 
 /** Ficha de un fraccionamiento con domicilio, cliente y administradores vigentes. */
@@ -71,4 +91,80 @@ export async function darDeBajaAdministrador(
       },
     },
   )
+}
+
+/** Da de baja un fraccionamiento (204 sin cuerpo). */
+export async function darDeBajaFraccionamiento(
+  fraccionamientoId: string,
+  datos: DatosCodigoFraccionamiento,
+): Promise<void> {
+  await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/baja', {
+    params: { path: { fraccionamientoId } },
+    body: { codigo: datos.codigo },
+  })
+}
+
+/** Reactiva un fraccionamiento dado de baja (204 sin cuerpo). */
+export async function reactivarFraccionamiento(
+  fraccionamientoId: string,
+  datos: DatosCodigoFraccionamiento,
+): Promise<void> {
+  await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/reactivacion', {
+    params: { path: { fraccionamientoId } },
+    body: { codigo: datos.codigo },
+  })
+}
+
+/** Pasa un fraccionamiento a otro contrato vigente (o le asigna el primero si no tenía cliente). */
+export async function cambiarContratoFraccionamiento(
+  fraccionamientoId: string,
+  datos: DatosCambioContrato,
+): Promise<FichaFraccionamiento> {
+  const respuesta = await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/cambio-contrato', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      codigo: datos.codigo,
+      contratoId: datos.contratoId,
+    },
+  })
+  return esquemaFichaFraccionamiento.parse(respuesta)
+}
+
+/** Lista paginada del equipo de la empresa asignado a un fraccionamiento, validada con Zod. */
+export async function listarEquiposFraccionamiento(
+  fraccionamientoId: string,
+  { pagina, porPagina = POR_PAGINA_EQUIPOS_FRACCIONAMIENTO }: { pagina: number; porPagina?: number },
+  signal?: AbortSignal,
+): Promise<ListaEquiposFraccionamiento> {
+  const respuesta = await apiClient.GET('/empresa/fraccionamientos/{fraccionamientoId}/equipos', {
+    params: { path: { fraccionamientoId }, query: { pagina, porPagina } },
+    signal,
+  })
+  return esquemaListaEquiposFraccionamiento.parse(respuesta)
+}
+
+/** Recorre todas las páginas del equipo asignado al fraccionamiento (tope de 50 por página). */
+export async function listarTodosLosEquiposFraccionamiento(
+  fraccionamientoId: string,
+  signal?: AbortSignal,
+): Promise<EquipoFraccionamiento[]> {
+  const todos: EquipoFraccionamiento[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarEquiposFraccionamiento(fraccionamientoId, { pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.equipos)
+    if (respuesta.equipos.length === 0 || todos.length >= respuesta.total) return todos
+  }
+}
+
+/** Desconecta un equipo en un fraccionamiento dado de baja (204 sin cuerpo). */
+export async function desconectarEquipoFraccionamiento(
+  fraccionamientoId: string,
+  equipoId: string,
+  datos: DatosDesconectarEquipo,
+): Promise<void> {
+  const tabletId = datos.tabletId?.trim()
+  await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion', {
+    params: { path: { fraccionamientoId, equipoId } },
+    body: tabletId ? { codigo: datos.codigo, tabletId } : { codigo: datos.codigo },
+  })
 }

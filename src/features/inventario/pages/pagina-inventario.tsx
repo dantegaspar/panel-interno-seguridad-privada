@@ -1,118 +1,209 @@
-import { Plus, Tags } from 'lucide-react'
-import { useState } from 'react'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 
+import { esEstadoEquipo, esTipoEquipo, esUuid } from '@/entities/equipo/types'
+import { useSesion } from '@/entities/sesion/hooks/use-sesion'
+import { puedeVerSeccion } from '@/entities/sesion/secciones'
+import type { Papel } from '@/entities/sesion/types'
 import { useTranslation } from '@/lib/i18n'
-import { EQUIPOS, type EquipoMaqueta, type EstadoEquipo } from '@/mocks/pantallas/inventario'
-import { formatDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
-import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { EstadoSinPermiso } from '@/components/patterns/estados'
+import { Lienzo } from '@/components/patterns/lienzo'
 
-import { FiltrosInventario, SIN_FILTROS, type FiltrosEquipo } from '../components/filtros-equipo'
-import { MenuEquipo } from '../components/menu-equipo'
+import type { FiltrosUrlEquipos } from '../components/filtros-equipo'
+import { SeccionAtencion } from '../components/seccion-atencion'
+import { SeccionEquipos } from '../components/seccion-equipos'
+import { SeccionLotes } from '../components/seccion-lotes'
+import { SeccionReportes } from '../components/seccion-reportes'
 
-const TONO_ESTADO: Record<EstadoEquipo, TonoEstado> = {
-  almacen: 'neutro',
-  asignado: 'info',
-  instalado: 'exito',
-  reparacion: 'aviso',
-  vendido: 'marca',
-  perdido: 'peligro',
+type SeccionInventario = 'equipos' | 'lotes' | 'atencion' | 'reportes'
+
+const ruta = getRouteApi('/_privado/inventario')
+
+function calcularPermisos(papeles: readonly Papel[]) {
+  const puedeVerEquipos = puedeVerSeccion(papeles, 'inventario')
+  const puedeGestionar = papeles.includes('direccion') || papeles.includes('tecnico')
+  const puedeVerOperacion = puedeGestionar || papeles.includes('soporte')
+  const pestanas: SeccionInventario[] = []
+  if (puedeVerEquipos) pestanas.push('equipos')
+  if (puedeGestionar) pestanas.push('lotes')
+  if (puedeVerOperacion) pestanas.push('atencion', 'reportes')
+  return {
+    puedeGestionar,
+    puedeVerFraccionamientos: puedeVerSeccion(papeles, 'fraccionamientos'),
+    pestanas,
+  }
 }
 
-function contar(estado: EstadoEquipo) {
-  return EQUIPOS.filter((equipo) => equipo.estado === estado).length
+function construirSearchEquipos(filtros: FiltrosUrlEquipos) {
+  return {
+    ...(filtros.tipo ? { tipo: filtros.tipo } : {}),
+    ...(filtros.estado ? { estado: filtros.estado } : {}),
+    ...(filtros.numeroSerie ? { numeroSerie: filtros.numeroSerie } : {}),
+    ...(filtros.fraccionamientoId ? { fraccionamientoId: filtros.fraccionamientoId } : {}),
+    ...(filtros.incluirVendidos ? { incluirVendidos: true } : {}),
+  }
 }
 
-/** Inventario del equipo: cada aparato con su estado, su modalidad y dónde está. */
+function limpiarFiltrosUrl(search: ReturnType<typeof ruta.useSearch>): FiltrosUrlEquipos {
+  return {
+    tipo: esTipoEquipo(search.tipo) ? search.tipo : undefined,
+    estado: esEstadoEquipo(search.estado) ? search.estado : undefined,
+    numeroSerie: search.numeroSerie?.trim() || undefined,
+    fraccionamientoId: esUuid(search.fraccionamientoId) ? search.fraccionamientoId : undefined,
+    incluirVendidos: search.incluirVendidos === true ? true : undefined,
+  }
+}
+
+/** Inventario de equipo: equipos, lotes de tags, estado por atender y reportes de falla abiertos. */
 export function PaginaInventario() {
   const { t } = useTranslation(['inventario', 'navegacion'])
-  const [filtros, setFiltros] = useState<FiltrosEquipo>(SIN_FILTROS)
-  const filtrados = EQUIPOS.filter(
-    (equipo) =>
-      (filtros.estados.length === 0 || filtros.estados.includes(equipo.estado)) &&
-      (filtros.modalidades.length === 0 ||
-        (equipo.modalidad !== null && filtros.modalidades.includes(equipo.modalidad))),
+  const search = ruta.useSearch()
+  const navigate = useNavigate()
+  const { data: sesion } = useSesion()
+  const { puedeGestionar, puedeVerFraccionamientos, pestanas } = useMemo(
+    () => calcularPermisos(sesion?.papeles ?? []),
+    [sesion?.papeles],
+  )
+  const [altaEquipoAbierta, setAltaEquipoAbierta] = useState(false)
+  const [altaLoteAbierta, setAltaLoteAbierta] = useState(false)
+
+  const seccionActiva: SeccionInventario = search.seccion ?? 'equipos'
+  const pagina = search.pagina ?? 1
+  const tienePermisoSeccion = pestanas.includes(seccionActiva)
+  const filtrosEquipos = useMemo(() => limpiarFiltrosUrl(search), [search])
+
+  const cambiarSeccion = useCallback(
+    (nuevaSeccion: string) => {
+      const seccion = nuevaSeccion as SeccionInventario
+      void navigate({ to: '/inventario', search: seccion === 'equipos' ? {} : { seccion } })
+    },
+    [navigate],
   )
 
-  const columnas: ColumnaMaqueta<EquipoMaqueta>[] = [
-    {
-      clave: 'equipo',
-      encabezado: t('columnas.equipo'),
-      nivel: 'principal',
-      celda: (equipo) => <CeldaDoble principal={t(`tipo.${equipo.tipo}`)} secundario={equipo.modelo} />,
+  const cambiarPagina = useCallback(
+    (nuevaPagina: number, replace = false) => {
+      const baseSeccion = seccionActiva === 'equipos' ? {} : { seccion: seccionActiva }
+      const baseFiltros = seccionActiva === 'equipos' ? construirSearchEquipos(filtrosEquipos) : {}
+      void navigate({
+        to: '/inventario',
+        search: { ...baseSeccion, ...baseFiltros, ...(nuevaPagina > 1 ? { pagina: nuevaPagina } : {}) },
+        replace,
+      })
     },
-    {
-      clave: 'serie',
-      encabezado: t('columnas.serie'),
-      celda: (equipo) => <span className="font-mono text-xs">{equipo.serie}</span>,
+    [navigate, seccionActiva, filtrosEquipos],
+  )
+
+  const cambiarFiltros = useCallback(
+    (cambios: Partial<FiltrosUrlEquipos>) => {
+      void navigate({ to: '/inventario', search: construirSearchEquipos({ ...filtrosEquipos, ...cambios }) })
     },
-    {
-      clave: 'estado',
-      encabezado: t('columnas.estado'),
-      celda: (equipo) => (
-        <ChipEstado tono={TONO_ESTADO[equipo.estado]}>{t(`estado.${equipo.estado}`)}</ChipEstado>
-      ),
-    },
-    {
-      clave: 'modalidad',
-      encabezado: t('columnas.modalidad'),
-      nivel: 'secundaria',
-      celda: (equipo) => (equipo.modalidad ? t(`modalidad.${equipo.modalidad}`) : t('sinModalidad')),
-    },
-    {
-      clave: 'ubicacion',
-      encabezado: t('columnas.ubicacion'),
-      celda: (equipo) => equipo.fraccionamiento ?? t('enAlmacen'),
-    },
-    {
-      clave: 'desde',
-      encabezado: t('columnas.desde'),
-      nivel: 'opcional',
-      celda: (equipo) => formatDate(equipo.desde),
-    },
-  ]
+    [navigate, filtrosEquipos],
+  )
+
+  const limpiarFiltros = useCallback(() => {
+    void navigate({ to: '/inventario', search: {} })
+  }, [navigate])
+
+  const accionPrincipal: ReactNode =
+    tienePermisoSeccion && puedeGestionar && (seccionActiva === 'equipos' || seccionActiva === 'lotes') ? (
+      <Button
+        onClick={() => (seccionActiva === 'equipos' ? setAltaEquipoAbierta(true) : setAltaLoteAbierta(true))}
+      >
+        <Plus aria-hidden />
+        {t(seccionActiva === 'equipos' ? 'acciones.registrarEquipo' : 'acciones.registrarLote')}
+      </Button>
+    ) : null
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoPagina
-        titulo={t('navegacion:secciones.inventario')}
-        acciones={
-          <>
-            <Button variant="secondary">
-              <Tags aria-hidden />
-              {t('lote')}
-            </Button>
-            <Button>
-              <Plus aria-hidden />
-              {t('registrar')}
-            </Button>
-          </>
-        }
-      />
-      <Lienzo>
-        <LienzoSeccion
-          descripcion={[
-            t('resumen.instalado', { count: contar('instalado') }),
-            t('resumen.almacen', { count: contar('almacen') }),
-            t('resumen.reparacion', { count: contar('reparacion') }),
-            t('resumen.perdido', { count: contar('perdido') }),
-          ].join(' · ')}
-        >
-          <ListadoMaqueta
-            columnas={columnas}
-            filas={filtrados}
-            obtenerId={(equipo) => equipo.id}
-            herramientas={<FiltrosInventario filtros={filtros} alCambiar={setFiltros} />}
-            accionesFila={(equipo) => <MenuEquipo equipo={equipo} />}
-            textoBusqueda={(equipo) =>
-              `${t(`tipo.${equipo.tipo}`)} ${equipo.modelo} ${equipo.serie} ${equipo.fraccionamiento ?? ''}`
-            }
-          />
-        </LienzoSeccion>
+      <EncabezadoPagina titulo={t('navegacion:secciones.inventario')} acciones={accionPrincipal} />
+      <Lienzo className="gap-6">
+        {pestanas.length > 0 ? (
+          <Tabs value={seccionActiva} onValueChange={cambiarSeccion} className="flex flex-col gap-6">
+            <div className="overflow-x-auto pb-1">
+              <TabsList aria-label={t('pestanas.etiqueta')}>
+                {pestanas.map((pestana) => (
+                  <TabsTrigger key={pestana} value={pestana}>
+                    {t(`pestanas.${pestana}`)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+            {tienePermisoSeccion ? (
+              <TabsContent value={seccionActiva} className="mt-0">
+                <ContenidoSeccion
+                  seccion={seccionActiva}
+                  pagina={pagina}
+                  filtros={filtrosEquipos}
+                  puedeGestionar={puedeGestionar}
+                  puedeVerFraccionamientos={puedeVerFraccionamientos}
+                  altaEquipoAbierta={altaEquipoAbierta}
+                  altaLoteAbierta={altaLoteAbierta}
+                  alCerrarAltaEquipo={() => setAltaEquipoAbierta(false)}
+                  alCerrarAltaLote={() => setAltaLoteAbierta(false)}
+                  alCambiarPagina={cambiarPagina}
+                  alCambiarFiltros={cambiarFiltros}
+                  alLimpiarFiltros={limpiarFiltros}
+                />
+              </TabsContent>
+            ) : (
+              <EstadoSinPermiso />
+            )}
+          </Tabs>
+        ) : (
+          <EstadoSinPermiso />
+        )}
       </Lienzo>
     </div>
   )
+}
+
+function ContenidoSeccion(props: {
+  seccion: SeccionInventario
+  pagina: number
+  filtros: FiltrosUrlEquipos
+  puedeGestionar: boolean
+  puedeVerFraccionamientos: boolean
+  altaEquipoAbierta: boolean
+  altaLoteAbierta: boolean
+  alCerrarAltaEquipo: () => void
+  alCerrarAltaLote: () => void
+  alCambiarPagina: (pagina: number, replace?: boolean) => void
+  alCambiarFiltros: (cambios: Partial<FiltrosUrlEquipos>) => void
+  alLimpiarFiltros: () => void
+}) {
+  if (props.seccion === 'equipos') {
+    return (
+      <SeccionEquipos
+        pagina={props.pagina}
+        filtros={props.filtros}
+        puedeGestionar={props.puedeGestionar}
+        puedeVerFraccionamientos={props.puedeVerFraccionamientos}
+        altaAbierta={props.altaEquipoAbierta}
+        alCerrarAlta={props.alCerrarAltaEquipo}
+        alCambiarPagina={props.alCambiarPagina}
+        alCambiarFiltros={props.alCambiarFiltros}
+        alLimpiarFiltros={props.alLimpiarFiltros}
+      />
+    )
+  }
+  if (props.seccion === 'lotes') {
+    return (
+      <SeccionLotes
+        pagina={props.pagina}
+        puedeVerFraccionamientos={props.puedeVerFraccionamientos}
+        altaAbierta={props.altaLoteAbierta}
+        alCerrarAlta={props.alCerrarAltaLote}
+        alCambiarPagina={props.alCambiarPagina}
+      />
+    )
+  }
+  if (props.seccion === 'atencion') {
+    return <SeccionAtencion pagina={props.pagina} alCambiarPagina={props.alCambiarPagina} />
+  }
+  return <SeccionReportes pagina={props.pagina} alCambiarPagina={props.alCambiarPagina} />
 }

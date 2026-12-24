@@ -116,3 +116,64 @@ export const esquemaBajaAdministrador = z.object({
     .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
 })
 export type DatosBajaAdministrador = z.infer<typeof esquemaBajaAdministrador>
+
+export const esquemaCodigoFraccionamiento = z.object({
+  codigo: z
+    .string()
+    .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
+})
+export type DatosCodigoFraccionamiento = z.infer<typeof esquemaCodigoFraccionamiento>
+
+export const esquemaCambioContrato = z.object({
+  contratoId: z.string().min(1, { error: () => i18n.t('fraccionamientos:validacion.contratoRequerido') }),
+  codigo: z
+    .string()
+    .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
+})
+export type DatosCambioContrato = z.infer<typeof esquemaCambioContrato>
+
+export const TIPOS_EQUIPO_FRACCIONAMIENTO = ['controlador', 'lector_tags', 'tablet', 'centinela'] as const
+export type TipoEquipoFraccionamiento = (typeof TIPOS_EQUIPO_FRACCIONAMIENTO)[number]
+
+export const MODALIDADES_EQUIPO_FRACCIONAMIENTO = ['venta', 'renta', 'prestamo'] as const
+export type ModalidadEquipoFraccionamiento = (typeof MODALIDADES_EQUIPO_FRACCIONAMIENTO)[number]
+
+export const ESTADOS_EQUIPO_FRACCIONAMIENTO = [
+  'en_almacen',
+  'asignado',
+  'instalado',
+  'en_reparacion',
+  'devuelto',
+  'perdido',
+  'vendido',
+  'dado_de_baja',
+] as const
+export type EstadoEquipoFraccionamiento = (typeof ESTADOS_EQUIPO_FRACCIONAMIENTO)[number]
+
+export const esquemaEquipoFraccionamiento = z.object({
+  id: z.string(),
+  tipo: z.enum(TIPOS_EQUIPO_FRACCIONAMIENTO),
+  modelo: z.string(),
+  numeroSerie: z.string(),
+  modalidad: z.enum(MODALIDADES_EQUIPO_FRACCIONAMIENTO).nullable(),
+  estado: z.enum(ESTADOS_EQUIPO_FRACCIONAMIENTO),
+  fechaDeEntrega: z.string().nullable(),
+  estaPorRecuperar: z.boolean(),
+})
+export type EquipoFraccionamiento = z.infer<typeof esquemaEquipoFraccionamiento>
+
+export const esquemaListaEquiposFraccionamiento = z.object({
+  equipos: z.array(esquemaEquipoFraccionamiento),
+  pagina: z.number().int(),
+  porPagina: z.number().int(),
+  total: z.number().int(),
+})
+export type ListaEquiposFraccionamiento = z.infer<typeof esquemaListaEquiposFraccionamiento>
+
+export const esquemaDesconectarEquipo = z.object({
+  tabletId: z.string().optional(),
+  codigo: z
+    .string()
+    .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
+})
+export type DatosDesconectarEquipo = z.infer<typeof esquemaDesconectarEquipo>

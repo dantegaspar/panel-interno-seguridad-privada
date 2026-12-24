@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const PROBLEM_TYPE_PREFIX = 'urn:seguridad-privada:problema:'
 
 /**
- * Los 140 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
+ * Los 167 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
  * («(`type`: `…`)»). Van por área para que sea fácil ver qué agregó cada especificación del API.
  */
 export const DOCUMENTED_PROBLEM_SLUGS = [
@@ -148,6 +148,11 @@ export const DOCUMENTED_PROBLEM_SLUGS = [
   'papel-sin-permiso',
   'administrador-no-encontrado',
   'alta-sin-ficha',
+  'cliente-rfc-repetido',
+  'baja-cliente-sin-terminar',
+  'baja-sin-cerrar-sesiones',
+  'cuenta-del-personal',
+  'enlace-reenviado-hace-poco',
   // Lo demás que agregó el contrato del 22 de diciembre: el panel no lo usa, pero el contrato lo documenta.
   'alerta-abierta',
   'carril-con-senales',
@@ -164,6 +169,29 @@ export const DOCUMENTED_PROBLEM_SLUGS = [
   'sin-descanso-abierto',
   'tablet-revocada',
   'telefono-ocupado',
+  // Lo demás que agregó el contrato del 23 de diciembre.
+  'aviso-con-otros-datos',
+  'aviso-ya-respondido',
+  'centinela-dado-de-baja',
+  'centinela-no-disponible',
+  'centinela-ocupado',
+  'demasiadas-evidencias',
+  'dictamen-ya-registrado',
+  'evidencia-eliminada',
+  'evidencia-repetida',
+  'modo-vacaciones-encimado',
+  'modo-vacaciones-no-vigente',
+  'no-pide-servicios',
+  'paso-no-permitido',
+  'servicio-cancelado',
+  'servicio-de-otro-turno',
+  'servicio-no-admite-avisos',
+  'servicio-sin-dictamen',
+  'servicio-sin-empezar',
+  'servicio-terminado',
+  'servicio-ya-en-camino',
+  'tope-de-personas-autorizadas',
+  'vivienda-sin-ubicacion',
 ] as const
 
 /** Los 3 que el API devuelve en la práctica y su contrato no documenta. */

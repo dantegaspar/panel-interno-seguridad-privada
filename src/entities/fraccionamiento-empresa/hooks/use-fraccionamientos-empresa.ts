@@ -1,13 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { ApiError } from '@/lib/api/client'
+
 import {
+  cambiarContratoFraccionamiento,
   darDeAltaAdministrador,
   darDeBajaAdministrador,
+  darDeBajaFraccionamiento,
+  desconectarEquipoFraccionamiento,
+  listarEquiposFraccionamiento,
   listarFraccionamientos,
+  listarTodosLosEquiposFraccionamiento,
+  listarTodosLosFraccionamientos,
   obtenerFichaFraccionamiento,
+  POR_PAGINA_EQUIPOS_FRACCIONAMIENTO,
   POR_PAGINA_FRACCIONAMIENTOS,
+  reactivarFraccionamiento,
 } from '../api/fraccionamientos-empresa.api'
-import type { DatosAltaAdministrador, DatosBajaAdministrador } from '../types'
+import type {
+  DatosAltaAdministrador,
+  DatosBajaAdministrador,
+  DatosCambioContrato,
+  DatosCodigoFraccionamiento,
+  DatosDesconectarEquipo,
+} from '../types'
 import { fraccionamientosEmpresaKeys } from './fraccionamientos-empresa.keys'
 
 export function useListaFraccionamientos(
@@ -18,6 +34,15 @@ export function useListaFraccionamientos(
     queryKey: fraccionamientosEmpresaKeys.lista(pagina, porPagina),
     queryFn: ({ signal }) => listarFraccionamientos({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+/** Todos los fraccionamientos, para los selectores de otras pantallas. */
+export function useOpcionesFraccionamientos({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: fraccionamientosEmpresaKeys.opciones(),
+    queryFn: ({ signal }) => listarTodosLosFraccionamientos(signal),
     enabled,
   })
 }
@@ -59,6 +84,103 @@ export function useDarDeBajaAdministrador(fraccionamientoId: string) {
         queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
         queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
       ])
+    },
+  })
+}
+
+/**
+ * Da de baja el fraccionamiento. Ante `baja-sin-cerrar-sesiones`, la baja sí quedó hecha: recarga la ficha
+ * y el listado para reflejar el estado mientras permite repetirla para cerrar sesiones pendientes.
+ */
+export function useDarDeBajaFraccionamiento(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosCodigoFraccionamiento) => darDeBajaFraccionamiento(fraccionamientoId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
+      ])
+    },
+    onError: async (error) => {
+      if (error instanceof ApiError && error.slug === 'baja-sin-cerrar-sesiones') {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
+          queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
+        ])
+      }
+    },
+  })
+}
+
+/** Reactiva un fraccionamiento dado de baja. */
+export function useReactivarFraccionamiento(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosCodigoFraccionamiento) => reactivarFraccionamiento(fraccionamientoId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
+      ])
+    },
+  })
+}
+
+/** Pasa un fraccionamiento a otro contrato vigente e invalida sus consultas. */
+export function useCambiarContratoFraccionamiento(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosCambioContrato) => cambiarContratoFraccionamiento(fraccionamientoId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
+      ])
+    },
+  })
+}
+
+export function useListaEquiposFraccionamiento(
+  fraccionamientoId: string,
+  pagina: number,
+  { porPagina = POR_PAGINA_EQUIPOS_FRACCIONAMIENTO, enabled = true } = {},
+) {
+  return useQuery({
+    queryKey: fraccionamientosEmpresaKeys.equiposLista(fraccionamientoId, pagina, porPagina),
+    queryFn: ({ signal }) => listarEquiposFraccionamiento(fraccionamientoId, { pagina, porPagina }, signal),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(fraccionamientoId) && enabled,
+  })
+}
+
+/** Todo el equipo asignado al fraccionamiento, para selectores de instalación y reemplazo. */
+export function useTodosLosEquiposFraccionamiento(fraccionamientoId: string, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: fraccionamientosEmpresaKeys.equiposTodos(fraccionamientoId),
+    queryFn: ({ signal }) => listarTodosLosEquiposFraccionamiento(fraccionamientoId, signal),
+    enabled: Boolean(fraccionamientoId) && enabled,
+  })
+}
+
+/** Desconecta un equipo en un fraccionamiento dado de baja. */
+export function useDesconectarEquipoFraccionamiento(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: ({ equipoId, datos }: { equipoId: string; datos: DatosDesconectarEquipo }) =>
+      desconectarEquipoFraccionamiento(fraccionamientoId, equipoId, datos),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: fraccionamientosEmpresaKeys.equipos(fraccionamientoId),
+      })
     },
   })
 }

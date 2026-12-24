@@ -1,4 +1,4 @@
-// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 8134332, rama feat/015-nucleo).
+// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 237466f, rama feat/015-nucleo).
 // No se edita a mano: pnpm contrato:api:tipos.
 
 export interface paths {
@@ -473,7 +473,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar una vivienda
-     * @description Cambio parcial: un campo ausente no cambia y `null` borra un dato opcional. Con las mismas reglas del alta: para pasar a lote, indique también `ocupacion: deshabitada`; al dejar de ser arrendatario se borra la fecha de fin de contrato. Cambiar la calle, el número exterior o interior, la manzana o el lote sube la versión del paquete offline de todas las casetas. Al dejar de ser de propietario (pasar a arrendatario o a deshabitada, también al pasar a lote), cancela en la misma transacción los permisos de obra aprobados sin terminar (también los que aún no empiezan) que pidió el titular y rechaza los suyos pendientes sin terminar, cada uno con su fila en la bitácora; los del propietario no residente no cambian. Cambiar la ocupación, a cualquier otra, revoca en la misma transacción las invitaciones de ayer en adelante y los recurrentes de la vivienda, los haya dado quien los haya dado, cada uno con su fila en la bitácora, y avisa al panel con `ocupacion-cambiada`; desde ese momento la app de residentes solo enseña las invitaciones, los recurrentes y los permisos de obra creados después. Si nada cambia, responde la vivienda como está y no agrega fila a la bitácora.
+     * @description Cambio parcial: un campo ausente no cambia y `null` borra un dato opcional. Con las mismas reglas del alta: para pasar a lote, indique también `ocupacion: deshabitada`; al dejar de ser arrendatario se borra la fecha de fin de contrato. Cambiar la calle, el número exterior o interior, la manzana o el lote sube la versión del paquete offline de todas las casetas. Al dejar de ser de propietario (pasar a arrendatario o a deshabitada, también al pasar a lote), cancela en la misma transacción los permisos de obra aprobados sin terminar (también los que aún no empiezan) que pidió el titular y rechaza los suyos pendientes sin terminar, cada uno con su fila en la bitácora; los del propietario no residente no cambian. Cambiar la ocupación, a cualquier otra, revoca en la misma transacción las invitaciones de ayer en adelante y los recurrentes de la vivienda, los haya dado quien los haya dado, y cancela sus Modos Vacaciones sin terminar, con sus revisiones del Centinela sin empezar: cada código y cada periodo, con su fila en la bitácora. Los demás servicios del Centinela siguen. Avisa al panel con `ocupacion-cambiada`; desde ese momento la app de residentes ya no enseña a los demás las invitaciones, los recurrentes ni los permisos de obra de antes; quien los dio o los pidió sigue viendo los suyos, mientras su papel le deje consultarlos. Si nada cambia, responde la vivienda como está y no agrega fila a la bitácora.
      */
     patch: operations['ViviendasController_update']
     trace?: never
@@ -912,11 +912,7 @@ export interface paths {
     get: operations['GuardiasController_findOne']
     put?: never
     post?: never
-    /**
-     * Dar de baja un guardia
-     * @description Baja lógica. Si está en turno, su turno se cierra en la misma operación. Repetida, responde 204 sin agregar fila a la bitácora.
-     */
-    delete: operations['GuardiasController_remove']
+    delete?: never
     options?: never
     head?: never
     /**
@@ -1320,7 +1316,7 @@ export interface paths {
     }
     /**
      * Flujo SSE de los accesos de la caseta
-     * @description Server-Sent Events: `acceso-actualizado` con `{ accesoId }` cuando cambia la etapa de un acceso registrado en esta caseta; `lectura-tag` con `{ aperturaId }` cuando el controlador sube la lectura de un tag en un carril de esta caseta (el detalle, en `GET /tablet/lecturas-tag`); `lectura-sin-abrir` con `{ lecturaId }` cuando un tag no abrió la pluma y ocurrió hace 2 minutos o menos (el detalle, en `sinAbrir` de `GET /tablet/lecturas-tag`); `vehiculo-detectado` con `{ carrilId }` cuando un carril con señales detecta un vehículo hace 2 minutos o menos; `carriles-actualizados` con `{}` (agrupado por caseta cada 1 s) cuando cambia la posición de una pluma o la conexión de un controlador o lector (el detalle, en `GET /tablet/carriles`); `mensaje-recibido` con `{ residenteId, mensajeId }` cuando llega o se responde un mensaje del chat en cualquier caseta del fraccionamiento (el detalle, en `GET /tablet/conversaciones/{residenteId}/mensajes`); `paquete-cambiado` con `{ casetaId, version }` al abrir el flujo (la versión vigente) y cada vez que sube la del paquete sin conexión de esta caseta, a lo más uno cada 5 s (si no es la de su paquete, la tablet pide `POST /tablet/paquete`); y `latido` cada 25 s. La petición que abre el flujo se firma como cualquier otra. Al reconectar, la tablet llama a `GET /tablet/accesos`; los eventos perdidos no se reenvían. Cada tablet tiene un solo flujo: abrir otro cierra el anterior. La app abre UNA sola conexión a este flujo: si abre dos y cada una reconecta sola, se cierran entre sí sin fin, porque el cliente no distingue el reemplazo de una caída. También se cierra al revocar la tablet. Contrato de los eventos: `contracts/asyncapi.yaml`.
+     * @description Server-Sent Events: `acceso-actualizado` con `{ accesoId }` cuando cambia la etapa de un acceso registrado en esta caseta; `lectura-tag` con `{ aperturaId }` cuando el controlador sube la lectura de un tag en un carril de esta caseta (el detalle, en `GET /tablet/lecturas-tag`); `lectura-sin-abrir` con `{ lecturaId }` cuando un tag no abrió la pluma y ocurrió hace 2 minutos o menos (el detalle, en `sinAbrir` de `GET /tablet/lecturas-tag`); `vehiculo-detectado` con `{ carrilId }` cuando un carril con señales detecta un vehículo hace 2 minutos o menos; `carriles-actualizados` con `{}` (agrupado por caseta cada 1 s) cuando cambia la posición de una pluma o la conexión de un controlador o lector (el detalle, en `GET /tablet/carriles`); `mensaje-recibido` con `{ residenteId, mensajeId }` cuando llega o se responde un mensaje del chat en cualquier caseta del fraccionamiento (el detalle, en `GET /tablet/conversaciones/{residenteId}/mensajes`); del Centinela, también para todas las casetas del fraccionamiento: `cola-centinela-actualizada` con `{ servicioId }` cuando un servicio entra a la cola o cambia (la cola, en `GET /tablet/servicios-centinela`), `centinela-actualizado` con `{ centinelaId }` cuando un Centinela cambia de estado (su estado, en `GET /tablet/centinelas`) y `novedad-centinela` con `{ novedad: "aviso-contestado", servicioId, viviendaId, avisoId, respuesta }` cuando la vivienda contesta un aviso (`respuesta` es `sin_problema` o `es_emergencia`) o con `{ novedad: "riesgo-confirmado", servicioId, viviendaId }` cuando un guardia confirma un riesgo; `paquete-cambiado` con `{ casetaId, version }` al abrir el flujo (la versión vigente) y cada vez que sube la del paquete sin conexión de esta caseta, a lo más uno cada 5 s (si no es la de su paquete, la tablet pide `POST /tablet/paquete`); y `latido` cada 25 s. La petición que abre el flujo se firma como cualquier otra. Al reconectar, la tablet llama a `GET /tablet/accesos`, `GET /tablet/servicios-centinela` y `GET /tablet/centinelas`; los eventos perdidos no se reenvían. Cada tablet tiene un solo flujo: abrir otro cierra el anterior. La app abre UNA sola conexión a este flujo: si abre dos y cada una reconecta sola, se cierran entre sí sin fin, porque el cliente no distingue el reemplazo de una caída. También se cierra al revocar la tablet. Contrato de los eventos: `contracts/asyncapi.yaml`.
      */
     get: operations['TabletAccesosController_flujo']
     put?: never
@@ -1483,7 +1479,7 @@ export interface paths {
     post?: never
     /**
      * Dar de baja a un residente
-     * @description Baja lógica: el residente deja de actuar en su vivienda desde su siguiente petición, su Mi QR sale del paquete de las casetas en la misma transacción y, si su cuenta se queda sin ningún otro papel vigente (residente, administrador o guardia), se cierran todas sus sesiones. La baja de un titular también da de baja a los integrantes de su vivienda y a los huéspedes que invitó; la de un propietario no residente, a los huéspedes que invitó. En la misma transacción cancela los permisos de obra aprobados sin terminar que pidió (también los que aún no empiezan), cada uno con su fila en la bitácora. Cada residente afectado queda en la bitácora de administradores. Solo se da de baja a un residente aprobado o a un huésped cuya estancia ya venció: una solicitud pendiente se rechaza en su lugar. Repetir la baja responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica: el residente deja de actuar en su vivienda desde su siguiente petición, su Mi QR sale del paquete de las casetas en la misma transacción y, si su cuenta se queda sin ningún otro papel vigente (residente, administrador o guardia), se cierran todas sus sesiones. La baja de un titular también da de baja a los integrantes de su vivienda y a los huéspedes que invitó; la de un propietario no residente, a los huéspedes que invitó. En la misma transacción cancela los permisos de obra aprobados sin terminar que pidió (también los que aún no empiezan), cada uno con su fila en la bitácora; revoca los códigos de visita que dieron él y quienes caen con él, y cancela lo que pidieron del Centinela: los servicios sin empezar y los Modos Vacaciones sin terminar, con sus revisiones sin empezar (el apoyo a una alerta de pánico sigue). Cada residente afectado queda en la bitácora de administradores. Solo se da de baja a un residente aprobado o a un huésped cuya estancia ya venció: una solicitud pendiente se rechaza en su lugar. Repetir la baja responde 204 y no agrega otra fila a la bitácora.
      */
     delete: operations['BajaResidentesController_darDeBaja']
     options?: never
@@ -1608,7 +1604,7 @@ export interface paths {
     }
     /**
      * Ver a los residentes de mi vivienda
-     * @description Los residentes aprobados y pendientes de la vivienda, en el orden del padrón. El titular ve a todos; el propietario no residente, a los huéspedes que invitó.
+     * @description Los residentes aprobados y pendientes de la vivienda, en el orden del padrón. El titular ve a todos; el propietario no residente, a los huéspedes que invitó. Una invitación de huésped que nadie aceptó deja de salir al terminar la estancia.
      */
     get: operations['FamiliaController_listar']
     put?: never
@@ -1631,7 +1627,7 @@ export interface paths {
     post?: never
     /**
      * Dar de baja a un integrante o huésped
-     * @description Lo da de baja en ese momento: pierde el acceso en su siguiente petición y sus códigos de visita se revocan. Si es una invitación de huésped por aceptar, la cancela sin emitir una baja. Pide la firma del teléfono (RF-67). Repetirla responde igual. A un titular o a un propietario no residente lo da de baja la administración.
+     * @description Lo da de baja en ese momento: pierde el acceso en su siguiente petición, sus códigos de visita se revocan y se cancela lo que pidió del Centinela: los servicios sin empezar y los Modos Vacaciones sin terminar, con sus revisiones sin empezar (el apoyo a una alerta de pánico sigue). Si es una invitación de huésped por aceptar, la cancela sin emitir una baja. Pide la firma del teléfono (RF-67). Repetirla responde igual. A un titular o a un propietario no residente lo da de baja la administración.
      */
     delete: operations['FamiliaController_darDeBaja']
     options?: never
@@ -1976,7 +1972,7 @@ export interface paths {
     }
     /**
      * Ver los permisos de obra de mi vivienda
-     * @description Los que se han pedido para la vivienda desde que quien consulta es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda), cada uno con su estado de hoy: primero los pendientes y después del más reciente al más antiguo.
+     * @description Los que se han pedido para la vivienda, cada uno con su estado de hoy: primero los pendientes y después del más reciente al más antiguo. Quien consulta ve siempre los que pidió con cualquiera de sus papeles vigentes en la vivienda; los demás, solo si se pidieron desde que es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda).
      */
     get: operations['PermisosObraViviendaController_findAll']
     put?: never
@@ -2286,7 +2282,7 @@ export interface paths {
     put?: never
     /**
      * Vincular un controlador con su código
-     * @description El aparato genera su par P-256, fabrica y firma con él su certificado (D17) y lo manda con el código (formatos-firmados §6). El certificado queda pendiente, sin tocar el controlador: no conecta hasta que la administración confirma en el panel los primeros 16 caracteres de `certificadoHuellaSha256` antes de `confirmarAntesDe` (D19); mientras, el anterior, si lo había, sigue valiendo. El código no sirve otra vez. Vincular de nuevo el mismo controlador reemplaza la vinculación pendiente.
+     * @description El aparato genera su par P-256, fabrica y firma con él su certificado (D17) y lo manda con el código (formatos-firmados §6). El certificado queda pendiente, sin tocar el controlador: no conecta hasta que alguien confirma los primeros 16 caracteres de `certificadoHuellaSha256` antes de `confirmarAntesDe` (D19): la administración en su panel si ella pidió el código, o Técnico si lo pidió la empresa; mientras, el anterior, si lo había, sigue valiendo. El código no sirve otra vez. Vincular de nuevo el mismo controlador reemplaza la vinculación pendiente.
      */
     post: operations['ControladorDispositivoController_vincular']
     delete?: never
@@ -2484,7 +2480,7 @@ export interface paths {
     }
     /**
      * Listar los vehículos de una vivienda
-     * @description Del más antiguo al más reciente, cada uno con su historial de tags. Por omisión, solo los vigentes; con `estaVigente=false`, solo los dados de baja. También responde para una vivienda dada de baja. La usan el panel, con su sesión, y la app de residentes, con el `Bearer` de la suya: un residente vigente de la vivienda ve los vigentes, con el estado de cada tag, si su papel se lo permite (titular, integrante, o propietario no residente de una vivienda deshabitada).
+     * @description Del más antiguo al más reciente, cada uno con su historial de tags. Por omisión, solo los vigentes; con `estaVigente=false`, solo los dados de baja. También responde para una vivienda dada de baja. La usan el panel, con su sesión, y la app de residentes, con el `Bearer` de la suya: un residente vigente de la vivienda ve los vigentes, con el estado de cada tag, si su papel se lo permite (titular, integrante, o propietario no residente de una vivienda deshabitada). La última entrada y el reporte pendiente de cada tag solo le llegan si son de cuando su cuenta ya era de la casa, como en la bitácora de la vivienda; a un menor de edad, nunca.
      */
     get: operations['VehiculosDeViviendaController_findAll']
     put?: never
@@ -2906,7 +2902,7 @@ export interface paths {
     put?: never
     /**
      * Activar el botón de pánico o una caída
-     * @description Crea la alerta (`origen`: `boton` por omisión o `caida` si la detectó el reloj, RF-46) y avisa: dentro del fraccionamiento, a la caseta, a los guardias en turno y a la administración; fuera, a los contactos de emergencia (botón) o a los integrantes de la vivienda (caída). Sin ubicación, o con una muy imprecisa, cuenta como dentro y además avisa a los contactos (botón) o a los integrantes de la vivienda (caída). Si la cuenta vive en varios fraccionamientos, la atiende el que contiene la ubicación; si ninguno, el que diga `fraccionamientoId`; si no viene, el más antiguo. Reenviar la misma alerta (mismo `id`) responde 200 con ella, sin crear otra ni volver a avisar. Si la cuenta ya tiene una alerta sin cerrar en ese fraccionamiento, responde 200 con esa, no cambia su origen y le suma la ubicación. Sin guardias en turno, se avisa de inmediato a más gente (`escalada`). El estado de pago nunca la impide (RF-81).
+     * @description Crea la alerta (`origen`: `boton` por omisión o `caida` si la detectó el reloj, RF-46) y avisa: dentro del fraccionamiento, a la caseta, a los guardias en turno y a la administración; fuera, a los contactos de emergencia (botón) o a los integrantes de la vivienda (caída). Sin ubicación, o con una muy imprecisa, cuenta como dentro y además avisa a los contactos (botón) o a los integrantes de la vivienda (caída). Si la cuenta vive en varios fraccionamientos, la atiende el que contiene la ubicación; si ninguno, el que diga `fraccionamientoId`; si no viene, el más antiguo. Reenviar la misma alerta (mismo `id`) responde 200 con ella, sin crear otra ni volver a avisar. Si la cuenta ya tiene una alerta sin cerrar en ese fraccionamiento, responde 200 con esa, no cambia su origen y le suma la ubicación; si esa es una caída y llega el botón, avisa como en una alerta nueva del botón (a los contactos si es fuera y, sin ubicación o con una muy imprecisa, también a la caseta). Sin guardias en turno, se avisa de inmediato a más gente (`escalada`). El estado de pago nunca la impide (RF-81).
      */
     post: operations['AlertasResidenteController_activar']
     delete?: never
@@ -3195,7 +3191,7 @@ export interface paths {
     put?: never
     /**
      * Subir lo que la tablet registró sin conexión
-     * @description Turnos, accesos, aperturas, excepciones, datos de emergencias, cancelaciones y salidas, paquetes y sus entregas, confirmaciones de alertas y cierres de turno, de 1 a 500 por lote. Se aplican uno por uno, cada uno en su transacción, en este orden: turnos, confirmaciones de alertas, accesos, aperturas, excepciones, datos de emergencias, etapas, paquetes, entregas y cierres; dentro de cada tipo, por hora. Un registro que no se puede guardar sale `rechazado` y no detiene el lote. No se rechazan sino que se guardan y salen `conflicto` para revisión: un acceso de obra fuera del horario de su permiso (si la pluma también se abre fuera del horario, se avisa al residente) o con permiso aprobado y dentro de fechas pero cancelado que llega antes de 72 horas (pasadas 72 horas sigue `rechazado` con `permiso-no-vigente`; si también estaba fuera de horario, manda `permiso-cancelado`), un cliente de comercio fuera de horario o sin comercio vigente, una entrada a un evento con el cupo lleno (sin invitado de la lista cuenta también `ocupados >= cupo`), un acceso con PIN sin usos disponibles ese día, un acceso con un código que ya estaba revocado al usarse (gana sobre `cupo-rebasado`), una apertura con el Mi QR de un residente ya dado de baja cuando llega el lote (se guarda ligada a él) y lo que se guarde (salvo los cierres de turno) a nombre del turno de un guardia ya dado de baja. Un registro tiene que caer entre el inicio y el cierre de su turno o sale `rechazado` con `fuera-del-turno`, con una excepción: si al turno lo cerró la baja de su guardia, lo registrado después de ese cierre se guarda y sale `conflicto`, hasta 72 horas después del cierre y no después de ahora (en los dos topes se toleran 5 minutos por el reloj de la tablet) y solo mientras no haya empezado otro turno en la tablet; la confirmación de una alerta posterior al cierre se sigue rechazando. Cada `conflicto` queda guardado para revisión de la administración en la misma transacción del registro: si eso falla, el registro tampoco se guarda y el lote responde 500. Con código (`invitacionId` o `recurrenteId`), la hora de la tablet (`registradoEn`) tiene dos límites: un acceso sale `rechazado` con `hora-demasiado-antigua` si es de hace más de 72 horas cuando llega, y con `hora-antes-del-codigo` si es anterior en más de 5 minutos a la creación del código (con 5 minutos exactos se acepta). Una apertura con `orden` firmada que ocurrió fuera de la vigencia de esa orden se guarda igual y se avisa a la administración (`orden-fuera-de-vigencia`); un reenvío no avisa otra vez. Los datos de emergencias se aceptan aunque la emergencia ya haya salido, se haya cancelado o expirado; sin ningún dato, ese registro sale `rechazado` con `validacion`; si no cambian nada o su `ocurridoEn` es anterior a la última vez que se completó (`completado_en`), no cambian lo guardado y responden `ya-existia` para que la tablet los quite de su cola. Reenviar el lote es seguro: lo ya guardado sale `ya-existia` y no se vuelve a dejar para revisión. Un 500 detiene el lote; lo aplicado se queda.
+     * @description Turnos, accesos, aperturas, excepciones, datos de emergencias, cancelaciones y salidas, paquetes y sus entregas, confirmaciones de alertas y cierres de turno, de 1 a 500 por lote. Se aplican uno por uno, cada uno en su transacción, en este orden: turnos, confirmaciones de alertas, accesos, aperturas, excepciones, datos de emergencias, etapas, paquetes, entregas, descansos y cierres; dentro de cada tipo, por hora. Un turno que se cierra antes de que toque su cierre (por el relevo de otro turno del lote, porque ya hay uno posterior abierto o porque su guardia ya se dio de baja) toma la hora y la forma del que traiga `cierresDeTurno`, y ese cierre sale `ya-existia`. Un registro que no se puede guardar sale `rechazado` y no detiene el lote. No se rechazan sino que se guardan y salen `conflicto` para revisión: un acceso de obra fuera del horario de su permiso (si la pluma también se abre fuera del horario, se avisa al residente) o con permiso aprobado y dentro de fechas pero cancelado que llega antes de 72 horas (pasadas 72 horas sigue `rechazado` con `permiso-no-vigente`; si también estaba fuera de horario, manda `permiso-cancelado`), un cliente de comercio fuera de horario o sin comercio vigente, una entrada a un evento con el cupo lleno (sin invitado de la lista cuenta también `ocupados >= cupo`), un acceso con PIN sin usos disponibles ese día, un acceso con un código que ya estaba revocado al usarse (gana sobre `cupo-rebasado`), una apertura con el Mi QR de un residente ya dado de baja cuando llega el lote (se guarda ligada a él) y lo que se guarde (salvo los cierres de turno) a nombre del turno de un guardia ya dado de baja. Un registro tiene que caer entre el inicio y el cierre de su turno o sale `rechazado` con `fuera-del-turno`, con una excepción: si al turno lo cerró la baja de su guardia, lo registrado después de ese cierre se guarda y sale `conflicto`, hasta 72 horas después del cierre y no después de ahora (en los dos topes se toleran 5 minutos por el reloj de la tablet) y solo mientras no haya empezado otro turno en la tablet; la confirmación de una alerta posterior al cierre se sigue rechazando. Cada `conflicto` queda guardado para revisión de la administración en la misma transacción del registro: si eso falla, el registro tampoco se guarda y el lote responde 500. Con código (`invitacionId` o `recurrenteId`), la hora de la tablet (`registradoEn`) tiene dos límites: un acceso sale `rechazado` con `hora-demasiado-antigua` si es de hace más de 72 horas cuando llega, y con `hora-antes-del-codigo` si es anterior en más de 5 minutos a la creación del código (con 5 minutos exactos se acepta). Una apertura con `orden` firmada que ocurrió fuera de la vigencia de esa orden se guarda igual y se avisa a la administración (`orden-fuera-de-vigencia`); un reenvío no avisa otra vez. Los datos de emergencias se aceptan aunque la emergencia ya haya salido, se haya cancelado o expirado; sin ningún dato, ese registro sale `rechazado` con `validacion`; si no cambian nada o su `ocurridoEn` es anterior a la última vez que se completó (`completado_en`), no cambian lo guardado y responden `ya-existia` para que la tablet los quite de su cola. Reenviar el lote es seguro: lo ya guardado sale `ya-existia` y no se vuelve a dejar para revisión. Un 500 detiene el lote; lo aplicado se queda.
      */
     post: operations['EventosTabletController_subir']
     delete?: never
@@ -3633,7 +3629,7 @@ export interface paths {
     }
     /**
      * Ver las invitaciones de mi vivienda
-     * @description Las que creó cualquier residente de la vivienda desde que quien consulta es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda), cada una con su estado en este momento. Las de antes no salen ni cuentan en el total. Nunca traen el PIN ni el enlace.
+     * @description Las que creó cualquier residente de la vivienda, cada una con su estado en este momento. Quien consulta ve siempre las que dio con cualquiera de sus papeles vigentes en la vivienda; las demás, solo si se dieron desde que es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda): las de antes no salen ni cuentan en el total. Nunca traen el PIN ni el enlace.
      */
     get: operations['InvitacionesViviendaController_findAll']
     put?: never
@@ -3717,7 +3713,7 @@ export interface paths {
     }
     /**
      * Ver los recurrentes de mi vivienda
-     * @description Los que creó cualquier residente de la vivienda desde que quien consulta es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda), cada uno con su estado de hoy. Los de antes no salen ni cuentan en el total. Nunca traen el PIN ni el enlace.
+     * @description Los que creó cualquier residente de la vivienda, cada uno con su estado de hoy. Quien consulta ve siempre los que dio con cualquiera de sus papeles vigentes en la vivienda; los demás, solo si se dieron desde que es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda): los de antes no salen ni cuentan en el total. Los de un Modo Vacaciones no salen aquí, sino en `…/modos-vacaciones/{modoVacacionesId}/recurrentes`. Nunca traen el PIN ni el enlace.
      */
     get: operations['RecurrentesViviendaController_findAll']
     put?: never
@@ -3787,7 +3783,7 @@ export interface paths {
     put?: never
     /**
      * Renovar el enlace y el PIN de un recurrente
-     * @description Da un enlace y un PIN nuevos, que solo se entregan en esta respuesta, e invalida los anteriores. También cambia el secreto del QR: el QR armado con las llaves anteriores deja de identificar, así que pida otra vez el detalle para tener las `llavesQr` nuevas. Si va `envio`, manda el enlace nuevo a ese teléfono. Sube la versión del paquete offline de las casetas: una tablet sin conexión reconoce lo anterior hasta que baja el paquete nuevo. También renueva el de quien entra durante un Modo Vacaciones, mientras ese periodo no se cancele ni termine (también antes de que empiece); ese recurrente no tiene detalle aquí, así que su QR nuevo se obtiene con el enlace nuevo.
+     * @description Da un enlace y un PIN nuevos, que solo se entregan en esta respuesta, e invalida los anteriores. También cambia el secreto del QR: el QR armado con las llaves anteriores deja de identificar, así que pida otra vez el detalle para tener las `llavesQr` nuevas. Si va `envio`, manda el enlace nuevo a ese teléfono. Sube la versión del paquete offline de las casetas: una tablet sin conexión reconoce lo anterior hasta que baja el paquete nuevo. También renueva el de quien entra durante un Modo Vacaciones, mientras ese periodo no se cancele ni termine (también antes de que empiece). Ese recurrente no tiene detalle aquí, así que su QR nuevo se obtiene con el enlace nuevo.
      */
     post: operations['RecurrentesViviendaController_renovarEnlace']
     delete?: never
@@ -4047,9 +4043,29 @@ export interface paths {
     put?: never
     /**
      * Cancelar mi cuenta
-     * @description Da de baja a la persona de todas sus viviendas (con las mismas cascadas de una baja administrativa: integrantes, huéspedes que invitó, tags de la vivienda si es titular, permisos de obra aprobados sin terminar y códigos de visita), retira sus solicitudes, precargas e invitaciones pendientes, borra sus contactos de emergencia y anonimiza la cuenta (el teléfono queda libre para una cuenta nueva y se revocan todos los dispositivos y sesiones). Si también es administrador, guardia o personal vigente de la empresa responde 409 `cuenta-con-otro-papel`. Si tiene una alerta de pánico suya sin cerrar responde 409 `alerta-abierta`. Si es titular o propietario no residente y caerían otras personas sin `confirmaBajaDeFamiliares: true` responde 409 `familiares-por-confirmar` con el número en `personas`. La administración se entera por `residente.dado-de-baja` y se envía un SMS al teléfono anterior.
+     * @description Da de baja a la persona de todas sus viviendas (con las mismas cascadas de una baja administrativa: integrantes, huéspedes que invitó, tags de la vivienda si es titular, permisos de obra aprobados sin terminar, códigos de visita, servicios del Centinela sin empezar y Modos Vacaciones sin terminar), retira sus solicitudes, precargas e invitaciones pendientes, borra sus contactos de emergencia y anonimiza la cuenta (el teléfono queda libre para una cuenta nueva y se revocan todos los dispositivos y sesiones). Si también es administrador, guardia o personal vigente de la empresa responde 409 `cuenta-con-otro-papel`. Si tiene una alerta de pánico suya sin cerrar responde 409 `alerta-abierta`. Si es titular o propietario no residente y caerían otras personas sin `confirmaBajaDeFamiliares: true` responde 409 `familiares-por-confirmar` con el número en `personas`. La administración se entera por `residente.dado-de-baja` y se envía un SMS al teléfono anterior.
      */
     post: operations['CancelacionCuentaController_cancelar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/centinelas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los Centinelas
+     * @description Los Centinelas del fraccionamiento que no están dados de baja, por nombre sin distinguir mayúsculas. Cada uno trae su nombre y su estado con la hora desde la que lo tiene. No trae su posición ni el servicio que atiende.
+     */
+    get: operations['CentinelasController_findAll']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -4106,6 +4122,118 @@ export interface paths {
      * @description Cambio parcial del nombre o del área: un campo ausente no cambia. Si nada cambia, responde la zona como está y no agrega fila a la bitácora; la misma figura empezada en otro vértice cuenta como la misma área.
      */
     patch: operations['ZonasController_update']
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/rondines-programados': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los rondines programados vigentes
+     * @description Sin paginación (hay a lo más 300), por nombre de la zona y hora. Con `zonaId`, solo los de esa zona.
+     */
+    get: operations['RondinesProgramadosController_findAll']
+    put?: never
+    /**
+     * Programar un rondín
+     * @description Queda vigente a nombre de quien lo programa. La hora es la del fraccionamiento. Los días repetidos o en otro orden se aceptan y se guardan ordenados y sin repetir.
+     */
+    post: operations['RondinesProgramadosController_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/rondines-programados/{rondinProgramadoId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Consultar un rondín programado
+     * @description Solo si está vigente: uno dado de baja responde 404.
+     */
+    get: operations['RondinesProgramadosController_findOne']
+    put?: never
+    post?: never
+    /**
+     * Dar de baja un rondín programado
+     * @description Baja lógica: deja de crear rondines y cancela los suyos que aún no empiezan; los que están en curso, en pausa o terminados no cambian. Repetirla responde 204 y no agrega otra fila a la bitácora.
+     */
+    delete: operations['RondinesProgramadosController_remove']
+    options?: never
+    head?: never
+    /**
+     * Cambiar un rondín programado
+     * @description Cambio parcial de los días o la hora: un campo ausente no cambia. El horario nuevo rige desde la siguiente vez que toque después del cambio; el rondín que ya está en la cola no cambia. Si nada cambia, responde el rondín como está y no agrega fila a la bitácora. La zona no se puede cambiar.
+     */
+    patch: operations['RondinesProgramadosController_update']
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/servicios-centinela': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los servicios del Centinela
+     * @description Los servicios del fraccionamiento (rondines, revisiones, Llegada Segura, vigilancias temporales y alertas de pánico), también los pendientes y los cancelados, del más reciente al más antiguo por hora de solicitud. Con `tipo=rondin` es la bitácora de rondines. El rango de fechas se aplica a la hora de solicitud, en la zona horaria del fraccionamiento: sin fechas, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. Se puede ver hasta el servicio 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Un rondín de una zona dada de baja sigue saliendo con el nombre de la zona. El nombre de quien lo pidió y el del guardia salen solo si siguen vinculados al fraccionamiento.
+     */
+    get: operations['ServiciosCentinelaController_findAll']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/servicios-centinela/{servicioId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Consultar un servicio del Centinela
+     * @description El servicio con lo de la lista, su dictamen (`null` si no lo lleva o aún no se dictamina) y sus evidencias por hora de captura, sin la ruta de los archivos.
+     */
+    get: operations['ServiciosCentinelaController_findOne']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/servicios-centinela/{servicioId}/evidencias/{evidenciaId}/archivo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver una foto o un video de un servicio del Centinela
+     * @description El archivo tal como lo subió la caseta, para la administración del fraccionamiento. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`. Una evidencia cuyo archivo se borró al vencer su plazo sigue en el detalle del servicio, con `purgadaEn`, y aquí responde 410. Cada descarga queda en la bitácora de administradores (`exportacion`, con la evidencia y su servicio); si no se puede registrar, no se envía. Un 404 o un 410 no quedan registrados.
+     */
+    get: operations['ServiciosCentinelaController_verArchivo']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/empresa/sesion/ingresar': {
@@ -4336,6 +4464,226 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/empresa/acciones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Consultar la bitácora completa del personal
+     * @description Todas las acciones del personal de la empresa, de la más reciente a la más antigua, también las que tienen fraccionamiento: quién la hizo (su id, no su nombre) y con qué papel, la acción, el cliente, el fraccionamiento, el registro afectado y el motivo. Una acción de un comando de consola sale sin persona ni papel. El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Se puede acotar por fechas, cliente, fraccionamiento, persona del personal y acción. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas.
+     */
+    get: operations['AccionesPersonalController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/acciones-empresa': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Consultar lo que la empresa hizo en el fraccionamiento
+     * @description Las acciones del personal de la empresa en este fraccionamiento y ninguna otra, de la más reciente a la más antigua: la acción, la fecha, el motivo y el papel de quien la hizo, sin su nombre. No salen las del registro de jornada (correcciones de marcaciones y aclaraciones). El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas.
+     */
+    get: operations['AccionesEmpresaController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/clientes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los clientes
+     * @description Los clientes de la empresa, de cualquier estado, por razón social. Hasta 50 por página.
+     */
+    get: operations['ClientesController_listar']
+    put?: never
+    /**
+     * Dar de alta un cliente
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo cliente nace activo. El RFC es obligatorio y único para todo cliente, de cualquier tipo. El alta queda en la bitácora de acciones del personal.
+     */
+    post: operations['ClientesController_alta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/clientes/{clienteId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la ficha de un cliente
+     * @description El cliente y a cuántos fraccionamientos llega hoy. Con todos sus contratos y precios pactados solo para Operación, Cobranza y Dirección: a los demás papeles el campo `contratos` no les llega.
+     */
+    get: operations['ClientesController_consultarFicha']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar los datos de un cliente
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan; el estado del cliente no se cambia aquí. Sin cambios reales, devuelve el cliente tal como está. Los cambios quedan en la bitácora de acciones del personal.
+     */
+    patch: operations['ClientesController_cambiar']
+    trace?: never
+  }
+  '/empresa/clientes/{clienteId}/contratos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los contratos de un cliente
+     * @description Todos los contratos del cliente, vigentes o no, del más reciente al más antiguo, con el precio que pactó de cada cosa.
+     */
+    get: operations['ContratosController_listar']
+    put?: never
+    /**
+     * Dar de alta un contrato
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un cliente activo, y sus fechas no pueden encimarse con las de otro contrato del cliente (empezar el día siguiente al fin del anterior sí se puede; el mismo día, no). El precio del plan y de cada paquete es el del catálogo de hoy, y no cambia cuando el catálogo cambia. El alta queda en la bitácora de acciones del personal.
+     */
+    post: operations['ContratosController_alta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/contratos/{contratoId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar un contrato
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo lo que llega; las fechas nuevas no pueden encimarse con las de otro contrato del cliente. El plan y las fechas de un contrato vigente solo los cambia Cobranza: el plan nuevo no puede cubrir menos fraccionamientos de los que el contrato ya tiene activos, su máximo rige desde hoy y su precio se cobra desde el periodo siguiente. Los paquetes que ya tenía conservan su precio pactado. De un cliente dado de baja no se cambia nada, y de uno suspendido, ni el plan ni los paquetes. Un contrato anulado no se cambia. Sin cambios reales, devuelve el contrato tal como está. Los cambios quedan en la bitácora de acciones del personal.
+     */
+    patch: operations['ContratosController_cambiar']
+    trace?: never
+  }
+  '/empresa/planes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los planes
+     * @description Los planes del catálogo con el precio que vale hoy y los fraccionamientos activos que cubre, del más chico al más grande.
+     */
+    get: operations['CatalogoController_listarPlanes']
+    put?: never
+    /**
+     * Dar de alta un plan
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. Los nombres y los límites son datos del catálogo, no reglas. El alta queda en la bitácora de acciones del personal.
+     */
+    post: operations['CatalogoController_altaDePlan']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/planes/{planId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar el precio de un plan
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal.
+     */
+    patch: operations['CatalogoController_cambiarPrecioDelPlan']
+    trace?: never
+  }
+  '/empresa/paquetes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los paquetes
+     * @description Los paquetes del catálogo (guardias, Centinela, renta de tablets) con el precio que vale hoy, por nombre.
+     */
+    get: operations['CatalogoController_listarPaquetes']
+    put?: never
+    /**
+     * Dar de alta un paquete
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. El alta queda en la bitácora de acciones del personal.
+     */
+    post: operations['CatalogoController_altaDePaquete']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/paquetes/{paqueteId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar el precio de un paquete
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal.
+     */
+    patch: operations['CatalogoController_cambiarPrecioDelPaquete']
+    trace?: never
+  }
   '/empresa/fraccionamientos/{fraccionamientoId}/administradores': {
     parameters: {
       query?: never
@@ -4370,6 +4718,86 @@ export interface paths {
      * @description Acción crítica: pide un código del autenticador de quien la hace y el motivo de la baja. Se puede dar de baja a cualquier administrador vigente, también al último: el fraccionamiento sigue funcionando para sus residentes y su caseta, y nadie entra a su panel hasta que Operación dé de alta a otro. Deja de administrar desde su siguiente petición; si ya no administra ningún fraccionamiento, sus sesiones del panel se cierran, y las de la aplicación y sus papeles en otros fraccionamientos no se tocan. Si quedan otros administradores, no reciben correo: lo ven en las acciones de la empresa de su panel; si era el último, el contacto del cliente recibe un aviso por correo. Queda en la bitácora de acciones del personal. Repetir la baja responde 204 y no agrega otra fila.
      */
     post: operations['AdministradoresEmpresaController_darDeBaja']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/clientes/{clienteId}/baja': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de baja a un cliente y a sus fraccionamientos
+     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El cliente pasa a dado de baja, sus contratos vigentes terminan hoy, los firmados que todavía no empiezan (como una renovación) se anulan y cada uno de sus fraccionamientos se da de baja como si se diera de baja uno por uno (sus administradores pierden las sesiones del panel que ya no necesitan), sin avisar a Cobranza del mínimo del plan. Responde 200 con el equipo rentado o prestado que la empresa debe recuperar (tipo, número de serie, fraccionamiento y modalidad) y manda ese mismo aviso por correo al contacto del cliente y, a los administradores vigentes de cada fraccionamiento, el equipo del suyo; si no queda equipo por recuperar, 204. Pedirla otra vez termina lo que una baja interrumpida haya dejado a medias, vuelve a responder el equipo pendiente y puede repetir esos correos. La baja queda en la bitácora de acciones del personal.
+     */
+    post: operations['EstadoClientesController_darDeBaja']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/clientes/{clienteId}/reactivacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reactivar a un cliente
+     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El cliente vuelve a estar activo. No reactiva sus fraccionamientos, que se reactivan uno por uno, ni revive sus contratos terminados o anulados con la baja. Reactivar a uno que ya está activo responde 204 sin cambios. Un cliente suspendido por falta de pago no se reactiva aquí: su suspensión se levanta aparte. La reactivación queda en la bitácora de acciones del personal.
+     */
+    post: operations['EstadoClientesController_reactivar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/baja': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de baja un fraccionamiento
+     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El fraccionamiento deja de entrar al panel y los administradores que ya no administran ningún otro fraccionamiento activo pierden sus sesiones del panel de inmediato; los demás conservan las suyas. No cambia nada de residentes, casetas, tablets, accesos, visitas ni pánico. Si la baja deja al contrato con menos fraccionamientos activos que el mínimo de su plan, Cobranza recibe un aviso por correo. Pedir otra vez la baja de uno ya dado de baja responde 204, no cambia el fraccionamiento, vuelve a cerrar las sesiones que hubieran quedado abiertas y, si su contrato sigue bajo el mínimo, puede repetir el aviso a Cobranza. La baja queda en la bitácora de acciones del personal.
+     */
+    post: operations['FraccionamientosEmpresaController_darDeBaja']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/reactivacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reactivar un fraccionamiento
+     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El fraccionamiento vuelve a entrar al panel y sus administradores pueden iniciar sesión de nuevo. Si tiene cliente, su contrato debe estar vigente (si ya terminó, primero se pasa a un contrato vigente) y el plan debe tener lugar para uno más. Reactivar uno que ya está activo responde 204 sin cambios. La reactivación queda en la bitácora de acciones del personal.
+     */
+    post: operations['FraccionamientosEmpresaController_reactivar']
     delete?: never
     options?: never
     head?: never
@@ -4447,9 +4875,1462 @@ export interface paths {
     put?: never
     /**
      * Pasar un fraccionamiento a otro contrato
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El enlace con el contrato anterior termina el día anterior (o el último día de ese contrato, si ya había terminado) y el del contrato nuevo, de ese cliente o de otro, empieza hoy. Un fraccionamiento que empezó hoy en su contrato actual no se puede cambiar hasta mañana. El contrato nuevo debe estar vigente, ser de un cliente activo y tener lugar en su plan. Un fraccionamiento que todavía no tiene cliente recibe su primer contrato. Si ya está en ese contrato, no cambia nada. El cambio queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El enlace con el contrato anterior termina el día anterior (o el último día de ese contrato, si ya había terminado) y el del contrato nuevo, de ese cliente o de otro, empieza hoy. Un fraccionamiento que empezó hoy en su contrato actual no se puede cambiar hasta mañana. El contrato nuevo debe estar vigente, ser de un cliente activo y tener lugar en su plan. Un fraccionamiento que todavía no tiene cliente recibe su primer contrato. Si ya está en ese contrato, no cambia nada. Si el contrato anterior queda con menos fraccionamientos activos que el mínimo de su plan, Cobranza recibe un aviso por correo. El cambio queda en la bitácora de acciones del personal.
      */
     post: operations['FraccionamientosEmpresaController_cambiarDeContrato']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/administradores/{administradorId}/doble-factor/restablecimiento': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Restablecer el doble factor de un administrador
+     * @description Solo Soporte (y Dirección). Acción crítica: pide el código del autenticador de quien la hace. Borra el doble factor del administrador y cierra sus sesiones del panel y del sistema interno; las de las apps como residente o guardia siguen abiertas. El doble factor es de la cuenta: queda una fila en la bitácora del personal por cada fraccionamiento que esa persona administra, todo en una sola transacción. En su siguiente inicio de sesión tendrá que dar de alta su autenticador. Un administrador dado de baja, de otro fraccionamiento o inexistente responde 404, igual en los tres casos.
+     */
+    post: operations['SoporteAdministradoresController_restablecerDobleFactor']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/administradores/{administradorId}/enlace-contrasena': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reenviar el enlace de contraseña de un administrador
+     * @description Soporte u Operación (y Dirección). Acción crítica: pide el código del autenticador de quien la hace. Manda al administrador, por correo, un enlace nuevo a la dirección del panel (vale 24 horas si aún no tiene contraseña y 1 hora si ya la tiene); el enlace anterior deja de servir. Solo se atiende un pedido por minuto para cada persona. La respuesta nunca lleva el enlace: solo dice si el correo salió. Un administrador dado de baja, de otro fraccionamiento o inexistente responde 404, igual en los tres casos.
+     */
+    post: operations['SoporteAdministradoresController_reenviarEnlaceDeContrasena']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/residentes/busqueda': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Buscar una cuenta de residente por teléfono
+     * @description Solo Soporte (y Dirección). Busca la cuenta con ese teléfono dentro del fraccionamiento y dice solo si es residente o propietario, el estado de su vínculo (aprobado, pendiente o dado de baja) y si tiene un dispositivo vinculado y desde cuándo. No muestra vivienda, correo, nombre, accesos, visitas ni pánico. El teléfono y el motivo van en el cuerpo, nunca en la dirección. El motivo (clave de la lista y texto de 10 a 500 caracteres) no puede llevar el teléfono buscado ni 10 dígitos, juntos o separados por espacios o guiones. Toda búsqueda, también la que no encuentra a nadie, queda en la bitácora del personal con su motivo y sin el teléfono; la administración del fraccionamiento la ve. Cada persona del personal puede hacer hasta 30 peticiones de búsqueda por hora (cuentan también las rechazadas por datos no válidos).
+     */
+    post: operations['SoporteResidentesController_buscar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/residentes/{residenteId}/cierre-sesiones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cerrar las sesiones de las apps de un residente
+     * @description Solo Soporte (y Dirección). Acción crítica: pide el código del autenticador de quien la hace. Cierra las sesiones de las apps de esa cuenta, para que la persona vuelva a entrar con su teléfono; no cierra las del panel ni las del sistema interno, y no cambia su vivienda, sus datos, sus permisos ni sus dispositivos vinculados. El motivo (clave de la lista y texto de 10 a 500 caracteres) queda en la bitácora del personal, que la administración del fraccionamiento puede ver. Un residente de otro fraccionamiento, con el vínculo rechazado o dado de baja, o que no existe responde 404, igual en todos los casos.
+     */
+    post: operations['SoporteResidentesController_cerrarSesiones']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/estado-equipo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el estado del equipo de todos los fraccionamientos
+     * @description Por cada fraccionamiento de la página (hasta 50 por página), los controladores sin latido, los certificados por vencer, los lectores con problemas y las tablets sin sincronizar. Solo salen los fraccionamientos que tienen algo por atender, con ids, nombres del fraccionamiento y de sus casetas y fechas; ni huellas, llaves ni certificados. La página es de fraccionamientos revisados y se filtra después: una página puede venir vacía y `total` cuenta los fraccionamientos revisados, no los que tienen problemas; hay que recorrer todas las páginas. Cada página revisa hasta 50 fraccionamientos: es una consulta pesada, y la respuesta tarda más con una página llena.
+     */
+    get: operations['EstadoEquipoEmpresaController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/equipos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el equipo de la empresa en el fraccionamiento
+     * @description Los aparatos de la empresa asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa va a recoger.
+     */
+    get: operations['EquipoMiServicioController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/equipos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el equipo de la empresa en un fraccionamiento
+     * @description Los aparatos asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa debe recoger.
+     */
+    get: operations['EquipoFraccionamientoEmpresaController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar el inventario
+     * @description Los aparatos de toda la empresa, del más reciente al más antiguo y con hasta 50 por página, con su costo. Los vendidos salen del inventario activo: solo aparecen con `incluirVendidos=true`. Se puede filtrar por tipo, estado y fraccionamiento.
+     */
+    get: operations['EquiposController_listar']
+    put?: never
+    /**
+     * Dar de alta un equipo
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo equipo nace en el almacén. El número de serie va sin espacios, se guarda como se escribe y es único entre los equipos del mismo tipo, sin distinguir mayúsculas. El alta queda en el historial del equipo y en la bitácora de acciones del personal.
+     */
+    post: operations['EquiposController_alta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la ficha de un equipo
+     * @description El equipo con su costo, su estado y a quién está asignado.
+     */
+    get: operations['EquiposController_consultarFicha']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar los datos de un equipo
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan: modelo, número de serie, costo y fin de la garantía. Ni el tipo ni el estado se cambian aquí, y el número de serie de un equipo instalado, o que sigue registrado en una caseta, tampoco (corregir solo sus mayúsculas sí se puede). Sin cambios reales, devuelve el equipo tal como está.
+     */
+    patch: operations['EquiposController_cambiar']
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/movimientos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el historial de un equipo
+     * @description Todo lo que le ha pasado al equipo, del más reciente al más antiguo y con hasta 50 por página: quién, cuándo, de qué estado a cuál y por qué. El historial es permanente.
+     */
+    get: operations['EquiposController_listarMovimientos']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/asignacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Asignar un equipo a un fraccionamiento
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo pasa a asignado, con su modalidad, la fecha y la referencia del acta de entrega. Cada tipo de equipo se asigna en una de las modalidades que fija para él el contrato del cliente (venta, renta o las dos); si el contrato no fija ninguna, o no hay cliente, en renta o préstamo y nunca en venta. Con modalidad venta el equipo queda vendido, sale del inventario activo y conserva su historial y su garantía.
+     */
+    post: operations['MovimientosEquipoController_asignar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/devolucion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registrar la devolución de un equipo
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado, instalado o en reparación, pasa a devuelto y queda sin fraccionamiento. No se devuelve un controlador ni un lector que sigue conectado en la caseta: primero lo desconecta la administración en su panel o, si es un controlador, Técnico, al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento activo, una tablet se devuelve aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, el equipo no se devuelve mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se devuelve y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Para sustituir un controlador, use una orden de reemplazo antes de devolver el que sale: si no, el de la caseta se queda sin equipo y Técnico ya no puede ponerle otro.
+     */
+    post: operations['MovimientosEquipoController_devolver']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/reparacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Mandar un equipo a reparación
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado o instalado, pasa a en reparación y sigue siendo del fraccionamiento al que se entregó.
+     */
+    post: operations['MovimientosEquipoController_mandarAReparar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/perdida': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registrar un equipo perdido o robado
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cualquier equipo que siga con la empresa, salvo el que ya está perdido, pasa a perdido; el motivo dice si se perdió o se lo robaron. Un controlador, un lector o una tablet que sigue conectado en la caseta no se registra como perdido: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden.
+     */
+    post: operations['MovimientosEquipoController_darPorPerdido']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/equipos/{equipoId}/baja': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de baja un equipo
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Un equipo que siga con la empresa pasa a dado de baja y ya no se mueve. Uno vendido no se da de baja. Un controlador, un lector o una tablet que sigue conectado en la caseta tampoco: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden.
+     */
+    post: operations['MovimientosEquipoController_darDeBaja']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/lotes-tags': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los lotes de tags
+     * @description Los lotes de la empresa, del más reciente al más antiguo y con hasta 50 por página, con cuántos tags se han entregado y cuántos quedan.
+     */
+    get: operations['LotesTagsController_listar']
+    put?: never
+    /**
+     * Dar de alta un lote de tags
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Registra lo que llegó de un proveedor: el tipo de tag y la cantidad. El alta queda en la bitácora de acciones del personal.
+     */
+    post: operations['LotesTagsController_alta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/lotes-tags/{loteTagsId}/entregas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar las entregas de un lote de tags
+     * @description A qué fraccionamientos se entregaron los tags del lote, cuántos y cuándo, de la entrega más reciente a la más antigua y con hasta 50 por página. Del fraccionamiento va solo su id.
+     */
+    get: operations['LotesTagsController_listarEntregas']
+    put?: never
+    /**
+     * Entregar tags de un lote a un fraccionamiento
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Entrega una cantidad de tags del lote al fraccionamiento. No se entregan más de los que quedan: dos entregas a la vez no pasan la cantidad del lote.
+     */
+    post: operations['LotesTagsController_entregar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/casetas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el equipo instalado de un fraccionamiento
+     * @description Las casetas activas con sus carriles y lectores activos, sus controladores vigentes y sus tablets vigentes (a lo más 200 tablets en total, las más nuevas primero); cada tablet dice si está registrada con un equipo del inventario (`estaRegistrada`). También responde en un fraccionamiento dado de baja, donde sirve para elegir qué tablet desconectar. No trae huellas, llaves, certificados, ubicaciones ni datos de personas.
+     */
+    get: operations['InstalacionController_consultar']
+    put?: never
+    /**
+     * Dar de alta una caseta
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo el nombre y el tipo de red: la ubicación la pone la administración en su panel.
+     */
+    post: operations['InstalacionController_darDeAltaCaseta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/casetas/{casetaId}/controladores': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de alta un controlador desde el inventario
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El controlador se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. Nace sin certificado: para conectarlo se pide después su código de vinculación.
+     */
+    post: operations['InstalacionController_darDeAltaControlador']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/casetas/{casetaId}/carriles': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de alta un carril
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Con o sin controlador; si lleva uno, debe ser vigente y de la misma caseta. Sube la versión de lo que la caseta guarda para operar sin internet.
+     */
+    post: operations['InstalacionController_darDeAltaCarril']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/carriles/{carrilId}/lectores-tags': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de alta un lector de tags desde el inventario
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El lector se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. El carril debe ser vehicular, tener controlador y no tener otro lector activo; para sustituir uno, la administración lo da de baja antes en su panel.
+     */
+    post: operations['InstalacionController_darDeAltaLector']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/tablets/codigo-vinculacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Pedir un código para vincular una tablet
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El código de vinculación se muestra como QR para que la tablet lo lea; sirve una vez y vence a los 10 minutos. La tablet queda pendiente de activar: la activa la administración en su panel.
+     */
+    post: operations['VinculacionEmpresaController_pedirCodigoDeTablet']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/controladores/{controladorId}/codigo-vinculacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Pedir un código para vincular un controlador
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un controlador vigente, sin certificado y registrado con un equipo asignado a este fraccionamiento. El aparato manda el código de vinculación con su certificado; sirve una vez y vence a los 10 minutos.
+     */
+    post: operations['VinculacionEmpresaController_pedirCodigoDeControlador']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/controladores/{controladorId}/certificado/confirmacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirmar la vinculación de un controlador
+     * @description Acción crítica: pide un código del autenticador de quien la hace y los primeros 16 caracteres de la huella que muestra el controlador. Solo confirma una vinculación hecha con un código que pidió el personal; la de un código del panel la confirma la administración. El controlador opera desde ese momento. Confirmar otra vez la que ya quedó registrada responde lo mismo, sin otra fila en la bitácora ni otro aviso.
+     */
+    post: operations['VinculacionEmpresaController_confirmar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/controladores/{controladorId}/certificado/retiro': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Retirar el certificado de un controlador dentro de una orden
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Para reparar o cambiar un controlador: deja de conectarse en ese momento. En una orden de reemplazo, el controlador de la caseta queda registrado con el controlador nuevo que guarda la orden (uno de sus `equiposNuevos`) y toma su número de serie; después se pide otro código para vincularlo. Si la orden tiene varios controladores nuevos, `equipoNuevoId` dice cuál. Repetirlo antes de vincularlo responde 204 sin cambios. Para sustituir el equipo use una orden de reemplazo, no una de reparación, y devuelva después el que sale. Un controlador perdido o robado lo revoca la administración en su panel.
+     */
+    post: operations['VinculacionEmpresaController_retirar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Desconectar un equipo de un fraccionamiento dado de baja
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo en un fraccionamiento dado de baja, para poder devolver su equipo: a un controlador le retira el certificado, a un lector lo da de baja y a una tablet la revoca, y dejan de funcionar en ese momento. Si desconecta un controlador o una tablet, también una que se eligió, se le avisa por correo a la administración, aunque ya no entre a su panel. El equipo no cambia de estado ni de fraccionamiento: su devolución se registra después. Ahí un equipo no se devuelve mientras siga conectado el controlador, el lector o la tablet que tiene registrado. Si un controlador o un lector no tiene nada conectado, o el equipo ya se desconectó, responde 204 sin cambios. Si el equipo es una tablet que nunca se registró con la suya de la caseta, responde 409 hasta que `tabletId` diga cuál es: el sistema no la adivina, aunque quede una sola, porque puede ser del cliente. Lo mismo si la suya ya se desconectó y queda otra vigente sin registrar con ningún equipo, que puede ser la misma, vuelta a vincular. Elegirla la desconecta, pero no la registra con el equipo; repetirlo con la misma responde 204. Una tablet sin registrar no impide devolver el equipo, así que desconéctela antes: después de devolverlo, conserva su acceso y solo se le puede quitar reactivando el fraccionamiento. Uno vendido no se desconecta: ya es del cliente. En un fraccionamiento activo lo desconecta la administración en su panel o, si es un controlador, Técnico dentro de una orden de servicio.
+     */
+    post: operations['VinculacionEmpresaController_desconectar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/levantamientos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver los levantamientos de un fraccionamiento
+     * @description Del más reciente al más antiguo, con hasta 50 por página.
+     */
+    get: operations['LevantamientosController_listar']
+    put?: never
+    /**
+     * Registrar un levantamiento
+     * @description Anota la pluma, la red, la electricidad y la distancia de lectura de un acceso. La caseta es opcional: puede hacerse antes de darla de alta. No cambia nada del equipo ni hace falta para abrir una orden de servicio.
+     */
+    post: operations['LevantamientosController_registrar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/ordenes-servicio': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar las órdenes de servicio
+     * @description Las de todos los fraccionamientos, de la más reciente a la más antigua y con hasta 50 por página. Se filtran por fraccionamiento, por tipo y por estado (abierta, cerrada o cancelada).
+     */
+    get: operations['OrdenesServicioController_listar']
+    put?: never
+    /**
+     * Abrir una orden de servicio
+     * @description La orden queda a nombre de quien la abre. Lleva el equipo del inventario que mueve, asignado a ese fraccionamiento, y en un reemplazo dice cuáles son los nuevos (`equiposNuevos`). Puede señalar el reporte de falla que atiende. Abrirla no cambia nada del equipo.
+     */
+    post: operations['OrdenesServicioController_abrir']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/ordenes-servicio/{ordenServicioId}/cierre': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cerrar una orden de servicio
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Se cierra una sola vez y todo se guarda junto o no se guarda nada. En una instalación el equipo queda instalado, y cada controlador, lector y tablet del inventario debe estar conectado en la caseta; en una reparación queda instalado lo que seguía solo asignado; en un reemplazo, solo los equipos nuevos de la orden, y el que sale se mueve aparte en el inventario; en una recuperación se devuelve, y un mantenimiento no cambia nada. En un fraccionamiento activo, una tablet se recupera aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, un equipo no se recupera mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se recupera y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Un equipo vendido sigue vendido. Una instalación con un equipo que se devolvió, pasó a otro fraccionamiento, se perdió o se dio de baja no se cierra: se cancela. El reporte que señala queda atendido.
+     */
+    post: operations['OrdenesServicioController_cerrar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/ordenes-servicio/{ordenServicioId}/cancelacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cancelar una orden de servicio
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Es para la orden que no se va a terminar, como una instalación cuyo equipo se devolvió o se perdió. Se cancela una sola vez, con su motivo, y ya no se cierra. Con el motivo `otro` se pide además una explicación, que se guarda aparte y no viene en la respuesta. No mueve ni desconecta ningún equipo, y el reporte de falla que señala sigue abierto.
+     */
+    post: operations['OrdenesServicioController_cancelar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/reportes-equipo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver los reportes de falla del fraccionamiento
+     * @description Del más reciente al más antiguo, con hasta 50 por página: qué se reportó, el motivo, si sigue abierto y las fechas, sin el nombre de quien lo atendió.
+     */
+    get: operations['ReportesEquipoController_listar']
+    put?: never
+    /**
+     * Reportar una falla del equipo o de una caseta
+     * @description Se manda el equipo de la empresa o, si lo que falla no es del inventario, la caseta. El reporte queda abierto y lo ve la empresa. No cambia nada del equipo ni de la caseta. Un equipo vendido ya no es de la empresa: responde 404 y la falla se reporta sobre su caseta. Una caseta dada de baja también responde 404. Un equipo tiene a lo más un reporte abierto: mientras la empresa no lo atienda, responde 409.
+     */
+    post: operations['ReportesEquipoController_reportar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/reportes-equipo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los reportes de falla abiertos
+     * @description Los de todos los fraccionamientos, del más reciente al más antiguo y con hasta 50 por página, con lo que escribió la administración mientras se conserve.
+     */
+    get: operations['ReportesEquipoEmpresaController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/asignaciones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Asignar un guardia a un fraccionamiento
+     * @description Acción crítica. Si empieza hoy, crea su guardia en el fraccionamiento y responde su PIN una sola vez; si empieza después, se crea ese día. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar.
+     */
+    post: operations['AsignacionesGuardiaController_asignar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/asignaciones/{asignacionId}/fin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Terminar una asignación ahora
+     * @description Acción crítica. Da de baja el guardia de ese fraccionamiento (su PIN deja de servir y se cierra su turno abierto) y quita sus turnos programados ahí que no han empezado y que ya no cubre otra asignación. Repetida, responde 204 sin cambios.
+     */
+    post: operations['AsignacionesGuardiaController_terminar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/enlace': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Enlazar un guardia que ya existe en un fraccionamiento
+     * @description Acción crítica. Crea una asignación desde hoy que apunta a ese guardia, sin cambiar su PIN. Si ninguno de los dos tiene cuenta, el nombre de la plantilla pasa al guardia. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar.
+     */
+    post: operations['AsignacionesGuardiaController_enlazar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/retiros-guardia': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los retiros de guardias
+     * @description Los más recientes primero, con el motivo y lo que escribió la administración mientras exista. Hasta 50 por página.
+     */
+    get: operations['ConsultaRetirosController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/guardias': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los guardias vigentes de un fraccionamiento
+     * @description Por nombre, con si están en la plantilla. Hasta 50 por página.
+     */
+    get: operations['GuardiasDelFraccionamientoController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/guardias/{guardiaId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver un guardia de un fraccionamiento
+     * @description También uno dado de baja, para identificar al guardia de un retiro, salvo para Soporte. Nunca trae el PIN.
+     */
+    get: operations['GuardiasDelFraccionamientoController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/guardias/{guardiaId}/restablecer-pin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Restablecer el PIN de un guardia
+     * @description Acción crítica. Genera un PIN nuevo y lo responde una sola vez; el anterior deja de servir. Queda en la bitácora del personal, sin el PIN.
+     */
+    post: operations['GuardiasDelFraccionamientoController_restablecerPin']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/guardias/{guardiaId}/retiro': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Retirar a un guardia
+     * @description Inmediato: su PIN deja de servir, su turno abierto se cierra, se quitan sus turnos programados de este fraccionamiento que no han empezado y que ya no cubre otra asignación, y la empresa recibe el motivo. Repetido sobre un guardia ya dado de baja, responde 204 sin cambios.
+     */
+    post: operations['RetiroGuardiaController_retirar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/asistencia': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la asistencia
+     * @description Retardos, faltas, horas trabajadas y cubiertas, y turnos sin programar, por fraccionamiento o por guardia de la plantilla. La falta de un día con vacaciones, incapacidad u hoja de papel del guardia sale `justificada`, como en su registro de jornada. Lo que toca un turno real de más de 24 horas sale con `debeRevisarse`. Por el inicio de cada turno, hasta 50 por página.
+     */
+    get: operations['AsistenciaController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/limites-jornada/{anio}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Ver los límites de jornada de un año */
+    get: operations['LimitesJornadaController_consultar']
+    /**
+     * Capturar los límites de jornada de un año
+     * @description Crea o reemplaza la jornada máxima y el tope de horas extra de la semana. Queda en la bitácora de acciones del personal.
+     */
+    put: operations['LimitesJornadaController_capturar']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/turnos-programados': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los turnos programados
+     * @description Los que caen en el rango, por su inicio, hasta 50 por página. Los días se cuentan en la zona del fraccionamiento.
+     */
+    get: operations['TurnosProgramadosController_listar']
+    put?: never
+    /**
+     * Programar un turno
+     * @description También un turno de sustitución para el tramo pendiente de uno en curso. Los límites de jornada solo avisan: se revisa la semana, de lunes a domingo, y un turno que cruza de domingo a lunes reparte sus horas entre las dos. Queda en la bitácora del personal.
+     */
+    post: operations['TurnosProgramadosController_programar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/turnos-programados/{turnoProgramadoId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Quitar un turno programado
+     * @description Solo mientras no haya empezado. Queda en la bitácora del personal.
+     */
+    delete: operations['TurnosProgramadosController_quitar']
+    options?: never
+    head?: never
+    /**
+     * Cambiar un turno programado
+     * @description El guardia, el inicio o el fin, mientras no haya empezado y sin mover el inicio a una hora que ya pasó (eso se cubre con un turno de sustitución). Queda en la bitácora del personal; si no mueve nada, no cambia ni registra.
+     */
+    patch: operations['TurnosProgramadosController_cambiar']
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/cobertura': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la cobertura de las casetas
+     * @description Las horas sin guardia de cada caseta y día, en la zona del fraccionamiento. Cuenta los turnos programados y, donde un retiro o un fin de asignación dejó un tramo, los turnos reales de otro guardia: cada uno cubre a lo más sus primeras 24 horas, siga abierto o ya esté cerrado.
+     */
+    get: operations['TurnosProgramadosController_consultarCobertura']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/turnos-programados': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los turnos programados del fraccionamiento
+     * @description La caseta, el horario y el guardia de cada turno del rango, por su inicio, hasta 50 por página.
+     */
+    get: operations['TurnosProgramadosPanelController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver los servicios del Centinela que faltan por atender
+     * @description Los servicios `pendiente`, `asignado`, `en_curso` y `pausado` del fraccionamiento, a lo más 100, en el orden en que toca atenderlos: revisión inmediata y apoyo a una alerta de pánico; Llegada Segura; revisión a pedido y de Modo Vacaciones; rondín; vigilancia temporal. Dentro de cada grupo, primero el que se pidió antes. Cada vivienda va por su domicilio, sin nombre ni teléfono. Pide turno abierto en la tablet. La tablet la pide al abrir el turno, al entrar a esa pantalla, al reconectar el flujo y con cada `cola-centinela-actualizada` (`contracts/asyncapi.yaml`); el cierre de otro turno, que deja libre lo que tenía, no manda ese evento.
+     */
+    get: operations['TabletServiciosCentinelaController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/asignacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Asignar un servicio a un Centinela
+     * @description El servicio queda `asignado` a ese Centinela y al turno abierto de la tablet. Entre dos turnos gana la primera asignación: la segunda responde 409 `servicio-de-otro-turno`. El turno que ya lo tiene puede cambiarlo de Centinela mientras no esté en curso (uno pausado sigue `pausado`); en curso, primero se pausa. Si el turno que lo tenía ya cerró, cualquier otro turno abierto lo toma. La primera asignación de una Llegada Segura se le avisa a quien la pidió; cambiarla de Centinela o de turno, no. Repetir la misma asignación desde el mismo turno responde el servicio como está, sin volver a avisar.
+     */
+    post: operations['TabletServiciosCentinelaController_asignar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/inicio': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Iniciar un servicio asignado
+     * @description Queda `en_curso` con su hora de inicio, y su Centinela pasa a `en_rondin` (en un rondín) o a `en_revision` (en los demás). Un Centinela atiende un servicio a la vez. Lo da el turno que tiene el servicio; si ese turno ya cerró, lo da cualquier otro turno abierto y el servicio queda a su nombre. Repetirlo desde el mismo turno responde el servicio como está, sin cambiarlo ni volver a avisar.
+     */
+    post: operations['TabletServiciosCentinelaController_iniciar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/pausa': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Pausar un servicio en curso
+     * @description Queda `pausado` y su Centinela, libre para otro servicio: `disponible`, o `fuera_de_servicio` si nunca ha mandado su posición. Lo da el turno que tiene el servicio; si ese turno ya cerró, lo da cualquier otro turno abierto y el servicio queda a su nombre. Repetirlo desde el mismo turno responde el servicio como está, sin cambiarlo ni volver a avisar.
+     */
+    post: operations['TabletServiciosCentinelaController_pausar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/reanudacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Reanudar un servicio pausado
+     * @description Vuelve a quedar `en_curso`, con la hora en que se inició, y su Centinela, ocupado como al iniciarlo. Lo da el turno que tiene el servicio; si ese turno ya cerró, lo da cualquier otro turno abierto y el servicio queda a su nombre. Repetirlo desde el mismo turno responde el servicio como está, sin cambiarlo ni volver a avisar.
+     */
+    post: operations['TabletServiciosCentinelaController_reanudar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/cancelacion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cancelar un servicio que no ha terminado
+     * @description Queda `cancelado` y ya no cambia. Si estaba en curso, su Centinela queda libre como al pausarlo. Uno `pendiente`, que nadie ha asignado, lo cancela cualquier turno abierto. Lo da el turno que tiene el servicio; si ese turno ya cerró, lo da cualquier otro turno abierto y el servicio queda a su nombre. Repetirlo desde el mismo turno responde el servicio como está, sin cambiarlo ni volver a avisar.
+     */
+    post: operations['TabletServiciosCentinelaController_cancelar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/termino': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Terminar un servicio en curso o pausado
+     * @description Queda `terminado` con su resultado y su hora, y ya no cambia. Si estaba en curso, su Centinela queda libre como al pausarlo. Con `riesgo_confirmado`, que solo admite una revisión inmediata, guarda además la hora en que se escaló y avisa a los guardias en turno y a la administración; no es una alerta de pánico. Lo da el turno que tiene el servicio; si ese turno ya cerró, lo da cualquier otro turno abierto y el servicio queda a su nombre. Repetirlo desde el mismo turno responde el servicio como está, sin cambiarlo ni volver a avisar. Repetirlo con otro resultado responde 409 `servicio-terminado`.
+     */
+    post: operations['TabletServiciosCentinelaController_terminar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/centinelas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver los Centinelas del fraccionamiento
+     * @description Los que no están dados de baja, por nombre, con su estado, su última posición y el servicio que atienden ahora. Pide turno abierto en la tablet. La tablet la pide al abrir el turno, al reconectar el flujo y con cada `centinela-actualizado` (`contracts/asyncapi.yaml`).
+     */
+    get: operations['TabletCentinelasController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/centinelas/{centinelaId}/estado': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Poner el estado y la posición de un Centinela
+     * @description El guardia lo pone `disponible`, `cargando` o `fuera_de_servicio`, y manda su posición si la tiene. Para quedar `disponible` hace falta una posición: la que se manda o la última guardada. Mientras atiende un servicio no se cambia aquí: primero se termina, se pausa o se cancela. Los servicios que ya tenía asignados se quedan como están; uno `fuera_de_servicio` no puede iniciarlos hasta que vuelva, y se le pueden asignar a otro. Repetir el mismo estado no vuelve a avisar a las demás tablets. Pide turno abierto en la tablet.
+     */
+    put: operations['TabletCentinelasController_cambiarEstado']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/servicios-centinela': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver mis servicios del Centinela
+     * @description Los que pidió quien hace la petición para esa vivienda y las revisiones del Modo Vacaciones que activó, del más reciente al más antiguo. Lo que pidió otra persona de la casa no aparece. El propietario que ya tiene rentada la vivienda solo ve los que terminaron antes de rentarla.
+     */
+    get: operations['RevisionesResidenteController_findAll']
+    put?: never
+    /**
+     * Pedir un servicio del Centinela para mi vivienda
+     * @description Una revisión de la vivienda, a pedido o inmediata; una Llegada Segura desde una caseta, o una vigilancia temporal. Lo puede pedir cualquier residente vigente de la vivienda, menos el propietario que la tiene rentada, y su estado de pago no lo impide. Queda `pendiente` en la cola de la caseta hasta que un guardia lo asigna. Cada petición crea uno: si no llegó la respuesta, consulte la lista antes de repetirla.
+     */
+    post: operations['RevisionesResidenteController_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/servicios-centinela/{servicioId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver uno de mis servicios del Centinela
+     * @description Su estado, sus horas y su resultado, con el dictamen del guardia y las fotos y videos. Una evidencia cuyo archivo se borró al vencer su plazo sigue en la lista, con `purgadaEn`: muéstrela como eliminada. Mientras se atiende, dice cómo está el Centinela (`estadoDelCentinela`), pero no cuál es ni qué guardia lo opera.
+     */
+    get: operations['RevisionesResidenteController_findOne']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/servicios-centinela/{servicioId}/evidencias/{evidenciaId}/archivo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver una foto o un video de mi servicio
+     * @description El archivo tal como lo subió la caseta. Solo para quien pidió el servicio o activó el Modo Vacaciones, mientras lo vea en su lista. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`.
+     */
+    get: operations['RevisionesResidenteController_verArchivo']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/evidencias/{evidenciaId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Subir una foto o un video de un servicio del Centinela
+     * @description El cuerpo es el archivo tal cual: una foto `image/jpeg` o `image/png` de hasta 10 MB, o un video `video/mp4` de hasta 100 MB; qué es se decide por su contenido. Con turno abierto y de un servicio que ya empezó o terminó: la sube el turno que lo tiene a cargo y, si ese turno ya cerró, cualquier otro turno abierto. Un servicio admite hasta 20 evidencias. Es idempotente por `evidenciaId`, que genera la tablet: el mismo archivo responde 200 sin cambios (conserva la primera `capturadaEn`); otro, 409. La firma cubre el archivo completo y vence a los 2 minutos: un video que tarde más en llegar responde 401.
+     */
+    put: operations['RevisionesTabletController_subirEvidencia']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/evidencias/{evidenciaId}/archivo': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver una foto o un video de un servicio de mi turno
+     * @description El archivo tal como se subió. Con turno abierto, y solo si ese turno tiene a cargo el servicio o lo dictaminó. Sale por el API, nunca con un enlace, y la tablet no debe conservarlo.
+     */
+    get: operations['RevisionesTabletController_verArchivo']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/dictamen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Guardar el dictamen de una revisión
+     * @description Los cinco elementos y la hora, de una revisión a pedido, inmediata o de Modo Vacaciones que ya empezó o terminó. Con turno abierto: lo guarda el turno que tiene a cargo el servicio y, si ese turno ya cerró, cualquier otro turno abierto; queda a nombre del que lo guarda. Es permanente: el mismo dictamen responde 200 sin cambios; uno distinto, 409.
+     */
+    put: operations['RevisionesTabletController_guardarDictamen']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver los periodos de Modo Vacaciones de mi vivienda
+     * @description Del más reciente al más antiguo, también los terminados y los cancelados. Cada quien ve siempre los que activó. Quien puede autorizar visitas ve además los de los demás residentes vigentes de la vivienda, activados desde que él es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda); un huésped, un menor de edad o el propietario no residente de una vivienda rentada, solo los suyos.
+     */
+    get: operations['ModosVacacionesController_findAll']
+    put?: never
+    /**
+     * Activar el Modo Vacaciones de mi vivienda
+     * @description Cada día de `fechaInicio` a `fechaFin`, los dos incluidos, se programa una revisión de la vivienda a una hora al azar entre las 20:00 y las 06:00. Si empieza hoy y esa hora ya pasó, la de hoy va a otra, entre las 20:00 y las 23:59. Quien lo activa recibe un informe cada `informeCadaDias` días. Lo activa quien puede autorizar visitas en la vivienda: el titular, un integrante adulto o el propietario no residente si no está rentada. Una vivienda puede tener varios periodos siempre que no compartan ningún día. Sube la versión del paquete offline de las casetas.
+     */
+    post: operations['ModosVacacionesController_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones/{modoVacacionesId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Cancelar un Modo Vacaciones
+     * @description Desde ese momento no se programan más revisiones, se cancelan las que no han empezado y sus personas autorizadas dejan de poder entrar. Una revisión en curso termina. No se deshace. Lo cancela quien puede autorizar visitas en la vivienda, aunque lo haya activado otro de sus residentes. Cancelar uno ya cancelado responde lo mismo. Sube la versión del paquete offline de las casetas.
+     */
+    delete: operations['ModosVacacionesController_remove']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones/{modoVacacionesId}/recurrentes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver a las personas autorizadas de mi Modo Vacaciones
+     * @description Las que no se han quitado, por nombre, sin el PIN ni el enlace. También se pueden ver las de un periodo que ya terminó o se canceló.
+     */
+    get: operations['PersonasAutorizadasController_findAll']
+    put?: never
+    /**
+     * Autorizar a una persona a entrar durante mi Modo Vacaciones
+     * @description Crea su acceso recurrente, sin días, horario ni vencimiento propios: su QR, un PIN de 6 dígitos y un enlace, que valen del primer al último día del periodo y dejan de valer si se cancela. Se puede autorizar antes de que empiece. Pide la firma del teléfono. El enlace y el PIN solo se entregan en esta respuesta; el QR se obtiene al abrir el enlace. Si va `envio`, el sistema manda el enlace a ese teléfono: si no sale, la persona queda autorizada y `codigo.envio` lo dice. Sube la versión del paquete offline de las casetas.
+     */
+    post: operations['PersonasAutorizadasController_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones/{modoVacacionesId}/recurrentes/{recurrenteId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Quitar a una persona autorizada de mi Modo Vacaciones
+     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Quitar a una que ya se quitó responde lo mismo.
+     */
+    delete: operations['PersonasAutorizadasController_remove']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/tablet/servicios-centinela/{servicioId}/avisos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Avisar a una vivienda de lo que vio el Centinela
+     * @description Un portón o una cochera abiertos, o un paquete a la vista, durante un servicio del turno abierto que ya empezó, también si ya terminó. En un rondín hay que decir la vivienda (`viviendaId`); en un servicio que ya es de una vivienda se toma la suya. No se admite en una Llegada Segura. Le llega un aviso a la vivienda, que contesta desde la app si hay un problema. Idempotente por `id`: reenviarlo igual responde 200 sin duplicarlo ni volver a avisar; con otros datos, 409 `aviso-con-otros-datos`.
+     */
+    post: operations['TabletAvisosCentinelaController_registrar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/avisos-centinela': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver lo que el Centinela vio en mi vivienda
+     * @description Los avisos de un portón o una cochera abiertos, o de un paquete a la vista, contestados o no, del más reciente al más antiguo: sirve para verlos aunque la notificación no haya llegado. Solo los registrados desde que la cuenta es de la casa y desde el último cambio de ocupación de la vivienda, como en su bitácora; los anteriores no aparecen ni cuentan en el total.
+     */
+    get: operations['AvisosCentinelaViviendaController_findAll']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/avisos-centinela/{avisoId}/respuesta': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Contestar si hay un problema en mi vivienda
+     * @description Se contesta una sola vez por aviso. Con `es_emergencia` se avisa a los guardias en turno. Repetir la misma respuesta desde la misma cuenta responde 200 sin cambiar nada ni volver a avisar; cualquier otra segunda respuesta, también la de otro residente de la vivienda, 409 `aviso-ya-respondido`.
+     */
+    put: operations['AvisosCentinelaViviendaController_responder']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/casetas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver las casetas para pedir una Llegada Segura
+     * @description Las casetas activas del fraccionamiento, por nombre: solo su id y su nombre. No va paginada; trae todas las del fraccionamiento, que tiene un máximo.
+     */
+    get: operations['CasetasParaLlegadaController_findAll']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/recorridos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver cuándo pasó el Centinela por mi calle
+     * @description Los rondines terminados de las zonas que cubren el punto de la vivienda en el mapa, del más reciente al más antiguo: la hora, la zona y el resultado, sin el guardia ni las evidencias. Una vivienda sin punto en el mapa, o fuera de toda zona, recibe la lista vacía.
+     */
+    get: operations['RecorridosViviendaController_findAll']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -5477,14 +7358,21 @@ export interface components {
       total: number
     }
     GuardiaRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Identificador del guardia en el fraccionamiento.
+       */
       id: string
+      /** @description Nombre del guardia. */
       nombre: string
       /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
       tieneCuenta: boolean
       /** @description Falso si está dado de baja. */
       estaVigente: boolean
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta en el fraccionamiento.
+       */
       creadoEn: string
     }
     GuardiasPaginaRespuestaDto: {
@@ -5497,14 +7385,21 @@ export interface components {
       nombre: string
     }
     GuardiaConPinRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Identificador del guardia en el fraccionamiento.
+       */
       id: string
+      /** @description Nombre del guardia. */
       nombre: string
       /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
       tieneCuenta: boolean
       /** @description Falso si está dado de baja. */
       estaVigente: boolean
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta en el fraccionamiento.
+       */
       creadoEn: string
       /** @description El PIN de 6 dígitos. No se vuelve a mostrar: entrégaselo al guardia. */
       pin: string
@@ -5520,7 +7415,10 @@ export interface components {
     CodigoVinculacionRespuestaDto: {
       /** @description Se muestra como QR para que la tablet lo lea. Sirve una vez y vence a los 10 minutos. */
       codigo: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Hasta cuándo sirve el código.
+       */
       expiraEn: string
     }
     TabletRespuestaDto: {
@@ -5669,7 +7567,7 @@ export interface components {
        */
       ocurridoEn: string
       /**
-       * @description Quién realizó la acción.
+       * @description Quién realizó la acción. En `excepcion_solicitada`, `sistema` si la creó el propio sistema por la lista restringida y `guardia` si la pidió él.
        * @enum {string}
        */
       hechoPor: 'guardia' | 'residente' | 'administracion' | 'sistema'
@@ -5765,7 +7663,7 @@ export interface components {
       tipo: 'inicio_descanso' | 'fin_descanso'
       /**
        * Format: date-time
-       * @description Cuándo marcó el descanso, con el reloj de la tablet (fecha, hora y zona). Por omisión, ahora. No antes del inicio del turno ni más de 5 minutos en el futuro.
+       * @description Cuándo marcó el descanso, con el reloj de la tablet (fecha, hora y zona). Por omisión, ahora. No antes del inicio del turno ni del último descanso marcado, ni más de 5 minutos en el futuro.
        */
       ocurridoEn?: string
     }
@@ -5951,9 +7849,9 @@ export interface components {
        * @default false
        */
       esPaqueteria: boolean
-      /** @description Obligatorio salvo en emergencia, que se completa después. */
+      /** @description Obligatorio salvo en emergencia, que se completa después. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre?: string
-      /** @description Solo en servicio y emergencia. Obligatoria en un servicio sin permiso; con permiso no se manda: sale del permiso. */
+      /** @description Solo en servicio y emergencia. Obligatoria en un servicio sin permiso; con permiso no se manda: sale del permiso. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
       /** @description Se guarda sin espacios ni guiones y en mayúsculas. */
       placa?: string
@@ -6200,7 +8098,9 @@ export interface components {
       hayMas: boolean
     }
     CompletarEmergenciaEnLineaDto: {
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre?: string
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
       placa?: string
       /** @description Viviendas que se agregan y reciben aviso. Las que ya eran destino se ignoran; en total, hasta 50. */
@@ -7479,7 +9379,7 @@ export interface components {
       resultados: components['schemas']['ResultadoEventoControladorDto'][]
     }
     VincularControladorDto: {
-      /** @description El código que dio el panel (`POST …/controladores/{controladorId}/codigo-vinculacion`), tal cual. */
+      /** @description El código que pidió la administración en su panel o la empresa (`POST …/controladores/{controladorId}/codigo-vinculacion`), tal cual. */
       codigo: string
       /**
        * Format: byte
@@ -7493,7 +9393,7 @@ export interface components {
        * @description Id del controlador.
        */
       controladorId: string
-      /** @description Huella del certificado: SHA-256 del DER en 64 hexadecimales en minúsculas. El aparato muestra los primeros 16 para que la administración los confirme. */
+      /** @description Huella del certificado: SHA-256 del DER en 64 hexadecimales en minúsculas. El aparato muestra los primeros 16 para que se confirmen. */
       certificadoHuellaSha256: string
       /**
        * Format: date-time
@@ -7504,7 +9404,7 @@ export interface components {
       hostControlador: string
       /**
        * Format: date-time
-       * @description Hasta cuándo puede la administración confirmar la huella (UTC, 10 minutos). Después hay que pedir otro código y vincular otra vez.
+       * @description Hasta cuándo se puede confirmar la huella (UTC, 10 minutos). Después hay que pedir otro código y vincular otra vez.
        */
       confirmarAntesDe: string
     }
@@ -7521,7 +9421,7 @@ export interface components {
        * @description Id del controlador.
        */
       controladorId: string
-      /** @description Huella del certificado: SHA-256 del DER en 64 hexadecimales en minúsculas. El aparato muestra los primeros 16 para que la administración los confirme. */
+      /** @description Huella del certificado: SHA-256 del DER en 64 hexadecimales en minúsculas. El aparato muestra los primeros 16 para que se confirmen. */
       certificadoHuellaSha256: string
       /** @description Nombre de host al que el controlador se conecta con TLS mutuo una vez confirmado. */
       hostControlador: string
@@ -7949,10 +9849,10 @@ export interface components {
       version: string
       /**
        * Format: date-time
-       * @description Hora de su última lectura por tag en un carril de entrada (UTC); `null` si aún no registra entradas.
+       * @description Hora de su última lectura por tag en un carril de entrada (UTC); `null` si aún no registra entradas. Desde la app, `null` también si esa lectura es de antes de que la cuenta fuera de la casa o del último cambio de ocupación de la vivienda (el mismo corte que su bitácora), y siempre para un menor de edad.
        */
       ultimaEntradaEn: string | null
-      /** @description El reporte sin atender más reciente de este tag; `null` si no tiene ninguno pendiente. */
+      /** @description El reporte sin atender más reciente de este tag; `null` si no tiene ninguno pendiente. Desde la app, con el mismo corte que `ultimaEntradaEn`, por la hora en que se reportó. */
       reportePendiente: components['schemas']['ReportePendienteDeTagDto'] | null
     }
     VehiculoDeViviendaRespuestaDto: {
@@ -8826,8 +10726,9 @@ export interface components {
       id: string
       /** Format: uuid */
       viviendaId: string
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       paqueteria?: string
-      /** @description Cómo es el paquete, para reconocerlo. Opcional; no cambia después de registrarlo y no va en el aviso al teléfono ni en el paquete sin conexión. */
+      /** @description Cómo es el paquete, para reconocerlo. Opcional; no cambia después de registrarlo y no va en el aviso al teléfono ni en el paquete sin conexión. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       descripcion?: string
       /**
        * Format: date-time
@@ -8877,6 +10778,7 @@ export interface components {
       total: number
     }
     EntregarPaqueteDto: {
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       recogidoPor: string
       /**
        * Format: date-time
@@ -9185,9 +11087,9 @@ export interface components {
        * @default false
        */
       esPaqueteria: boolean
-      /** @description Obligatorio salvo en emergencia, que se completa después. */
+      /** @description Obligatorio salvo en emergencia, que se completa después. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre?: string
-      /** @description Solo en servicio y emergencia. Obligatoria en un servicio sin permiso; con permiso no se manda: sale del permiso. */
+      /** @description Solo en servicio y emergencia. Obligatoria en un servicio sin permiso; con permiso no se manda: sale del permiso. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
       /** @description Se guarda sin espacios ni guiones y en mayúsculas. */
       placa?: string
@@ -9319,7 +11221,9 @@ export interface components {
       turnoId: string
     }
     DatosDeEmergenciaSinConexionDto: {
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre?: string
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
       placa?: string
       /** @description Viviendas que se agregan y reciben aviso. Las que ya eran destino se ignoran; en total, hasta 50. */
@@ -9367,8 +11271,9 @@ export interface components {
       id: string
       /** Format: uuid */
       viviendaId: string
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       paqueteria?: string
-      /** @description Cómo es el paquete, para reconocerlo. Opcional; no cambia después de registrarlo y no va en el aviso al teléfono ni en el paquete sin conexión. */
+      /** @description Cómo es el paquete, para reconocerlo. Opcional; no cambia después de registrarlo y no va en el aviso al teléfono ni en el paquete sin conexión. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       descripcion?: string
       /**
        * Format: date-time
@@ -9382,6 +11287,7 @@ export interface components {
       turnoId: string
     }
     EntregaDePaqueteSinConexionDto: {
+      /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       recogidoPor: string
       /**
        * Format: uuid
@@ -9451,7 +11357,7 @@ export interface components {
       turnoId: string
       /**
        * Format: date-time
-       * @description Cuándo terminó, con el reloj de la tablet.
+       * @description Cuándo terminó, con el reloj de la tablet. Es también la hora de salida que se guarda si el turno se cierra antes de llegar a esta lista: por el relevo de otro turno del mismo lote, porque ya hay uno posterior abierto o porque su guardia ya se dio de baja.
        */
       terminadoEn: string
       /** @description Si el guardia cerró el turno tecleando su PIN. Por omisión `false` (cierre sin PIN). */
@@ -10002,9 +11908,33 @@ export interface components {
       /** @description Versión nueva de la llave de códigos del fraccionamiento. */
       versionLlaveCodigos: number
     }
+    MensajeDeConversacionRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del mensaje.
+       */
+      id: string
+      /**
+       * @description Quién escribió el mensaje: `residente` o `guardia`.
+       * @enum {string}
+       */
+      autor: 'residente' | 'guardia'
+      /** @description Texto del mensaje. */
+      texto: string
+      /**
+       * Format: date-time
+       * @description Cuándo se envió, según el reloj del dispositivo (UTC).
+       */
+      enviadoEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo se recibió y guardó (UTC). Define el orden.
+       */
+      recibidoEn: string
+    }
     MensajesDeResidentePaginaRespuestaDto: {
       /** @description Los mensajes de esta página, del más reciente al más antiguo. */
-      mensajes: components['schemas']['MensajeRespuestaDto'][]
+      mensajes: components['schemas']['MensajeDeConversacionRespuestaDto'][]
       /** @description Indica si hay un turno abierto en alguna tablet del fraccionamiento. */
       hayGuardiaEnTurno: boolean
       /** @description Número de esta página. */
@@ -10020,7 +11950,7 @@ export interface components {
        * @description UUID v7 que genera el dispositivo. Reenviar el mismo mensaje con el mismo `id`, residente, autor y texto responde 200 sin duplicarlo.
        */
       id: string
-      /** @description Texto del mensaje (de 1 a 1000 caracteres). Se recortan los espacios de los extremos; se permiten saltos de línea (`\n`) y ningún otro carácter de control. */
+      /** @description Texto del mensaje (de 1 a 1000 caracteres). Se recortan los espacios de los extremos; se permiten saltos de línea (`\n`; los de Windows, `\r\n`, se guardan como `\n`) y ningún otro carácter de control, y tiene que llevar algo que se vea. */
       texto: string
       /**
        * Format: date-time
@@ -10047,7 +11977,7 @@ export interface components {
        */
       rol: 'titular' | 'integrante' | 'propietario_no_residente' | 'huesped_temporal'
       /** @description Último mensaje de la conversación, por orden de llegada. */
-      ultimoMensaje: components['schemas']['MensajeRespuestaDto']
+      ultimoMensaje: components['schemas']['MensajeDeConversacionRespuestaDto']
       /** @description `true` si el último mensaje lo escribió el residente. */
       esperaRespuesta: boolean
       /** @description `true` si el residente sigue vigente y puede recibir respuesta. */
@@ -10065,7 +11995,7 @@ export interface components {
     }
     MensajesDeConversacionPaginaRespuestaDto: {
       /** @description Los mensajes de esta página, del más reciente al más antiguo. */
-      mensajes: components['schemas']['MensajeRespuestaDto'][]
+      mensajes: components['schemas']['MensajeDeConversacionRespuestaDto'][]
       /** @description Número de esta página. */
       pagina: number
       /** @description Cuántos mensajes trae cada página. */
@@ -10169,7 +12099,7 @@ export interface components {
       /** @description Solo en un evento: cuántas personas caben. */
       cupo: number | null
       /**
-       * @description `vigente`: todavía puede usarse (también antes de su fecha). `terminada`: ya pasó su día o, en un evento, su hora de fin. `revocada`: alguien de la vivienda la revocó o quien la creó se dio de baja.
+       * @description `vigente`: todavía puede usarse (también antes de su fecha). `terminada`: ya pasó su día o, en un evento, su hora de fin. `revocada`: alguien de la vivienda la revocó, quien la creó se dio de baja o la vivienda cambió de ocupación.
        * @enum {string}
        */
       estado: 'vigente' | 'revocada' | 'terminada'
@@ -10214,7 +12144,7 @@ export interface components {
        * @enum {string}
        */
       tipo: 'visita' | 'servicio'
-      /** @description El nombre de la visita o, en un evento, el nombre del evento. */
+      /** @description El nombre de la visita o, en un evento, el nombre del evento. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre: string
       /**
        * Format: date
@@ -10346,7 +12276,7 @@ export interface components {
       /** @description Solo en un evento: cuántas personas caben. */
       cupo: number | null
       /**
-       * @description `vigente`: todavía puede usarse (también antes de su fecha). `terminada`: ya pasó su día o, en un evento, su hora de fin. `revocada`: alguien de la vivienda la revocó o quien la creó se dio de baja.
+       * @description `vigente`: todavía puede usarse (también antes de su fecha). `terminada`: ya pasó su día o, en un evento, su hora de fin. `revocada`: alguien de la vivienda la revocó, quien la creó se dio de baja o la vivienda cambió de ocupación.
        * @enum {string}
        */
       estado: 'vigente' | 'revocada' | 'terminada'
@@ -10412,7 +12342,7 @@ export interface components {
        */
       fechaVencimiento: string
       /**
-       * @description `vigente`: sigue valiendo en sus días y sus horas. `vencido`: ya pasó su fecha de vencimiento; con una fecha nueva vuelve a valer. `revocado`: alguien de la vivienda lo revocó o quien lo creó se dio de baja.
+       * @description `vigente`: sigue valiendo en sus días y sus horas. `vencido`: ya pasó su fecha de vencimiento; con una fecha nueva vuelve a valer. `revocado`: alguien de la vivienda lo revocó, quien lo creó se dio de baja o la vivienda cambió de ocupación.
        * @enum {string}
        */
       estado: 'vigente' | 'vencido' | 'revocado'
@@ -10443,7 +12373,7 @@ export interface components {
        * @enum {string}
        */
       tipo: 'visita' | 'servicio'
-      /** @description El nombre de quien entra con este acceso. */
+      /** @description El nombre de quien entra con este acceso. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre: string
       /** @description Días en que puede entrar: 1 = lunes … 7 = domingo, sin repetir. */
       diasSemana: number[]
@@ -10532,7 +12462,7 @@ export interface components {
        */
       fechaVencimiento: string
       /**
-       * @description `vigente`: sigue valiendo en sus días y sus horas. `vencido`: ya pasó su fecha de vencimiento; con una fecha nueva vuelve a valer. `revocado`: alguien de la vivienda lo revocó o quien lo creó se dio de baja.
+       * @description `vigente`: sigue valiendo en sus días y sus horas. `vencido`: ya pasó su fecha de vencimiento; con una fecha nueva vuelve a valer. `revocado`: alguien de la vivienda lo revocó, quien lo creó se dio de baja o la vivienda cambió de ocupación.
        * @enum {string}
        */
       estado: 'vigente' | 'vencido' | 'revocado'
@@ -10573,7 +12503,7 @@ export interface components {
        * @description Último día en que puede entrar (`AAAA-MM-DD`). No anterior a hoy en la zona horaria del fraccionamiento.
        */
       fechaVencimiento?: string
-      /** @description El nombre de quien entra con este acceso. */
+      /** @description El nombre de quien entra con este acceso. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre?: string
     }
     ConsultarEnlaceDto: {
@@ -10642,7 +12572,7 @@ export interface components {
        * @description UUID v7 que genera la página al abrir el enlace y guarda para reenviar: reenviar el mismo registro con el mismo nombre responde lo mismo (200) sin apuntar a nadie más; con otro nombre, 409 en este campo.
        */
       id: string
-      /** @description El nombre con el que quedará en la lista del evento. */
+      /** @description El nombre con el que quedará en la lista del evento. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       nombre: string
     }
     InvitadoRegistradoDto: {
@@ -11145,6 +13075,35 @@ export interface components {
        */
       confirmaBajaDeFamiliares: boolean
     }
+    CentinelaEnListaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del Centinela.
+       */
+      id: string
+      /** @description Su nombre, único entre los vigentes del fraccionamiento. */
+      nombre: string
+      /**
+       * @description Cómo está. `en_rondin` y `en_revision` los pone el servicio que atiende; los demás, el guardia.
+       * @enum {string}
+       */
+      estado: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio'
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en ese estado (UTC).
+       */
+      estadoCambiadoEn: string
+    }
+    PaginaDeCentinelasRespuestaDto: {
+      /** @description Los Centinelas de esta página, por nombre sin distinguir mayúsculas. */
+      centinelas: components['schemas']['CentinelaEnListaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos Centinelas trae cada página. */
+      porPagina: number
+      /** @description Cuántos Centinelas vigentes tiene el fraccionamiento, en todas las páginas. */
+      total: number
+    }
     AreaDeZonaGeoJsonDto: {
       /**
        * @description Siempre `Polygon`.
@@ -11198,6 +13157,289 @@ export interface components {
       nombre?: string
       /** @description El área que recorre el Centinela, dentro del perímetro si el fraccionamiento ya lo tiene. */
       area?: components['schemas']['AreaDeZonaGeoJsonDto']
+    }
+    ZonaDelRondinDto: {
+      /**
+       * Format: uuid
+       * @description Id de la zona.
+       */
+      id: string
+      /** @description Nombre actual de la zona. */
+      nombre: string
+    }
+    RondinProgramadoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del rondín programado.
+       */
+      id: string
+      /** @description La zona que se recorre. */
+      zona: components['schemas']['ZonaDelRondinDto']
+      /** @description Días en que se hace: 1 = lunes … 7 = domingo, ordenados y sin repetir. */
+      diasSemana: number[]
+      /** @description A qué hora empieza, en la zona horaria del fraccionamiento. */
+      horaInicio: string
+      /** @description Nombre del administrador que lo programó; `null` si ya no administra el fraccionamiento. Editar el rondín no lo cambia. */
+      programadoPor: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se programó (UTC).
+       */
+      creadoEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo cambió por última vez (UTC). El horario nuevo rige desde la siguiente vez que toque después de esta hora.
+       */
+      actualizadoEn: string
+    }
+    ListaRondinesProgramadosRespuestaDto: {
+      /** @description Los rondines vigentes, por nombre de la zona (sin distinguir mayúsculas) y hora. */
+      rondinesProgramados: components['schemas']['RondinProgramadoRespuestaDto'][]
+    }
+    CreateRondinProgramadoDto: {
+      /**
+       * Format: uuid
+       * @description La zona que se recorre. Debe estar vigente.
+       */
+      zonaId: string
+      /** @description Días en que se hace: 1 = lunes … 7 = domingo. Se guardan ordenados y sin repetir. */
+      diasSemana: number[]
+      /** @description A qué hora empieza, en la zona horaria del fraccionamiento, de 00:00 a 23:59. */
+      horaInicio: string
+    }
+    /** @description Cambio parcial de un rondín programado. Un campo ausente no cambia; ninguno acepta `null`. La zona no se puede cambiar: `zonaId` solo se acepta con la que ya tiene. */
+    UpdateRondinProgramadoDto: {
+      /**
+       * Format: uuid
+       * @description La zona que se recorre. Debe estar vigente.
+       */
+      zonaId?: string
+      /** @description Días en que se hace: 1 = lunes … 7 = domingo. Se guardan ordenados y sin repetir. */
+      diasSemana?: number[]
+      /** @description A qué hora empieza, en la zona horaria del fraccionamiento, de 00:00 a 23:59. */
+      horaInicio?: string
+    }
+    ServicioCentinelaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio.
+       */
+      id: string
+      /**
+       * @description Qué tipo de servicio es.
+       * @enum {string}
+       */
+      tipo:
+        | 'rondin'
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'revision_vacaciones'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'alerta_panico'
+      /**
+       * @description En qué punto va: de `pendiente` a `terminado` o `cancelado`.
+       * @enum {string}
+       */
+      estado: 'pendiente' | 'asignado' | 'en_curso' | 'pausado' | 'terminado' | 'cancelado'
+      /**
+       * @description Cómo terminó; `null` mientras no termina.
+       * @enum {string|null}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado' | null
+      /**
+       * @description Por qué se pidió, en una revisión inmediata o una vigilancia temporal; `null` en los demás tipos.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+        | null
+      /** @description La vivienda del servicio; `null` en un rondín. */
+      vivienda: components['schemas']['DomicilioDeViviendaRespuestaDto'] | null
+      /** @description La zona que se recorre, con el nombre que tiene hoy aunque ya esté dada de baja; `null` si no es un rondín. */
+      zona: components['schemas']['ZonaDelRondinDto'] | null
+      /** @description Nombre de quien lo pidió; `null` en un rondín, en una revisión del Modo Vacaciones o si ya no tiene vínculo con el fraccionamiento. */
+      nombreResidente: string | null
+      /** @description Nombre del guardia que lo operó; `null` si aún no lo opera un guardia o si ya no tiene vínculo con el fraccionamiento. */
+      nombreGuardia: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se solicitó (UTC): por esta hora se ordena la lista.
+       */
+      solicitadoEn: string
+      /**
+       * Format: date-time
+       * @description La hora para la que estaba programado (UTC), en un rondín programado o una revisión del Modo Vacaciones; `null` en los demás.
+       */
+      programadoPara: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo empezó (UTC); `null` si aún no empieza.
+       */
+      iniciadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC); `null` si aún no termina.
+       */
+      terminadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se confirmó un riesgo en una revisión inmediata y se avisó a los guardias y a la administración (UTC); `null` si no se escaló.
+       */
+      escaladoEn: string | null
+    }
+    PaginaDeServiciosCentinelaRespuestaDto: {
+      /** @description Los servicios de la página, del más reciente al más antiguo por hora de solicitud. */
+      servicios: components['schemas']['ServicioCentinelaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos servicios trae cada página. */
+      porPagina: number
+      /** @description Cuántos servicios cumplen los filtros, en total. */
+      total: number
+    }
+    DictamenDeRevisionRespuestaDto: {
+      /**
+       * @description Cómo se vio la puerta: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      puerta: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio la cochera: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      cochera: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vieron las ventanas: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      ventanas: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio el vehículo: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      vehiculo: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio el exterior: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      exterior: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * Format: date-time
+       * @description Cuándo lo dictaminó, según el reloj de la tablet (UTC).
+       */
+      dictaminadoEn: string
+    }
+    EvidenciaDelResidenteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la evidencia. Su archivo se pide en `…/evidencias/{evidenciaId}/archivo`.
+       */
+      id: string
+      /**
+       * @description `foto` o `video`.
+       * @enum {string}
+       */
+      tipo: 'foto' | 'video'
+      /**
+       * Format: date-time
+       * @description Cuándo se tomó, según el reloj de la tablet (UTC).
+       */
+      capturadaEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo se eliminó el archivo al vencer su plazo (UTC). Si no es nula, muéstrela como eliminada: pedir su archivo responde 410.
+       */
+      purgadaEn: string | null
+    }
+    DetalleDeServicioRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio.
+       */
+      id: string
+      /**
+       * @description Qué tipo de servicio es.
+       * @enum {string}
+       */
+      tipo:
+        | 'rondin'
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'revision_vacaciones'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'alerta_panico'
+      /**
+       * @description En qué punto va: de `pendiente` a `terminado` o `cancelado`.
+       * @enum {string}
+       */
+      estado: 'pendiente' | 'asignado' | 'en_curso' | 'pausado' | 'terminado' | 'cancelado'
+      /**
+       * @description Cómo terminó; `null` mientras no termina.
+       * @enum {string|null}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado' | null
+      /**
+       * @description Por qué se pidió, en una revisión inmediata o una vigilancia temporal; `null` en los demás tipos.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+        | null
+      /** @description La vivienda del servicio; `null` en un rondín. */
+      vivienda: components['schemas']['DomicilioDeViviendaRespuestaDto'] | null
+      /** @description La zona que se recorre, con el nombre que tiene hoy aunque ya esté dada de baja; `null` si no es un rondín. */
+      zona: components['schemas']['ZonaDelRondinDto'] | null
+      /** @description Nombre de quien lo pidió; `null` en un rondín, en una revisión del Modo Vacaciones o si ya no tiene vínculo con el fraccionamiento. */
+      nombreResidente: string | null
+      /** @description Nombre del guardia que lo operó; `null` si aún no lo opera un guardia o si ya no tiene vínculo con el fraccionamiento. */
+      nombreGuardia: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se solicitó (UTC): por esta hora se ordena la lista.
+       */
+      solicitadoEn: string
+      /**
+       * Format: date-time
+       * @description La hora para la que estaba programado (UTC), en un rondín programado o una revisión del Modo Vacaciones; `null` en los demás.
+       */
+      programadoPara: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo empezó (UTC); `null` si aún no empieza.
+       */
+      iniciadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC); `null` si aún no termina.
+       */
+      terminadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se confirmó un riesgo en una revisión inmediata y se avisó a los guardias y a la administración (UTC); `null` si no se escaló.
+       */
+      escaladoEn: string | null
+      /** @description El dictamen de la revisión; `null` si el servicio no lo lleva o aún no se dictamina. */
+      dictamen: components['schemas']['DictamenDeRevisionRespuestaDto'] | null
+      /** @description Sus fotos y videos, por la hora en que se tomaron, de la más antigua a la más reciente. */
+      evidencias: components['schemas']['EvidenciaDelResidenteRespuestaDto'][]
     }
     SesionPersonalRespuestaDto: {
       /**
@@ -11292,6 +13534,632 @@ export interface components {
       /** @description Los papeles vigentes de la persona como quedaron. */
       papeles: ('direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza')[]
     }
+    AfectadoDeAccionRespuestaDto: {
+      /**
+       * @description La tabla del registro afectado, con su esquema.
+       * @enum {string}
+       */
+      tabla:
+        | 'empresa.personal'
+        | 'empresa.clientes'
+        | 'empresa.contratos'
+        | 'empresa.planes'
+        | 'empresa.paquetes'
+        | 'personas.administradores'
+        | 'identidad.usuarios'
+        | 'empresa.equipos'
+        | 'empresa.lotes_tags'
+        | 'empresa.levantamientos'
+        | 'empresa.ordenes_servicio'
+        | 'estructura.casetas'
+        | 'estructura.controladores'
+        | 'estructura.carriles'
+        | 'estructura.lectores_tags'
+        | 'estructura.tablets'
+        | 'empresa.guardias'
+        | 'empresa.asignaciones_guardia'
+        | 'personas.guardias'
+        | 'empresa.turnos_programados'
+        | 'empresa.marcaciones'
+        | 'empresa.aclaraciones_jornada'
+        | 'empresa.incidencias'
+        | 'centinela.centinelas'
+      /**
+       * Format: uuid
+       * @description Id del registro.
+       */
+      id: string
+    }
+    CambioDePapelesRespuestaDto: {
+      /** @description Los papeles que tenía la persona antes del cambio. */
+      antes: ('direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza')[]
+      /** @description Los papeles que tiene la persona después del cambio. */
+      despues: ('direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza')[]
+    }
+    MotivoDeAccionRespuestaDto: {
+      /**
+       * @description La clave del motivo, de la lista de esa acción.
+       * @enum {string}
+       */
+      clave:
+        | 'cambio_de_mesa_directiva'
+        | 'a_pedido_del_cliente'
+        | 'otro'
+        | 'perdio_su_telefono'
+        | 'fin_del_contrato'
+        | 'falta_de_pago'
+        | 'cambio_de_equipo'
+        | 'falla'
+        | 'garantia'
+        | 'mantenimiento'
+        | 'extravio'
+        | 'robo'
+        | 'obsoleto'
+        | 'danado_sin_reparacion'
+        | 'equipo_devuelto_o_perdido'
+        | 'abierta_por_error'
+        | 'alta_del_guardia'
+        | 'enlace_de_su_cuenta'
+        | 'error_al_marcar'
+        | 'falla_de_la_tablet'
+        | 'salida_sin_pin'
+        | 'aclaracion_del_guardia'
+      /** @description El texto que escribió quien hizo la acción mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. */
+      texto: string
+    }
+    AccionDelPersonalRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la acción.
+       */
+      id: string
+      /**
+       * Format: date-time
+       * @description Cuándo ocurrió (UTC).
+       */
+      ocurridaEn: string
+      /**
+       * Format: uuid
+       * @description La persona del personal que la hizo (`empresa.personal.id`); `null` si la hizo un comando de consola. Sin su nombre.
+       */
+      personalId: string | null
+      /**
+       * @description El papel con el que actuó; `null` si la hizo un comando de consola.
+       * @enum {string|null}
+       */
+      papel: 'direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza' | null
+      /**
+       * @description Qué hizo.
+       * @enum {string}
+       */
+      accion:
+        | 'alta_personal'
+        | 'cambio_papeles_personal'
+        | 'baja_personal'
+        | 'primera_direccion_por_consola'
+        | 'alta_cliente'
+        | 'cambio_cliente'
+        | 'alta_contrato'
+        | 'cambio_contrato'
+        | 'cambio_plan_contrato'
+        | 'alta_plan'
+        | 'cambio_precio_plan'
+        | 'alta_paquete'
+        | 'cambio_precio_paquete'
+        | 'alta_fraccionamiento'
+        | 'cambio_contrato_fraccionamiento'
+        | 'alta_administrador'
+        | 'baja_administrador'
+        | 'restablecimiento_doble_factor'
+        | 'reenvio_enlace_contrasena'
+        | 'busqueda_residente'
+        | 'cierre_sesiones_residente'
+        | 'admin_primero_por_consola'
+        | 'admin_crear_por_consola'
+        | 'admin_restablecer_doble_factor_por_consola'
+        | 'centinela_alta_por_consola'
+        | 'centinela_baja_por_consola'
+        | 'baja_fraccionamiento'
+        | 'reactivacion_fraccionamiento'
+        | 'baja_cliente'
+        | 'reactivacion_cliente'
+        | 'alta_equipo'
+        | 'cambio_equipo'
+        | 'asignacion_equipo'
+        | 'devolucion_equipo'
+        | 'reparacion_equipo'
+        | 'perdida_equipo'
+        | 'baja_equipo'
+        | 'alta_lote_tags'
+        | 'entrega_tags'
+        | 'levantamiento'
+        | 'apertura_orden_servicio'
+        | 'cierre_orden_servicio'
+        | 'cancelacion_orden_servicio'
+        | 'alta_caseta'
+        | 'alta_controlador'
+        | 'alta_carril'
+        | 'alta_lector_tags'
+        | 'codigo_vinculacion_tablet'
+        | 'codigo_vinculacion_controlador'
+        | 'vinculacion_tablet'
+        | 'confirmacion_certificado_controlador'
+        | 'retiro_certificado_controlador'
+        | 'alta_guardia_empresa'
+        | 'cambio_guardia_empresa'
+        | 'baja_guardia_empresa'
+        | 'asignacion_guardia'
+        | 'fin_asignacion_guardia'
+        | 'enlace_guardia'
+        | 'enlace_cuenta_guardia'
+        | 'restablecimiento_pin_guardia'
+        | 'busqueda_cuenta_plantilla'
+        | 'alta_turno_programado'
+        | 'cambio_turno_programado'
+        | 'quitar_turno_programado'
+        | 'captura_limites_jornada'
+        | 'cambio_expediente_guardia'
+        | 'correccion_marcacion'
+        | 'resolucion_aclaracion'
+        | 'aclaracion_a_peticion'
+        | 'registro_incidencia'
+        | 'anulacion_incidencia'
+        | 'exportacion_jornada'
+      /**
+       * Format: uuid
+       * @description El cliente sobre el que se hizo, si aplica.
+       */
+      clienteId: string | null
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde se hizo, si aplica.
+       */
+      fraccionamientoId: string | null
+      /** @description El registro afectado, si hay uno. */
+      afectado: components['schemas']['AfectadoDeAccionRespuestaDto'] | null
+      /** @description Solo en `cambio_papeles_personal`: los papeles de antes y de después. */
+      cambioDePapeles: components['schemas']['CambioDePapelesRespuestaDto'] | null
+      /** @description El motivo, en las acciones que lo llevan. */
+      motivo: components['schemas']['MotivoDeAccionRespuestaDto'] | null
+    }
+    AccionesDelPersonalPaginaRespuestaDto: {
+      /** @description Las acciones de esta página, de la más reciente a la más antigua. */
+      acciones: components['schemas']['AccionDelPersonalRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántas caben en una página. */
+      porPagina: number
+      /** @description Cuántas acciones cumplen los filtros, en todas las páginas. */
+      total: number
+      /**
+       * Format: date
+       * @description Primer día que se consultó (`AAAA-MM-DD`, zona horaria de la empresa, hora de la Ciudad de México): el pedido o el que se tomó por omisión.
+       */
+      desde: string
+      /**
+       * Format: date
+       * @description Último día que se consultó, incluido.
+       */
+      hasta: string
+    }
+    AccionDeLaEmpresaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la acción.
+       */
+      id: string
+      /**
+       * Format: date-time
+       * @description Cuándo ocurrió (UTC).
+       */
+      ocurridaEn: string
+      /**
+       * @description Qué hizo.
+       * @enum {string}
+       */
+      accion:
+        | 'alta_personal'
+        | 'cambio_papeles_personal'
+        | 'baja_personal'
+        | 'primera_direccion_por_consola'
+        | 'alta_cliente'
+        | 'cambio_cliente'
+        | 'alta_contrato'
+        | 'cambio_contrato'
+        | 'cambio_plan_contrato'
+        | 'alta_plan'
+        | 'cambio_precio_plan'
+        | 'alta_paquete'
+        | 'cambio_precio_paquete'
+        | 'alta_fraccionamiento'
+        | 'cambio_contrato_fraccionamiento'
+        | 'alta_administrador'
+        | 'baja_administrador'
+        | 'restablecimiento_doble_factor'
+        | 'reenvio_enlace_contrasena'
+        | 'busqueda_residente'
+        | 'cierre_sesiones_residente'
+        | 'admin_primero_por_consola'
+        | 'admin_crear_por_consola'
+        | 'admin_restablecer_doble_factor_por_consola'
+        | 'centinela_alta_por_consola'
+        | 'centinela_baja_por_consola'
+        | 'baja_fraccionamiento'
+        | 'reactivacion_fraccionamiento'
+        | 'baja_cliente'
+        | 'reactivacion_cliente'
+        | 'alta_equipo'
+        | 'cambio_equipo'
+        | 'asignacion_equipo'
+        | 'devolucion_equipo'
+        | 'reparacion_equipo'
+        | 'perdida_equipo'
+        | 'baja_equipo'
+        | 'alta_lote_tags'
+        | 'entrega_tags'
+        | 'levantamiento'
+        | 'apertura_orden_servicio'
+        | 'cierre_orden_servicio'
+        | 'cancelacion_orden_servicio'
+        | 'alta_caseta'
+        | 'alta_controlador'
+        | 'alta_carril'
+        | 'alta_lector_tags'
+        | 'codigo_vinculacion_tablet'
+        | 'codigo_vinculacion_controlador'
+        | 'vinculacion_tablet'
+        | 'confirmacion_certificado_controlador'
+        | 'retiro_certificado_controlador'
+        | 'alta_guardia_empresa'
+        | 'cambio_guardia_empresa'
+        | 'baja_guardia_empresa'
+        | 'asignacion_guardia'
+        | 'fin_asignacion_guardia'
+        | 'enlace_guardia'
+        | 'enlace_cuenta_guardia'
+        | 'restablecimiento_pin_guardia'
+        | 'busqueda_cuenta_plantilla'
+        | 'alta_turno_programado'
+        | 'cambio_turno_programado'
+        | 'quitar_turno_programado'
+        | 'captura_limites_jornada'
+        | 'cambio_expediente_guardia'
+        | 'correccion_marcacion'
+        | 'resolucion_aclaracion'
+        | 'aclaracion_a_peticion'
+        | 'registro_incidencia'
+        | 'anulacion_incidencia'
+        | 'exportacion_jornada'
+      /**
+       * @description El papel de la persona de la empresa que la hizo, sin su nombre; `null` si la hizo un comando de consola.
+       * @enum {string|null}
+       */
+      papel: 'direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza' | null
+      /** @description El motivo, en las acciones que lo llevan. */
+      motivo: components['schemas']['MotivoDeAccionRespuestaDto'] | null
+    }
+    AccionesDeLaEmpresaPaginaRespuestaDto: {
+      /** @description Las acciones de esta página, de la más reciente a la más antigua. */
+      acciones: components['schemas']['AccionDeLaEmpresaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántas caben en una página. */
+      porPagina: number
+      /** @description Cuántas acciones cumplen las fechas, en todas las páginas. */
+      total: number
+      /**
+       * Format: date
+       * @description Primer día que se consultó (`AAAA-MM-DD`, zona horaria del fraccionamiento): el pedido o el que se tomó por omisión.
+       */
+      desde: string
+      /**
+       * Format: date
+       * @description Último día que se consultó, incluido.
+       */
+      hasta: string
+    }
+    ContactoDeClienteRespuestaDto: {
+      /** @description Nombre de la persona de contacto. */
+      nombre: string
+      /** @description Correo de la persona de contacto: ahí llegan los avisos. */
+      correo: string
+      /** @description Teléfono de la persona de contacto (E.164). */
+      telefono: string
+    }
+    ClienteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del cliente. Es el que piden sus contratos y su ficha.
+       */
+      id: string
+      /** @description Razón social del cliente. */
+      razonSocial: string
+      /** @description RFC del cliente: lo tiene todo cliente, de cualquier tipo. */
+      rfc: string
+      /**
+       * @description Qué tipo de cliente es.
+       * @enum {string}
+       */
+      tipo: 'empresa_administradora' | 'junta_vecinal'
+      /** @description La persona de contacto del cliente. */
+      contacto: components['schemas']['ContactoDeClienteRespuestaDto']
+      /** @description Domicilio fiscal del cliente. */
+      domicilioFiscal: string
+      /**
+       * @description Solo un cliente activo puede dar de alta fraccionamientos en sus contratos. Lo cambia Dirección, no el cambio de datos.
+       * @enum {string}
+       */
+      estado: 'activo' | 'suspendido' | 'dado_de_baja'
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta (UTC).
+       */
+      creadoEn: string
+    }
+    ClientesPaginaRespuestaDto: {
+      /** @description Los clientes de esta página, por razón social. */
+      clientes: components['schemas']['ClienteRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos clientes hay, en todas las páginas. */
+      total: number
+    }
+    ContactoDeClienteDto: {
+      /** @description Nombre de la persona de contacto del cliente. */
+      nombre: string
+      /** @description Correo de la persona de contacto del cliente. */
+      correo: string
+      /** @description Teléfono de la persona de contacto, en formato internacional (E.164): «+» y de 8 a 15 dígitos en total, con el código de país y sin espacios. */
+      telefono: string
+    }
+    CreateClienteDto: {
+      codigo: string
+      /** @description Razón social del cliente. */
+      razonSocial: string
+      /** @description RFC: 12 caracteres si es una empresa o 13 si es una persona física. Obligatorio para todo cliente, de cualquier tipo. No puede repetirse entre clientes ni ser uno de los RFC genéricos. */
+      rfc: string
+      /** @enum {string} */
+      tipo: 'empresa_administradora' | 'junta_vecinal'
+      /** @description Persona de contacto: nombre, correo y teléfono. */
+      contacto: components['schemas']['ContactoDeClienteDto']
+      /** @description Domicilio fiscal del cliente. */
+      domicilioFiscal: string
+    }
+    PlanDelContratoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Plan del catálogo.
+       */
+      planId: string
+      /** @description Precio pactado de la cuota, en centavos. No cambia cuando cambia el catálogo. */
+      precioPactadoEnCentavos: number
+      /**
+       * Format: date
+       * @description Día desde el que vale el máximo de fraccionamientos del plan.
+       */
+      maximoVigenteDesde: string
+      /** @description Primer mes (`AAAA-MM`) que se cobra a este precio. */
+      precioDesdeElPeriodo: string
+    }
+    PaqueteDelContratoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Paquete del catálogo.
+       */
+      paqueteId: string
+      /** @description Precio pactado, en centavos. No cambia cuando cambia el catálogo. */
+      precioPactadoEnCentavos: number
+    }
+    ContratoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del contrato.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Cliente del contrato.
+       */
+      clienteId: string
+      /** @description El plan del contrato y el precio que pactó. */
+      plan: components['schemas']['PlanDelContratoRespuestaDto']
+      /** @description Los paquetes del contrato, cada uno con el precio que pactó; vacía si no lleva ninguno. */
+      paquetes: components['schemas']['PaqueteDelContratoRespuestaDto'][]
+      /**
+       * Format: date
+       * @description Primer día del contrato.
+       */
+      vigenteDesde: string
+      /**
+       * Format: date
+       * @description Último día del contrato; `null` si no tiene fin.
+       */
+      vigenteHasta: string | null
+      /**
+       * @description Qué se hace con las tablets: venta, renta o préstamo.
+       * @enum {string}
+       */
+      modalidadDeTablets: 'venta' | 'renta' | 'prestamo'
+      /** @description `true` si se anuló antes de empezar, con la baja del cliente: conserva sus fechas, pero no rige ningún día y no se puede cambiar. */
+      estaAnulado: boolean
+      /** @description Marca de Cobranza (FR-164): `true` si el contrato cubre hoy menos fraccionamientos activos que el mínimo de su plan. El plan no cambia solo. Solo viene al consultar los contratos o la ficha del cliente, y en el contrato que rige hoy; no viene al dar de alta ni al cambiar un contrato, ni si el cliente está dado de baja. */
+      estaBajoElMinimoDelPlan?: boolean
+    }
+    FichaDeClienteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del cliente. Es el que piden sus contratos y su ficha.
+       */
+      id: string
+      /** @description Razón social del cliente. */
+      razonSocial: string
+      /** @description RFC del cliente: lo tiene todo cliente, de cualquier tipo. */
+      rfc: string
+      /**
+       * @description Qué tipo de cliente es.
+       * @enum {string}
+       */
+      tipo: 'empresa_administradora' | 'junta_vecinal'
+      /** @description La persona de contacto del cliente. */
+      contacto: components['schemas']['ContactoDeClienteRespuestaDto']
+      /** @description Domicilio fiscal del cliente. */
+      domicilioFiscal: string
+      /**
+       * @description Solo un cliente activo puede dar de alta fraccionamientos en sus contratos. Lo cambia Dirección, no el cambio de datos.
+       * @enum {string}
+       */
+      estado: 'activo' | 'suspendido' | 'dado_de_baja'
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta (UTC).
+       */
+      creadoEn: string
+      /** @description Todos los contratos del cliente, vigentes o no, del más reciente al más antiguo; los que se anularon con la baja del cliente vienen marcados (`estaAnulado`). Solo lo ven Operación, Cobranza y Dirección: para los demás papeles el campo no viene. */
+      contratos?: components['schemas']['ContratoRespuestaDto'][]
+      /** @description Fraccionamientos que hoy tienen un enlace vigente a algún contrato del cliente. */
+      totalDeFraccionamientos: number
+    }
+    CambioDeContactoDto: {
+      /** @description Nombre de la persona de contacto del cliente. */
+      nombre?: string
+      /** @description Correo de la persona de contacto del cliente. */
+      correo?: string
+      /** @description Teléfono de la persona de contacto, en formato internacional (E.164): «+» y de 8 a 15 dígitos en total, con el código de país y sin espacios. */
+      telefono?: string
+    }
+    UpdateClienteDto: {
+      codigo: string
+      /** @description Razón social del cliente. */
+      razonSocial?: string
+      /** @description RFC del cliente; si no llega, se conserva. No puede quedar vacío ni ser null. */
+      rfc?: string
+      /** @enum {string} */
+      tipo?: 'empresa_administradora' | 'junta_vecinal'
+      /** @description Domicilio fiscal del cliente. */
+      domicilioFiscal?: string
+      /** @description Solo los campos del contacto que cambian; los demás se conservan. */
+      contacto?: components['schemas']['CambioDeContactoDto']
+    }
+    AltaDeContratoDto: {
+      codigo: string
+      /**
+       * Format: uuid
+       * @description Plan del catálogo que tendrá el contrato.
+       */
+      planId: string
+      /** @description Paquetes del catálogo que lleva el contrato, sin repetir; vacía si no lleva ninguno. */
+      paqueteIds: string[]
+      /**
+       * Format: date
+       * @description Primer día del contrato (`AAAA-MM-DD`). No puede caer dentro de la vigencia de otro contrato del cliente: el día siguiente al fin del anterior sí.
+       */
+      vigenteDesde: string
+      /**
+       * Format: date
+       * @description Último día del contrato (`AAAA-MM-DD`), no anterior al primero. Sin fecha o `null`, el contrato no tiene fin.
+       */
+      vigenteHasta?: string | null
+      /**
+       * @description Qué se hace con las tablets: venta, renta o préstamo.
+       * @enum {string}
+       */
+      modalidadDeTablets: 'venta' | 'renta' | 'prestamo'
+    }
+    CambioDeContratoDto: {
+      codigo: string
+      /**
+       * Format: uuid
+       * @description Plan nuevo del catálogo. El máximo de fraccionamientos rige desde hoy y su precio se cobra desde el periodo siguiente. No puede cubrir menos fraccionamientos de los que el contrato ya tiene activos.
+       */
+      planId?: string
+      /** @description La lista completa de paquetes que queda, sin repetir. Los que ya tenía conservan su precio pactado; los nuevos entran al precio de hoy. */
+      paqueteIds?: string[]
+      /**
+       * Format: date
+       * @description Primer día del contrato (`AAAA-MM-DD`). Solo se puede mover si el plan no ha cambiado desde el alta. No puede encimarse con otro contrato del cliente: el día siguiente al fin del anterior sí.
+       */
+      vigenteDesde?: string
+      /**
+       * Format: date
+       * @description Último día del contrato (`AAAA-MM-DD`), no anterior al primero. `null` quita el fin. No puede encimarse con otro contrato del cliente.
+       */
+      vigenteHasta?: string | null
+      /**
+       * @description Qué se hace con las tablets: venta, renta o préstamo.
+       * @enum {string}
+       */
+      modalidadDeTablets?: 'venta' | 'renta' | 'prestamo'
+    }
+    VigenciaDePrecioRespuestaDto: {
+      /** @description Precio en centavos de peso. */
+      precioEnCentavos: number
+      /**
+       * Format: date
+       * @description Primer día en que vale este precio.
+       */
+      vigenteDesde: string
+      /**
+       * Format: date
+       * @description Último día en que vale; `null` en el precio de hoy.
+       */
+      vigenteHasta: string | null
+    }
+    PlanRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del plan.
+       */
+      id: string
+      /** @description Nombre del plan en el catálogo. */
+      nombre: string
+      /** @description Mínimo de fraccionamientos activos que cubre. */
+      minimoFraccionamientos: number
+      /** @description Máximo de fraccionamientos activos; `null` si no tiene tope. */
+      maximoFraccionamientos: number | null
+      /** @description Si el plan incluye guardias: solo sus fraccionamientos reciben el aviso de caseta sin guardia (FR-155). No cambia. */
+      incluyeGuardias: boolean
+      /** @description El precio que vale hoy y desde cuándo. */
+      precioVigente: components['schemas']['VigenciaDePrecioRespuestaDto']
+    }
+    AltaDePlanDto: {
+      codigo: string
+      nombre: string
+      /** @description Mínimo de fraccionamientos activos que cubre el plan. */
+      minimoFraccionamientos: number
+      /** @description Máximo de fraccionamientos activos que cubre el plan, no menor que el mínimo. Sin valor o `null`, el plan no tiene tope (el más grande). */
+      maximoFraccionamientos?: number | null
+      /** @description Precio de la cuota del plan, en centavos de peso. */
+      precioEnCentavos: number
+      /** @description Si el plan incluye guardias (M-9, decisión 43). Solo los fraccionamientos con un plan que los incluye reciben el aviso de caseta sin guardia (FR-155). Obligatorio: no se puede cambiar después del alta, así que se elige al darlo de alta. */
+      incluyeGuardias: boolean
+    }
+    CambioDePrecioDto: {
+      codigo: string
+      /** @description Precio nuevo, en centavos de peso. Distinto del vigente; vale desde hoy. No se puede cambiar el mismo día en que empezó el vigente, tampoco el del alta. */
+      precioEnCentavos: number
+    }
+    PaqueteDelCatalogoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del paquete.
+       */
+      id: string
+      /** @description Nombre del paquete en el catálogo. */
+      nombre: string
+      /** @description El precio que vale hoy y desde cuándo. */
+      precioVigente: components['schemas']['VigenciaDePrecioRespuestaDto']
+    }
+    AltaDePaqueteDto: {
+      codigo: string
+      nombre: string
+      /** @description Precio del paquete, en centavos de peso. */
+      precioEnCentavos: number
+    }
     AltaDeAdministradorDto: {
       codigo: string
       /** @description Correo con el que entrará al panel. Si ya tiene cuenta, el teléfono debe ser el de esa cuenta. */
@@ -11318,12 +14186,40 @@ export interface components {
        * @enum {string}
        */
       clave: 'cambio_de_mesa_directiva' | 'a_pedido_del_cliente' | 'otro'
-      /** @description El motivo, escrito por quien da la baja: de 10 a 500 caracteres. Se conserva solo mientras dura el plazo de conservación. */
+      /** @description El motivo, escrito por quien da la baja: de 10 a 500 caracteres. No incluya datos personales: la administración del fraccionamiento puede leerlo mientras se conserve. Se conserva solo mientras dura el plazo de conservación. */
       texto: string
     }
     BajaDeAdministradorDto: {
       codigo: string
       motivo: components['schemas']['MotivoDeBajaDto']
+    }
+    BajaDeClienteDto: {
+      codigo: string
+      /**
+       * @description Por qué se da de baja al cliente. Es lo único del motivo que queda en la bitácora permanente.
+       * @enum {string}
+       */
+      motivo: 'a_pedido_del_cliente' | 'fin_del_contrato' | 'falta_de_pago' | 'otro'
+    }
+    EquipoPorRecuperarRespuestaDto: {
+      /**
+       * @description Qué clase de aparato es.
+       * @enum {string}
+       */
+      tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+      /** @description Número de serie del aparato. */
+      numeroSerie: string
+      /** @description El fraccionamiento donde está el aparato. */
+      fraccionamiento: string
+      /**
+       * @description Cómo lo tenía el cliente: en renta o prestado, en ambos casos es de la empresa.
+       * @enum {string}
+       */
+      modalidad: 'renta' | 'prestamo'
+    }
+    BajaDeClienteRespuestaDto: {
+      /** @description Los aparatos que la empresa todavía tiene que recoger. */
+      equipoPorRecuperar: components['schemas']['EquipoPorRecuperarRespuestaDto'][]
     }
     ClienteDelFraccionamientoRespuestaDto: {
       /**
@@ -11424,6 +14320,2375 @@ export interface components {
        * @description Contrato al que pasa el fraccionamiento.
        */
       contratoId: string
+    }
+    ReenvioDeEnlaceRespuestaDto: {
+      /** @description `true` si el correo con el enlace salió. Si es `false`, el enlace anterior ya no sirve y se puede pedir otro pasado un minuto. */
+      correoEnviado: boolean
+    }
+    MotivoDeSoporteDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      clave: 'perdio_su_telefono' | 'a_pedido_del_cliente' | 'otro'
+      /** @description Lo ocurrido, en una línea. No puede llevar teléfonos ni números de 10 dígitos, aunque vayan separados por espacios o guiones. No incluya otros datos personales: la administración del fraccionamiento puede leerlo mientras se conserve. */
+      texto: string
+    }
+    BusquedaResidenteDto: {
+      /** @description Teléfono de la cuenta que se busca, en formato internacional (E.164): «+» y de 8 a 15 dígitos en total, sin espacios. No se guarda en ninguna bitácora. */
+      telefono: string
+      motivo: components['schemas']['MotivoDeSoporteDto']
+    }
+    EstadoCuentaResidenteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la persona como residente de este fraccionamiento: es el que pide el cierre de sus sesiones.
+       */
+      residenteId: string
+      /**
+       * @description Si es residente o propietario que no vive ahí.
+       * @enum {string}
+       */
+      tipo: 'residente' | 'propietario'
+      /**
+       * @description Su vínculo con este fraccionamiento: el aprobado si lo hay; si no, el pendiente; si no, la baja más reciente. Una solicitud rechazada no cuenta.
+       * @enum {string}
+       */
+      vinculo: 'aprobado' | 'pendiente' | 'dado_de_baja'
+      /**
+       * Format: date-time
+       * @description Desde cuándo tiene un dispositivo vinculado (UTC). `null` si no tiene ninguno vigente.
+       */
+      dispositivoVinculadoDesde: string | null
+    }
+    CierreSesionesResidenteDto: {
+      codigo: string
+      motivo: components['schemas']['MotivoDeSoporteDto']
+    }
+    ControladorSinLatidoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del controlador de la pluma.
+       */
+      controladorId: string
+      /**
+       * Format: uuid
+       * @description Id de la caseta donde está.
+       */
+      casetaId: string
+      /** @description Nombre de la caseta donde está. */
+      nombreCaseta: string
+      /**
+       * Format: date-time
+       * @description Su último latido; `null` si nunca ha mandado uno.
+       */
+      ultimoLatidoEn: string | null
+    }
+    CertificadoPorVencerRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del controlador de la pluma.
+       */
+      controladorId: string
+      /**
+       * Format: uuid
+       * @description Id de la caseta donde está.
+       */
+      casetaId: string
+      /** @description Nombre de la caseta donde está. */
+      nombreCaseta: string
+      /**
+       * Format: date-time
+       * @description Cuándo vence su certificado (ya venció si la fecha pasó).
+       */
+      venceEn: string
+    }
+    LectorConProblemasRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del lector de tags.
+       */
+      lectorId: string
+      /**
+       * Format: uuid
+       * @description Id de la caseta donde está.
+       */
+      casetaId: string
+      /** @description Nombre de la caseta donde está. */
+      nombreCaseta: string
+      /**
+       * Format: date-time
+       * @description Su último latido; `null` si nunca ha mandado uno.
+       */
+      ultimoLatidoEn: string | null
+    }
+    TabletSinSincronizarRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la tablet.
+       */
+      tabletId: string
+      /**
+       * Format: uuid
+       * @description Id de la caseta donde está.
+       */
+      casetaId: string
+      /** @description Nombre de la caseta donde está. */
+      nombreCaseta: string
+      /**
+       * Format: date-time
+       * @description Su última sincronización; `null` si nunca ha sincronizado.
+       */
+      ultimaSincronizacionEn: string | null
+    }
+    ProblemasDelEquipoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento.
+       */
+      fraccionamientoId: string
+      /** @description Nombre del fraccionamiento. */
+      nombreFraccionamiento: string
+      /** @description Los controladores que no están en línea. */
+      controladoresSinLatido: components['schemas']['ControladorSinLatidoRespuestaDto'][]
+      /** @description Los controladores cuyo certificado ya venció o vence en menos de 7 días. */
+      certificadosPorVencer: components['schemas']['CertificadoPorVencerRespuestaDto'][]
+      /** @description Los lectores de tags que no están en línea. */
+      lectoresConProblemas: components['schemas']['LectorConProblemasRespuestaDto'][]
+      /** @description Las tablets que llevan más de 24 horas sin sincronizar o que nunca lo han hecho. */
+      tabletsSinSincronizar: components['schemas']['TabletSinSincronizarRespuestaDto'][]
+    }
+    EstadoDelEquipoDeLaEmpresaRespuestaDto: {
+      /** @description Los fraccionamientos de esta página que tienen equipo por atender. Una página puede venir vacía si ninguno de sus fraccionamientos tiene problemas: para ver todos los problemas hay que recorrer todas las páginas hasta `total`. */
+      fraccionamientos: components['schemas']['ProblemasDelEquipoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos fraccionamientos se revisan en todas las páginas, tengan o no problemas (no es cuántos tienen equipo por atender). */
+      total: number
+    }
+    EquipoDelFraccionamientoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del equipo.
+       */
+      id: string
+      /**
+       * @description Qué aparato es: controlador, lector de tags, tablet o Centinela.
+       * @enum {string}
+       */
+      tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+      /** @description Modelo del equipo. */
+      modelo: string
+      /** @description Número de serie, como se registró. */
+      numeroSerie: string
+      /**
+       * @description Si el equipo se vendió, se renta o se prestó; `null` si no tiene una entrega registrada.
+       * @enum {string|null}
+       */
+      modalidad: 'venta' | 'renta' | 'prestamo' | null
+      /**
+       * @description En qué situación está el equipo; cambia solo con sus movimientos.
+       * @enum {string}
+       */
+      estado:
+        | 'en_almacen'
+        | 'asignado'
+        | 'instalado'
+        | 'en_reparacion'
+        | 'devuelto'
+        | 'perdido'
+        | 'vendido'
+        | 'dado_de_baja'
+      /**
+       * Format: date
+       * @description Día en que se entregó al fraccionamiento.
+       */
+      fechaDeEntrega: string | null
+      /** @description Verdadero si el cliente está dado de baja y la empresa debe recuperar este equipo, que tiene rentado o prestado (FR-066). */
+      estaPorRecuperar: boolean
+    }
+    EquiposDelFraccionamientoPaginaRespuestaDto: {
+      /** @description Los equipos de esta página, del más reciente al más antiguo. */
+      equipos: components['schemas']['EquipoDelFraccionamientoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos equipos tiene el fraccionamiento, en todas las páginas. */
+      total: number
+    }
+    AsignacionDeAparatoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento al que se entregó.
+       */
+      fraccionamientoId: string
+      /**
+       * @description Si se le vendió, se le renta o se le prestó.
+       * @enum {string}
+       */
+      modalidad: 'venta' | 'renta' | 'prestamo'
+      /**
+       * Format: date
+       * @description Día en que se entregó (`AAAA-MM-DD`).
+       */
+      fecha: string
+      /** @description Referencia del acta de entrega. */
+      referenciaActa: string
+    }
+    AparatoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del equipo.
+       */
+      id: string
+      /**
+       * @description Qué aparato es: controlador, lector de tags, tablet o Centinela.
+       * @enum {string}
+       */
+      tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+      /** @description Modelo del equipo. */
+      modelo: string
+      /** @description Número de serie, como se registró; único entre los equipos del mismo tipo. */
+      numeroSerie: string
+      /** @description Costo de adquisición, en centavos de peso. */
+      costoEnCentavos: number
+      /**
+       * @description En qué situación está el equipo; cambia solo con sus movimientos.
+       * @enum {string}
+       */
+      estado:
+        | 'en_almacen'
+        | 'asignado'
+        | 'instalado'
+        | 'en_reparacion'
+        | 'devuelto'
+        | 'perdido'
+        | 'vendido'
+        | 'dado_de_baja'
+      /** @description A quién se entregó y en qué modalidad; `null` si no está asignado. */
+      asignacion: components['schemas']['AsignacionDeAparatoRespuestaDto'] | null
+      /**
+       * Format: date
+       * @description Último día de la garantía; se conserva al venderse.
+       */
+      finGarantia: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta en el inventario.
+       */
+      creadoEn: string
+    }
+    EquiposPaginaRespuestaDto: {
+      /** @description Los equipos de esta página, del más reciente al más antiguo. */
+      equipos: components['schemas']['AparatoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos equipos hay, en todas las páginas. */
+      total: number
+    }
+    AltaDeAparatoDto: {
+      codigo: string
+      /** @enum {string} */
+      tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+      modelo: string
+      /** @description Sin espacios ni caracteres invisibles. Único entre los equipos del mismo tipo, sin distinguir mayúsculas. */
+      numeroSerie: string
+      /** @description Costo de adquisición, en centavos de peso. Nunca llega al panel de la administración. */
+      costoEnCentavos: number
+      /**
+       * Format: date
+       * @description Último día de la garantía (`AAAA-MM-DD`). Sin valor o `null`, sin garantía registrada.
+       */
+      finGarantia?: string | null
+    }
+    CambioDeAparatoDto: {
+      codigo: string
+      modelo?: string
+      /** @description Sin espacios ni caracteres invisibles. Única entre los equipos del mismo tipo, sin distinguir mayúsculas. */
+      numeroSerie?: string
+      /** @description Costo de adquisición, en centavos de peso. Nunca llega al panel de la administración. */
+      costoEnCentavos?: number
+      /**
+       * Format: date
+       * @description Último día de la garantía (`AAAA-MM-DD`); `null` la quita.
+       */
+      finGarantia?: string | null
+    }
+    MovimientoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del movimiento.
+       */
+      id: string
+      /**
+       * @description Qué se hizo con el equipo.
+       * @enum {string}
+       */
+      tipo: 'alta' | 'asignacion' | 'instalacion' | 'devolucion' | 'reparacion' | 'perdida' | 'baja'
+      /**
+       * @description El estado de antes; `null` en el alta.
+       * @enum {string|null}
+       */
+      estadoAnterior:
+        | 'en_almacen'
+        | 'asignado'
+        | 'instalado'
+        | 'en_reparacion'
+        | 'devuelto'
+        | 'perdido'
+        | 'vendido'
+        | 'dado_de_baja'
+        | null
+      /**
+       * @description El estado en que quedó.
+       * @enum {string}
+       */
+      estadoNuevo:
+        | 'en_almacen'
+        | 'asignado'
+        | 'instalado'
+        | 'en_reparacion'
+        | 'devuelto'
+        | 'perdido'
+        | 'vendido'
+        | 'dado_de_baja'
+      /**
+       * Format: uuid
+       * @description El fraccionamiento del movimiento; `null` si el equipo no estaba asignado.
+       */
+      fraccionamientoId: string | null
+      /**
+       * @description La modalidad de la asignación; `null` si el equipo no estaba asignado.
+       * @enum {string|null}
+       */
+      modalidad: 'venta' | 'renta' | 'prestamo' | null
+      /**
+       * Format: date
+       * @description Día en que se entregó al fraccionamiento, también después de devolverlo; `null` si no estaba asignado.
+       */
+      fechaDeEntrega: string | null
+      /**
+       * Format: uuid
+       * @description La persona del personal que lo hizo.
+       */
+      personalId: string
+      /**
+       * Format: date-time
+       * @description Cuándo se registró el movimiento.
+       */
+      ocurridoEn: string
+      /** @description El acta o la orden de servicio que lo respalda. */
+      referencia: string | null
+      /**
+       * @description Por qué se hizo, de una lista fija; `null` si el movimiento no lleva motivo.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'fin_del_contrato'
+        | 'a_pedido_del_cliente'
+        | 'cambio_de_equipo'
+        | 'otro'
+        | 'falla'
+        | 'garantia'
+        | 'mantenimiento'
+        | 'otro'
+        | 'extravio'
+        | 'robo'
+        | 'otro'
+        | 'obsoleto'
+        | 'danado_sin_reparacion'
+        | 'otro'
+        | null
+    }
+    MovimientosPaginaRespuestaDto: {
+      /** @description Los movimientos de esta página, del más reciente al más antiguo. */
+      movimientos: components['schemas']['MovimientoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos movimientos tiene el equipo, en todas las páginas. */
+      total: number
+    }
+    AsignacionDeAparatoDto: {
+      codigo: string
+      /** Format: uuid */
+      fraccionamientoId: string
+      /** @enum {string} */
+      modalidad: 'venta' | 'renta' | 'prestamo'
+      /**
+       * Format: date
+       * @description Día de la entrega (`AAAA-MM-DD`).
+       */
+      fecha: string
+      /** @description Referencia del acta de entrega. */
+      referenciaActa: string
+    }
+    DevolucionDeAparatoDto: {
+      codigo: string
+      /** @description Acta u orden de servicio que lo respalda. */
+      referencia?: string | null
+      /** @enum {string} */
+      motivo: 'fin_del_contrato' | 'a_pedido_del_cliente' | 'cambio_de_equipo' | 'otro'
+    }
+    ReparacionDeAparatoDto: {
+      codigo: string
+      /** @description Acta u orden de servicio que lo respalda. */
+      referencia?: string | null
+      /** @enum {string} */
+      motivo: 'falla' | 'garantia' | 'mantenimiento' | 'otro'
+    }
+    PerdidaDeAparatoDto: {
+      codigo: string
+      /** @description Acta u orden de servicio que lo respalda. */
+      referencia?: string | null
+      /** @enum {string} */
+      motivo: 'extravio' | 'robo' | 'otro'
+    }
+    BajaDeAparatoDto: {
+      codigo: string
+      /** @description Acta u orden de servicio que lo respalda. */
+      referencia?: string | null
+      /** @enum {string} */
+      motivo: 'obsoleto' | 'danado_sin_reparacion' | 'otro'
+    }
+    LoteDeTagsRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del lote.
+       */
+      id: string
+      /** @description A quién se le compró el lote. */
+      proveedor: string
+      /** @description Tipo de tag del lote. */
+      tipoDeTag: string
+      /** @description Cuántos tags trae el lote. */
+      cantidad: number
+      /** @description Cuántos tags se han entregado a los fraccionamientos. */
+      entregados: number
+      /** @description Cuántos quedan por entregar. */
+      disponibles: number
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta el lote.
+       */
+      creadoEn: string
+    }
+    LotesDeTagsPaginaRespuestaDto: {
+      /** @description Los lotes de esta página, del más reciente al más antiguo. */
+      lotes: components['schemas']['LoteDeTagsRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos lotes hay, en todas las páginas. */
+      total: number
+    }
+    AltaDeLoteDeTagsDto: {
+      codigo: string
+      /** @description A quién se le compró el lote. */
+      proveedor: string
+      /** @description Tipo de tag del lote. */
+      tipoDeTag: string
+      /** @description Cuántos tags trae el lote; después no se cambia. */
+      cantidad: number
+    }
+    EntregaDelLoteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la entrega.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento que recibió los tags.
+       */
+      fraccionamientoId: string
+      /** @description Cuántos tags se entregaron. */
+      cantidad: number
+      /**
+       * Format: date-time
+       * @description Cuándo se registró la entrega.
+       */
+      entregadaEn: string
+    }
+    EntregasDelLotePaginaRespuestaDto: {
+      /** @description Las entregas de esta página, de la más reciente a la más antigua. */
+      entregas: components['schemas']['EntregaDelLoteRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántas caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántas entregas tiene el lote, en todas las páginas. */
+      total: number
+    }
+    EntregaDeTagsDto: {
+      codigo: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento que recibe los tags.
+       */
+      fraccionamientoId: string
+      /** @description Cuántos tags se entregan. No puede pasar de los que quedan en el lote (409 en `cantidad`). */
+      cantidad: number
+    }
+    EntregaDeTagsRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la entrega.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El lote del que salieron los tags.
+       */
+      loteId: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento que recibió los tags.
+       */
+      fraccionamientoId: string
+      /** @description Cuántos tags se entregaron. */
+      cantidad: number
+      /**
+       * Format: date-time
+       * @description Cuándo se registró la entrega.
+       */
+      entregadaEn: string
+      /** @description Cuántos tags quedan por entregar en el lote tras esta entrega. */
+      disponiblesDelLote: number
+    }
+    LectorInstaladoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del lector.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Su carril.
+       */
+      carrilId: string
+      /** @description Número de serie del lector. */
+      numeroSerie: string
+      /** @description Modelo del lector. */
+      modelo: string
+    }
+    CarrilInstaladoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del carril.
+       */
+      id: string
+      /** @description Nombre del carril. */
+      nombre: string
+      /**
+       * @description Tipo de carril.
+       * @enum {string}
+       */
+      tipo: 'vehicular' | 'peatonal'
+      /**
+       * @description Sentido del carril.
+       * @enum {string}
+       */
+      sentido: 'entrada' | 'salida'
+      /**
+       * Format: uuid
+       * @description El controlador que acciona su pluma; `null` si no tiene.
+       */
+      controladorId: string | null
+      /** @description Relevador del controlador; `null` sin controlador. */
+      numeroRelevador: number | null
+      /** @description Su lector activo, o `null`. */
+      lectorTag: components['schemas']['LectorInstaladoRespuestaDto'] | null
+    }
+    ControladorInstaladoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del controlador.
+       */
+      id: string
+      /** @description Número de serie del controlador. */
+      numeroSerie: string
+      /** @description Modelo del controlador. */
+      modelo: string
+      /** @description Verdadero si ya está conectado. Solo sí o no: el certificado y su huella nunca salen aquí. */
+      tieneCertificado: boolean
+    }
+    TabletInstaladaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la tablet.
+       */
+      id: string
+      /** @description Nombre de la tablet. */
+      nombre: string
+      /** @description Si la administración ya la activó. Sin activar no usa ninguna función de la caseta. */
+      estaActivada: boolean
+      /** @description Si está registrada con un equipo del inventario de la empresa. En falso puede ser una del cliente, o una de la empresa que falta registrar. */
+      estaRegistrada: boolean
+      /**
+       * Format: date-time
+       * @description Desde cuándo existe (UTC).
+       */
+      creadoEn: string
+    }
+    CasetaInstaladaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la caseta.
+       */
+      id: string
+      /** @description Nombre de la caseta. */
+      nombre: string
+      /**
+       * @description Tipo de red de la caseta.
+       * @enum {string}
+       */
+      tipoRed: 'ethernet' | 'wifi' | '4g'
+      /** @description Sus carriles activos, cada uno con su lector activo. */
+      carriles: components['schemas']['CarrilInstaladoRespuestaDto'][]
+      /** @description Sus controladores vigentes. */
+      controladores: components['schemas']['ControladorInstaladoRespuestaDto'][]
+      /** @description Sus tablets vigentes, las más nuevas primero. */
+      tablets: components['schemas']['TabletInstaladaRespuestaDto'][]
+    }
+    EquipoInstaladoRespuestaDto: {
+      /** @description Las casetas activas, en orden de alta, con su equipo vigente. */
+      casetas: components['schemas']['CasetaInstaladaRespuestaDto'][]
+    }
+    AltaDeCasetaPorTecnicoDto: {
+      nombre: string
+      /** @enum {string} */
+      tipoRed: 'ethernet' | 'wifi' | '4g'
+      codigo: string
+    }
+    CasetaDeInstalacionRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la caseta.
+       */
+      id: string
+      /** @description Nombre de la caseta. */
+      nombre: string
+      /**
+       * @description Tipo de red de la caseta.
+       * @enum {string}
+       */
+      tipoRed: 'ethernet' | 'wifi' | '4g'
+    }
+    AltaDeControladorPorTecnicoDto: {
+      /**
+       * Format: uuid
+       * @description Equipo del inventario asignado a este fraccionamiento. Su número de serie se toma de ahí y no se escribe a mano.
+       */
+      equipoId: string
+      modelo: string
+      /**
+       * @description Con `null` o sin él, sin respaldo 4G.
+       * @default false
+       */
+      tieneRespaldo4g: boolean | null
+      codigo: string
+    }
+    AltaDeCarrilPorTecnicoDto: {
+      /** @description Como lo ve el guardia en el botón de la tablet (RF-21). */
+      nombre: string
+      /** @enum {string} */
+      tipo: 'vehicular' | 'peatonal'
+      /** @enum {string} */
+      sentido: 'entrada' | 'salida'
+      /**
+       * @description Con `null` o sin él, el carril es compartido.
+       * @default compartido
+       * @enum {string|null}
+       */
+      uso: 'exclusivo' | 'compartido' | null
+      /**
+       * Format: uuid
+       * @description Controlador de la pluma. Debe ser vigente y de la misma caseta; va junto con `numeroRelevador`.
+       */
+      controladorId?: string | null
+      /** @description Relevador del controlador que acciona la pluma; va junto con `controladorId`. */
+      numeroRelevador?: number | null
+      /**
+       * @description La pluma entrega señales de estado (RF-79). Exige controlador. Con `null` o sin él, no las entrega.
+       * @default false
+       */
+      tieneSenalesEstado: boolean | null
+      codigo: string
+    }
+    AltaDeLectorPorTecnicoDto: {
+      /**
+       * Format: uuid
+       * @description Equipo del inventario asignado a este fraccionamiento. Su número de serie se toma de ahí y no se escribe a mano.
+       */
+      equipoId: string
+      modelo: string
+      /** @description Puerto del controlador del carril; no se repite entre los lectores vigentes de ese controlador. */
+      numeroPuerto: number
+      codigo: string
+    }
+    PedirCodigoDeTabletDto: {
+      /**
+       * Format: uuid
+       * @description La caseta de la tablet.
+       */
+      casetaId: string
+      nombre: string
+      codigo: string
+    }
+    ControladorConectadoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del controlador.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Id de su caseta.
+       */
+      casetaId: string
+      /**
+       * Format: date-time
+       * @description Hasta cuándo vale el certificado (UTC): el menor entre su vencimiento y un año desde la vinculación.
+       */
+      certificadoVenceEn: string | null
+    }
+    RetirarCertificadoDto: {
+      codigo: string
+      /**
+       * Format: uuid
+       * @description La orden de servicio de reparación o reemplazo, abierta, que lleva este controlador.
+       */
+      ordenServicioId: string
+      /**
+       * Format: uuid
+       * @description El controlador nuevo de la orden (uno de sus `equiposNuevos`), asignado a este fraccionamiento. Solo hace falta si la orden de reemplazo tiene varios controladores nuevos; si tiene uno, se toma ese. En una de reparación no se manda.
+       */
+      equipoNuevoId?: string | null
+    }
+    DesconectarEquipoDto: {
+      codigo: string
+      /**
+       * Format: uuid
+       * @description Solo si el equipo es una tablet y no tiene una registrada que siga conectada: cuál de las tablets del fraccionamiento es la suya. Se ven en `GET /empresa/fraccionamientos/{fraccionamientoId}/casetas`, con `estaRegistrada` en falso. Puede haber tablets del cliente: compruebe cuál es antes de elegirla, porque desconectarla es definitivo.
+       */
+      tabletId?: string | null
+    }
+    LevantamientoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del levantamiento.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento que se visitó.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description La caseta; `null` si todavía no existía.
+       */
+      casetaId: string | null
+      /** @description La marca de la pluma. */
+      marcaPluma: string
+      /**
+       * @description El tipo de red del lugar.
+       * @enum {string}
+       */
+      tipoRed: 'ethernet' | 'wifi' | '4g'
+      /** @description Cómo es la electricidad del lugar. */
+      electricidad: string
+      /** @description A qué distancia se leerían los tags, en metros. */
+      distanciaLecturaMetros: number
+      /**
+       * Format: uuid
+       * @description La persona del personal que lo hizo.
+       */
+      personalId: string
+      /**
+       * Format: date-time
+       * @description Cuándo se registró.
+       */
+      creadoEn: string
+    }
+    LevantamientosPaginaRespuestaDto: {
+      /** @description Los levantamientos de esta página, del más reciente al más antiguo. */
+      levantamientos: components['schemas']['LevantamientoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos levantamientos hay, en todas las páginas. */
+      total: number
+    }
+    RegistroDeLevantamientoDto: {
+      /**
+       * Format: uuid
+       * @description La caseta, si ya existe.
+       */
+      casetaId?: string
+      marcaPluma: string
+      /** @enum {string} */
+      tipoRed: 'ethernet' | 'wifi' | '4g'
+      electricidad: string
+      /** @description A qué distancia se leerían los tags, en metros y con un decimal como máximo. */
+      distanciaLecturaMetros: number
+    }
+    OrdenServicioRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la orden de servicio.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde se trabaja.
+       */
+      fraccionamientoId: string
+      /**
+       * @description Qué trabajo es.
+       * @enum {string}
+       */
+      tipo: 'instalacion' | 'reparacion' | 'reemplazo' | 'mantenimiento' | 'recuperacion'
+      /**
+       * Format: uuid
+       * @description La caseta; `null` si la orden no es de una en particular.
+       */
+      casetaId: string | null
+      /** @description El equipo del inventario que mueve la orden. */
+      equipos: string[]
+      /** @description Cuáles de `equipos` son los nuevos en un reemplazo; vacía en los demás tipos. */
+      equiposNuevos: string[]
+      /**
+       * Format: uuid
+       * @description El reporte de falla que atiende; `null` si no atiende ninguno.
+       */
+      reporteEquipoId: string | null
+      /**
+       * Format: uuid
+       * @description La persona del personal que la abrió.
+       */
+      tecnicoId: string
+      /**
+       * @description Una orden se cierra o se cancela, nunca las dos cosas.
+       * @enum {string}
+       */
+      estado: 'abierta' | 'cerrada' | 'cancelada'
+      /**
+       * Format: date-time
+       * @description Cuándo se abrió.
+       */
+      abiertaEn: string
+      /**
+       * Format: date-time
+       * @description `null` si no está cerrada.
+       */
+      cerradaEn: string | null
+      /**
+       * Format: date-time
+       * @description `null` si no está cancelada.
+       */
+      canceladaEn: string | null
+      /**
+       * @description Por qué se canceló; `null` si no está cancelada.
+       * @enum {string|null}
+       */
+      motivoCancelacion:
+        'equipo_devuelto_o_perdido' | 'a_pedido_del_cliente' | 'abierta_por_error' | 'otro' | null
+    }
+    OrdenesServicioPaginaRespuestaDto: {
+      /** @description Las órdenes de esta página, de la más reciente a la más antigua. */
+      ordenes: components['schemas']['OrdenServicioRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántas caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántas órdenes hay, en todas las páginas. */
+      total: number
+    }
+    AperturaDeOrdenDto: {
+      /** Format: uuid */
+      fraccionamientoId: string
+      /** @enum {string} */
+      tipo: 'instalacion' | 'reparacion' | 'reemplazo' | 'mantenimiento' | 'recuperacion'
+      /**
+       * Format: uuid
+       * @description La caseta del trabajo, si aplica.
+       */
+      casetaId?: string
+      /** @description El equipo del inventario que mueve la orden, asignado a ese fraccionamiento. Puede ir vacía: el equipo del cliente no está en el inventario. */
+      equipos: string[]
+      /** @description Cuáles de `equipos` son los nuevos: al cerrar la orden, solo ellos quedan instalados. Obligatoria en un reemplazo, y puede ir vacía si lo nuevo es del cliente; no se admite en los demás tipos. */
+      equiposNuevos?: string[]
+      /**
+       * Format: uuid
+       * @description El reporte de falla que atiende, si nació de uno; queda atendido al cerrar la orden.
+       */
+      reporteEquipoId?: string
+    }
+    TabletPorEnlazarDto: {
+      /**
+       * Format: uuid
+       * @description El equipo del inventario, de esta orden.
+       */
+      equipoId: string
+      /**
+       * Format: uuid
+       * @description La tablet ya vinculada en la caseta.
+       */
+      tabletId: string
+    }
+    CierreDeOrdenDto: {
+      codigo: string
+      /** @description Las tablets del inventario de la orden que falta enlazar con su tablet de la caseta. Las del cliente no van aquí. */
+      tablets?: components['schemas']['TabletPorEnlazarDto'][]
+    }
+    MotivoDeCancelacionDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      clave: 'equipo_devuelto_o_perdido' | 'a_pedido_del_cliente' | 'abierta_por_error' | 'otro'
+      /** @description Lo ocurrido, en una línea. Obligatorio si el motivo es `otro`; opcional en los demás. No incluya datos personales: la administración del fraccionamiento puede leerlo mientras se conserve. Se conserva solo mientras dura el plazo de conservación y la orden no lo devuelve. */
+      texto?: string | null
+    }
+    CancelacionDeOrdenDto: {
+      codigo: string
+      /** @description Por qué no se va a terminar la orden. */
+      motivo: components['schemas']['MotivoDeCancelacionDto']
+    }
+    ReporteDeFallaDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      motivo:
+        | 'no_abre_la_pluma'
+        | 'no_lee_tags'
+        | 'la_tablet_no_funciona'
+        | 'el_centinela_no_funciona'
+        | 'danio_visible'
+        | 'otro'
+      /**
+       * Format: uuid
+       * @description El equipo de la empresa que falla. Se manda este o `casetaId`, no los dos.
+       */
+      equipoId?: string
+      /**
+       * Format: uuid
+       * @description La caseta, cuando lo que falla no es un equipo de la empresa. Se manda esta o `equipoId`.
+       */
+      casetaId?: string
+      /** @description Lo que pasa, en una línea. Lo ve la empresa. */
+      texto: string
+    }
+    ReporteEquipoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Identificador del reporte.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El equipo reportado; `null` si se reportó la caseta.
+       */
+      equipoId: string | null
+      /**
+       * Format: uuid
+       * @description La caseta reportada; `null` si se reportó un equipo.
+       */
+      casetaId: string | null
+      /**
+       * @description Qué tipo de falla se reportó.
+       * @enum {string}
+       */
+      motivo:
+        | 'no_abre_la_pluma'
+        | 'no_lee_tags'
+        | 'la_tablet_no_funciona'
+        | 'el_centinela_no_funciona'
+        | 'danio_visible'
+        | 'otro'
+      /**
+       * @description Si el reporte sigue abierto o la empresa ya lo atendió.
+       * @enum {string}
+       */
+      estado: 'abierto' | 'atendido'
+      /**
+       * Format: date-time
+       * @description Cuándo se hizo el reporte.
+       */
+      creadoEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo se atendió; `null` mientras sigue abierto.
+       */
+      atendidoEn: string | null
+    }
+    ReportesEquipoPaginaRespuestaDto: {
+      /** @description Los reportes de esta página, del más reciente al más antiguo. */
+      reportes: components['schemas']['ReporteEquipoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos reportes tiene el fraccionamiento, en todas las páginas. */
+      total: number
+    }
+    ReporteAbiertoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Identificador del reporte.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Fraccionamiento que hizo el reporte.
+       */
+      fraccionamientoId: string
+      /** @description Nombre del fraccionamiento que hizo el reporte. */
+      nombreFraccionamiento: string
+      /**
+       * Format: uuid
+       * @description El equipo reportado; `null` si se reportó la caseta.
+       */
+      equipoId: string | null
+      /**
+       * Format: uuid
+       * @description La caseta reportada; `null` si se reportó un equipo.
+       */
+      casetaId: string | null
+      /** @description Nombre de la caseta reportada. */
+      nombreCaseta: string | null
+      /**
+       * @description Qué tipo de falla reportó la administración.
+       * @enum {string}
+       */
+      motivo:
+        | 'no_abre_la_pluma'
+        | 'no_lee_tags'
+        | 'la_tablet_no_funciona'
+        | 'el_centinela_no_funciona'
+        | 'danio_visible'
+        | 'otro'
+      /** @description Lo que escribió la administración. Si ya se borró por el plazo de conservación, llega en su lugar el aviso fijo «Detalle retirado por el plazo de conservación.». */
+      texto: string
+      /**
+       * Format: date-time
+       * @description Cuándo se hizo el reporte.
+       */
+      creadoEn: string
+    }
+    ReportesAbiertosPaginaRespuestaDto: {
+      /** @description Los reportes de esta página, del más reciente al más antiguo. */
+      reportes: components['schemas']['ReporteAbiertoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos caben en una página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Cuántos reportes abiertos hay, en todas las páginas. */
+      total: number
+    }
+    CreateAsignacionGuardiaDto: {
+      codigo: string
+      /** Format: uuid */
+      fraccionamientoId: string
+      /**
+       * Format: date
+       * @description Primer día (`AAAA-MM-DD`); no puede ser anterior a hoy.
+       */
+      inicio: string
+      /**
+       * Format: date
+       * @description Último día, incluido (`AAAA-MM-DD`), no anterior al primero. Sin él, no vence.
+       */
+      fin?: string | null
+    }
+    AvisoDeAsignacionRespuestaDto: {
+      /**
+       * @description Qué se avisa, para reconocerlo sin leer el texto.
+       * @enum {string}
+       */
+      codigo: 'retirado-antes-por-la-administracion'
+      /** @description El aviso para mostrar. */
+      texto: string
+    }
+    AsignacionCreadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la asignación.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde está asignado.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento que usa la tablet; nulo mientras la asignación no empieza.
+       */
+      guardiaId: string | null
+      /**
+       * Format: date
+       * @description Primer día, incluido.
+       */
+      inicio: string
+      /**
+       * Format: date
+       * @description Último día, incluido; nulo si no vence.
+       */
+      fin: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó; nulo si no ha terminado.
+       */
+      terminadaEn: string | null
+      /**
+       * @description Por qué terminó; nulo si no ha terminado.
+       * @enum {string|null}
+       */
+      comoTermino:
+        'vencimiento' | 'fin_por_coordinacion' | 'baja_en_la_empresa' | 'retiro_por_la_administracion' | null
+      /** @description Avisos que no impiden la asignación. */
+      avisos: components['schemas']['AvisoDeAsignacionRespuestaDto'][]
+      /** @description El PIN de 6 dígitos, solo si la asignación empieza hoy. No se vuelve a mostrar: entrégueselo al guardia. */
+      pin?: string
+    }
+    EnlaceDeGuardiaDto: {
+      codigo: string
+      /** Format: uuid */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El guardia de ese fraccionamiento; conserva su PIN.
+       */
+      guardiaId: string
+    }
+    AsignacionConAvisosRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la asignación.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde está asignado.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento que usa la tablet; nulo mientras la asignación no empieza.
+       */
+      guardiaId: string | null
+      /**
+       * Format: date
+       * @description Primer día, incluido.
+       */
+      inicio: string
+      /**
+       * Format: date
+       * @description Último día, incluido; nulo si no vence.
+       */
+      fin: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó; nulo si no ha terminado.
+       */
+      terminadaEn: string | null
+      /**
+       * @description Por qué terminó; nulo si no ha terminado.
+       * @enum {string|null}
+       */
+      comoTermino:
+        'vencimiento' | 'fin_por_coordinacion' | 'baja_en_la_empresa' | 'retiro_por_la_administracion' | null
+      /** @description Avisos que no impiden la asignación. */
+      avisos: components['schemas']['AvisoDeAsignacionRespuestaDto'][]
+    }
+    RetiroRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del retiro.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento que retiró al guardia.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento: quién es se consulta en los guardias de ese fraccionamiento.
+       */
+      guardiaId: string
+      /**
+       * @description El motivo que eligió la administración.
+       * @enum {string}
+       */
+      motivo: 'desempeno' | 'conducta' | 'ausencias' | 'reduccion_de_puestos' | 'otro'
+      /** @description Lo que escribió la administración o, pasado su plazo, que ya se retiró. */
+      detalle: string
+      /**
+       * Format: date-time
+       * @description Cuándo se retiró.
+       */
+      retiradoEn: string
+    }
+    RetirosPaginaRespuestaDto: {
+      /** @description Los retiros de la página, los más recientes primero. */
+      retiros: components['schemas']['RetiroRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos retiros trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Los retiros de todos los fraccionamientos. */
+      total: number
+    }
+    GuardiaDelFraccionamientoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Identificador del guardia en el fraccionamiento.
+       */
+      id: string
+      /** @description Nombre del guardia. */
+      nombre: string
+      /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
+      tieneCuenta: boolean
+      /** @description Falso si está dado de baja. */
+      estaVigente: boolean
+      /**
+       * Format: date-time
+       * @description Cuándo se dio de alta en el fraccionamiento.
+       */
+      creadoEn: string
+      /** @description Está ligado a un guardia de la plantilla de la empresa. */
+      estaEnLaPlantilla: boolean
+    }
+    GuardiasDelFraccionamientoPaginaRespuestaDto: {
+      /** @description Los guardias de esta página. */
+      guardias: components['schemas']['GuardiaDelFraccionamientoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos guardias trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Los guardias vigentes del fraccionamiento. */
+      total: number
+    }
+    RetiroGuardiaDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      motivo: 'desempeno' | 'conducta' | 'ausencias' | 'reduccion_de_puestos' | 'otro'
+      /** @description Lo ocurrido, en una línea. Lo ve la empresa. */
+      detalle: string
+    }
+    TurnoProgramadoDeLaAsistenciaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del turno programado.
+       */
+      id: string
+      /**
+       * Format: date-time
+       * @description Cuándo empieza.
+       */
+      inicio: string
+      /**
+       * Format: date-time
+       * @description Cuándo termina.
+       */
+      fin: string
+      /** @description El turno se programó cuando su horario ya había empezado. */
+      seProgramoDespuesDeEmpezar: boolean
+    }
+    TurnoRealDeLaAsistenciaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del turno que registró la tablet.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento que inició el turno.
+       */
+      guardiaId: string
+      /**
+       * Format: date-time
+       * @description La hora en que empezó, según la tablet.
+       */
+      iniciadoEn: string
+      /**
+       * Format: date-time
+       * @description Nulo si sigue abierto.
+       */
+      terminadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo llegó el turno.
+       */
+      recibidoEn: string
+      /** @description La hora de la tablet va bastante antes de la de llegada: conviene revisar las dos. */
+      esHoraInformadaPorLaTablet: boolean
+    }
+    FilaDeAsistenciaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description El fraccionamiento del turno.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description La caseta del turno.
+       */
+      casetaId: string
+      /**
+       * Format: uuid
+       * @description Nulo si quien inició el turno no está en la plantilla.
+       */
+      guardiaEmpresaId: string | null
+      /**
+       * @description `justificada` es la falta de un día en que el guardia tiene vacaciones, incapacidad u hoja de papel. `por_terminar`: el horario no acaba y todavía no hay turno real.
+       * @enum {string}
+       */
+      estado: 'asistio' | 'falta' | 'justificada' | 'por_terminar' | 'sin_programar'
+      /** @description Nulo en un turno sin programar. */
+      turnoProgramado: components['schemas']['TurnoProgramadoDeLaAsistenciaRespuestaDto'] | null
+      /** @description Los turnos que registró la tablet y corresponden a la fila. */
+      turnosReales: components['schemas']['TurnoRealDeLaAsistenciaRespuestaDto'][]
+      /** @description Algún turno real que cubre la fila dice haber empezado bastante antes de llegar: conviene revisar las dos horas. */
+      esHoraInformadaPorLaTablet: boolean
+      /** @description Por revisar: un turno real de más de 24 horas, abierto o cerrado, toca esta fila. Puede tapar una falta o un retardo, o dejar con falta a quien sí fue. Solo avisa: el estado, el retardo y las horas no cambian. No depende de `esHoraInformadaPorLaTablet`, que es sobre la hora en que llegó el turno. */
+      debeRevisarse: boolean
+      /** @description Minutos entre el inicio del turno y la llegada. Nulo en una falta, justificada o no, en un turno por terminar sin llegada y en uno sin programar. */
+      retardoMinutos: number | null
+      /** @description Lo que duraron sus turnos reales. De uno que sigue abierto cuentan a lo más sus primeras 24 horas. */
+      minutosTrabajados: number
+      /** @description Lo del horario programado que cubrió un turno real, con el mismo tope en uno que sigue abierto. */
+      minutosCubiertos: number
+    }
+    AsistenciaPaginaRespuestaDto: {
+      /** @description Por el inicio de cada turno. */
+      filas: components['schemas']['FilaDeAsistenciaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántas filas trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Las filas del rango con esos filtros. */
+      total: number
+    }
+    LimitesJornadaRespuestaDto: {
+      /** @description El año de los límites. */
+      anio: number
+      /** @description Jornada máxima de la semana, en horas. */
+      jornadaSemanalHoras: number
+      /** @description Tope de horas extra de la semana, en horas. */
+      horasExtraSemanalesHoras: number
+      /**
+       * Format: date-time
+       * @description Cuándo se capturaron.
+       */
+      capturadoEn: string
+    }
+    CapturaDeLimitesDto: {
+      /** @description Jornada máxima de la semana, en horas. */
+      jornadaSemanalHoras: number
+      /** @description Tope de horas extra de la semana. */
+      horasExtraSemanalesHoras: number
+    }
+    TurnoProgramadoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del turno programado.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description La caseta del turno.
+       */
+      casetaId: string
+      /**
+       * Format: uuid
+       * @description El guardia en la plantilla de la empresa.
+       */
+      guardiaEmpresaId: string
+      /**
+       * Format: date-time
+       * @description Cuándo empieza.
+       */
+      inicio: string
+      /**
+       * Format: date-time
+       * @description Cuándo termina.
+       */
+      fin: string
+      /**
+       * Format: date-time
+       * @description El inicio con que se programó.
+       */
+      inicioDeOrigen: string
+      /**
+       * Format: date-time
+       * @description El fin con que se programó.
+       */
+      finDeOrigen: string
+      /**
+       * Format: date-time
+       * @description Cuándo se programó.
+       */
+      creadoEn: string
+    }
+    TurnosProgramadosPaginaRespuestaDto: {
+      /** @description Por su inicio. */
+      turnos: components['schemas']['TurnoProgramadoRespuestaDto'][]
+      /**
+       * Format: date
+       * @description Primer día consultado.
+       */
+      desde: string
+      /**
+       * Format: date
+       * @description Último día consultado, incluido.
+       */
+      hasta: string
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos turnos trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Los turnos del rango con esos filtros. */
+      total: number
+    }
+    CreateTurnoProgramadoDto: {
+      /** Format: uuid */
+      casetaId: string
+      /**
+       * Format: uuid
+       * @description El guardia en la plantilla de la empresa.
+       */
+      guardiaEmpresaId: string
+      /** Format: date-time */
+      inicio: string
+      /**
+       * Format: date-time
+       * @description Después del inicio, a lo más 24 horas después, y todavía sin pasar.
+       */
+      fin: string
+    }
+    AvisoDeJornadaRespuestaDto: {
+      /**
+       * @description Qué hay que revisar.
+       * @enum {string}
+       */
+      codigo: 'jornada-semanal-rebasada' | 'horas-extra-rebasadas' | 'faltan-limites-de-jornada'
+      /** @description El aviso, para mostrarlo tal cual. */
+      texto: string
+    }
+    TurnoProgramadoConAvisosRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del turno programado.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description La caseta del turno.
+       */
+      casetaId: string
+      /**
+       * Format: uuid
+       * @description El guardia en la plantilla de la empresa.
+       */
+      guardiaEmpresaId: string
+      /**
+       * Format: date-time
+       * @description Cuándo empieza.
+       */
+      inicio: string
+      /**
+       * Format: date-time
+       * @description Cuándo termina.
+       */
+      fin: string
+      /**
+       * Format: date-time
+       * @description El inicio con que se programó.
+       */
+      inicioDeOrigen: string
+      /**
+       * Format: date-time
+       * @description El fin con que se programó.
+       */
+      finDeOrigen: string
+      /**
+       * Format: date-time
+       * @description Cuándo se programó.
+       */
+      creadoEn: string
+      /** @description Avisos de límites de jornada, que no impiden el turno. Si el turno cruza de domingo a lunes, son los de las dos semanas, sin repetir el mismo texto. Cada semana usa los límites del año de su lunes. */
+      avisos: components['schemas']['AvisoDeJornadaRespuestaDto'][]
+    }
+    UpdateTurnoProgramadoDto: {
+      /**
+       * Format: uuid
+       * @description El guardia en la plantilla de la empresa.
+       */
+      guardiaEmpresaId?: string
+      /**
+       * Format: date-time
+       * @description No puede ser una hora que ya pasó: lo que falta se cubre con un turno de sustitución.
+       */
+      inicio?: string
+      /** Format: date-time */
+      fin?: string
+    }
+    HuecoDeCoberturaRespuestaDto: {
+      /**
+       * Format: date-time
+       * @description Desde cuándo no hay guardia.
+       */
+      desde: string
+      /**
+       * Format: date-time
+       * @description Hasta cuándo no hay guardia.
+       */
+      hasta: string
+    }
+    CoberturaDelDiaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description La caseta.
+       */
+      casetaId: string
+      /**
+       * Format: date
+       * @description El día, en la zona del fraccionamiento.
+       */
+      fecha: string
+      /** @description Las horas sin guardia; vacío si el día está cubierto. */
+      huecos: components['schemas']['HuecoDeCoberturaRespuestaDto'][]
+    }
+    CoberturaRespuestaDto: {
+      /** @description La zona en que se cuentan los días. */
+      zonaHoraria: string
+      /** @description Por caseta y, en cada una, por día. */
+      dias: components['schemas']['CoberturaDelDiaRespuestaDto'][]
+    }
+    GuardiaDelTurnoDelPanelRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento.
+       */
+      guardiaId: string
+      /** @description Su nombre. */
+      nombre: string
+    }
+    TurnoDelPanelRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description La caseta del turno.
+       */
+      casetaId: string
+      /**
+       * Format: date-time
+       * @description Cuándo empieza.
+       */
+      inicio: string
+      /**
+       * Format: date-time
+       * @description Cuándo termina.
+       */
+      fin: string
+      /** @description Nulo si ese guardia no tiene asignación en el fraccionamiento cuando empieza el turno, si todavía no tiene su guardia ahí o si la administración lo retiró. */
+      guardia: components['schemas']['GuardiaDelTurnoDelPanelRespuestaDto'] | null
+    }
+    TurnosDelPanelPaginaRespuestaDto: {
+      /** @description Por su inicio. */
+      turnos: components['schemas']['TurnoDelPanelRespuestaDto'][]
+      /**
+       * Format: date
+       * @description Primer día consultado.
+       */
+      desde: string
+      /**
+       * Format: date
+       * @description Último día consultado, incluido.
+       */
+      hasta: string
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos turnos trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Los turnos del rango con esos filtros. */
+      total: number
+    }
+    NombradoEnTabletRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Su id.
+       */
+      id: string
+      /** @description Cómo se llama en el fraccionamiento. */
+      nombre: string
+    }
+    ServicioEnTabletRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio.
+       */
+      id: string
+      /**
+       * @description Qué se pidió.
+       * @enum {string}
+       */
+      tipo:
+        | 'rondin'
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'revision_vacaciones'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'alerta_panico'
+      /**
+       * @description En qué va. La lista solo trae `pendiente`, `asignado`, `en_curso` y `pausado`.
+       * @enum {string}
+       */
+      estado: 'pendiente' | 'asignado' | 'en_curso' | 'pausado' | 'terminado' | 'cancelado'
+      /**
+       * @description Por qué se pidió. Solo en una revisión inmediata y en una vigilancia temporal; en los demás, `null`.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+        | null
+      /** @description A dónde va el Centinela; `null` en un rondín. */
+      vivienda: components['schemas']['DomicilioDeViviendaRespuestaDto'] | null
+      /** @description La zona que recorre; solo en un rondín. */
+      zona: components['schemas']['NombradoEnTabletRespuestaDto'] | null
+      /** @description La caseta donde el Centinela espera a quien llega; solo en una Llegada Segura. */
+      caseta: components['schemas']['NombradoEnTabletRespuestaDto'] | null
+      /** @description El Centinela que lo atiende; `null` si nadie lo ha asignado. */
+      centinela: components['schemas']['NombradoEnTabletRespuestaDto'] | null
+      /** @description Si el turno abierto de esta tablet lo tiene, porque lo asignó o porque lo tomó de un turno que ya cerró. */
+      esDeSuTurno: boolean
+      /** @description Si esta tablet le puede dar el siguiente paso: nadie lo ha asignado, es de su turno, o el turno que lo tenía ya cerró. Es `false` si lo tiene otro turno abierto (el paso responde 409 `servicio-de-otro-turno`) o si ya terminó o se canceló (409 `servicio-terminado`). El dictamen y las evidencias no son pasos: siguen sus propias reglas. */
+      puedeAtenderlo: boolean
+      /**
+       * Format: date-time
+       * @description Cuándo se pidió o entró a la lista (UTC).
+       */
+      solicitadoEn: string
+      /**
+       * Format: date-time
+       * @description Para cuándo está programado (UTC), en un rondín o en una revisión de Modo Vacaciones; en los demás, `null`.
+       */
+      programadoPara: string | null
+      /**
+       * Format: date-time
+       * @description Hasta cuándo se pidió la vigilancia (UTC); solo en una vigilancia temporal.
+       */
+      vigilanciaHasta: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se inició (UTC); `null` si no ha empezado. Pausarlo y reanudarlo no la cambia.
+       */
+      iniciadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC); `null` mientras no termina, y también si se canceló.
+       */
+      terminadoEn: string | null
+      /**
+       * @description Cómo terminó; `null` mientras no termina.
+       * @enum {string|null}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado' | null
+      /**
+       * Format: date-time
+       * @description Cuándo se confirmó el riesgo (UTC); solo si terminó con `riesgo_confirmado`.
+       */
+      escaladoEn: string | null
+    }
+    ColaDelCentinelaRespuestaDto: {
+      /** @description Los servicios que faltan por atender, del más urgente al menos urgente; a lo más 100. */
+      servicios: components['schemas']['ServicioEnTabletRespuestaDto'][]
+    }
+    AsignarServicioDto: {
+      /**
+       * Format: uuid
+       * @description Uno de los de `GET /tablet/centinelas` que no esté fuera de servicio. Puede estar cargando o atendiendo otro servicio: lo que no puede es iniciar dos a la vez.
+       */
+      centinelaId: string
+    }
+    TerminarServicioDto: {
+      /**
+       * @description Cómo terminó. `riesgo_confirmado` solo en una revisión inmediata: guarda además la hora en que se escaló y avisa a los guardias en turno y a la administración.
+       * @enum {string}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado'
+    }
+    ServicioEnCursoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio, el mismo de `GET /tablet/servicios-centinela`.
+       */
+      id: string
+      /**
+       * @description Qué está haciendo.
+       * @enum {string}
+       */
+      tipo:
+        | 'rondin'
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'revision_vacaciones'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'alerta_panico'
+    }
+    CentinelaEnTabletRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del Centinela.
+       */
+      id: string
+      /** @description Su nombre, único entre los vigentes del fraccionamiento. */
+      nombre: string
+      /**
+       * @description Cómo está. `en_rondin` y `en_revision` los pone el servicio que atiende; los demás, el guardia.
+       * @enum {string}
+       */
+      estado: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio'
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en ese estado (UTC).
+       */
+      estadoCambiadoEn: string
+      /** @description Su última posición guardada; `null` si nunca se ha mandado. */
+      ubicacion: components['schemas']['PuntoGeoJsonDto'] | null
+      /**
+       * Format: date-time
+       * @description Cuándo se guardó esa posición (UTC); `null` si nunca se ha mandado.
+       */
+      ubicacionEn: string | null
+      /** @description El servicio que atiende ahora, uno a la vez; `null` si no atiende ninguno. */
+      servicioEnCurso: components['schemas']['ServicioEnCursoRespuestaDto'] | null
+    }
+    CentinelasEnTabletRespuestaDto: {
+      /** @description Los Centinelas que no están dados de baja, por nombre; a lo más 100. */
+      centinelas: components['schemas']['CentinelaEnTabletRespuestaDto'][]
+    }
+    CambiarEstadoCentinelaDto: {
+      /**
+       * @description El estado que le pone el guardia. `en_rondin` y `en_revision` no se mandan: los pone el servicio al iniciarlo.
+       * @enum {string}
+       */
+      estado: 'disponible' | 'cargando' | 'fuera_de_servicio'
+      /** @description Dónde está el Centinela. Si no se manda, se queda la última que se guardó. Para quedar `disponible` hace falta una: la que se manda o la guardada. */
+      ubicacion?: components['schemas']['PuntoGeoJsonDto'] | null
+    }
+    PedirServicioDto: {
+      /**
+       * @description `revision_pedido`: que el Centinela revise la vivienda. `revision_inmediata`: lo mismo, con prioridad y con su motivo. `llegada_segura`: que lo acompañe de una caseta a su vivienda. `vigilancia_temporal`: que la vigile un rato, con su motivo y su hora de fin.
+       * @enum {string}
+       */
+      tipo: 'revision_pedido' | 'revision_inmediata' | 'llegada_segura' | 'vigilancia_temporal'
+      /**
+       * @description Obligatorio en `revision_inmediata` (`persona_extrana`, `ruido` o `vehiculo_detenido`) y en `vigilancia_temporal` (`porton_descompuesto`, `mudanza`, `fiesta`, `incidente_reciente`, `vehiculo_sospechoso` o `reparacion`). En los demás no va.
+       * @enum {string}
+       */
+      motivo?:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+      /**
+       * Format: uuid
+       * @description Solo en `llegada_segura`, y ahí obligatorio: la caseta activa del fraccionamiento donde espera el Centinela.
+       */
+      casetaId?: string
+      /**
+       * Format: date-time
+       * @description Solo en `vigilancia_temporal`, y ahí obligatoria: hasta cuándo se necesita (RFC 3339 con zona horaria). Debe ser posterior a la hora actual.
+       */
+      vigilanciaHasta?: string
+    }
+    CasetaDeLlegadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la caseta.
+       */
+      id: string
+      /** @description Nombre de la caseta. */
+      nombre: string
+    }
+    ServicioDelResidenteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio.
+       */
+      id: string
+      /**
+       * @description Qué pidió, o `revision_vacaciones` si es una revisión del Modo Vacaciones que activó.
+       * @enum {string}
+       */
+      tipo:
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'revision_vacaciones'
+      /**
+       * @description `pendiente` hasta que un guardia lo asigna; `asignado`, `en_curso` y `pausado` mientras se atiende; al final, `terminado` o `cancelado`.
+       * @enum {string}
+       */
+      estado: 'pendiente' | 'asignado' | 'en_curso' | 'pausado' | 'terminado' | 'cancelado'
+      /**
+       * @description Cómo terminó; nulo mientras no termina o si se canceló.
+       * @enum {string|null}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado' | null
+      /**
+       * @description El motivo de una revisión inmediata o de una vigilancia temporal; nulo en los demás.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+        | null
+      /** @description La caseta donde espera el Centinela en una Llegada Segura; nula en los demás. */
+      caseta: components['schemas']['CasetaDeLlegadaRespuestaDto'] | null
+      /**
+       * @description Cómo está en este momento el Centinela que lo atiende. Nulo mientras el servicio no tiene uno asignado y cuando ya terminó o se canceló.
+       * @enum {string|null}
+       */
+      estadoDelCentinela: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio' | null
+      /**
+       * Format: date-time
+       * @description Hasta cuándo se pidió una vigilancia temporal (UTC); nula en los demás.
+       */
+      vigilanciaHasta: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se pidió o, en una revisión del Modo Vacaciones, cuándo entró a la cola (UTC).
+       */
+      solicitadoEn: string
+      /**
+       * Format: date-time
+       * @description A qué hora toca una revisión del Modo Vacaciones (UTC); nula en lo que pide el residente, que se atiende por turno.
+       */
+      programadoPara: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo empezó (UTC); nula si no ha empezado.
+       */
+      iniciadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC); nula si no ha terminado.
+       */
+      terminadoEn: string | null
+    }
+    PaginaDeServiciosDelResidenteRespuestaDto: {
+      /** @description Los servicios de esta página, del que se pidió más reciente al más antiguo. */
+      servicios: components['schemas']['ServicioDelResidenteRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos servicios trae cada página. */
+      porPagina: number
+      /** @description Cuántos servicios tiene en total. */
+      total: number
+    }
+    DetalleDelServicioDelResidenteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del servicio.
+       */
+      id: string
+      /**
+       * @description Qué pidió, o `revision_vacaciones` si es una revisión del Modo Vacaciones que activó.
+       * @enum {string}
+       */
+      tipo:
+        | 'revision_pedido'
+        | 'revision_inmediata'
+        | 'llegada_segura'
+        | 'vigilancia_temporal'
+        | 'revision_vacaciones'
+      /**
+       * @description `pendiente` hasta que un guardia lo asigna; `asignado`, `en_curso` y `pausado` mientras se atiende; al final, `terminado` o `cancelado`.
+       * @enum {string}
+       */
+      estado: 'pendiente' | 'asignado' | 'en_curso' | 'pausado' | 'terminado' | 'cancelado'
+      /**
+       * @description Cómo terminó; nulo mientras no termina o si se canceló.
+       * @enum {string|null}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado' | null
+      /**
+       * @description El motivo de una revisión inmediata o de una vigilancia temporal; nulo en los demás.
+       * @enum {string|null}
+       */
+      motivo:
+        | 'persona_extrana'
+        | 'ruido'
+        | 'vehiculo_detenido'
+        | 'porton_descompuesto'
+        | 'mudanza'
+        | 'fiesta'
+        | 'incidente_reciente'
+        | 'vehiculo_sospechoso'
+        | 'reparacion'
+        | null
+      /** @description La caseta donde espera el Centinela en una Llegada Segura; nula en los demás. */
+      caseta: components['schemas']['CasetaDeLlegadaRespuestaDto'] | null
+      /**
+       * @description Cómo está en este momento el Centinela que lo atiende. Nulo mientras el servicio no tiene uno asignado y cuando ya terminó o se canceló.
+       * @enum {string|null}
+       */
+      estadoDelCentinela: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio' | null
+      /**
+       * Format: date-time
+       * @description Hasta cuándo se pidió una vigilancia temporal (UTC); nula en los demás.
+       */
+      vigilanciaHasta: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se pidió o, en una revisión del Modo Vacaciones, cuándo entró a la cola (UTC).
+       */
+      solicitadoEn: string
+      /**
+       * Format: date-time
+       * @description A qué hora toca una revisión del Modo Vacaciones (UTC); nula en lo que pide el residente, que se atiende por turno.
+       */
+      programadoPara: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo empezó (UTC); nula si no ha empezado.
+       */
+      iniciadoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC); nula si no ha terminado.
+       */
+      terminadoEn: string | null
+      /** @description El dictamen de una revisión; nulo si el guardia todavía no dictamina o si el servicio no lleva dictamen. */
+      dictamen: components['schemas']['DictamenDeRevisionRespuestaDto'] | null
+      /** @description Sus fotos y videos, por la hora en que se tomaron, de la más antigua a la más reciente. */
+      evidencias: components['schemas']['EvidenciaDelResidenteRespuestaDto'][]
+    }
+    EvidenciaSubidaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la evidencia, el que generó la tablet.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Id del servicio al que pertenece.
+       */
+      servicioId: string
+      /**
+       * @description Lo que es por su contenido: `foto` o `video`.
+       * @enum {string}
+       */
+      tipo: 'foto' | 'video'
+      /** @description SHA-256 del archivo en hexadecimal: la tablet lo compara con el suyo antes de borrarlo. */
+      sha256: string
+      /**
+       * Format: date-time
+       * @description Cuándo se tomó, según el reloj de la tablet (UTC).
+       */
+      capturadaEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo se recibió (UTC).
+       */
+      recibidaEn: string
+    }
+    GuardarDictamenDto: {
+      /**
+       * @description La puerta: `normal`, `anomalia` o, si no se alcanza a ver, `no_visible`.
+       * @enum {string}
+       */
+      puerta: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description La cochera: `normal`, `anomalia` o, si no se alcanza a ver, `no_visible`.
+       * @enum {string}
+       */
+      cochera: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Las ventanas: `normal`, `anomalia` o, si no se alcanza a ver, `no_visible`.
+       * @enum {string}
+       */
+      ventanas: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description El vehículo: `normal`, `anomalia` o, si no se alcanza a ver, `no_visible`.
+       * @enum {string}
+       */
+      vehiculo: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description El exterior: `normal`, `anomalia` o, si no se alcanza a ver, `no_visible`.
+       * @enum {string}
+       */
+      exterior: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * Format: date-time
+       * @description Cuándo se dictaminó, con el reloj de la tablet (RFC 3339 con zona horaria). No puede ir más de 5 minutos adelantada. Un reenvío lleva la misma hora: con otra, es otro dictamen.
+       */
+      dictaminadoEn: string
+    }
+    DictamenGuardadoRespuestaDto: {
+      /**
+       * @description Cómo se vio la puerta: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      puerta: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio la cochera: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      cochera: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vieron las ventanas: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      ventanas: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio el vehículo: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      vehiculo: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * @description Cómo se vio el exterior: `normal`, `anomalia` o `no_visible`.
+       * @enum {string}
+       */
+      exterior: 'normal' | 'anomalia' | 'no_visible'
+      /**
+       * Format: date-time
+       * @description Cuándo lo dictaminó, según el reloj de la tablet (UTC).
+       */
+      dictaminadoEn: string
+      /**
+       * Format: uuid
+       * @description Id del servicio que se dictaminó: cada uno tiene un solo dictamen.
+       */
+      servicioId: string
+    }
+    CreateModoVacacionesDto: {
+      /**
+       * Format: date
+       * @description Primer día fuera de casa (`AAAA-MM-DD`). No anterior a hoy en la zona horaria del fraccionamiento.
+       */
+      fechaInicio: string
+      /**
+       * Format: date
+       * @description Último día fuera de casa (`AAAA-MM-DD`), incluido. Puede ser el mismo que `fechaInicio`.
+       */
+      fechaFin: string
+      /** @description Cada cuántos días quiere el informe con las revisiones hechas y su resultado. El último llega al terminar el periodo, aunque falten días para completar el plazo. */
+      informeCadaDias: number
+    }
+    ModoVacacionesRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del Modo Vacaciones.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description La vivienda que se revisa durante el periodo.
+       */
+      viviendaId: string
+      /**
+       * Format: uuid
+       * @description El residente que lo activó: solo él maneja a las personas autorizadas y recibe el informe.
+       */
+      residenteId: string
+      /**
+       * Format: date
+       * @description Primer día del periodo.
+       */
+      fechaInicio: string
+      /**
+       * Format: date
+       * @description Último día del periodo, incluido.
+       */
+      fechaFin: string
+      /** @description Cada cuántos días se manda el informe. */
+      informeCadaDias: number
+      /**
+       * @description `por_empezar`: todavía no llega su primer día. `en_curso`: del primer al último día. `terminado`: ya pasó su último día. `cancelado`: alguien de la vivienda lo canceló, quien lo activó se dio de baja o la vivienda cambió de ocupación.
+       * @enum {string}
+       */
+      estado: 'por_empezar' | 'en_curso' | 'terminado' | 'cancelado'
+      /**
+       * Format: date-time
+       * @description Cuándo se canceló; nulo si no se ha cancelado.
+       */
+      canceladoEn: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo se activó.
+       */
+      creadoEn: string
+    }
+    ModosVacacionesPaginaRespuestaDto: {
+      /** @description Los periodos de esta página, del más reciente al más antiguo. */
+      modosVacaciones: components['schemas']['ModoVacacionesRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos periodos trae cada página. */
+      porPagina: number
+      /** @description Cuántos periodos hay en todas las páginas. */
+      total: number
+    }
+    CreatePersonaAutorizadaDto: {
+      /**
+       * @description Si quien viene es una visita o un servicio.
+       * @enum {string}
+       */
+      tipo: 'visita' | 'servicio'
+      /** @description El nombre de quien entra con este acceso. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
+      nombre: string
+      /** @description Si va, el sistema manda el enlace a ese teléfono. Sin él, la app lo comparte con el menú del teléfono. */
+      envio?: components['schemas']['EnvioDeEnlaceDto']
+    }
+    PersonaAutorizadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del recurrente de la persona: va en el contenido de su QR (`v1.rec.<id>.<código>`) y con él se le renueva el enlace en `POST …/recurrentes/{recurrenteId}/enlace`.
+       */
+      id: string
+      /**
+       * @description Si quien viene es una visita o un servicio.
+       * @enum {string}
+       */
+      tipo: 'visita' | 'servicio'
+      /** @description El nombre de quien entra con este acceso. */
+      nombre: string
+      /**
+       * Format: date-time
+       * @description Cuándo se autorizó.
+       */
+      creadoEn: string
+    }
+    PersonaAutorizadaCreadaRespuestaDto: {
+      /** @description La persona recién autorizada. */
+      recurrente: components['schemas']['PersonaAutorizadaRespuestaDto']
+      /** @description El enlace y el PIN para compartir. No se pueden volver a consultar: si se pierden, se renuevan. */
+      codigo: components['schemas']['CodigoEntregadoDto']
+    }
+    PersonasAutorizadasRespuestaDto: {
+      /** @description Las personas autorizadas del periodo que no se han quitado, por nombre. */
+      recurrentes: components['schemas']['PersonaAutorizadaRespuestaDto'][]
+    }
+    RegistrarAvisoCentinelaDto: {
+      /**
+       * Format: uuid
+       * @description UUID v7 que genera la tablet. Reenviar el mismo aviso con el mismo `id` responde 200 sin duplicarlo ni volver a avisar.
+       */
+      id: string
+      /**
+       * @description Lo que vio el Centinela: `porton_abierto`, `cochera_abierta` o `paquete_visible`.
+       * @enum {string}
+       */
+      tipo: 'porton_abierto' | 'cochera_abierta' | 'paquete_visible'
+      /**
+       * Format: uuid
+       * @description La vivienda del aviso, activa y del fraccionamiento. Obligatoria en un rondín; en un servicio que ya es de una vivienda se toma la suya y, si se manda, debe ser esa misma.
+       */
+      viviendaId?: string
+    }
+    AvisoRegistradoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del aviso.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description Id del servicio en que lo vio el Centinela.
+       */
+      servicioId: string
+      /**
+       * Format: uuid
+       * @description Id de la vivienda a la que se avisa.
+       */
+      viviendaId: string
+      /**
+       * @description Lo que vio el Centinela.
+       * @enum {string}
+       */
+      tipo: 'porton_abierto' | 'cochera_abierta' | 'paquete_visible'
+      /**
+       * Format: date-time
+       * @description Cuándo se guardó el aviso (UTC).
+       */
+      registradoEn: string
+    }
+    AvisoCentinelaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del aviso.
+       */
+      id: string
+      /**
+       * @description Lo que vio el Centinela: un portón abierto, una cochera abierta o un paquete a la vista.
+       * @enum {string}
+       */
+      tipo: 'porton_abierto' | 'cochera_abierta' | 'paquete_visible'
+      /**
+       * Format: date-time
+       * @description Cuándo se registró el aviso (UTC).
+       */
+      registradoEn: string
+      /**
+       * @description Lo que contestó la vivienda; `null` si nadie ha contestado todavía.
+       * @enum {string|null}
+       */
+      respuesta: 'sin_problema' | 'es_emergencia' | null
+      /**
+       * Format: date-time
+       * @description Cuándo contestó la vivienda (UTC); `null` si nadie ha contestado todavía.
+       */
+      respondidoEn: string | null
+    }
+    AvisosCentinelaPaginaRespuestaDto: {
+      /** @description Los avisos de esta página, del más reciente al más antiguo. */
+      avisos: components['schemas']['AvisoCentinelaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos avisos trae cada página. */
+      porPagina: number
+      /** @description Cuántos avisos hay en total, en todas las páginas. */
+      total: number
+    }
+    ResponderAvisoCentinelaDto: {
+      /**
+       * @description `sin_problema` si todo está bien; `es_emergencia` si no, y entonces se avisa a los guardias en turno.
+       * @enum {string}
+       */
+      respuesta: 'sin_problema' | 'es_emergencia'
+    }
+    CasetaParaLlegadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la caseta.
+       */
+      id: string
+      /** @description Nombre de la caseta. */
+      nombre: string
+    }
+    CasetasParaLlegadaRespuestaDto: {
+      /** @description Las casetas activas del fraccionamiento, por nombre. */
+      casetas: components['schemas']['CasetaParaLlegadaRespuestaDto'][]
+    }
+    RecorridoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del recorrido.
+       */
+      id: string
+      /** @description Nombre de la zona que recorrió; se conserva aunque la zona ya no se use. */
+      zona: string
+      /**
+       * @description Cómo terminó: sin novedad, con novedad o interrumpido.
+       * @enum {string}
+       */
+      resultado: 'sin_novedad' | 'con_novedad' | 'interrumpido'
+      /**
+       * Format: date-time
+       * @description Cuándo empezó (UTC).
+       */
+      iniciadoEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo terminó (UTC).
+       */
+      terminadoEn: string
+    }
+    RecorridosPaginaRespuestaDto: {
+      /** @description Los recorridos de esta página, del más reciente al más antiguo. */
+      recorridos: components['schemas']['RecorridoRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos recorridos trae cada página. */
+      porPagina: number
+      /** @description Cuántos recorridos hay en total, en todas las páginas. */
+      total: number
     }
   }
   responses: never
@@ -18999,114 +24264,6 @@ export interface operations {
       }
     }
   }
-  GuardiasController_remove: {
-    parameters: {
-      query?: never
-      header?: never
-      path: {
-        guardiaId: string
-        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
-        fraccionamientoId: string
-      }
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown
-        }
-        content?: never
-      }
-      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
-      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
-      403: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:sesion-expirada */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
-      /** @description No administra el fraccionamiento o el guardia no es de él (`type`: `no-encontrado`) */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-encontrado */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
-      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
-      422: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:validacion */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
-            errores?: {
-              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
-              campo: string
-              /** @description Qué regla no cumple el campo, en español. */
-              mensaje: string
-            }[]
-          }
-        }
-      }
-      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
-      429: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
-    }
-  }
   GuardiasController_update: {
     parameters: {
       query?: never
@@ -19913,7 +25070,7 @@ export interface operations {
           'application/json': components['schemas']['TabletVinculadaRespuestaDto']
         }
       }
-      /** @description El código está alterado o vencido */
+      /** @description El código está alterado o vencido, o el fraccionamiento está dado de baja. Con un código que pidió la empresa, también si quien lo pidió ya no puede conectar equipo o si el fraccionamiento no tiene ningún administrador vigente */
       401: {
         headers: {
           [name: string]: unknown
@@ -20884,7 +26041,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, la hora queda antes del inicio del turno o más de 5 minutos en el futuro (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido, o la hora queda antes del inicio del turno, no sigue a la del último descanso marcado o va más de 5 minutos en el futuro (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -22052,7 +27209,7 @@ export interface operations {
   TabletAccesosController_buscarAdentro: {
     parameters: {
       query: {
-        /** @description Lo que se busca en la placa (sin espacios ni guiones), el nombre, la empresa o el domicilio de alguna vivienda destino, sin distinguir mayúsculas. */
+        /** @description Lo que se busca en la placa (sin espacios ni guiones), el nombre, la empresa o el domicilio de alguna vivienda destino, sin distinguir mayúsculas. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
         busqueda: string
       }
       header: {
@@ -23189,7 +28346,7 @@ export interface operations {
           }
         }
       }
-      /** @description La persona ya tiene un registro vigente o pendiente en la vivienda (`errores` en `telefono`); la vivienda está dada de baja o no admite propietario no residente porque la ocupa su propietario (`errores` en `viviendaId`) (`type`: `ya-es-residente`, `vivienda-dada-de-baja`, `propietario-no-aceptado`) */
+      /** @description La persona ya tiene un registro vigente o pendiente en la vivienda (`errores` en `telefono`); la vivienda está dada de baja o no admite propietario no residente porque la ocupa su propietario (`errores` en `viviendaId`); o los datos de la persona cambiaron mientras se guardaba (`conflicto`): no se guardó nada y repetir la petición funciona (`type`: `ya-es-residente`, `vivienda-dada-de-baja`, `propietario-no-aceptado`, `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -24410,7 +29567,7 @@ export interface operations {
           }
         }
       }
-      /** @description Ya tiene un registro vigente o pendiente en esa vivienda, la vivienda está dada de baja o no admite propietario no residente (no está rentada ni deshabitada) (`type`: `ya-es-residente`, `vivienda-dada-de-baja`, `propietario-no-aceptado`) */
+      /** @description Ya tiene un registro vigente o pendiente en esa vivienda, la vivienda está dada de baja o no admite propietario no residente (no está rentada ni deshabitada), o la persona canceló su cuenta mientras se guardaba (`conflicto`: no se guardó nada) (`type`: `ya-es-residente`, `vivienda-dada-de-baja`, `propietario-no-aceptado`, `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -26030,7 +31187,7 @@ export interface operations {
           }
         }
       }
-      /** @description Esa persona ya es huésped de la vivienda en algunos de esos días, o la vivienda está dada de baja (`type`: `estancia-traslapada`, `vivienda-dada-de-baja`) */
+      /** @description Esa persona ya es huésped de la vivienda en algunos de esos días, la vivienda está dada de baja, o los datos de la persona cambiaron mientras se guardaba (`conflicto`): no se guardó nada y repetir la petición funciona (`type`: `estancia-traslapada`, `vivienda-dada-de-baja`, `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -27402,7 +32559,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda o el permiso no existen, son de otro fraccionamiento, el permiso es de otra vivienda o se pidió antes de que quien consulta fuera de la casa con la ocupación actual, o quien consulta no es residente vigente de ella (`type`: `no-encontrado`) */
+      /** @description La vivienda o el permiso no existen, son de otro fraccionamiento, el permiso es de otra vivienda, o es de antes de que quien consulta fuera de la casa con la ocupación actual y no lo pidió con uno de sus papeles vigentes en ella, o quien consulta no es residente vigente de la vivienda (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -28961,7 +34118,7 @@ export interface operations {
           }
         }
       }
-      /** @description El controlador está revocado; su equipo del inventario de la empresa se registró como perdido, robado o dado de baja después de pedir el código; es un controlador nuevo que ya no tiene un equipo asignado a este fraccionamiento, en uno donde la empresa tiene asignados otros controladores de su inventario; o no tiene una vinculación por confirmar: no la hay, venció (10 minutos) o su certificado cambió desde que se pidió el código. No se cambió nada (`type`: `conflicto`, `controlador-revocado`, `sin-vinculacion-pendiente`) */
+      /** @description El controlador está revocado; su equipo del inventario de la empresa se registró como perdido, robado o dado de baja después de pedir el código; es un controlador nuevo que ya no tiene un equipo asignado a este fraccionamiento, en uno donde la empresa tiene asignados otros controladores de su inventario; o no tiene una vinculación por confirmar: no la hay, venció (10 minutos), la pidió la empresa (la confirma Técnico) o su certificado cambió desde que se pidió el código. No se cambió nada (`type`: `conflicto`, `controlador-revocado`, `sin-vinculacion-pendiente`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -29477,7 +34634,7 @@ export interface operations {
       }
     }
     responses: {
-      /** @description Certificado comprobado, pendiente de confirmar en el panel. */
+      /** @description Certificado comprobado, pendiente de confirmar. */
       202: {
         headers: {
           [name: string]: unknown
@@ -34642,7 +39799,7 @@ export interface operations {
           }
         }
       }
-      /** @description Esa cuenta ya administra este fraccionamiento (`errores` en `correo`), también cuando la misma persona se da de alta en dos solicitudes a la vez, o el teléfono no es el de la cuenta de ese correo, o ya es de otra cuenta (`errores` en `telefono` cuando señala el teléfono). No se guardó nada (`type`: `conflicto`) */
+      /** @description Esa cuenta ya administra este fraccionamiento (`errores` en `correo`), también cuando la misma persona se da de alta en dos solicitudes a la vez, o el teléfono no es el de la cuenta de ese correo, o ya es de otra cuenta (`errores` en `telefono` cuando señala el teléfono), o la persona canceló su cuenta mientras se guardaba (sin `errores`; repetir la petición con un código nuevo funciona). No se guardó nada (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -38832,7 +43989,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['MensajeRespuestaDto']
+          'application/json': components['schemas']['MensajeDeConversacionRespuestaDto']
         }
       }
       /** @description Mensaje guardado. */
@@ -38843,7 +44000,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['MensajeRespuestaDto']
+          'application/json': components['schemas']['MensajeDeConversacionRespuestaDto']
         }
       }
       /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
@@ -38965,7 +44122,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, el texto tiene caracteres prohibidos o `enviadoEn` va más de 5 minutos adelante (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido, el texto tiene caracteres prohibidos, `enviadoEn` va más de 5 minutos adelante o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -39304,7 +44461,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['MensajeRespuestaDto']
+          'application/json': components['schemas']['MensajeDeConversacionRespuestaDto']
         }
       }
       /** @description Respuesta guardada. */
@@ -39315,7 +44472,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['MensajeRespuestaDto']
+          'application/json': components['schemas']['MensajeDeConversacionRespuestaDto']
         }
       }
       /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
@@ -40517,7 +45674,7 @@ export interface operations {
           }
         }
       }
-      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no la dio con uno de sus papeles vigentes en ella (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -40651,7 +45808,7 @@ export interface operations {
           }
         }
       }
-      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no la dio con uno de sus papeles vigentes en ella (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -40819,7 +45976,7 @@ export interface operations {
           }
         }
       }
-      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description La invitación no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no la dio con uno de sus papeles vigentes en ella (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -41287,7 +46444,7 @@ export interface operations {
           }
         }
       }
-      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no lo dio con uno de sus papeles vigentes en ella; o es de un Modo Vacaciones (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -41426,7 +46583,7 @@ export interface operations {
           }
         }
       }
-      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no lo dio con uno de sus papeles vigentes en ella; o es de un Modo Vacaciones (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -41612,7 +46769,7 @@ export interface operations {
           }
         }
       }
-      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no lo dio con uno de sus papeles vigentes en ella; o es de un Modo Vacaciones (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -41780,7 +46937,7 @@ export interface operations {
           }
         }
       }
-      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o se dio antes de que quien consulta fuera de la casa con la ocupación actual (`type`: `no-encontrado`) */
+      /** @description El recurrente no existe, es de otro fraccionamiento, es de una vivienda donde quien consulta no es residente vigente o es de antes de que quien consulta fuera de la casa con la ocupación actual y no lo dio con uno de sus papeles vigentes en ella (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -43456,6 +48613,105 @@ export interface operations {
       }
     }
   }
+  CentinelasController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de Centinelas, con el total del fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaginaDeCentinelasRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página no es válida o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
   ZonasController_findAll: {
     parameters: {
       query?: never
@@ -43696,7 +48952,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): el nombre, o un área que no es una sola figura cerrada, que se cruza, que no encierra una superficie o que queda fuera del perímetro (`area`) (`type`: `validacion`) */
+      /** @description Un dato no es válido (`errores` señala el campo): el nombre, o un área que no es una sola figura cerrada, que se cruza, que no encierra una superficie, que mide menos de 1 m² o que queda fuera del perímetro (`area`) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -44089,7 +49345,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): un campo mal escrito, no declarado o en `null`, o un área que se cruza, que no encierra una superficie o que queda fuera del perímetro (`area`) (`type`: `validacion`) */
+      /** @description Un dato no es válido (`errores` señala el campo): un campo mal escrito, no declarado o en `null`, o un área que se cruza, que no encierra una superficie, que mide menos de 1 m² o que queda fuera del perímetro (`area`) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -44120,6 +49376,1016 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RondinesProgramadosController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Solo los rondines de esa zona. Una zona que no existe, dada de baja o de otro fraccionamiento da una lista vacía. */
+        zonaId?: string
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los rondines programados vigentes. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ListaRondinesProgramadosRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La consulta trae un parámetro no declarado o `zonaId` no es un UUID (`errores` señala cuál) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RondinesProgramadosController_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateRondinProgramadoDto']
+      }
+    }
+    responses: {
+      /** @description Rondín programado. */
+      201: {
+        headers: {
+          /** @description Ruta del rondín: `/api/v1/fraccionamientos/{fraccionamientoId}/rondines-programados/{rondinProgramadoId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RondinProgramadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La zona ya tiene un rondín vigente a esa hora con un día en común, o el fraccionamiento ya tiene 300 rondines vigentes (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido (`errores` señala el campo): los días, la hora, o una zona dada de baja, que no existe o de otro fraccionamiento (`zonaId`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RondinesProgramadosController_findOne: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del rondín programado. */
+        rondinProgramadoId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El rondín programado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RondinProgramadoRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento, o el rondín programado no existe, es de otro o su id no es un UUID, o está dado de baja (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RondinesProgramadosController_remove: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del rondín programado. */
+        rondinProgramadoId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Rondín programado dado de baja. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento, o el rondín programado no existe, es de otro o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RondinesProgramadosController_update: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del rondín programado. */
+        rondinProgramadoId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateRondinProgramadoDto']
+      }
+    }
+    responses: {
+      /** @description El rondín programado como quedó. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RondinProgramadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento, o el rondín programado no existe, es de otro o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El rondín está dado de baja, o la zona ya tiene otro vigente a esa hora con un día en común (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido (`errores` señala el campo): un campo mal escrito, no declarado o en `null`, u otra zona (`zonaId`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ServiciosCentinelaController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+        /** @description Primer día del rango (`AAAA-MM-DD`), en la zona horaria del fraccionamiento. Sin `desde` ni `hasta`, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. */
+        desde?: string
+        /** @description Último día del rango (`AAAA-MM-DD`), que se incluye completo. No anterior a `desde`. */
+        hasta?: string
+        /** @description Solo los servicios de esos tipos: repita el parámetro para pedir varios (`tipo=rondin&tipo=alerta_panico`), hasta 7 y sin repetir. Sin él, de todos los tipos. */
+        tipo?: (
+          | 'rondin'
+          | 'revision_pedido'
+          | 'revision_inmediata'
+          | 'revision_vacaciones'
+          | 'llegada_segura'
+          | 'vigilancia_temporal'
+          | 'alerta_panico'
+        )[]
+        /** @description Solo los servicios terminados con ese resultado: los demás no tienen resultado. */
+        resultado?: 'sin_novedad' | 'con_novedad' | 'interrumpido' | 'riesgo_confirmado'
+        /** @description Solo los rondines de esa zona, también si ya está dada de baja. Una zona que no existe o es de otro fraccionamiento da una lista vacía. */
+        zonaId?: string
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de servicios, con el total del rango. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaginaDeServiciosCentinelaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un filtro no es válido o hay un parámetro no declarado (`errores` señala el campo): un tipo que no existe o repetido, un resultado que no existe, una zona que no es válida, una fecha mal escrita o que no existe, un rango de más de 93 días (en `desde`), `hasta` anterior a `desde` (en `hasta`), o la página pasa de los primeros 5 000 servicios (en `pagina`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ServiciosCentinelaController_findOne: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del servicio. */
+        servicioId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio con su dictamen y sus evidencias. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DetalleDeServicioRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento, o el servicio no existe, es de otro o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ServiciosCentinelaController_verArchivo: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del servicio. */
+        servicioId: string
+        /** @description Id de la evidencia. */
+        evidenciaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La foto JPEG o PNG, o el video MP4. */
+      200: {
+        headers: {
+          /** @description Siempre `private, no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': Blob
+          'image/png': Blob
+          'video/mp4': Blob
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento; el servicio o la evidencia no existen, son de otro fraccionamiento o la evidencia es de otro servicio; un id no es un UUID; o el archivo ya no está en el almacenamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La evidencia se eliminó al vencer su plazo de conservación (`type`: `evidencia-eliminada`) */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:evidencia-eliminada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El almacenamiento falló al leer el archivo, antes de empezar a enviarlo (si el archivo ya no está, es 404). Si falla ya empezado, la conexión se corta (`type`: `error-interno`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:error-interno */
             type: string
             title: string
             status: number
@@ -45776,6 +52042,2252 @@ export interface operations {
       }
     }
   }
+  AccionesPersonalController_consultar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Primer día del rango (`AAAA-MM-DD`), en la zona horaria del fraccionamiento; en la consulta de Dirección, en la de la empresa (hora de la Ciudad de México). Sin `desde` ni `hasta`, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. */
+        desde?: string
+        /** @description Último día del rango (`AAAA-MM-DD`), que se incluye completo. No anterior a `desde`. */
+        hasta?: string
+        /** @description Cuántas acciones trae cada página. */
+        porPagina?: number
+        /** @description Solo las acciones sobre este cliente (`empresa.clientes.id`). */
+        clienteId?: string
+        /** @description Solo las acciones de este fraccionamiento. */
+        fraccionamientoId?: string
+        /** @description Solo las acciones de esta persona del personal (`personalId` de la respuesta). */
+        personalId?: string
+        /** @description Solo las acciones de este tipo. */
+        accion?:
+          | 'alta_personal'
+          | 'cambio_papeles_personal'
+          | 'baja_personal'
+          | 'primera_direccion_por_consola'
+          | 'alta_cliente'
+          | 'cambio_cliente'
+          | 'alta_contrato'
+          | 'cambio_contrato'
+          | 'cambio_plan_contrato'
+          | 'alta_plan'
+          | 'cambio_precio_plan'
+          | 'alta_paquete'
+          | 'cambio_precio_paquete'
+          | 'alta_fraccionamiento'
+          | 'cambio_contrato_fraccionamiento'
+          | 'alta_administrador'
+          | 'baja_administrador'
+          | 'restablecimiento_doble_factor'
+          | 'reenvio_enlace_contrasena'
+          | 'busqueda_residente'
+          | 'cierre_sesiones_residente'
+          | 'admin_primero_por_consola'
+          | 'admin_crear_por_consola'
+          | 'admin_restablecer_doble_factor_por_consola'
+          | 'centinela_alta_por_consola'
+          | 'centinela_baja_por_consola'
+          | 'baja_fraccionamiento'
+          | 'reactivacion_fraccionamiento'
+          | 'baja_cliente'
+          | 'reactivacion_cliente'
+          | 'alta_equipo'
+          | 'cambio_equipo'
+          | 'asignacion_equipo'
+          | 'devolucion_equipo'
+          | 'reparacion_equipo'
+          | 'perdida_equipo'
+          | 'baja_equipo'
+          | 'alta_lote_tags'
+          | 'entrega_tags'
+          | 'levantamiento'
+          | 'apertura_orden_servicio'
+          | 'cierre_orden_servicio'
+          | 'cancelacion_orden_servicio'
+          | 'alta_caseta'
+          | 'alta_controlador'
+          | 'alta_carril'
+          | 'alta_lector_tags'
+          | 'codigo_vinculacion_tablet'
+          | 'codigo_vinculacion_controlador'
+          | 'vinculacion_tablet'
+          | 'confirmacion_certificado_controlador'
+          | 'retiro_certificado_controlador'
+          | 'alta_guardia_empresa'
+          | 'cambio_guardia_empresa'
+          | 'baja_guardia_empresa'
+          | 'asignacion_guardia'
+          | 'fin_asignacion_guardia'
+          | 'enlace_guardia'
+          | 'enlace_cuenta_guardia'
+          | 'restablecimiento_pin_guardia'
+          | 'busqueda_cuenta_plantilla'
+          | 'alta_turno_programado'
+          | 'cambio_turno_programado'
+          | 'quitar_turno_programado'
+          | 'captura_limites_jornada'
+          | 'cambio_expediente_guardia'
+          | 'correccion_marcacion'
+          | 'resolucion_aclaracion'
+          | 'aclaracion_a_peticion'
+          | 'registro_incidencia'
+          | 'anulacion_incidencia'
+          | 'exportacion_jornada'
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de acciones, con el total y el rango consultado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccionesDelPersonalPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un filtro no es válido o hay un parámetro no declarado (`errores` señala el campo): una fecha mal escrita o que no existe, un rango de más de 93 días (en `desde`), `hasta` anterior a `desde` (en `hasta`), un id que no es un UUID, una acción que no está en la lista, una página fuera de rango o una página que pasa de los primeros 5 000 resultados (en `pagina`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AccionesEmpresaController_consultar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Primer día del rango (`AAAA-MM-DD`), en la zona horaria del fraccionamiento; en la consulta de Dirección, en la de la empresa (hora de la Ciudad de México). Sin `desde` ni `hasta`, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. */
+        desde?: string
+        /** @description Último día del rango (`AAAA-MM-DD`), que se incluye completo. No anterior a `desde`. */
+        hasta?: string
+        /** @description Cuántas acciones trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de acciones, con el total y el rango consultado. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccionesDeLaEmpresaPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Una fecha o la página no son válidas, o hay un parámetro no declarado (`errores` señala el campo): una fecha mal escrita o que no existe, un rango de más de 93 días (en `desde`), `hasta` anterior a `desde` (en `hasta`) o una página que pasa de los primeros 5 000 resultados (en `pagina`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ClientesController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos clientes trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de clientes. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ClientesPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ClientesController_alta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateClienteDto']
+      }
+    }
+    responses: {
+      /** @description El cliente dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección del cliente creado: `/api/v1/empresa/clientes/{clienteId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ClienteRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Otro cliente ya tiene ese RFC: `clienteExistenteId` es el id de ese cliente y `errores` señala `rfc` (`type`: `cliente-rfc-repetido`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cliente-rfc-repetido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /**
+             * Format: uuid
+             * @description Id del cliente que ya tiene ese RFC.
+             */
+            clienteExistenteId?: string
+            /** @description El campo con error: siempre `rfc`. */
+            errores?: {
+              campo: string
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, falta el RFC o no tiene el formato de una persona moral o física, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ClientesController_consultarFicha: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La ficha del cliente. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FichaDeClienteRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ClientesController_cambiar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateClienteDto']
+      }
+    }
+    responses: {
+      /** @description El cliente como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ClienteRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Otro cliente ya tiene ese RFC: `clienteExistenteId` es el id de ese cliente y `errores` señala `rfc`. O la persona de contacto ya se borró por antigüedad y no se puede cambiar (`type`: `cliente-rfc-repetido`, `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cliente-rfc-repetido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /**
+             * Format: uuid
+             * @description Id del cliente que ya tiene ese RFC.
+             */
+            clienteExistenteId?: string
+            /** @description El campo con error: siempre `rfc`. */
+            errores?: {
+              campo: string
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, se quita el RFC (`null` o vacío) o no tiene el formato de una persona moral o física, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ContratosController_listar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los contratos del cliente; vacía si no tiene ninguno. Los que se anularon con la baja del cliente antes de empezar vienen marcados (`estaAnulado`). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContratoRespuestaDto'][]
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ContratosController_alta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeContratoDto']
+      }
+    }
+    responses: {
+      /** @description El contrato dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el contrato: `/api/v1/empresa/contratos/{contratoId}`. No se consulta sola: el contrato se ve en la lista de contratos del cliente (`GET /empresa/clientes/{clienteId}/contratos`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContratoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cliente no está activo (solo se da de alta un contrato de un cliente activo), o ya tiene otro contrato cuya vigencia se encima con la del nuevo (`errores` señala `vigenteDesde`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, la fecha de fin es anterior a la de inicio, el plan o un paquete no están en el catálogo o se repite un paquete, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ContratosController_cambiar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del contrato. */
+        contratoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambioDeContratoDto']
+      }
+    }
+    responses: {
+      /** @description El contrato como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ContratoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un contrato con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El contrato está anulado; el plan elegido no cubre los fraccionamientos activos del contrato (`errores` señala `planId`); las nuevas fechas se encimarían con otro contrato del cliente (`errores` señala `vigenteDesde`); las nuevas fechas dejarían fuera el día en que un fraccionamiento entró al contrato o, si ya salió, su último día en él; el cliente está dado de baja, o está suspendido y se cambia el plan o los paquetes; o el plan ya cambió después del alta y se mueve la fecha de inicio (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, la fecha de fin queda anterior a la de inicio, el plan o un paquete no están en el catálogo o se repite un paquete, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_listarPlanes: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los planes. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanRespuestaDto'][]
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_altaDePlan: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDePlanDto']
+      }
+    }
+    responses: {
+      /** @description El plan dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el plan: `/api/v1/empresa/planes/{planId}`. No se consulta sola: el plan se ve en la lista de planes (`GET /empresa/planes`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, el máximo de fraccionamientos es menor que el mínimo, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_cambiarPrecioDelPlan: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del plan. */
+        planId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambioDePrecioDto']
+      }
+    }
+    responses: {
+      /** @description El plan con su precio nuevo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PlanRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un plan con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El precio vigente empezó hoy, por el alta o por otro cambio: se puede cambiar a partir de mañana (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El precio no es un monto mayor que cero, es igual al vigente, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_listarPaquetes: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los paquetes. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto'][]
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_altaDePaquete: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDePaqueteDto']
+      }
+    }
+    responses: {
+      /** @description El paquete dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el paquete: `/api/v1/empresa/paquetes/{paqueteId}`. No se consulta sola: el paquete se ve en la lista de paquetes (`GET /empresa/paquetes`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CatalogoController_cambiarPrecioDelPaquete: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del paquete. */
+        paqueteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambioDePrecioDto']
+      }
+    }
+    responses: {
+      /** @description El paquete con su precio nuevo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un paquete con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El precio vigente empezó hoy, por el alta o por otro cambio: se puede cambiar a partir de mañana (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El precio no es un monto mayor que cero, es igual al vigente, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
   AdministradoresEmpresaController_darDeAlta: {
     parameters: {
       query?: never
@@ -46107,6 +54619,763 @@ export interface operations {
         }
       }
       /** @description Falta el motivo o no es válido (la clave no es de la lista o el texto no tiene de 10 a 500 caracteres), o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EstadoClientesController_darDeBaja: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BajaDeClienteDto']
+      }
+    }
+    responses: {
+      /** @description Cliente dado de baja; queda equipo por recuperar. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['BajaDeClienteRespuestaDto']
+        }
+      }
+      /** @description Cliente dado de baja; no queda equipo por recuperar. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código, el motivo no es de la lista, o un campo o parámetro de consulta no está declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cliente quedó dado de baja y se siguió con todos sus fraccionamientos, pero a alguno no se le pudo terminar la baja o cerrar todas las sesiones (puede seguir activo), o no se pudo leer el equipo por recuperar para avisarlo: hay que repetir la baja para terminar (`type`: `baja-cliente-sin-terminar`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:baja-cliente-sin-terminar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EstadoClientesController_reactivar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del cliente. */
+        clienteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Cliente reactivado, o ya estaba activo. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un cliente con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cliente está suspendido, no dado de baja: la suspensión se levanta aparte (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o un campo o parámetro de consulta no está declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  FraccionamientosEmpresaController_darDeBaja: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Fraccionamiento dado de baja, o ya lo estaba. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o un campo o parámetro de consulta no está declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento quedó dado de baja, pero no se pudieron cerrar todas las sesiones de su administración: hay que repetir la baja para terminar (`type`: `baja-sin-cerrar-sesiones`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:baja-sin-cerrar-sesiones */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  FraccionamientosEmpresaController_reactivar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Fraccionamiento reactivado, o ya estaba activo. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Su contrato ya terminó, su cliente está dado de baja, o el plan de su contrato ya cubre el máximo de fraccionamientos activos (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o un campo o parámetro de consulta no está declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -46746,6 +56015,13020 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  SoporteAdministradoresController_restablecerDobleFactor: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del papel de administrador en ese fraccionamiento (el `id` de la lista de administradores), no el de su cuenta. */
+        administradorId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Doble factor restablecido. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       *
+       *     Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles vigentes de la persona puede restablecer el doble factor (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El administrador no existe, está dado de baja o es de otro fraccionamiento (igual en los tres casos), o un id no tiene la forma de un identificador (`type`: `administrador-no-encontrado`, `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:administrador-no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La cuenta es de una persona vigente del personal de la empresa: su doble factor no se restablece desde aquí (`type`: `cuenta-del-personal`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-del-personal */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
+       *
+       *     Un dato no es válido (`errores` señala el campo): el código no es de 6 dígitos, hay un campo no declarado o un parámetro de consulta (`type`: `validacion`)
+       */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  SoporteAdministradoresController_reenviarEnlaceDeContrasena: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del papel de administrador en ese fraccionamiento (el `id` de la lista de administradores), no el de su cuenta. */
+        administradorId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Se creó el enlace nuevo; dice si el correo salió. */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReenvioDeEnlaceRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       *
+       *     Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles vigentes de la persona puede reenviar el enlace (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El administrador no existe, está dado de baja o es de otro fraccionamiento (igual en los tres casos), o un id no tiene la forma de un identificador (`type`: `administrador-no-encontrado`, `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:administrador-no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
+       *
+       *     Un dato no es válido (`errores` señala el campo): el código no es de 6 dígitos, hay un campo no declarado o un parámetro de consulta (`type`: `validacion`)
+       */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada, demasiados intentos, o se pidió un enlace para esa persona hace menos de un minuto; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`, `enlace-reenviado-hace-poco`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  SoporteResidentesController_buscar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BusquedaResidenteDto']
+      }
+    }
+    responses: {
+      /** @description El estado de la cuenta en este fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EstadoCuentaResidenteRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles vigentes de la persona puede buscar residentes (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguna cuenta con ese teléfono es residente de este fraccionamiento (también si lo es solo en otro, y la búsqueda queda en la bitácora), el fraccionamiento no existe (esa búsqueda no queda anotada) o su id no tiene la forma de un identificador (`type`: `residente-no-encontrado`, `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:residente-no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
+       *
+       *     Un dato no es válido o falta (`errores` señala el campo): el teléfono, la clave o el texto del motivo, un motivo que lleva el teléfono buscado o 10 dígitos, juntos o separados (`motivo`), un campo no declarado o un parámetro de consulta (`type`: `validacion`)
+       */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 30 peticiones de búsqueda por hora de la misma persona del personal (cuentan también las rechazadas por datos no válidos), o más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  SoporteResidentesController_cerrarSesiones: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id de la persona como residente de este fraccionamiento: el `residenteId` que devuelve la búsqueda. */
+        residenteId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CierreSesionesResidenteDto']
+      }
+    }
+    responses: {
+      /** @description Sesiones de las apps cerradas. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       *
+       *     Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles vigentes de la persona puede cerrar sesiones de residentes (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El residente no existe en este fraccionamiento (también si es de otro o su vínculo está rechazado o dado de baja), o un id no tiene la forma de un identificador (`type`: `residente-no-encontrado`, `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:residente-no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
+       *
+       *     Un dato no es válido o falta (`errores` señala el campo): el código del autenticador, la clave o el texto del motivo, un motivo que lleva 10 dígitos, juntos o separados (`motivo`), un campo no declarado o un parámetro de consulta (`type`: `validacion`)
+       */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EstadoEquipoEmpresaController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los fraccionamientos de la página que tienen equipo por atender; la lista puede venir vacía. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EstadoDelEquipoDeLaEmpresaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 10 consultas por minuto desde la misma sesión, también las rechazadas; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquipoMiServicioController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los equipos del fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EquiposDelFraccionamientoPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquipoFraccionamientoEmpresaController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los equipos del fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EquiposDelFraccionamientoPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquiposController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+        /** @description Solo los equipos de ese tipo. */
+        tipo?: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+        /** @description Solo los equipos cuyo número de serie contiene ese texto, sin distinguir mayúsculas. */
+        numeroSerie?: string
+        /** @description Con `vendido` salen los vendidos aunque no se pida `incluirVendidos`. */
+        estado?:
+          | 'en_almacen'
+          | 'asignado'
+          | 'instalado'
+          | 'en_reparacion'
+          | 'devuelto'
+          | 'perdido'
+          | 'vendido'
+          | 'dado_de_baja'
+        /** @description Solo los equipos asignados a ese fraccionamiento. */
+        fraccionamientoId?: string
+        /** @description Con `true`, también los equipos vendidos, que salen del inventario activo (conservan su historial y su garantía). Con `estado=vendido` salen siempre. */
+        incluirVendidos?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página del inventario. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EquiposPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página, la cantidad por página o un filtro no son válidos, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquiposController_alta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo dado de alta. */
+      201: {
+        headers: {
+          /** @description Ruta de la ficha del equipo: `/api/v1/empresa/equipos/{equipoId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ya existe un equipo de ese tipo con ese número de serie (`errores` señala `numeroSerie`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquiposController_consultarFicha: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La ficha del equipo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquiposController_cambiar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambioDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo está instalado o sigue registrado en una caseta y se quiere cambiar su número de serie, o ya existe otro equipo de ese tipo con ese número de serie (`errores` señala `numeroSerie`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  EquiposController_listarMovimientos: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página del historial del equipo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MovimientosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MovimientosEquipoController_asignar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AsignacionDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo ni un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes); el equipo sigue asignado a otro fraccionamiento (uno en reparación no pasa a otro sin devolverse); el fraccionamiento está dado de baja; o el contrato del cliente no permite esa modalidad (`errores` señala `modalidad`, solo en este último caso) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MovimientosEquipoController_devolver: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DevolucionDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, su tablet registrada sigue conectada: se desconecta antes de devolverlo. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MovimientosEquipoController_mandarAReparar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReparacionDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes). O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MovimientosEquipoController_darPorPerdido: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PerdidaDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MovimientosEquipoController_darDeBaja: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del equipo. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BajaDeAparatoDto']
+      }
+    }
+    responses: {
+      /** @description El equipo como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AparatoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LotesTagsController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los lotes de tags. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LotesDeTagsPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LotesTagsController_alta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeLoteDeTagsDto']
+      }
+    }
+    responses: {
+      /** @description El lote dado de alta, sin entregas. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el lote: `/api/v1/empresa/lotes-tags/{loteTagsId}`. No se consulta sola: el lote se ve en la lista de lotes (`GET /empresa/lotes-tags`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LoteDeTagsRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LotesTagsController_listarEntregas: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del lote de tags. */
+        loteTagsId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de las entregas del lote. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EntregasDelLotePaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un lote de tags con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LotesTagsController_entregar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del lote de tags. */
+        loteTagsId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EntregaDeTagsDto']
+      }
+    }
+    responses: {
+      /** @description La entrega y cuántos tags quedan en el lote. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la entrega: `/api/v1/empresa/lotes-tags/{loteTagsId}/entregas/{entregaId}`. No se consulta sola: la entrega se ve en la lista de entregas del lote (`GET /empresa/lotes-tags/{loteTagsId}/entregas`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EntregaDeTagsRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un lote ni un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El lote no tiene tantos tags por entregar (`errores` señala `cantidad`), o el fraccionamiento está dado de baja (sin `errores`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  InstalacionController_consultar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Las casetas activas con su equipo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EquipoInstaladoRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  InstalacionController_darDeAltaCaseta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeCasetaPorTecnicoDto']
+      }
+    }
+    responses: {
+      /** @description La caseta dada de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la caseta: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/casetas/{casetaId}`. No se consulta sola: se ve en el equipo instalado (`GET /empresa/fraccionamientos/{fraccionamientoId}/casetas`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CasetaDeInstalacionRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja; ya llegó a su máximo de 2000 casetas, contando las dadas de baja; o ya hay una caseta activa con ese nombre (`errores` en `nombre`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  InstalacionController_darDeAltaControlador: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id de la caseta. */
+        casetaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeControladorPorTecnicoDto']
+      }
+    }
+    responses: {
+      /** @description El controlador dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el controlador: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/controladores/{controladorId}`. No se consulta sola: se ve en el equipo instalado (`GET /empresa/fraccionamientos/{fraccionamientoId}/casetas`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ControladorInstaladoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja; la caseta está dada de baja; ya hay 500 controladores vigentes; o el equipo no está asignado a este fraccionamiento, no es del tipo que se da de alta, ya está registrado en una caseta, o su número de serie pasa de 80 caracteres o ya está en uso (`errores` en `equipoId`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  InstalacionController_darDeAltaCarril: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id de la caseta. */
+        casetaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeCarrilPorTecnicoDto']
+      }
+    }
+    responses: {
+      /** @description El carril dado de alta, sin lector. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el carril: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/carriles/{carrilId}`. No se consulta sola: se ve en el equipo instalado (`GET /empresa/fraccionamientos/{fraccionamientoId}/casetas`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CarrilInstaladoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja; la caseta está dada de baja; ya hay 500 carriles activos; o el nombre o el relevador ya los usa otro carril activo (`errores` en `nombre` o `numeroRelevador`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  InstalacionController_darDeAltaLector: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del carril. */
+        carrilId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeLectorPorTecnicoDto']
+      }
+    }
+    responses: {
+      /** @description El lector dado de alta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el lector: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/lectores-tags/{lectorTagId}`. No se consulta sola: se ve en el equipo instalado (`GET /empresa/fraccionamientos/{fraccionamientoId}/casetas`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LectorInstaladoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o el carril no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja; el carril está dado de baja, ya tiene un lector activo, o no es vehicular o no tiene controlador; el puerto ya lo usa otro lector (`errores` en `numeroPuerto`); o el equipo no está asignado a este fraccionamiento, no es del tipo que se da de alta, ya está registrado en una caseta, o su número de serie pasa de 80 caracteres o ya está en uso (`errores` en `equipoId`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  VinculacionEmpresaController_pedirCodigoDeTablet: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PedirCodigoDeTabletDto']
+      }
+    }
+    responses: {
+      /** @description El código y cuándo vence. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CodigoVinculacionRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; o la caseta está dada de baja (`errores` en `casetaId`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  VinculacionEmpresaController_pedirCodigoDeControlador: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del controlador. */
+        controladorId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description El código y cuándo vence. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CodigoVinculacionControladorRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o el controlador no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; o el controlador está revocado, ya tiene certificado o su equipo no está asignado a este fraccionamiento (`type`: `conflicto`, `controlador-revocado`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  VinculacionEmpresaController_confirmar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del controlador. */
+        controladorId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConfirmarCertificadoDto']
+      }
+    }
+    responses: {
+      /** @description El controlador, ya conectado. Sin la huella. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ControladorConectadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o el controlador no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; el controlador está revocado o su equipo ya no está asignado a este fraccionamiento; o no tiene una vinculación por confirmar: no la hay, venció (10 minutos), la pidió la administración o quien la pidió ya no es Técnico. No se cambió nada (`type`: `conflicto`, `controlador-revocado`, `sin-vinculacion-pendiente`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La huella no coincide con la que muestra el controlador (`errores` en `huella`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  VinculacionEmpresaController_retirar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del controlador. */
+        controladorId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RetirarCertificadoDto']
+      }
+    }
+    responses: {
+      /** @description Certificado retirado. Sin cuerpo. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o el controlador no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; el controlador está revocado; o la orden no permite el retiro (`errores` en `ordenServicioId`): no es de este fraccionamiento, está cerrada, no es de reparación ni de reemplazo o no lleva este controlador; o el equipo nuevo no sirve (`errores` en `equipoNuevoId`): la orden no tiene ningún controlador nuevo asignado a este fraccionamiento, el que se eligió no es uno de ellos, ya está registrado en una caseta, su número de serie pasa de 80 caracteres o ya está en uso, o el controlador ya está registrado con otro de los nuevos o ya se conectó otra vez con él (`type`: `conflicto`, `controlador-revocado`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta decir cuál es el equipo nuevo en una orden de reemplazo con varios controladores nuevos, o viene en una de reparación (`errores` en `equipoNuevoId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  VinculacionEmpresaController_desconectar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del equipo en el inventario. */
+        equipoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DesconectarEquipoDto']
+      }
+    }
+    responses: {
+      /** @description Equipo desconectado. Sin cuerpo. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o el equipo no está asignado a él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está activo; el equipo está vendido y ya es del cliente; o falta elegir la tablet (`errores` en `tabletId`): el equipo nunca se registró con la suya de la caseta, o la suya ya se desconectó y en el fraccionamiento queda otra vigente sin registrar con ningún equipo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet elegida no sirve (`errores` en `tabletId`): no es de este fraccionamiento, está registrada con otro equipo, este equipo está registrado con otra que sigue conectada, o no es una tablet. Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LevantamientosController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los levantamientos de esta página. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LevantamientosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LevantamientosController_registrar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegistroDeLevantamientoDto']
+      }
+    }
+    responses: {
+      /** @description El levantamiento registrado. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el levantamiento: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/levantamientos/{levantamientoId}`. No se consulta sola: se ve en la lista de levantamientos. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LevantamientoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  OrdenesServicioController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+        /** @description Solo las de ese fraccionamiento. */
+        fraccionamientoId?: string
+        /** @description Solo las de ese tipo. */
+        tipo?: 'instalacion' | 'reparacion' | 'reemplazo' | 'mantenimiento' | 'recuperacion'
+        /** @description Solo las que están así. Sin él, todas. */
+        estado?: 'abierta' | 'cerrada' | 'cancelada'
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Las órdenes de esta página. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OrdenesServicioPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  OrdenesServicioController_abrir: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AperturaDeOrdenDto']
+      }
+    }
+    responses: {
+      /** @description La orden abierta. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la orden: `/api/v1/empresa/ordenes-servicio/{ordenServicioId}`. No se consulta sola: se ve en la lista de órdenes. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OrdenServicioRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o la caseta o el reporte no son de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Parte del equipo no está asignado a ese fraccionamiento, o su estado no permite ese trabajo (`errores` en `equipos`); o el reporte ya fue atendido (`errores` en `reporteEquipoId`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta decir cuáles equipos son los nuevos en un reemplazo, no están entre los de la orden o vienen en otro tipo de orden (`errores` en `equiposNuevos`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  OrdenesServicioController_cerrar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id de la orden de servicio. */
+        ordenServicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CierreDeOrdenDto']
+      }
+    }
+    responses: {
+      /** @description La orden cerrada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OrdenServicioRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay una orden con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La orden ya está cerrada o está cancelada; es de instalación y parte de su equipo ya no está en el fraccionamiento, se perdió o se dio de baja, así que se cancela; falta conectar en la caseta parte de su equipo; se quiere recuperar un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, un equipo cuya tablet registrada sigue conectada; el estado de un equipo ya no permite el cambio; o, con `errores` en `tablets`, el equipo elegido no es una tablet de esta orden que falte por conectar, o la tablet es de otro fraccionamiento, está revocada o ya está registrada con otro equipo (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  OrdenesServicioController_cancelar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id de la orden de servicio. */
+        ordenServicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelacionDeOrdenDto']
+      }
+    }
+    responses: {
+      /** @description La orden cancelada. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['OrdenServicioRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay una orden con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La orden ya está cerrada o cancelada (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el motivo (`errores` en `motivo`), no es de la lista (en `motivo.clave`), o falta la explicación del motivo `otro` o no tiene de 10 a 500 caracteres (en `motivo.texto`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ReportesEquipoController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los reportes de falla del fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReportesEquipoPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ReportesEquipoController_reportar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReporteDeFallaDto']
+      }
+    }
+    responses: {
+      /** @description El reporte, abierto. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica el reporte: `/api/v1/fraccionamientos/{fraccionamientoId}/reportes-equipo/{reporteId}`. No se consulta sola: el reporte se ve en la lista de reportes del fraccionamiento (`GET /api/v1/fraccionamientos/{fraccionamientoId}/reportes-equipo`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReporteEquipoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento, el equipo no está asignado a él o está vendido, o la caseta no es de él o está dada de baja (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El equipo ya tiene un reporte abierto: se reporta de nuevo cuando la empresa lo atienda (`errores` señala `equipoId`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta un dato o no es válido, van a la vez el equipo y la caseta, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ReportesEquipoEmpresaController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los reportes de falla que siguen abiertos en todos los fraccionamientos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ReportesAbiertosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AsignacionesGuardiaController_asignar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAsignacionGuardiaDto']
+      }
+    }
+    responses: {
+      /** @description La asignación, con el PIN si empieza hoy. */
+      201: {
+        headers: {
+          /** @description Ruta de la asignación creada, de la que cuelga su fin: `/api/v1/empresa/guardias/{guardiaEmpresaId}/asignaciones/{asignacionId}`. */
+          Location?: string
+          /** @description Siempre `no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AsignacionCreadaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla o no existe el fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia está dado de baja en la empresa, ya tiene una asignación en esas fechas en el fraccionamiento o su cuenta ya es guardia ahí (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, o las fechas no sirven: el inicio es anterior a hoy o el fin es anterior al inicio (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AsignacionesGuardiaController_terminar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+        /** @description Id de la asignación. */
+        asignacionId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description La asignación terminada. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La asignación no existe o no es de ese guardia (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El código no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AsignacionesGuardiaController_enlazar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EnlaceDeGuardiaDto']
+      }
+    }
+    responses: {
+      /** @description La asignación creada, con sus avisos. */
+      201: {
+        headers: {
+          /** @description Ruta de la asignación creada, de la que cuelga su fin: `/api/v1/empresa/guardias/{guardiaEmpresaId}/asignaciones/{asignacionId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AsignacionConAvisosRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla, o el guardia no es de ese fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia está dado de baja, ya está enlazado, las cuentas no coinciden o ya tiene una asignación vigente en el fraccionamiento (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ConsultaRetirosController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La página de retiros. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RetirosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  GuardiasDelFraccionamientoController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de los guardias vigentes del fraccionamiento. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiasDelFraccionamientoPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El id del fraccionamiento no tiene la forma de un identificador. Uno bien formado que no existe no da 404: responde la lista vacía (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  GuardiasDelFraccionamientoController_consultar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del guardia en el fraccionamiento (el mismo que usa el panel). */
+        guardiaId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El guardia, sin su PIN. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiaDelFraccionamientoRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia no es de este fraccionamiento o, para Soporte, está dado de baja (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  GuardiasDelFraccionamientoController_restablecerPin: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del guardia en el fraccionamiento (el mismo que usa el panel). */
+        guardiaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description El guardia con su PIN nuevo. */
+      200: {
+        headers: {
+          /** @description Siempre `no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiaConPinRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia no es de este fraccionamiento o, para Soporte, está dado de baja (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia está dado de baja (respuesta para Coordinación y Dirección) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El código no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RetiroGuardiaController_retirar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del guardia. */
+        guardiaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RetiroGuardiaDto']
+      }
+    }
+    responses: {
+      /** @description Guardia retirado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento o el guardia no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El motivo o el detalle no son válidos o faltan, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AsistenciaController_consultar: {
+    parameters: {
+      query: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+        /** @description Obligatorio si no llega `guardiaEmpresaId`. */
+        fraccionamientoId?: string
+        /** @description El guardia en la plantilla de la empresa. */
+        guardiaEmpresaId?: string
+        /** @description Una caseta que no es del fraccionamiento da la lista vacía. */
+        casetaId?: string
+        /** @description Primer día, contado en la zona de cada fraccionamiento. */
+        desde: string
+        /** @description Último día, incluido. El rango va de 1 a 93 días. */
+        hasta: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La página de la asistencia. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AsistenciaPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento o un guardia de la plantilla así (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el fraccionamiento o el guardia, una fecha, un id o la página no son válidos, el rango está invertido o pasa de 93 días, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LimitesJornadaController_consultar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description El año de los límites. */
+        anio: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los límites de ese año. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LimitesJornadaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Todavía no se capturan los límites de ese año (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El año no es válido, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  LimitesJornadaController_capturar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description El año de los límites. */
+        anio: number
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CapturaDeLimitesDto']
+      }
+    }
+    responses: {
+      /** @description Los límites como quedan. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LimitesJornadaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El año o las horas no son válidos o faltan, o hay un campo o un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+        /** @description Primer día. Sin `desde` ni `hasta`, 7 días que empiezan hoy; solo con uno, 7 días desde o hasta él. */
+        desde?: string
+        /** @description Último día, incluido. El rango va de 1 a 93 días. */
+        hasta?: string
+        /** @description Una caseta que no existe o es de otro fraccionamiento da la lista vacía. */
+        casetaId?: string
+        /** @description El guardia en la plantilla de la empresa. */
+        guardiaEmpresaId?: string
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La página de turnos programados. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TurnosProgramadosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento así (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Una fecha, un id o la página no son válidos, el rango está invertido o pasa del máximo, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosController_programar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateTurnoProgramadoDto']
+      }
+    }
+    responses: {
+      /** @description El turno programado y sus avisos. */
+      201: {
+        headers: {
+          /** @description Ruta del turno programado. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TurnoProgramadoConAvisosRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento así o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La caseta está dada de baja, el guardia no está asignado al fraccionamiento en esas fechas o ya tiene un turno a esa hora (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, el turno dura más de 24 horas, termina antes de empezar o ya terminó, o hay un campo o un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosController_quitar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del turno programado. */
+        turnoProgramadoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Turno quitado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El turno no existe o no es de este fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El turno ya empezó (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosController_cambiar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del turno programado. */
+        turnoProgramadoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateTurnoProgramadoDto']
+      }
+    }
+    responses: {
+      /** @description El turno como quedó y sus avisos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TurnoProgramadoConAvisosRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El turno no existe o no es de este fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El turno ya empezó, la caseta está dada de baja, el guardia no está asignado en esas fechas o ya tiene un turno a esa hora (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, el nuevo inicio ya pasó, el turno dura más de 24 horas, termina antes de empezar o ya terminó, o hay un campo o un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosController_consultarCobertura: {
+    parameters: {
+      query: {
+        /** @description Primer día. */
+        desde: string
+        /** @description Último día, incluido. El rango va de 1 a 31 días. */
+        hasta: string
+        /** @description Solo esa caseta. Sin él, las casetas activas. */
+        casetaId?: string
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Las horas sin guardia de cada caseta y día. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CoberturaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento así o la caseta no es de él (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Una fecha, un id o la página no son válidos, el rango está invertido o pasa del máximo, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TurnosProgramadosPanelController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+        /** @description Primer día. Sin `desde` ni `hasta`, 7 días que empiezan hoy; solo con uno, 7 días desde o hasta él. */
+        desde?: string
+        /** @description Último día, incluido. El rango va de 1 a 93 días. */
+        hasta?: string
+        /** @description Una caseta que no existe o es de otro fraccionamiento da la lista vacía. */
+        casetaId?: string
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La página de turnos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TurnosDelPanelPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Una fecha, la caseta o la página no son válidas, el rango está invertido o pasa de 93 días, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_listar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los servicios que faltan por atender, en su orden. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ColaDelCentinelaRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene turno abierto (`type`: `sin-turno`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_asignar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AsignarServicioDto']
+      }
+    }
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó o se canceló, lo tiene otro turno abierto, está en curso con otro Centinela, o el Centinela está fuera de servicio o dado de baja (`errores` señala `centinelaId` en ese caso) (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`, `paso-no-permitido`, `centinela-no-disponible`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o el Centinela no es de este fraccionamiento (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_iniciar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó o se canceló, lo tiene otro turno abierto, no está `asignado`, su Centinela está fuera de servicio o dado de baja, o ya atiende otro servicio (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`, `paso-no-permitido`, `centinela-no-disponible`, `centinela-ocupado`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_pausar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó o se canceló, lo tiene otro turno abierto, o no está `en_curso` (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`, `paso-no-permitido`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_reanudar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó o se canceló, lo tiene otro turno abierto, no está `pausado`, su Centinela está fuera de servicio o dado de baja, o ya atiende otro servicio (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`, `paso-no-permitido`, `centinela-no-disponible`, `centinela-ocupado`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_cancelar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó o lo canceló alguien más, o lo tiene otro turno abierto (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletServiciosCentinelaController_terminar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio, de `GET /tablet/servicios-centinela`. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TerminarServicioDto']
+      }
+    }
+    responses: {
+      /** @description El servicio como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioEnTabletRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el servicio ya terminó con otro resultado o se canceló, lo tiene otro turno abierto, o no ha empezado (`type`: `sin-turno`, `servicio-terminado`, `servicio-de-otro-turno`, `paso-no-permitido`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El resultado no es válido, o es `riesgo_confirmado` en un servicio que no es una revisión inmediata (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletCentinelasController_listar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los Centinelas vigentes, por nombre. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CentinelasEnTabletRespuestaDto']
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene turno abierto (`type`: `sin-turno`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletCentinelasController_cambiarEstado: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del Centinela, de `GET /tablet/centinelas`. */
+        centinelaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambiarEstadoCentinelaDto']
+      }
+    }
+    responses: {
+      /** @description El Centinela como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CentinelaEnTabletRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El Centinela no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin turno abierto, el Centinela atiende un servicio en este momento, o está dado de baja (`type`: `sin-turno`, `centinela-ocupado`, `centinela-dado-de-baja`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o se pide `disponible` sin que haya una posición (`errores` señala `ubicacion`) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesResidenteController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de sus servicios. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaginaDeServiciosDelResidenteRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien hace la petición no tiene un vínculo vigente con ella (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La paginación no es válida o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesResidenteController_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PedirServicioDto']
+      }
+    }
+    responses: {
+      /** @description El servicio quedó en la cola. */
+      201: {
+        headers: {
+          /** @description Ruta del servicio: `/api/v1/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/servicios-centinela/{servicioId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ServicioDelResidenteRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`solo-desde-app`), o quien pide es el propietario y la vivienda está rentada (`no-pide-servicios`) (`type`: `solo-desde-app`, `no-pide-servicios`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien hace la petición no tiene un vínculo vigente con ella (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description `servicio-ya-en-camino`: la vivienda ya tiene una revisión del mismo tipo (`revision_pedido` o `revision_inmediata`) sin terminar, la haya pedido quien la haya pedido (`errores` en `tipo`). `vivienda-sin-ubicacion`: la vivienda no tiene su punto en el mapa y el Centinela no sabría a dónde ir (sin `errores`) (`type`: `servicio-ya-en-camino`, `vivienda-sin-ubicacion`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:servicio-ya-en-camino */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido (`errores` señala el campo): falta el motivo, `casetaId` no es una caseta activa del fraccionamiento, `vigilanciaHasta` ya pasó o el campo no va con ese `tipo`. O la vivienda está dada de baja (`viviendaId`), o la petición trae un parámetro de consulta (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesResidenteController_findOne: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del servicio. */
+        servicioId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El servicio con su dictamen y sus evidencias. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DetalleDelServicioDelResidenteRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien hace la petición no tiene un vínculo vigente con ella; o el servicio no existe, es de otra vivienda, lo pidió otra persona, aunque viva en la misma casa, o lo pidió el propietario y no terminó antes de rentarla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesResidenteController_verArchivo: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del servicio. */
+        servicioId: string
+        /** @description Id de la evidencia. */
+        evidenciaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La foto JPEG o PNG, o el video MP4. */
+      200: {
+        headers: {
+          /** @description Siempre `private, no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': Blob
+          'image/png': Blob
+          'video/mp4': Blob
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien hace la petición no tiene un vínculo vigente con ella; el servicio no existe, es de otra vivienda, lo pidió otra persona, aunque viva en la misma casa, o lo pidió el propietario y no terminó antes de rentarla; o la evidencia no es de ese servicio (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La evidencia se eliminó al vencer su plazo de conservación (`type`: `evidencia-eliminada`) */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:evidencia-eliminada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El almacenamiento falló al leer el archivo, antes de empezar a enviarlo (si el archivo ya no está, es 404). Si falla ya empezado, la conexión se corta (`type`: `error-interno`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:error-interno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesTabletController_subirEvidencia: {
+    parameters: {
+      query: {
+        /** @description Cuándo se tomó la foto o el video, con el reloj de la tablet (RFC 3339 con zona horaria; mándela en UTC, con `Z`: el `+` de otra zona tendría que ir codificado). Debe ser de mientras se hacía el servicio y no puede ir más de 5 minutos adelantada. */
+        capturadaEn: string
+      }
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio del Centinela. */
+        servicioId: string
+        /** @description Id de la evidencia: un UUID v7 que genera la tablet y repite en cada reenvío. */
+        evidenciaId: string
+      }
+      cookie?: never
+    }
+    /** @description La foto JPEG o PNG, o el video MP4. */
+    requestBody: {
+      content: {
+        'image/jpeg': Blob
+        'image/png': Blob
+        'video/mp4': Blob
+      }
+    }
+    responses: {
+      /** @description La evidencia ya estaba guardada con este archivo (reenvío). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EvidenciaSubidaRespuestaDto']
+        }
+      }
+      /** @description La evidencia quedó guardada. */
+      201: {
+        headers: {
+          /** @description Ruta de su archivo: `/api/v1/tablet/servicios-centinela/{servicioId}/evidencias/{evidenciaId}/archivo`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['EvidenciaSubidaRespuestaDto']
+        }
+      }
+      /** @description La conexión se cortó antes de que llegara el video completo (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene turno abierto, ese `evidenciaId` ya es de otro archivo o de otro servicio, el servicio lo tiene a cargo otro turno que sigue abierto, no ha empezado o se canceló, o ya tiene 20 evidencias (`type`: `sin-turno`, `evidencia-repetida`, `servicio-de-otro-turno`, `servicio-sin-empezar`, `servicio-cancelado`, `demasiadas-evidencias`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ya se había guardado y se eliminó al vencer su plazo de conservación (`type`: `evidencia-eliminada`) */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:evidencia-eliminada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La foto pasa de 10 MB o el video, de 100 MB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `image/jpeg`, `image/png` ni `video/mp4` (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el archivo o no es JPEG, PNG ni MP4 (`errores` en `archivo`); `evidenciaId` no es un UUID v7; falta `capturadaEn`, no es una hora válida, va más de 5 minutos adelantada o no es de mientras se hacía el servicio; o hay otro parámetro de consulta (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 30 subidas por minuto desde la misma tablet, o más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ya se están recibiendo o guardando 3 videos, los que caben a la vez: reenvíe el suyo después de los segundos de `Retry-After`, con el mismo `evidenciaId` y una firma nueva (`type`: `no-disponible`) */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-disponible */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesTabletController_verArchivo: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio del Centinela. */
+        servicioId: string
+        /** @description Id de la evidencia. */
+        evidenciaId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La foto JPEG o PNG, o el video MP4. */
+      200: {
+        headers: {
+          /** @description Siempre `private, no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': Blob
+          'image/png': Blob
+          'video/mp4': Blob
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La evidencia no existe, no es de ese servicio o el turno abierto de la tablet no tiene a cargo el servicio ni lo dictaminó (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene un turno abierto (`type`: `sin-turno`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La evidencia se eliminó al vencer su plazo de conservación (`type`: `evidencia-eliminada`) */
+      410: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:evidencia-eliminada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El almacenamiento falló al leer el archivo, antes de empezar a enviarlo (si el archivo ya no está, es 404). Si falla ya empezado, la conexión se corta (`type`: `error-interno`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:error-interno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RevisionesTabletController_guardarDictamen: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio del Centinela. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GuardarDictamenDto']
+      }
+    }
+    responses: {
+      /** @description La revisión ya tenía este mismo dictamen (reenvío). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DictamenGuardadoRespuestaDto']
+        }
+      }
+      /** @description El dictamen quedó guardado. */
+      201: {
+        headers: {
+          /** @description Ruta del dictamen: `/api/v1/tablet/servicios-centinela/{servicioId}/dictamen`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DictamenGuardadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene turno abierto, la revisión ya tiene otro dictamen, el servicio no es una revisión, lo tiene a cargo otro turno que sigue abierto, no ha empezado o se canceló (`type`: `sin-turno`, `dictamen-ya-registrado`, `servicio-sin-dictamen`, `servicio-de-otro-turno`, `servicio-sin-empezar`, `servicio-cancelado`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta un elemento o no es `normal`, `anomalia` ni `no_visible`, `dictaminadoEn` no es una hora válida o va más de 5 minutos adelantada, o la petición trae un parámetro de consulta (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ModosVacacionesController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de periodos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ModosVacacionesPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien consulta no es su residente vigente (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página no es válida o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ModosVacacionesController_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateModoVacacionesDto']
+      }
+    }
+    responses: {
+      /** @description Modo Vacaciones activado. */
+      201: {
+        headers: {
+          /** @description Ruta del periodo: `/api/v1/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones/{modoVacacionesId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ModoVacacionesRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`solo-desde-app`), o su papel en la vivienda no autoriza visitas (`no-autoriza-visitas`): un huésped, un menor de edad o el propietario no residente de una vivienda rentada. No se cambió nada (`type`: `solo-desde-app`, `no-autoriza-visitas`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien consulta no es su residente vigente (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda ya tiene un Modo Vacaciones sin cancelar en alguno de esos días (`modo-vacaciones-encimado`, con `errores` en `fechaInicio`), todavía no tiene su ubicación en el mapa (`vivienda-sin-ubicacion`) o su ocupación cambió mientras se activaba (`conflicto`: repita la misma petición). No se activó nada (`type`: `modo-vacaciones-encimado`, `vivienda-sin-ubicacion`, `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:modo-vacaciones-encimado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha de inicio es anterior a hoy, la de fin es anterior a la de inicio, o el informe no va de 1 a 30 días (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  ModosVacacionesController_remove: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del Modo Vacaciones. */
+        modoVacacionesId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Modo Vacaciones cancelado. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`solo-desde-app`), o su papel en la vivienda no autoriza visitas (`no-autoriza-visitas`): un huésped, un menor de edad o el propietario no residente de una vivienda rentada. No se cambió nada (`type`: `solo-desde-app`, `no-autoriza-visitas`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El periodo no existe, es de otra vivienda o quien lo pide no lo ve en su lista; o quien lo pide no es residente vigente de la vivienda (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ya pasó el último día del periodo. No se cambió nada (`type`: `modo-vacaciones-no-vigente`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:modo-vacaciones-no-vigente */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PersonasAutorizadasController_findAll: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del Modo Vacaciones. Debe haberlo activado quien hace la petición; si no, 404. */
+        modoVacacionesId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Las personas autorizadas del periodo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PersonasAutorizadasRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El Modo Vacaciones no existe, es de otra vivienda o lo activó otra persona; o quien lo pide no es residente vigente de la vivienda (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PersonasAutorizadasController_create: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Momento de la firma, ISO 8601 en UTC; a 120 s o menos del reloj del API */
+        'X-Dispositivo-Momento': string
+        /** @description UUID v7 nuevo en cada petición; el mismo no se acepta otra vez en 240 s */
+        'X-Dispositivo-Nonce': string
+        /** @description Firma ECDSA P-256 con SHA-256 de la cadena canónica (ADR 0006: método, ruta con su query, momento, nonce y SHA-256 del cuerpo), DER en base64url sin relleno, hecha con la llave del dispositivo de la sesión */
+        'X-Dispositivo-Firma': string
+      }
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del Modo Vacaciones. Debe haberlo activado quien hace la petición; si no, 404. */
+        modoVacacionesId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreatePersonaAutorizadaDto']
+      }
+    }
+    responses: {
+      /** @description Persona autorizada. */
+      201: {
+        headers: {
+          /** @description Ruta de la persona autorizada: `/api/v1/fraccionamientos/{fraccionamientoId}/viviendas/{viviendaId}/modos-vacaciones/{modoVacacionesId}/recurrentes/{recurrenteId}`. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PersonaAutorizadaCreadaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta la firma del dispositivo de la sesión o no es válida, o llegó con la sesión del panel, o su papel en la vivienda no le deja dar accesos (`type`: `firma-requerida`, `solo-desde-app`, `no-autoriza-visitas`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:firma-requerida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El Modo Vacaciones no existe, es de otra vivienda o lo activó otra persona; o quien lo pide no es residente vigente de la vivienda (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El periodo ya terminó o se canceló (`modo-vacaciones-no-vigente`), o ya tiene todas las personas que admite (`tope-de-personas-autorizadas`). No se autorizó a nadie (`type`: `modo-vacaciones-no-vigente`, `tope-de-personas-autorizadas`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:modo-vacaciones-no-vigente */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, llegaron días u horario, que los da el periodo. O la vivienda está dada de baja (`viviendaId`) (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PersonasAutorizadasController_remove: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda. Quien hace la petición debe ser su residente vigente; si no, 404. */
+        viviendaId: string
+        /** @description Id del Modo Vacaciones. Debe haberlo activado quien hace la petición; si no, 404. */
+        modoVacacionesId: string
+        /** @description Id de la persona autorizada (su recurrente). */
+        recurrenteId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La persona ya no puede entrar. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La persona no existe o no es de ese periodo; o el Modo Vacaciones no existe, es de otra vivienda o lo activó otra persona; o quien lo pide no es residente vigente de la vivienda (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  TabletAvisosCentinelaController_registrar: {
+    parameters: {
+      query?: never
+      header: {
+        /** @description UUID del fraccionamiento de la tablet */
+        'X-Caseta-Fraccionamiento': string
+        /** @description UUID de la tablet */
+        'X-Caseta-Tablet': string
+        /** @description Momento de la firma, ISO 8601 en UTC */
+        'X-Caseta-Momento': string
+        /** @description UUID v7 nuevo en cada petición */
+        'X-Caseta-Nonce': string
+        /** @description Firma Ed25519 de la cadena canónica, base64url */
+        'X-Caseta-Firma': string
+      }
+      path: {
+        /** @description Id del servicio del Centinela. */
+        servicioId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegistrarAvisoCentinelaDto']
+      }
+    }
+    responses: {
+      /** @description El aviso ya existía con los mismos datos (reenvío). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvisoRegistradoRespuestaDto']
+        }
+      }
+      /** @description Aviso guardado. */
+      201: {
+        headers: {
+          /** @description Ruta del aviso: `/api/v1/tablet/servicios-centinela/{servicioId}/avisos/{avisoId}`. Solo lo identifica: la tablet no lo vuelve a consultar. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvisoRegistradoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La firma es válida, pero la administración todavía no activa la tablet (`type`: `tablet-sin-activar`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El servicio no existe o no es del turno abierto en esta tablet (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La tablet no tiene turno abierto, el servicio es una Llegada Segura, todavía no empieza o se canceló antes de empezar, o el `id` ya pertenece a otro aviso (`errores` señala `id` en ese caso) (`type`: `sin-turno`, `servicio-no-admite-avisos`, `servicio-sin-empezar`, `servicio-cancelado`, `aviso-con-otros-datos`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido; o, en `viviendaId`, falta en un rondín, no es la del servicio, no existe o está dada de baja (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AvisosCentinelaViviendaController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de avisos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvisosCentinelaPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel, o su papel en la vivienda no ve estos avisos (huésped, menor de edad o propietario no residente de una vivienda rentada) (`type`: `solo-desde-app`, `sin-acceso-a-bitacora`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien consulta no es su residente vigente (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La paginación no es válida o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AvisosCentinelaViviendaController_responder: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del aviso del Centinela. */
+        avisoId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResponderAvisoCentinelaDto']
+      }
+    }
+    responses: {
+      /** @description El aviso con su respuesta. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AvisoCentinelaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel, o su papel en la vivienda no ve estos avisos (huésped, menor de edad o propietario no residente de una vivienda rentada) (`type`: `solo-desde-app`, `sin-acceso-a-bitacora`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda o el aviso no existen, son de otros, el aviso es de antes de que la cuenta fuera de la casa, o quien contesta no es residente vigente de la vivienda (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El aviso ya tiene otra respuesta, o la dio otra persona de la vivienda (`type`: `aviso-ya-respondido`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:aviso-ya-respondido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La respuesta no es una de las dos posibles o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CasetasParaLlegadaController_findAll: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Las casetas activas. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CasetasParaLlegadaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien consulta no es su residente vigente (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  RecorridosViviendaController_findAll: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos registros trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id de la vivienda del residente. */
+        viviendaId: string
+        /** @description Id del fraccionamiento. Quien hace la petición debe ser residente vigente de una vivienda de él; si no, 404. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de recorridos. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RecorridosPaginaRespuestaDto']
+        }
+      }
+      /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Llegó con la sesión del panel (`type`: `solo-desde-app`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solo-desde-app */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La vivienda no existe, es de otro fraccionamiento o quien consulta no es su residente vigente (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La paginación no es válida o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
             type: string
             title: string
             status: number

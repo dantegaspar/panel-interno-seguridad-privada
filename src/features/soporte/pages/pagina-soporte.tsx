@@ -1,127 +1,346 @@
-import { Search } from 'lucide-react'
-import { useId } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useId, useState, type ReactNode } from 'react'
+import { useForm } from 'react-hook-form'
 
+import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
+import { useSesion } from '@/entities/sesion/hooks/use-sesion'
+import { puedeVerSeccion } from '@/entities/sesion/secciones'
+import { useBuscarResidente } from '@/entities/soporte/hooks/use-soporte'
+import {
+  esquemaBusquedaResidente,
+  MOTIVOS_SOPORTE_RESIDENTE,
+  type DatosBusquedaResidente,
+  type ResultadoBusquedaResidente,
+} from '@/entities/soporte/types'
+import { ApiError, getErrorMessage, isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { FRACCIONAMIENTOS } from '@/mocks/pantallas/fraccionamientos'
-import { ATENCIONES, type AtencionMaqueta, type TipoAtencion } from '@/mocks/pantallas/soporte'
-import { formatDate } from '@/utils/format'
+import { applyApiFieldErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
+import { formatDateTime } from '@/utils/format'
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input, Textarea } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Input, NativeSelect, Textarea } from '@/components/ui/input'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
-import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
-import { useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
+import { EstadoError, EstadoNoEncontrado, EstadoSinPermiso } from '@/components/patterns/estados'
+import { Campo } from '@/components/patterns/formulario'
 import { Lienzo, LienzoColumnas, LienzoSeccion } from '@/components/patterns/lienzo'
 
 import { AccionesAdministrador } from '../components/acciones-administrador'
+import { DialogoCerrarSesiones } from '../components/dialogo-cerrar-sesiones'
 
-const TONO_TIPO: Record<TipoAtencion, TonoEstado> = {
-  'doble-factor': 'marca',
-  'enlace-contrasena': 'marca',
-  'consulta-residente': 'info',
-  'cierre-sesiones': 'aviso',
+const OPCIONES_ERRORES_BUSQUEDA: ApiFieldErrorOptions<DatosBusquedaResidente> = {
+  fields: ['fraccionamientoId', 'telefono', 'clave', 'texto'],
+  fieldMap: { 'motivo.clave': 'clave', 'motivo.texto': 'texto' },
 }
 
-/** Soporte: buscar la cuenta de un residente con motivo, atender a un administrador y ver lo que se hizo. */
+const TONO_VINCULO: Record<ResultadoBusquedaResidente['vinculo'], TonoEstado> = {
+  aprobado: 'exito',
+  pendiente: 'aviso',
+  dado_de_baja: 'neutro',
+}
+
+function esResidenteNoEncontrado(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 404 &&
+    (error.slug === 'residente-no-encontrado' || error.slug === 'no-encontrado')
+  )
+}
+
+/** Soporte: consulta explícita de cuenta de residente, cierre de sesiones y atención a administradores. */
 export function PaginaSoporte() {
   const { t } = useTranslation(['soporte', 'navegacion'])
-  const ids = { fraccionamiento: useId(), telefono: useId(), motivo: useId() }
-  const avisar = useAvisoMaqueta()
+  const { data: sesion } = useSesion()
+  const papeles = sesion?.papeles ?? []
+  const puedeVer = puedeVerSeccion(papeles, 'soporte')
+  const opcionesFraccionamientos = useOpcionesFraccionamientos({ enabled: puedeVer })
 
-  const columnas: ColumnaMaqueta<AtencionMaqueta>[] = [
-    {
-      clave: 'cuando',
-      encabezado: t('columnas.cuando'),
-      nivel: 'principal',
-      celda: (atencion) => <CeldaDoble principal={formatDate(atencion.fecha)} secundario={atencion.hora} />,
-    },
-    {
-      clave: 'atencion',
-      encabezado: t('columnas.atencion'),
-      celda: (atencion) => (
-        <ChipEstado tono={TONO_TIPO[atencion.tipo]}>{t(`tipo.${atencion.tipo}`)}</ChipEstado>
-      ),
-    },
-    {
-      clave: 'persona',
-      encabezado: t('columnas.persona'),
-      celda: (atencion) => <CeldaDoble principal={atencion.persona} secundario={atencion.fraccionamiento} />,
-    },
-    {
-      clave: 'motivo',
-      encabezado: t('columnas.motivo'),
-      nivel: 'secundaria',
-      celda: (atencion) => atencion.motivo,
-    },
-  ]
-
-  return (
-    <div className="flex flex-col gap-8">
-      <EncabezadoPagina titulo={t('navegacion:secciones.soporte')} />
+  function renderContenido(): ReactNode {
+    if (!puedeVer) return <EstadoSinPermiso />
+    if (opcionesFraccionamientos.isError) {
+      if (isPermissionDenied(opcionesFraccionamientos.error)) return <EstadoSinPermiso />
+      return (
+        <EstadoError
+          error={opcionesFraccionamientos.error}
+          alReintentar={() => void opcionesFraccionamientos.refetch()}
+        />
+      )
+    }
+    return (
       <Lienzo>
         <LienzoColumnas className="xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <LienzoSeccion titulo={t('residente.titulo')}>
             <Card className="p-5">
-              <form
-                className="flex flex-col gap-4"
-                onSubmit={(evento) => {
-                  evento.preventDefault()
-                  avisar(t('buscado'))
-                }}
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={ids.fraccionamiento}>{t('residente.fraccionamiento')}</Label>
-                    <select
-                      id={ids.fraccionamiento}
-                      defaultValue=""
-                      className="h-9 rounded-lg border border-borde-fuerte bg-superficie px-3 text-sm"
-                    >
-                      <option value="" disabled>
-                        {t('residente.elegir')}
-                      </option>
-                      {FRACCIONAMIENTOS.map((fraccionamiento) => (
-                        <option key={fraccionamiento.id} value={fraccionamiento.id}>
-                          {fraccionamiento.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={ids.telefono}>{t('residente.telefono')}</Label>
-                    <Input id={ids.telefono} type="tel" inputMode="tel" autoComplete="off" />
-                  </div>
-                  <div className="flex flex-col gap-1.5 sm:col-span-2">
-                    <Label htmlFor={ids.motivo}>{t('residente.motivo')}</Label>
-                    <Textarea id={ids.motivo} rows={2} required />
-                  </div>
-                </div>
-                <div>
-                  <Button type="submit">
-                    <Search aria-hidden />
-                    {t('residente.buscar')}
-                  </Button>
-                </div>
-              </form>
+              <ConsultaResidente
+                fraccionamientos={opcionesFraccionamientos.data ?? []}
+                cargandoFraccionamientos={opcionesFraccionamientos.isPending}
+              />
             </Card>
           </LienzoSeccion>
           <LienzoSeccion titulo={t('administrador.titulo')}>
             <Card className="p-5">
-              <AccionesAdministrador />
+              <AccionesAdministrador
+                fraccionamientos={opcionesFraccionamientos.data ?? []}
+                cargandoFraccionamientos={opcionesFraccionamientos.isPending}
+              />
             </Card>
           </LienzoSeccion>
         </LienzoColumnas>
-        <LienzoSeccion titulo={t('lista')}>
-          <ListadoMaqueta
-            columnas={columnas}
-            filas={ATENCIONES}
-            obtenerId={(atencion) => atencion.id}
-            textoBusqueda={(atencion) => `${atencion.persona} ${atencion.fraccionamiento} ${atencion.motivo}`}
-          />
-        </LienzoSeccion>
       </Lienzo>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <EncabezadoPagina titulo={t('navegacion:secciones.soporte')} />
+      {renderContenido()}
+    </div>
+  )
+}
+
+function ConsultaResidente({
+  fraccionamientos,
+  cargandoFraccionamientos,
+}: {
+  fraccionamientos: { id: string; nombre: string }[]
+  cargandoFraccionamientos: boolean
+}) {
+  const { t } = useTranslation('soporte')
+  const ids = {
+    fraccionamiento: useId(),
+    telefono: useId(),
+    motivoClave: useId(),
+    motivoTexto: useId(),
+  }
+  const busqueda = useBuscarResidente()
+  const [errorGeneral, setErrorGeneral] = useState('')
+  const [noEncontrado, setNoEncontrado] = useState(false)
+  const [hallazgo, setHallazgo] = useState<{
+    fraccionamientoId: string
+    resultado: ResultadoBusquedaResidente
+  } | null>(null)
+  const [dialogoCierreAbierto, setDialogoCierreAbierto] = useState(false)
+
+  const formulario = useForm<DatosBusquedaResidente>({
+    resolver: zodResolver(esquemaBusquedaResidente),
+    defaultValues: {
+      fraccionamientoId: '',
+      telefono: '',
+      clave: MOTIVOS_SOPORTE_RESIDENTE[0],
+      texto: '',
+    },
+  })
+  const { errors } = formulario.formState
+
+  function enviar(datos: DatosBusquedaResidente) {
+    if (busqueda.isPending) return
+    setErrorGeneral('')
+    setNoEncontrado(false)
+    setHallazgo(null)
+    busqueda.mutate(datos, {
+      onSuccess: (resultado) => {
+        setHallazgo({ fraccionamientoId: datos.fraccionamientoId, resultado })
+      },
+      onError: (error) => {
+        if (esResidenteNoEncontrado(error)) {
+          setNoEncontrado(true)
+          return
+        }
+        const { generalMessages } = applyApiFieldErrors(error, formulario.setError, OPCIONES_ERRORES_BUSQUEDA)
+        if (generalMessages.length > 0) setErrorGeneral(generalMessages.join('\n'))
+        else if (!(error instanceof ApiError)) setErrorGeneral(getErrorMessage(error))
+      },
+    })
+  }
+
+  function reiniciar() {
+    setErrorGeneral('')
+    setNoEncontrado(false)
+    setHallazgo(null)
+    setDialogoCierreAbierto(false)
+    busqueda.reset()
+    formulario.reset({
+      fraccionamientoId: '',
+      telefono: '',
+      clave: MOTIVOS_SOPORTE_RESIDENTE[0],
+      texto: '',
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <form className="flex flex-col gap-4" onSubmit={formulario.handleSubmit(enviar)} noValidate>
+        {errorGeneral ? (
+          <Alert tone="danger" className="whitespace-pre-line">
+            {errorGeneral}
+          </Alert>
+        ) : null}
+
+        <fieldset
+          disabled={busqueda.isPending}
+          aria-busy={busqueda.isPending || undefined}
+          className="flex min-w-0 flex-col gap-4"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo
+              id={ids.fraccionamiento}
+              etiqueta={t('residente.fraccionamiento')}
+              error={errors.fraccionamientoId?.message}
+              requerido
+            >
+              <NativeSelect
+                id={ids.fraccionamiento}
+                disabled={cargandoFraccionamientos}
+                {...formulario.register('fraccionamientoId')}
+              >
+                <option value="">{t('residente.elegir')}</option>
+                {fraccionamientos.map((fraccionamiento) => (
+                  <option key={fraccionamiento.id} value={fraccionamiento.id}>
+                    {fraccionamiento.nombre}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Campo>
+
+            <Campo
+              id={ids.telefono}
+              etiqueta={t('residente.telefono')}
+              ayuda={t('residente.telefonoAyuda')}
+              error={errors.telefono?.message}
+              requerido
+            >
+              <Input
+                id={ids.telefono}
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                autoComplete="off"
+                {...formulario.register('telefono')}
+              />
+            </Campo>
+
+            <Campo
+              id={ids.motivoClave}
+              etiqueta={t('residente.motivoClave')}
+              error={errors.clave?.message}
+              requerido
+              className="sm:col-span-2"
+            >
+              <NativeSelect id={ids.motivoClave} {...formulario.register('clave')}>
+                {MOTIVOS_SOPORTE_RESIDENTE.map((clave) => (
+                  <option key={clave} value={clave}>
+                    {t(`motivos.${clave}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Campo>
+
+            <Campo
+              id={ids.motivoTexto}
+              etiqueta={t('residente.motivoTexto')}
+              ayuda={t('residente.motivoTextoAyuda')}
+              error={errors.texto?.message}
+              requerido
+              className="sm:col-span-2"
+            >
+              <Textarea id={ids.motivoTexto} rows={3} maxLength={500} {...formulario.register('texto')} />
+            </Campo>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={busqueda.isPending}>
+              {t('residente.buscar')}
+            </Button>
+            {hallazgo || noEncontrado ? (
+              <Button type="button" variant="secondary" onClick={reiniciar}>
+                {t('residente.limpiar')}
+              </Button>
+            ) : null}
+          </div>
+        </fieldset>
+      </form>
+
+      {noEncontrado ? (
+        <EstadoNoEncontrado
+          titulo={t('residente.noEncontradoTitulo')}
+          descripcion={t('residente.noEncontradoDescripcion')}
+        />
+      ) : null}
+
+      {hallazgo ? (
+        <ResultadoResidente
+          fraccionamientoId={hallazgo.fraccionamientoId}
+          resultado={hallazgo.resultado}
+          dialogoCierreAbierto={dialogoCierreAbierto}
+          alAbrirCierre={() => setDialogoCierreAbierto(true)}
+          alCerrarCierre={() => setDialogoCierreAbierto(false)}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function ResultadoResidente({
+  fraccionamientoId,
+  resultado,
+  dialogoCierreAbierto,
+  alAbrirCierre,
+  alCerrarCierre,
+}: {
+  fraccionamientoId: string
+  resultado: ResultadoBusquedaResidente
+  dialogoCierreAbierto: boolean
+  alAbrirCierre: () => void
+  alCerrarCierre: () => void
+}) {
+  const { t } = useTranslation('soporte')
+  const permiteCerrarSesiones = resultado.vinculo === 'aprobado' || resultado.vinculo === 'pendiente'
+
+  return (
+    <div className="flex flex-col gap-4 border-t border-borde pt-5">
+      <h3 className="text-sm font-semibold">{t('residente.resultadoTitulo')}</h3>
+      <dl className="divide-y divide-borde text-sm">
+        <div className="flex items-center justify-between gap-4 py-2.5">
+          <dt className="text-texto-suave">{t('residente.tipoEtiqueta')}</dt>
+          <dd className="font-medium">{t(`residente.tipos.${resultado.tipo}`)}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-2.5">
+          <dt className="text-texto-suave">{t('residente.vinculoEtiqueta')}</dt>
+          <dd>
+            <ChipEstado tono={TONO_VINCULO[resultado.vinculo]}>
+              {t(`residente.vinculos.${resultado.vinculo}`)}
+            </ChipEstado>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-4 py-2.5">
+          <dt className="text-texto-suave">{t('residente.dispositivoEtiqueta')}</dt>
+          <dd className="text-right font-medium">
+            {resultado.dispositivoVinculadoDesde
+              ? t('residente.dispositivoDesde', {
+                  fecha: formatDateTime(resultado.dispositivoVinculadoDesde),
+                })
+              : t('residente.sinDispositivo')}
+          </dd>
+        </div>
+      </dl>
+
+      {permiteCerrarSesiones ? (
+        <div>
+          <Button variant="dangerSoft" onClick={alAbrirCierre}>
+            {t('residente.cerrarSesiones')}
+          </Button>
+        </div>
+      ) : (
+        <Alert tone="info">{t('residente.cerrarSesionesNoPermitido')}</Alert>
+      )}
+
+      <DialogoCerrarSesiones
+        fraccionamientoId={fraccionamientoId}
+        residenteId={resultado.residenteId}
+        abierto={dialogoCierreAbierto}
+        alCerrar={alCerrarCierre}
+      />
     </div>
   )
 }
