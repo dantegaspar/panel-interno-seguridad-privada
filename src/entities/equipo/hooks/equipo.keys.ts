@@ -17,6 +17,7 @@ export const equipoKeys = {
   atencion: () => [...equipoKeys.all, 'atencion'] as const,
   atencionPagina: (pagina: number, porPagina: number) =>
     [...equipoKeys.atencion(), { pagina, porPagina }] as const,
+  atencionTodo: () => [...equipoKeys.atencion(), 'todo'] as const,
   reportes: () => [...equipoKeys.all, 'reportes'] as const,
   reportesPagina: (pagina: number, porPagina: number) =>
     [...equipoKeys.reportes(), { pagina, porPagina }] as const,

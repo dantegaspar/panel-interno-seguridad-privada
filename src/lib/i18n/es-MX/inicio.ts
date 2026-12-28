@@ -1,14 +1,15 @@
 /** El inicio del sistema interno: el tablero de operación. */
 export const inicio = {
   titulo: 'Inicio',
-  corte: 'Actualizado a las {{hora}}',
   ahora: {
     titulo: 'Estado ahora',
     sinGuardia: 'Casetas sin guardia',
     sinGuardiaDetalle_one: '{{count}} turno sin cobertura en 24 h',
     sinGuardiaDetalle_other: '{{count}} turnos sin cobertura en 24 h',
     equipo: 'Equipo desconectado',
-    equipoDetalle: '{{controladores}} controlador · {{tablets}} tablet sin sincronizar',
+    equipoDetalle: 'Controladores sin latido: {{controladores}} · tablets sin sincronizar: {{tablets}}',
+    equipoError: 'No se pudo consultar el estado del equipo.',
+    cargando: 'Consultando…',
     asistencia: 'Guardias en turno',
     asistenciaDetalle: '{{retardos}} con retardo · {{faltas}} falta',
     vencido: 'Cobranza vencida',

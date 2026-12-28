@@ -14,6 +14,7 @@ import {
   listarLotesTags,
   listarMovimientosEquipo,
   listarReportesEquipo,
+  listarTodoElEstadoEquipo,
   listarTodosLosReportesEquipo,
   obtenerEquipo,
   POR_PAGINA_ATENCION,
@@ -199,6 +200,20 @@ export function useEstadoEquipo(pagina: number, { porPagina = POR_PAGINA_ATENCIO
     queryKey: equipoKeys.atencionPagina(pagina, porPagina),
     queryFn: ({ signal }) => listarEstadoEquipo({ pagina, porPagina }, signal),
     placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+    enabled,
+  })
+}
+
+/**
+ * El estado del equipo de todos los fraccionamientos, ya recorridas sus páginas: para las cifras de Inicio. Como
+ * `useEstadoEquipo`, se conserva 1 minuto y no vuelve a pedir al recuperar el foco (límite de 10 por minuto).
+ */
+export function useTodoElEstadoEquipo({ enabled = true } = {}) {
+  return useQuery({
+    queryKey: equipoKeys.atencionTodo(),
+    queryFn: ({ signal }) => listarTodoElEstadoEquipo(signal),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
     enabled,

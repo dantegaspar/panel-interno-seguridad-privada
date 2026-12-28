@@ -4,6 +4,7 @@ import { formatDate } from '@/utils/format'
 import { Card } from '@/components/ui/card'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
+import { ConDatosDePrueba } from './con-datos-de-prueba'
 import { datosLegibles, usePuedeVer } from './tablero-comun'
 
 /** Lo que vence o falta cubrir en la semana, agrupado por día. */
@@ -16,7 +17,7 @@ export function ProximosDias() {
     porDia.set(elemento.fecha, [...(porDia.get(elemento.fecha) ?? []), elemento])
   }
   return (
-    <LienzoSeccion titulo={t('proximos.titulo')}>
+    <LienzoSeccion titulo={<ConDatosDePrueba>{t('proximos.titulo')}</ConDatosDePrueba>}>
       <Card className="p-4">
         {porDia.size === 0 ? (
           <p className="py-6 text-center text-sm text-texto-suave">{t('proximos.vacio')}</p>
