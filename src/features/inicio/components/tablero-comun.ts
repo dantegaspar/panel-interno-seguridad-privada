@@ -61,5 +61,3 @@ export function cuando(iso: string): { hora: string } | { fecha: string } {
   if (fecha === CORTE.slice(0, 10)) return { hora: iso.slice(11, 16) }
   return { fecha: formatDate(fecha) }
 }
-
-export const HORA_CORTE = CORTE.slice(11, 16)

@@ -28,6 +28,7 @@ import {
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
+import { ConDatosDePrueba } from './con-datos-de-prueba'
 import { usePuedeVer } from './tablero-comun'
 
 const SECCION_FRACCIONAMIENTOS: ClaveSeccion = 'fraccionamientos'
@@ -155,7 +156,7 @@ export function TablaFraccionamientos() {
 
   return (
     <LienzoSeccion
-      titulo={t('fraccionamientos.titulo')}
+      titulo={<ConDatosDePrueba>{t('fraccionamientos.titulo')}</ConDatosDePrueba>}
       acciones={
         <Button
           variant={soloProblemas ? 'primary' : 'secondary'}

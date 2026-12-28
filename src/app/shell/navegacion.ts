@@ -35,7 +35,9 @@ export interface ElementoNavegacion {
 }
 
 const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
-  { seccion: 'inicio', a: '/', icono: LayoutDashboard, maqueta: true },
+  // Inicio junta varias secciones: la cifra del equipo ya viene del API y lo que sigue de prueba lleva el
+  // matraz en su bloque o en su cifra, no en el menú.
+  { seccion: 'inicio', a: '/', icono: LayoutDashboard, consulta: '/empresa/estado-equipo' },
   {
     seccion: 'clientes',
     a: '/clientes',

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
+import { ConDatosDePrueba } from './con-datos-de-prueba'
 import { cuando, datosLegibles, papelesResponsables, RUTA_POR_SECCION, usePuedeVer } from './tablero-comun'
 
 const TONO_SEVERIDAD: Record<Severidad, TonoEstado> = { alta: 'peligro', media: 'aviso', baja: 'neutro' }
@@ -17,7 +18,7 @@ export function ColaAtencion() {
   const puedeVer = usePuedeVer()
   const cola = COLA_ATENCION.filter((elemento) => puedeVer(SECCION_POR_TIPO[elemento.tipo]))
   return (
-    <LienzoSeccion titulo={t('cola.titulo')}>
+    <LienzoSeccion titulo={<ConDatosDePrueba>{t('cola.titulo')}</ConDatosDePrueba>}>
       <Card>
         {cola.length === 0 ? (
           <p className="py-6 text-center text-sm text-texto-suave">{t('cola.vacia')}</p>
