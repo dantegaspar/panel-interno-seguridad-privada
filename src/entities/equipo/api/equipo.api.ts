@@ -22,6 +22,7 @@ import {
   type DatosRepararEquipo,
   type Equipo,
   type FiltrosListaEquipos,
+  type FraccionamientoAtencion,
   type ListaEntregasLoteTags,
   type ListaEquipos,
   type ListaEstadoEquipo,
@@ -268,6 +269,19 @@ export async function listarEstadoEquipo(
     signal,
   })
   return esquemaListaEstadoEquipo.parse(respuesta)
+}
+
+/**
+ * Recorre todas las páginas del estado del equipo (50 fraccionamientos revisados por página) y devuelve solo los
+ * que tienen algo por atender. Cada página cuenta para el límite de 10 consultas por minuto del API.
+ */
+export async function listarTodoElEstadoEquipo(signal?: AbortSignal): Promise<FraccionamientoAtencion[]> {
+  const conProblemas: FraccionamientoAtencion[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarEstadoEquipo({ pagina, porPagina: POR_PAGINA_ATENCION }, signal)
+    conProblemas.push(...respuesta.fraccionamientos)
+    if (pagina * respuesta.porPagina >= respuesta.total) return conProblemas
+  }
 }
 
 /** Lista paginada de reportes de falla abiertos. */

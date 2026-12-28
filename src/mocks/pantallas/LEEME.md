@@ -9,7 +9,7 @@ Cuando Pablo cierre las rutas de una sección:
 2. La página pasa a pedirlos con `proposedApiClient` o `apiClient` en su `features/<sección>/api`.
 3. Se quita `maqueta: true` de su entrada en `src/app/shell/navegacion.ts` y se borra su archivo de aquí.
 
-Hoy siguen aquí Inicio, la plantilla de guardias, los cargos de cobranza y las aclaraciones de jornada. Cuando solo una
+Hoy siguen aquí casi todo Inicio, la plantilla de guardias, los cargos de cobranza y las aclaraciones de jornada. Cuando solo una
 pestaña lee estos datos, el matraz va en la pestaña y en su título, no en el menú.
 
 Todos los nombres, RFC y cifras son inventados.
@@ -24,5 +24,19 @@ pantalla lo que hoy está repartido en varias secciones, y por eso necesitaría 
 - La cola de atención: los pendientes de todas las secciones con su severidad, su sección y desde cuándo.
 - Los próximos 7 días: huecos de cobertura, cargos que vencen, certificados de equipo y plazos de aclaraciones.
 
-Las cuatro cifras de arriba se calculan con los datos de las otras secciones (`guardias.ts`, `jornada.ts`,
-`cobranza.ts`, `clientes.ts`) y del estado de los fraccionamientos.
+De las cuatro cifras de arriba, **Equipo desconectado** ya sale del API (`GET /empresa/estado-equipo`, todas sus
+páginas; solo para Dirección, Soporte y Técnico, que son quienes la pueden consultar). Las otras tres se calculan con
+los datos de las otras secciones (`guardias.ts`, `jornada.ts`, `cobranza.ts`, `clientes.ts`) y del estado de los
+fraccionamientos, y llevan el matraz en su etiqueta. Lo que haría falta en el API para cada una:
+
+- **Casetas sin guardia** (y los turnos sin cobertura en 24 h): la asistencia y la cobertura existen, pero solo por
+  fraccionamiento (`GET /empresa/asistencia` pide `fraccionamientoId` o `guardiaEmpresaId`, y la cobertura es
+  `GET /empresa/fraccionamientos/{id}/cobertura`). Pedirlas una por fraccionamiento en cada carga del tablero gasta
+  el límite de 120 consultas por minuto de la sesión. Haría falta una consulta de toda la empresa: las casetas activas
+  cuyo turno programado de ahora no tiene turno real (tablas de turnos programados, turnos reales y casetas) y los
+  huecos de cobertura de las próximas 24 h.
+- **Guardias en turno** (con retardos y faltas de hoy): lo mismo, la asistencia de hoy de toda la empresa sin pedirla
+  por fraccionamiento, o sus conteos (turnos reales abiertos, filas con retardo, faltas).
+- **Cobranza vencida** (y clientes suspendidos): los cargos y pagos de la historia 15 de la spec 015 todavía no tienen
+  ruta. Haría falta la suma de los cargos vencidos y el número de clientes suspendidos. Los suspendidos podrían salir de
+  `GET /empresa/clientes`, pero la cifra no mezcla un dato real con uno de prueba.
