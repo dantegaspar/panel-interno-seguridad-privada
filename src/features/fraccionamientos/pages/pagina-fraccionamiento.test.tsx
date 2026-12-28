@@ -688,7 +688,7 @@ describe('PaginaFraccionamiento', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar vinculación' }),
     )
 
-    expect(await screen.findByText('Conectado')).toBeInTheDocument()
+    expect(await screen.findByText('Certificado confirmado · Conexión sin verificar')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Retirar certificado' }))
     await user.selectOptions(await screen.findByLabelText(/Orden de servicio/i), 'ord-rep')
@@ -706,7 +706,62 @@ describe('PaginaFraccionamiento', () => {
         equipoNuevoId: 'eq-new-2',
       }),
     )
-    expect(await screen.findByText('Sin certificado')).toBeInTheDocument()
+    expect(await screen.findByText('Certificado pendiente')).toBeInTheDocument()
+  })
+
+  it('distingue certificado confirmado de conexión real en los controladores', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () =>
+        HttpResponse.json({
+          casetas: [
+            {
+              id: 'cas-1',
+              nombre: 'Caseta Norte',
+              tipoRed: 'ethernet',
+              carriles: [],
+              controladores: [
+                { id: 'ctl-1', modelo: 'ZK-C3', numeroSerie: 'CTRL-01', tieneCertificado: false },
+                { id: 'ctl-2', modelo: 'ZK-C3', numeroSerie: 'CTRL-02', tieneCertificado: true },
+                {
+                  id: 'ctl-3',
+                  modelo: 'ZK-C3',
+                  numeroSerie: 'CTRL-03',
+                  tieneCertificado: true,
+                  estaEnLinea: false,
+                  ultimoLatidoEn: null,
+                },
+                {
+                  id: 'ctl-4',
+                  modelo: 'ZK-C3',
+                  numeroSerie: 'CTRL-04',
+                  tieneCertificado: true,
+                  estaEnLinea: true,
+                  ultimoLatidoEn: '2026-12-27T20:00:00Z',
+                },
+                {
+                  id: 'ctl-5',
+                  modelo: 'ZK-C3',
+                  numeroSerie: 'CTRL-05',
+                  tieneCertificado: true,
+                  estaEnLinea: false,
+                  ultimoLatidoEn: '2026-12-27T18:30:00Z',
+                },
+              ],
+              tablets: [],
+            },
+          ],
+        }),
+      ),
+    )
+
+    renderizar(['tecnico'], '/fraccionamientos/f-1?seccion=instalacion')
+
+    expect(await screen.findByText('Certificado pendiente')).toBeInTheDocument()
+    expect(screen.getByText('Certificado confirmado · Conexión sin verificar')).toBeInTheDocument()
+    expect(screen.getByText('Certificado confirmado · Sin conexión aún')).toBeInTheDocument()
+    expect(screen.getAllByText('Conectado')).toHaveLength(1)
+    expect(screen.getByText(/^Desconectado desde /)).toBeInTheDocument()
   })
 
   it('lista equipos paginados con Por recuperar, corrige página fuera de rango y desconecta tablet eligiendo tabletId', async () => {

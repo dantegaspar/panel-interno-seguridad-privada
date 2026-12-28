@@ -48,8 +48,13 @@ export const instalacion = {
     sinLector: 'Sin lector',
   },
   controlador: {
-    conectado: 'Conectado',
-    sinCertificado: 'Sin certificado',
+    estadoConexion: {
+      'certificado-pendiente': 'Certificado pendiente',
+      'conexion-sin-verificar': 'Certificado confirmado · Conexión sin verificar',
+      'sin-conexion-aun': 'Certificado confirmado · Sin conexión aún',
+      conectado: 'Conectado',
+      desconectado: 'Desconectado desde {{fecha}}',
+    },
   },
   tablet: {
     activada: 'Activada',
