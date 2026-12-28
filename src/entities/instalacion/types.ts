@@ -57,7 +57,14 @@ export const esquemaControladorInstalado = z.object({
   id: z.string(),
   numeroSerie: z.string(),
   modelo: z.string(),
+  /** Solo dice que la vinculación quedó confirmada; no que el aparato se haya conectado. */
   tieneCertificado: z.boolean(),
+  /**
+   * Conexión real (latido del aparato). El API todavía no los entrega en la lista de casetas;
+   * mientras falten, el panel no afirma que el controlador esté conectado.
+   */
+  estaEnLinea: z.boolean().optional(),
+  ultimoLatidoEn: z.string().nullable().optional(),
 })
 export type ControladorInstalado = z.infer<typeof esquemaControladorInstalado>
 

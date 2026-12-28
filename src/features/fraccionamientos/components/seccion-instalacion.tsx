@@ -1,6 +1,10 @@
 import { Plus, QrCode } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
+import {
+  estadoConexionControlador,
+  type EstadoConexionControlador,
+} from '@/entities/instalacion/estado-conexion'
 import { useCasetasInstalacion } from '@/entities/instalacion/hooks/use-instalacion'
 import type { CarrilInstalado, CasetaInstalada, ControladorInstalado } from '@/entities/instalacion/types'
 import { isPermissionDenied } from '@/lib/api/client'
@@ -9,7 +13,7 @@ import { formatDateTime } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ChipEstado } from '@/components/patterns/chip-estado'
+import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import {
   EstadoCargandoTarjetas,
   EstadoError,
@@ -195,11 +199,7 @@ export function SeccionInstalacion({
                           <div className="flex min-w-0 flex-col gap-1 text-sm">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-medium text-texto">{controlador.modelo}</span>
-                              <ChipEstado tono={controlador.tieneCertificado ? 'exito' : 'aviso'}>
-                                {controlador.tieneCertificado
-                                  ? t('controlador.conectado')
-                                  : t('controlador.sinCertificado')}
-                              </ChipEstado>
+                              <ChipConexionControlador controlador={controlador} />
                             </div>
                             <span className="cifras text-xs text-texto-suave">{controlador.numeroSerie}</span>
                           </div>
@@ -350,5 +350,26 @@ function Subseccion({ titulo, children }: { titulo: string; children: ReactNode 
       <h3 className="text-xs font-semibold tracking-wide text-texto-suave uppercase">{titulo}</h3>
       {children}
     </div>
+  )
+}
+
+const TONO_CONEXION: Record<EstadoConexionControlador['tipo'], TonoEstado> = {
+  'certificado-pendiente': 'aviso',
+  'conexion-sin-verificar': 'info',
+  'sin-conexion-aun': 'aviso',
+  conectado: 'exito',
+  desconectado: 'peligro',
+}
+
+/** Certificado y conexión real son cosas distintas: solo el latido del aparato dice «Conectado». */
+function ChipConexionControlador({ controlador }: { controlador: ControladorInstalado }) {
+  const { t } = useTranslation('instalacion')
+  const estado = estadoConexionControlador(controlador)
+  return (
+    <ChipEstado tono={TONO_CONEXION[estado.tipo]}>
+      {estado.tipo === 'desconectado'
+        ? t('controlador.estadoConexion.desconectado', { fecha: formatDateTime(estado.desde) })
+        : t(`controlador.estadoConexion.${estado.tipo}`)}
+    </ChipEstado>
   )
 }
