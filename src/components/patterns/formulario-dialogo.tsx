@@ -1,4 +1,4 @@
-import type { FormEvent, FormEventHandler, ReactNode } from 'react'
+import { useRef, type FormEvent, type ReactNode } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { Alert } from '@/components/ui/alert'
@@ -21,7 +21,8 @@ interface FormularioDialogoProps {
   cargando?: boolean
   /** Todavía no se puede enviar y el diálogo ya dice por qué (por ejemplo, no hay nada que elegir). */
   envioDeshabilitado?: boolean
-  onSubmit: FormEventHandler<HTMLFormElement>
+  /** Con `handleSubmit`, su promesa dice cuándo terminó de validar y arrancó la operación. */
+  onSubmit: (evento: FormEvent<HTMLFormElement>) => unknown
   children: ReactNode
 }
 
@@ -46,12 +47,21 @@ export function FormularioDialogo({
 }: FormularioDialogoProps) {
   const { t } = useTranslation('comun')
 
+  // Dos clics antes de que React deshabilite el botón mandarían la operación dos veces.
+  const enviandoRef = useRef(false)
+
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
-    if (cargando || envioDeshabilitado) {
+    if (cargando || envioDeshabilitado || enviandoRef.current) {
       evento.preventDefault()
       return
     }
-    onSubmit(evento)
+    enviandoRef.current = true
+    // Se libera después del render que deshabilita el botón, o enseguida si un campo no es válido.
+    void Promise.resolve(onSubmit(evento)).finally(() =>
+      setTimeout(() => {
+        enviandoRef.current = false
+      }),
+    )
   }
 
   return (
