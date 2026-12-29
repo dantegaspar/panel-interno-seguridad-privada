@@ -66,6 +66,31 @@ function renderizar(papeles: Papel[], rutaInicial = '/clientes') {
   }
 }
 
+function fraccionamientoDe(id: string, nombre: string, clienteId: string) {
+  return {
+    id,
+    nombre,
+    municipio: 'Zapopan',
+    estaActivo: false,
+    creadoEn: '2026-01-10T18:00:00Z',
+    administradoresVigentes: 0,
+    cliente: { clienteId, razonSocial: 'Administradora Bosques' },
+  }
+}
+
+function equipoDe(numeroSerie: string, estaPorRecuperar: boolean) {
+  return {
+    id: numeroSerie,
+    tipo: 'tablet',
+    modelo: 'Lenovo',
+    numeroSerie,
+    modalidad: 'renta',
+    estado: 'instalado',
+    fechaDeEntrega: null,
+    estaPorRecuperar,
+  }
+}
+
 const PLAN_PRO = {
   id: 'plan-1',
   nombre: 'Pro',
@@ -293,17 +318,27 @@ describe('PaginaClientes', () => {
             detail: 'No se pudo cerrar un fraccionamiento; repita la baja.',
           })
         }
-        return HttpResponse.json({
-          equipoPorRecuperar: [
-            {
-              tipo: 'tablet',
-              numeroSerie: 'TAB-900',
-              fraccionamiento: 'Bosques I',
-              modalidad: 'renta',
-            },
-          ],
-        })
+        return new HttpResponse(null, { status: 204 })
       }),
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+        HttpResponse.json({
+          fraccionamientos: [
+            fraccionamientoDe('frac-1', 'Bosques I', 'cli-1'),
+            fraccionamientoDe('frac-2', 'Lomas', 'cli-2'),
+          ],
+          pagina: 1,
+          porPagina: 50,
+          total: 2,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/frac-1/equipos`, () =>
+        HttpResponse.json({
+          equipos: [equipoDe('TAB-900', true), equipoDe('TAB-901', false)],
+          pagina: 1,
+          porPagina: 50,
+          total: 2,
+        }),
+      ),
     )
 
     const user = userEvent.setup()
@@ -325,6 +360,7 @@ describe('PaginaClientes', () => {
 
     expect(await screen.findByText('Equipo por recuperar')).toBeInTheDocument()
     expect(screen.getByText('TAB-900')).toBeInTheDocument()
+    expect(screen.queryByText('TAB-901')).not.toBeInTheDocument()
     expect(screen.getByText('Bosques I')).toBeInTheDocument()
   })
 

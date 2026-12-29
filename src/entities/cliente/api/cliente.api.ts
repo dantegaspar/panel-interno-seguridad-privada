@@ -8,7 +8,6 @@ import {
   esquemaListaClientes,
   esquemaListaContratos,
   esquemaRespuestaAltaFraccionamiento,
-  esquemaRespuestaBajaCliente,
   normalizarTelefonoCliente,
   type Cliente,
   type Contrato,
@@ -21,7 +20,6 @@ import {
   type FichaCliente,
   type ListaClientes,
   type RespuestaAltaFraccionamiento,
-  type RespuestaBajaCliente,
 } from '../types'
 
 export const POR_PAGINA_CLIENTES = 20
@@ -165,20 +163,18 @@ export async function actualizarCliente(
   return esquemaCliente.parse(respuesta)
 }
 
-/** Da de baja a un cliente, termina sus contratos y da de baja sus fraccionamientos. */
-export async function darDeBajaCliente(
-  clienteId: string,
-  datos: DatosBajaCliente,
-): Promise<RespuestaBajaCliente> {
-  const respuesta = await apiClient.POST('/empresa/clientes/{clienteId}/baja', {
+/**
+ * Da de baja a un cliente, termina sus contratos y da de baja sus fraccionamientos. El equipo por recuperar
+ * se pide aparte, con `listarEquipoPorRecuperarDelCliente`.
+ */
+export async function darDeBajaCliente(clienteId: string, datos: DatosBajaCliente): Promise<void> {
+  await apiClient.POST('/empresa/clientes/{clienteId}/baja', {
     params: { path: { clienteId } },
     body: {
       codigo: datos.codigo,
       motivo: datos.motivo,
     },
   })
-  if (respuesta === undefined) return { equipoPorRecuperar: [] }
-  return esquemaRespuestaBajaCliente.parse(respuesta)
 }
 
 /** Reactiva a un cliente dado de baja (204 sin cuerpo). */

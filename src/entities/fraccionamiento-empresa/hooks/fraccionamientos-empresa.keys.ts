@@ -13,4 +13,6 @@ export const fraccionamientosEmpresaKeys = {
     [...fraccionamientosEmpresaKeys.equipos(fraccionamientoId), { pagina, porPagina }] as const,
   equiposTodos: (fraccionamientoId: string) =>
     [...fraccionamientosEmpresaKeys.equipos(fraccionamientoId), 'todos'] as const,
+  porRecuperar: (clienteId: string) =>
+    [...fraccionamientosEmpresaKeys.all, 'por-recuperar', clienteId] as const,
 }

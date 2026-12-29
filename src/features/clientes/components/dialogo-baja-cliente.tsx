@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -9,8 +9,9 @@ import {
   MOTIVOS_BAJA_CLIENTE,
   type Cliente,
   type DatosBajaCliente,
-  type EquipoPorRecuperar,
 } from '@/entities/cliente/types'
+import { useEquipoPorRecuperarDelCliente } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
+import type { EquipoPorRecuperar } from '@/entities/fraccionamiento-empresa/types'
 import { ApiError } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
@@ -21,6 +22,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { NativeSelect } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
+import { EstadoCargandoDetalle, EstadoError } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
@@ -50,7 +52,7 @@ export function DialogoBajaCliente({ cliente, alCerrar }: DialogoBajaClienteProp
 function ContenidoBajaCliente({ cliente, alCerrar }: { cliente: Cliente; alCerrar: () => void }) {
   const { t } = useTranslation(['clientes', 'comun'])
   const baja = useDarDeBajaCliente(cliente.id)
-  const [equipoPorRecuperar, setEquipoPorRecuperar] = useState<EquipoPorRecuperar[] | null>(null)
+  const [estaCompletada, setEstaCompletada] = useState(false)
 
   const formulario = useForm<DatosBajaCliente>({
     resolver: zodResolver(esquemaBajaCliente),
@@ -60,58 +62,14 @@ function ContenidoBajaCliente({ cliente, alCerrar }: { cliente: Cliente; alCerra
   const errorGeneral = useErroresFormularioCodigo(formulario, baja, OPCIONES_ERRORES)
   const sinTerminar = baja.error instanceof ApiError && baja.error.slug === 'baja-cliente-sin-terminar'
 
-  if (equipoPorRecuperar !== null) {
-    return (
-      <div className="flex flex-col gap-4">
-        <DialogHeader>
-          <DialogTitle className="pr-8 leading-snug">
-            {t('baja.completadaTitulo', { nombre: cliente.razonSocial })}
-          </DialogTitle>
-        </DialogHeader>
-        {equipoPorRecuperar.length === 0 ? (
-          <Alert tone="info">{t('baja.sinEquipo')}</Alert>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold">{t('baja.equipoTitulo')}</h3>
-            <div className="overflow-x-auto rounded-lg border border-borde">
-              <Table className="text-tabla">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('baja.equipoColumnaTipo')}</TableHead>
-                    <TableHead>{t('baja.equipoColumnaSerie')}</TableHead>
-                    <TableHead>{t('baja.equipoColumnaFraccionamiento')}</TableHead>
-                    <TableHead>{t('baja.equipoColumnaModalidad')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {equipoPorRecuperar.map((equipo) => (
-                    <TableRow key={`${equipo.tipo}-${equipo.numeroSerie}`}>
-                      <TableCell>{t(`baja.tipoEquipo.${equipo.tipo}`)}</TableCell>
-                      <TableCell className="cifras font-medium">{equipo.numeroSerie}</TableCell>
-                      <TableCell>{equipo.fraccionamiento}</TableCell>
-                      <TableCell>{t(`baja.modalidadEquipo.${equipo.modalidad}`)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-        )}
-        <DialogFooter>
-          <Button type="button" onClick={alCerrar}>
-            {t('comun:acciones.cerrar')}
-          </Button>
-        </DialogFooter>
-      </div>
-    )
-  }
+  if (estaCompletada) return <BajaCompletada cliente={cliente} alCerrar={alCerrar} />
 
   function enviar(datos: DatosBajaCliente) {
     if (baja.isPending) return
     baja.mutate(datos, {
-      onSuccess: (respuesta) => {
+      onSuccess: () => {
         toast.success(t('baja.toastTitulo', { nombre: cliente.razonSocial }))
-        setEquipoPorRecuperar(respuesta.equipoPorRecuperar)
+        setEstaCompletada(true)
       },
     })
   }
@@ -150,5 +108,76 @@ function ContenidoBajaCliente({ cliente, alCerrar }: { cliente: Cliente; alCerra
         ayuda={t('codigo.ayuda')}
       />
     </FormularioDialogo>
+  )
+}
+
+/** Confirma la baja y muestra el equipo por recuperar, que se pide al API en ese momento. */
+function BajaCompletada({ cliente, alCerrar }: { cliente: Cliente; alCerrar: () => void }) {
+  const { t } = useTranslation(['clientes', 'comun'])
+  const consulta = useEquipoPorRecuperarDelCliente(cliente.id)
+
+  function renderEquipo(): ReactNode {
+    if (consulta.isPending) return <EstadoCargandoDetalle />
+    if (consulta.isError) {
+      return (
+        <div className="flex flex-col gap-4">
+          <Alert tone="alert">{t('baja.equipoSinLeer')}</Alert>
+          <EstadoError error={consulta.error} alReintentar={() => void consulta.refetch()} />
+        </div>
+      )
+    }
+    if (consulta.data.length === 0) return <Alert tone="info">{t('baja.sinEquipo')}</Alert>
+    return <TablaEquipoPorRecuperar equipos={consulta.data} />
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <DialogHeader>
+        <DialogTitle className="pr-8 leading-snug">
+          {t('baja.completadaTitulo', { nombre: cliente.razonSocial })}
+        </DialogTitle>
+      </DialogHeader>
+      {renderEquipo()}
+      <DialogFooter>
+        <Button type="button" onClick={alCerrar}>
+          {t('comun:acciones.cerrar')}
+        </Button>
+      </DialogFooter>
+    </div>
+  )
+}
+
+function TablaEquipoPorRecuperar({ equipos }: { equipos: readonly EquipoPorRecuperar[] }) {
+  const { t } = useTranslation(['clientes', 'fraccionamientos'])
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm font-semibold">{t('baja.equipoTitulo')}</h3>
+      <div className="overflow-x-auto rounded-lg border border-borde">
+        <Table className="text-tabla">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('baja.equipoColumnaTipo')}</TableHead>
+              <TableHead>{t('baja.equipoColumnaSerie')}</TableHead>
+              <TableHead>{t('baja.equipoColumnaFraccionamiento')}</TableHead>
+              <TableHead>{t('baja.equipoColumnaModalidad')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {equipos.map((equipo) => (
+              <TableRow key={equipo.id}>
+                <TableCell>{t(`fraccionamientos:equipos.tipo.${equipo.tipo}`)}</TableCell>
+                <TableCell className="cifras font-medium">{equipo.numeroSerie}</TableCell>
+                <TableCell>{equipo.fraccionamiento}</TableCell>
+                <TableCell>
+                  {equipo.modalidad
+                    ? t(`fraccionamientos:equipos.modalidad.${equipo.modalidad}`)
+                    : t('fraccionamientos:equipos.sinModalidad')}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
   )
 }
