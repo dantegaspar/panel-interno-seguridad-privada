@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import type { CasetaInstalada } from '@/entities/instalacion/types'
@@ -15,7 +15,17 @@ import { classifyError } from '@/lib/api/errors'
 import { useTranslation } from '@/lib/i18n'
 import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
 
@@ -108,20 +118,37 @@ function FormularioLevantamiento({
       cargando={registrar.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
-      <Campo
-        id="levantamiento-caseta"
-        etiqueta={t('levantamientos.dialogo.caseta')}
-        error={errors.casetaId?.message}
-      >
-        <NativeSelect id="levantamiento-caseta" {...formulario.register('casetaId')}>
-          <option value="">{t('levantamientos.dialogo.casetaPlaceholder')}</option>
-          {casetas.map((caseta) => (
-            <option key={caseta.id} value={caseta.id}>
-              {caseta.nombre}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="casetaId"
+        render={({ field }) => (
+          <Campo
+            id="levantamiento-caseta"
+            etiqueta={t('levantamientos.dialogo.caseta')}
+            error={errors.casetaId?.message}
+          >
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
+              onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+            >
+              <SelectTrigger id="levantamiento-caseta" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>
+                  {t('levantamientos.dialogo.casetaPlaceholder')}
+                </SelectItem>
+                {casetas.map((caseta) => (
+                  <SelectItem key={caseta.id} value={caseta.id}>
+                    {caseta.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
@@ -138,20 +165,31 @@ function FormularioLevantamiento({
           />
         </Campo>
 
-        <Campo
-          id="levantamiento-tipo-red"
-          etiqueta={t('levantamientos.dialogo.tipoRed')}
-          error={errors.tipoRed?.message}
-          requerido
-        >
-          <NativeSelect id="levantamiento-tipo-red" {...formulario.register('tipoRed')}>
-            {TIPOS_RED_LEVANTAMIENTO.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`levantamientos.tipoRed.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="tipoRed"
+          render={({ field }) => (
+            <Campo
+              id="levantamiento-tipo-red"
+              etiqueta={t('levantamientos.dialogo.tipoRed')}
+              error={errors.tipoRed?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="levantamiento-tipo-red" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_RED_LEVANTAMIENTO.map((tipo) => (
+                    <SelectItem key={tipo} value={tipo}>
+                      {t(`levantamientos.tipoRed.${tipo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
 
       <Campo

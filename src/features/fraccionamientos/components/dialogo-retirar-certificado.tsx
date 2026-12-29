@@ -22,7 +22,16 @@ import { formatDateTime } from '@/utils/format'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoLista, EstadoError } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -168,26 +177,30 @@ function FormularioRetirarCertificado({
             error={errors.ordenServicioId?.message}
             requerido
           >
-            <NativeSelect
-              id="retiro-orden-servicio"
-              value={field.value}
-              onBlur={field.onBlur}
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
               disabled={!ordenes.isSuccess || ordenes.data.length === 0}
-              onChange={(evento) => {
-                field.onChange(evento.target.value)
+              onValueChange={(valor) => {
+                field.onChange(valorDesdeSelect(valor))
                 formulario.setValue('equipoNuevoId', '')
               }}
             >
-              <option value="">{t('retirarCertificado.ordenPlaceholder')}</option>
-              {(ordenes.data ?? []).map((orden) => (
-                <option key={orden.id} value={orden.id}>
-                  {t('retirarCertificado.opcionOrden', {
-                    tipo: t(`retirarCertificado.tiposOrden.${orden.tipo as 'reparacion' | 'reemplazo'}`),
-                    fecha: formatDateTime(orden.abiertaEn),
-                  })}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id="retiro-orden-servicio" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('retirarCertificado.ordenPlaceholder')}</SelectItem>
+                {(ordenes.data ?? []).map((orden) => (
+                  <SelectItem key={orden.id} value={orden.id}>
+                    {t('retirarCertificado.opcionOrden', {
+                      tipo: t(`retirarCertificado.tiposOrden.${orden.tipo as 'reparacion' | 'reemplazo'}`),
+                      fecha: formatDateTime(orden.abiertaEn),
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
         )}
       />
@@ -201,21 +214,38 @@ function FormularioRetirarCertificado({
       ) : null}
 
       {requiereElegirEquipoNuevo ? (
-        <Campo
-          id="retiro-equipo-nuevo"
-          etiqueta={t('retirarCertificado.equipoNuevo')}
-          error={errors.equipoNuevoId?.message}
-          requerido
-        >
-          <NativeSelect id="retiro-equipo-nuevo" {...formulario.register('equipoNuevoId')}>
-            <option value="">{t('retirarCertificado.equipoNuevoPlaceholder')}</option>
-            {controladoresNuevos.map((equipoId, indice) => (
-              <option key={equipoId} value={equipoId}>
-                {describirEquipo(equipoId, indice, controladoresNuevos.length)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="equipoNuevoId"
+          render={({ field }) => (
+            <Campo
+              id="retiro-equipo-nuevo"
+              etiqueta={t('retirarCertificado.equipoNuevo')}
+              error={errors.equipoNuevoId?.message}
+              requerido
+            >
+              <Select
+                name={field.name}
+                value={valorParaSelect(field.value ?? '')}
+                onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+              >
+                <SelectTrigger id="retiro-equipo-nuevo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VALOR_SELECT_VACIO}>
+                    {t('retirarCertificado.equipoNuevoPlaceholder')}
+                  </SelectItem>
+                  {controladoresNuevos.map((equipoId, indice) => (
+                    <SelectItem key={equipoId} value={equipoId}>
+                      {describirEquipo(equipoId, indice, controladoresNuevos.length)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       ) : null}
 
       <CampoCodigoAutenticador

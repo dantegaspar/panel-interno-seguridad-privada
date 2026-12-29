@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { construirCambioCliente } from '@/entities/cliente/api/cliente.api'
@@ -18,7 +18,8 @@ import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -155,7 +156,12 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
           if (sinCambios) setSinCambios('')
         }}
       >
-        <CamposDatosCliente formulario={formulario} />
+        <CamposDatosCliente
+          formulario={formulario}
+          alCambiar={() => {
+            if (sinCambios) setSinCambios('')
+          }}
+        />
         <CamposContactoCliente formulario={formulario} esEdicion={esEdicion} />
         <CampoCodigoAutenticador
           registro={formulario.register('codigo')}
@@ -168,7 +174,13 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
   )
 }
 
-function CamposDatosCliente({ formulario }: { formulario: UseFormReturn<DatosEditarCliente> }) {
+function CamposDatosCliente({
+  formulario,
+  alCambiar,
+}: {
+  formulario: UseFormReturn<DatosEditarCliente>
+  alCambiar: () => void
+}) {
   const { t } = useTranslation('clientes')
   const { errors } = formulario.formState
   return (
@@ -197,20 +209,38 @@ function CamposDatosCliente({ formulario }: { formulario: UseFormReturn<DatosEdi
             {...formulario.register('rfc')}
           />
         </Campo>
-        <Campo
-          id="cliente-tipo"
-          etiqueta={t('formularioCliente.tipo')}
-          error={errors.tipo?.message}
-          requerido
-        >
-          <NativeSelect id="cliente-tipo" {...formulario.register('tipo')}>
-            {TIPOS_CLIENTE.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`tipo.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="tipo"
+          render={({ field }) => (
+            <Campo
+              id="cliente-tipo"
+              etiqueta={t('formularioCliente.tipo')}
+              error={errors.tipo?.message}
+              requerido
+            >
+              <Select
+                name={field.name}
+                value={field.value}
+                onValueChange={(valor) => {
+                  alCambiar()
+                  field.onChange(valor)
+                }}
+              >
+                <SelectTrigger id="cliente-tipo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_CLIENTE.map((tipo) => (
+                    <SelectItem key={tipo} value={tipo}>
+                      {t(`tipo.${tipo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
 
       <Campo

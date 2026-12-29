@@ -15,8 +15,18 @@ import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codig
 import { Alert } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoLista, EstadoError } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -127,13 +137,12 @@ function FormularioAltaControlador({
             error={errors.equipoId?.message}
             requerido
           >
-            <NativeSelect
-              id="alta-controlador-equipo"
-              value={field.value}
-              onBlur={field.onBlur}
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
               disabled={!equipos.isSuccess || disponibles.length === 0}
-              onChange={(evento) => {
-                const elegidoId = evento.target.value
+              onValueChange={(valor) => {
+                const elegidoId = valorDesdeSelect(valor)
                 field.onChange(elegidoId)
                 const equipo = disponibles.find((item) => item.id === elegidoId)
                 if (equipo) {
@@ -141,16 +150,21 @@ function FormularioAltaControlador({
                 }
               }}
             >
-              <option value="">{t('altaControlador.equipoPlaceholder')}</option>
-              {disponibles.map((equipo) => (
-                <option key={equipo.id} value={equipo.id}>
-                  {t('altaControlador.opcionEquipo', {
-                    modelo: equipo.modelo,
-                    serie: equipo.numeroSerie,
-                  })}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id="alta-controlador-equipo" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('altaControlador.equipoPlaceholder')}</SelectItem>
+                {disponibles.map((equipo) => (
+                  <SelectItem key={equipo.id} value={equipo.id}>
+                    {t('altaControlador.opcionEquipo', {
+                      modelo: equipo.modelo,
+                      serie: equipo.numeroSerie,
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
         )}
       />

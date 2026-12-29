@@ -18,7 +18,16 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoLista, EstadoError } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -195,26 +204,38 @@ function SelectorTabletsOrden({
                   serie: equipo.numeroSerie,
                 })}
               >
-                <NativeSelect
-                  id={`cerrar-orden-tablet-${equipo.id}`}
-                  value={field.value ?? ''}
-                  onBlur={field.onBlur}
+                <Select
+                  name={field.name}
+                  value={valorParaSelect(field.value ?? '')}
                   disabled={!casetas.isSuccess || tabletsDisponibles.length === 0}
-                  onChange={(evento) => field.onChange(evento.target.value)}
+                  onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
                 >
-                  <option value="">{t('cerrar.tabletPlaceholder')}</option>
-                  {tabletsDisponibles.map(({ casetaNombre, tablet }) => (
-                    <option key={tablet.id} value={tablet.id} disabled={tabletUsadaEnOtra.has(tablet.id)}>
-                      {t('cerrar.tabletOpcion', {
-                        caseta: casetaNombre,
-                        tablet: tablet.nombre,
-                        estado: tablet.estaActivada
-                          ? t('cerrar.tabletActivada')
-                          : t('cerrar.tabletSinActivar'),
-                      })}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  <SelectTrigger
+                    id={`cerrar-orden-tablet-${equipo.id}`}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={VALOR_SELECT_VACIO}>{t('cerrar.tabletPlaceholder')}</SelectItem>
+                    {tabletsDisponibles.map(({ casetaNombre, tablet }) => (
+                      <SelectItem
+                        key={tablet.id}
+                        value={tablet.id}
+                        disabled={tabletUsadaEnOtra.has(tablet.id)}
+                      >
+                        {t('cerrar.tabletOpcion', {
+                          caseta: casetaNombre,
+                          tablet: tablet.nombre,
+                          estado: tablet.estaActivada
+                            ? t('cerrar.tabletActivada')
+                            : t('cerrar.tabletSinActivar'),
+                        })}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Campo>
             )}
           />

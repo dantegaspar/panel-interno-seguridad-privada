@@ -15,6 +15,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaInventario } from './pagina-inventario'
 
@@ -375,11 +376,12 @@ describe('PaginaInventario', () => {
 
     // Asignación con modalidad venta
     await user.click(screen.getByRole('button', { name: 'Asignar' }))
-    await user.selectOptions(
-      screen.getByLabelText(/Fraccionamiento/i, { selector: 'select#asignar-equipo-fraccionamiento' }),
-      FRACC_ID,
+    await elegirOpcion(
+      user,
+      screen.getByLabelText(/Fraccionamiento/i, { selector: '#asignar-equipo-fraccionamiento' }),
+      'Bosques del Sur',
     )
-    await user.selectOptions(screen.getByLabelText(/Modalidad/i), 'venta')
+    await elegirOpcion(user, screen.getByLabelText(/Modalidad/i), 'Venta')
     expect(
       await screen.findByText(/La modalidad de venta saca el equipo del inventario activo/i),
     ).toBeInTheDocument()
@@ -461,7 +463,7 @@ describe('PaginaInventario', () => {
     expect(await screen.findByText('20 tags')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Entregar tags' }))
-    await user.selectOptions(screen.getByLabelText(/Fraccionamiento/i), FRACC_ID)
+    await elegirOpcion(user, screen.getByLabelText(/Fraccionamiento/i), 'Bosques del Sur')
     await user.type(screen.getByLabelText(/Cantidad a entregar/i), '10')
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(screen.getByRole('button', { name: 'Entregar tags' }))
@@ -651,7 +653,10 @@ describe('PaginaInventario', () => {
 
     falloFracc = false
     await user.click(within(dialogoAsignar).getByRole('button', { name: /Reintentar/i }))
-    expect(await within(dialogoAsignar).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await waitFor(() => expect(selectorAsignar).not.toBeDisabled())
+    await user.click(selectorAsignar)
+    expect(await screen.findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
     vistaEquipos.unmount()
 
     falloFracc = true
@@ -659,11 +664,14 @@ describe('PaginaInventario', () => {
     await user.click(await screen.findByRole('button', { name: /TagMX/i }))
     await user.click(await screen.findByRole('button', { name: 'Entregar tags' }))
     const dialogoTags = await screen.findByRole('dialog')
-    expect(within(dialogoTags).getByLabelText(/Fraccionamiento/i)).toBeDisabled()
+    const selectorTags = within(dialogoTags).getByLabelText(/Fraccionamiento/i)
+    expect(selectorTags).toBeDisabled()
     expect(await within(dialogoTags).findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
 
     falloFracc = false
     await user.click(within(dialogoTags).getByRole('button', { name: /Reintentar/i }))
-    expect(await within(dialogoTags).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await waitFor(() => expect(selectorTags).not.toBeDisabled())
+    await user.click(selectorTags)
+    expect(await screen.findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
   })
 })

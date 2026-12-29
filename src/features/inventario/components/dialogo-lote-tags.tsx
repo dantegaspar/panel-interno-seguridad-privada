@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeAltaLoteTags, useEntregarTags } from '@/entities/equipo/hooks/use-equipo'
@@ -17,7 +17,17 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { formatNumber } from '@/utils/format'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -193,25 +203,39 @@ function FormularioEntregarTags({
         alReintentar={() => void fraccionamientos.refetch()}
       />
 
-      <Campo
-        id="entregar-tags-fraccionamiento"
-        etiqueta={t('entregarTags.fraccionamiento')}
-        error={errors.fraccionamientoId?.message}
-        requerido
-      >
-        <NativeSelect
-          id="entregar-tags-fraccionamiento"
-          disabled={fraccionamientos.isPending || fraccionamientos.isError}
-          {...formulario.register('fraccionamientoId')}
-        >
-          <option value="">{t('entregarTags.fraccionamientoPlaceholder')}</option>
-          {(fraccionamientos.data ?? []).map((fraccionamiento) => (
-            <option key={fraccionamiento.id} value={fraccionamiento.id}>
-              {fraccionamiento.nombre}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="fraccionamientoId"
+        render={({ field }) => (
+          <Campo
+            id="entregar-tags-fraccionamiento"
+            etiqueta={t('entregarTags.fraccionamiento')}
+            error={errors.fraccionamientoId?.message}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
+              disabled={fraccionamientos.isPending || fraccionamientos.isError}
+              onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+            >
+              <SelectTrigger id="entregar-tags-fraccionamiento" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>
+                  {t('entregarTags.fraccionamientoPlaceholder')}
+                </SelectItem>
+                {(fraccionamientos.data ?? []).map((fraccionamiento) => (
+                  <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
+                    {fraccionamiento.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <Campo
         id="entregar-tags-cantidad"

@@ -3,7 +3,8 @@ import { useId, useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { CARGOS } from '@/mocks/pantallas/cobranza'
 import { formatCurrency } from '@/utils/format'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Campo } from '@/components/patterns/formulario'
 import { DialogoFormulario, useAvisoMaqueta } from '@/components/patterns/interacciones-maqueta'
 
@@ -71,24 +72,22 @@ export function DialogoPago({
       alGuardar={guardar}
     >
       <Campo id={`${id}-cargo`} etiqueta={t('pago.cargo')} error={errores.cargo} requerido>
-        <NativeSelect
-          id={`${id}-cargo`}
-          value={datos.cargo}
-          onChange={(evento) => cambiarDato('cargo', evento.target.value)}
-        >
-          <option value="" disabled>
-            {t('pago.elegirCargo')}
-          </option>
-          {POR_PAGAR.map((cargo) => (
-            <option key={cargo.id} value={cargo.id}>
-              {t('pago.opcionCargo', {
-                cliente: cargo.cliente,
-                concepto: t(`concepto.${cargo.concepto}`),
-                monto: formatCurrency(cargo.monto),
-              })}
-            </option>
-          ))}
-        </NativeSelect>
+        <Select value={datos.cargo} onValueChange={(valor) => cambiarDato('cargo', valor)}>
+          <SelectTrigger id={`${id}-cargo`}>
+            <SelectValue placeholder={t('pago.elegirCargo')} />
+          </SelectTrigger>
+          <SelectContent>
+            {POR_PAGAR.map((cargo) => (
+              <SelectItem key={cargo.id} value={cargo.id}>
+                {t('pago.opcionCargo', {
+                  cliente: cargo.cliente,
+                  concepto: t(`concepto.${cargo.concepto}`),
+                  monto: formatCurrency(cargo.monto),
+                })}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Campo>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id={`${id}-fecha`} etiqueta={t('pago.fecha')} error={errores.fecha} requerido>
@@ -101,17 +100,21 @@ export function DialogoPago({
           />
         </Campo>
         <Campo id={`${id}-forma`} etiqueta={t('pago.forma')}>
-          <NativeSelect
-            id={`${id}-forma`}
+          <Select
             value={datos.forma}
-            onChange={(evento) => cambiarDato('forma', evento.target.value as Datos['forma'])}
+            onValueChange={(valor) => cambiarDato('forma', valor as Datos['forma'])}
           >
-            {FORMAS.map((forma) => (
-              <option key={forma} value={forma}>
-                {t(`pago.formas.${forma}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id={`${id}-forma`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FORMAS.map((forma) => (
+                <SelectItem key={forma} value={forma}>
+                  {t(`pago.formas.${forma}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Campo>
       </div>
       <Campo id={`${id}-referencia`} etiqueta={t('pago.referencia')} error={errores.referencia} requerido>

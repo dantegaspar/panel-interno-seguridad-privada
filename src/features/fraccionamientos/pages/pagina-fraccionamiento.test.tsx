@@ -17,6 +17,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaFraccionamiento } from './pagina-fraccionamiento'
 
@@ -457,7 +458,9 @@ describe('PaginaFraccionamiento', () => {
     expect(await screen.findByText('Caseta Principal')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Agregar controlador' }))
-    await user.selectOptions(await screen.findByLabelText(/Controlador asignado/i), 'eq-ctrl-1')
+    const selectorControlador = await screen.findByLabelText(/Controlador asignado/i)
+    await waitFor(() => expect(selectorControlador).not.toBeDisabled())
+    await elegirOpcion(user, selectorControlador, /ZK-C3.*CTRL-101/i)
     expect(screen.getByLabelText(/^Modelo/i)).toHaveValue('ZK-C3')
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(screen.getByRole('button', { name: 'Agregar controlador' }))
@@ -466,14 +469,16 @@ describe('PaginaFraccionamiento', () => {
 
     await user.click(screen.getByRole('button', { name: 'Agregar carril' }))
     await user.type(screen.getByLabelText(/Nombre del carril/i), 'Acceso Norte')
-    await user.selectOptions(screen.getByLabelText(/Controlador de la pluma/i), 'ctl-1')
+    await elegirOpcion(user, screen.getByLabelText(/Controlador de la pluma/i), /ZK-C3.*CTRL-101/i)
     await user.type(screen.getByLabelText(/Número de relevador/i), '1')
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(screen.getByRole('button', { name: 'Agregar carril' }))
 
     expect(await screen.findByText('Acceso Norte')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Agregar lector' }))
-    await user.selectOptions(await screen.findByLabelText(/Lector asignado/i), 'eq-lec-1')
+    const selectorLector = await screen.findByLabelText(/Lector asignado/i)
+    await waitFor(() => expect(selectorLector).not.toBeDisabled())
+    await elegirOpcion(user, selectorLector, /UHF-20.*TAG-202/i)
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(screen.getByRole('button', { name: 'Agregar lector' }))
 
@@ -691,10 +696,13 @@ describe('PaginaFraccionamiento', () => {
     expect(await screen.findByText('Certificado confirmado · Conexión sin verificar')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Retirar certificado' }))
-    await user.selectOptions(await screen.findByLabelText(/Orden de servicio/i), 'ord-rep')
-    await user.selectOptions(
+    const selectorOrden = await screen.findByLabelText(/Orden de servicio/i)
+    await waitFor(() => expect(selectorOrden).not.toBeDisabled())
+    await elegirOpcion(user, selectorOrden, /Reemplazo/i)
+    await elegirOpcion(
+      user,
       await screen.findByLabelText(/Controlador nuevo que reemplaza al actual/i),
-      'eq-new-2',
+      /CTRL-NEW-2/i,
     )
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '654321')
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Retirar certificado' }))
@@ -848,7 +856,7 @@ describe('PaginaFraccionamiento', () => {
     await waitFor(() => expect(selectorTablet).toHaveFocus())
     expect(campoCodigo).toHaveValue('')
 
-    await user.selectOptions(selectorTablet, 'tab-no-reg')
+    await elegirOpcion(user, selectorTablet, /Tablet Guardia/i)
     await user.type(campoCodigo, '654321')
     await user.click(screen.getByRole('button', { name: 'Desconectar equipo' }))
 
@@ -986,16 +994,15 @@ describe('PaginaFraccionamiento', () => {
     await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
 
     const selectorCliente = await within(dialogo).findByLabelText(/Cliente activo/i)
-    expect(
-      within(selectorCliente).queryByRole('option', { name: 'Cliente Suspendido' }),
-    ).not.toBeInTheDocument()
-    await user.selectOptions(selectorCliente, 'cli-act')
+    await user.click(selectorCliente)
+    expect(screen.queryByRole('option', { name: 'Cliente Suspendido' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('option', { name: 'Cliente Activo' }))
 
     await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
     const selectorContrato = await within(dialogo).findByLabelText(/Contrato vigente/i)
-    expect(within(selectorContrato).getAllByRole('option')).toHaveLength(2)
-    expect(within(selectorContrato).getByRole('option', { name: /Plan Residencial/i })).toBeInTheDocument()
-    await user.selectOptions(selectorContrato, 'con-vigente')
+    await user.click(selectorContrato)
+    expect(await screen.findAllByRole('option')).toHaveLength(2)
+    await user.click(await screen.findByRole('option', { name: /Plan Residencial/i }))
 
     const campoCodigo = within(dialogo).getByLabelText(/Código de su autenticador/i)
     await user.type(campoCodigo, '000000')
@@ -1219,7 +1226,9 @@ describe('PaginaFraccionamiento', () => {
     const botonReintentar = await within(dialogo).findByRole('button', { name: /Reintentar/i })
     await user.click(botonReintentar)
 
-    await user.selectOptions(await within(dialogo).findByLabelText(/Orden de servicio/i), 'ord-rep')
+    const selectorOrden = await within(dialogo).findByLabelText(/Orden de servicio/i)
+    await waitFor(() => expect(selectorOrden).not.toBeDisabled())
+    await elegirOpcion(user, selectorOrden, /Reemplazo/i)
     expect(await within(dialogo).findByText(/Controlador nuevo \(sin datos\)/i)).toBeInTheDocument()
     expect(within(dialogo).queryByText(/id-secreto-nuevo/)).not.toBeInTheDocument()
   })

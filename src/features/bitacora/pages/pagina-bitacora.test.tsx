@@ -15,6 +15,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaBitacora } from './pagina-bitacora'
 
@@ -322,19 +323,20 @@ describe('PaginaBitacora', () => {
     const user = userEvent.setup()
     renderizar(['direccion'])
 
-    expect(await screen.findByRole('option', { name: 'Bruno Página Dos' })).toBeInTheDocument()
-    expect(urlsPersonal).toEqual([
-      `${baseUrl}/empresa/personal?pagina=1&porPagina=50`,
-      `${baseUrl}/empresa/personal?pagina=2&porPagina=50`,
-    ])
+    await waitFor(() =>
+      expect(urlsPersonal).toEqual([
+        `${baseUrl}/empresa/personal?pagina=1&porPagina=50`,
+        `${baseUrl}/empresa/personal?pagina=2&porPagina=50`,
+      ]),
+    )
 
     const campoDesde = screen.getByLabelText('Desde')
     const selectorPersona = screen.getByLabelText('Persona')
     await user.type(campoDesde, '2026-01-01')
-    await user.selectOptions(selectorPersona, 'p-2')
+    await elegirOpcion(user, selectorPersona, 'Bruno Página Dos')
     await user.click(screen.getByRole('button', { name: 'Limpiar' }))
 
     expect(campoDesde).toHaveValue('')
-    expect(selectorPersona).toHaveValue('')
+    expect(selectorPersona).toHaveTextContent('Todas')
   })
 })

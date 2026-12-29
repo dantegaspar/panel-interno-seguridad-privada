@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeBajaAdministrador } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
@@ -14,7 +14,8 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -101,20 +102,31 @@ function FormularioBaja({
       cargando={baja.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
-      <Campo
-        id="baja-admin-motivo-clave"
-        etiqueta={t('bajaAdministrador.motivoClave')}
-        error={errors.clave?.message}
-        requerido
-      >
-        <NativeSelect id="baja-admin-motivo-clave" {...formulario.register('clave')}>
-          {MOTIVOS_BAJA_ADMINISTRADOR.map((clave) => (
-            <option key={clave} value={clave}>
-              {t(`bajaAdministrador.motivos.${clave}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="clave"
+        render={({ field }) => (
+          <Campo
+            id="baja-admin-motivo-clave"
+            etiqueta={t('bajaAdministrador.motivoClave')}
+            error={errors.clave?.message}
+            requerido
+          >
+            <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="baja-admin-motivo-clave" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOTIVOS_BAJA_ADMINISTRADOR.map((clave) => (
+                  <SelectItem key={clave} value={clave}>
+                    {t(`bajaAdministrador.motivos.${clave}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <Campo
         id="baja-admin-motivo-texto"

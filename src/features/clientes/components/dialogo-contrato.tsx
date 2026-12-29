@@ -20,8 +20,9 @@ import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codig
 import { Alert } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -183,6 +184,7 @@ function FormularioContrato({
           contrato={contrato}
           bloquearPlan={soloCobranza || clienteSuspendido}
           bloquearFechas={soloCobranza}
+          alCambiar={limpiarSinCambios}
         />
 
         <CampoPaquetesContrato
@@ -210,12 +212,14 @@ function CamposPlanYFechas({
   contrato,
   bloquearPlan,
   bloquearFechas,
+  alCambiar,
 }: {
   formulario: UseFormReturn<DatosFormularioContrato>
   planes: readonly PlanCatalogo[]
   contrato?: Contrato
   bloquearPlan: boolean
   bloquearFechas: boolean
+  alCambiar: () => void
 }) {
   const { t } = useTranslation('clientes')
   const { errors } = formulario.formState
@@ -223,29 +227,45 @@ function CamposPlanYFechas({
     contrato && !planes.some((plan) => plan.id === contrato.plan.planId) ? contrato.plan : null
   return (
     <>
-      <Campo id="contrato-plan" etiqueta={t('contrato.plan')} error={errors.planId?.message} requerido>
-        <NativeSelect id="contrato-plan" disabled={bloquearPlan} {...formulario.register('planId')}>
-          <option value="" disabled>
-            {t('contrato.elegirPlan')}
-          </option>
-          {planFaltante ? (
-            <option value={planFaltante.planId}>
-              {t('contrato.opcionPlan', {
-                nombre: t('detalle.planDesconocido'),
-                precio: formatCurrency(planFaltante.precioPactadoEnCentavos / 100),
-              })}
-            </option>
-          ) : null}
-          {planes.map((plan) => (
-            <option key={plan.id} value={plan.id}>
-              {t('contrato.opcionPlan', {
-                nombre: plan.nombre,
-                precio: formatCurrency(plan.precioVigente.precioEnCentavos / 100),
-              })}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="planId"
+        render={({ field }) => (
+          <Campo id="contrato-plan" etiqueta={t('contrato.plan')} error={errors.planId?.message} requerido>
+            <Select
+              name={field.name}
+              value={field.value}
+              disabled={bloquearPlan}
+              onValueChange={(valor) => {
+                alCambiar()
+                field.onChange(valor)
+              }}
+            >
+              <SelectTrigger id="contrato-plan" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue placeholder={t('contrato.elegirPlan')} />
+              </SelectTrigger>
+              <SelectContent>
+                {planFaltante ? (
+                  <SelectItem value={planFaltante.planId}>
+                    {t('contrato.opcionPlan', {
+                      nombre: t('detalle.planDesconocido'),
+                      precio: formatCurrency(planFaltante.precioPactadoEnCentavos / 100),
+                    })}
+                  </SelectItem>
+                ) : null}
+                {planes.map((plan) => (
+                  <SelectItem key={plan.id} value={plan.id}>
+                    {t('contrato.opcionPlan', {
+                      nombre: plan.nombre,
+                      precio: formatCurrency(plan.precioVigente.precioEnCentavos / 100),
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
@@ -276,20 +296,38 @@ function CamposPlanYFechas({
         </Campo>
       </div>
 
-      <Campo
-        id="contrato-modalidad-tablets"
-        etiqueta={t('contrato.modalidadDeTablets')}
-        error={errors.modalidadDeTablets?.message}
-        requerido
-      >
-        <NativeSelect id="contrato-modalidad-tablets" {...formulario.register('modalidadDeTablets')}>
-          {MODALIDADES_TABLETS.map((modalidad) => (
-            <option key={modalidad} value={modalidad}>
-              {t(`modalidadTablets.${modalidad}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="modalidadDeTablets"
+        render={({ field }) => (
+          <Campo
+            id="contrato-modalidad-tablets"
+            etiqueta={t('contrato.modalidadDeTablets')}
+            error={errors.modalidadDeTablets?.message}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={field.value}
+              onValueChange={(valor) => {
+                alCambiar()
+                field.onChange(valor)
+              }}
+            >
+              <SelectTrigger id="contrato-modalidad-tablets" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MODALIDADES_TABLETS.map((modalidad) => (
+                  <SelectItem key={modalidad} value={modalidad}>
+                    {t(`modalidadTablets.${modalidad}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
     </>
   )
 }

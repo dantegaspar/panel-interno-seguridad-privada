@@ -16,6 +16,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaClientes } from './pagina-clientes'
 
@@ -506,7 +507,7 @@ describe('PaginaClientes', () => {
     await user.type(screen.getByLabelText(/^Colonia/i), 'Centro')
     await user.type(screen.getByLabelText(/Código postal/i), '72000')
     await user.type(screen.getByLabelText(/Municipio o alcaldía/i), 'Puebla')
-    await user.selectOptions(screen.getByLabelText(/Entidad federativa/i), '21')
+    await elegirOpcion(user, screen.getByLabelText(/Entidad federativa/i), 'Puebla')
     await user.type(screen.getByLabelText(/Nombre completo/i), 'Laura Méndez')
     await user.type(screen.getByLabelText(/Correo electrónico/i), 'laura@bosques.mx')
     await user.type(screen.getByLabelText(/Teléfono/i), '2221234567')
@@ -608,8 +609,7 @@ describe('PaginaClientes', () => {
     await user.click(await screen.findByRole('button', { name: /Administradora Bosques/i }))
     await user.click(await screen.findByRole('button', { name: /Editar contrato/i }))
 
-    expect(screen.getByLabelText(/^Plan/i)).toHaveValue('plan-1')
-    expect(screen.getByRole('option', { name: /Plan del catálogo.*19,500\.00/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Plan/i)).toHaveTextContent(/Plan del catálogo.*19,500\.00/i)
     const checkboxPaquete = screen.getByRole('checkbox', { name: /Paquete del catálogo.*1,200\.00/i })
     expect(checkboxPaquete).toBeChecked()
   })

@@ -17,6 +17,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaJornada } from './pagina-jornada'
 
@@ -186,8 +187,8 @@ describe('PaginaJornada', () => {
     expect(await screen.findByText('Elija un fraccionamiento')).toBeInTheDocument()
     expect(llamadasAsistencia).toBe(0)
 
-    await screen.findByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getByLabelText(/Fraccionamiento/i), 'f-1')
+    await waitFor(() => expect(screen.getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
+    await elegirOpcion(user, screen.getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
     await user.clear(screen.getByLabelText(/Desde/i))
     await user.type(screen.getByLabelText(/Desde/i), '2026-01-01')
     await user.clear(screen.getByLabelText(/Hasta/i))
@@ -526,7 +527,7 @@ describe('PaginaJornada', () => {
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
 
     // Cambiar a otro año consulta ese año.
-    await user.selectOptions(screen.getByLabelText('Año'), '2025')
+    await elegirOpcion(user, screen.getByLabelText('Año'), '2025')
     expect(await screen.findByText('48 h')).toBeInTheDocument()
     expect(screen.getByText('9 h')).toBeInTheDocument()
 
@@ -567,6 +568,7 @@ describe('PaginaJornada', () => {
     await user.click(screen.getByRole('button', { name: /Reintentar/i }))
 
     await waitFor(() => expect(screen.getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
+    await user.click(screen.getByLabelText(/Fraccionamiento/i))
     expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
   })
 
@@ -575,14 +577,14 @@ describe('PaginaJornada', () => {
     const user = userEvent.setup()
     const { router } = renderizar(['direccion'])
 
-    await screen.findByRole('option', { name: 'Bosques del Valle' })
-    const campoFracc = screen.getByLabelText(/Fraccionamiento/i)
+    const campoFracc = await screen.findByLabelText(/Fraccionamiento/i)
+    await waitFor(() => expect(campoFracc).not.toBeDisabled())
     const campoDesde = screen.getByLabelText(/Desde/i)
     const campoHasta = screen.getByLabelText(/Hasta/i)
     const desdeInicial = (campoDesde as HTMLInputElement).value
     const hastaInicial = (campoHasta as HTMLInputElement).value
 
-    await user.selectOptions(campoFracc, 'f-1')
+    await elegirOpcion(user, campoFracc, 'Bosques del Valle')
     await user.clear(campoDesde)
     await user.type(campoDesde, '2026-01-01')
     await user.clear(campoHasta)
@@ -594,7 +596,7 @@ describe('PaginaJornada', () => {
 
     await user.click(screen.getByRole('button', { name: 'Limpiar' }))
 
-    expect(campoFracc).toHaveValue('')
+    expect(campoFracc).toHaveTextContent('Seleccione un fraccionamiento')
     expect(campoDesde).toHaveValue(desdeInicial)
     expect(campoHasta).toHaveValue(hastaInicial)
     expect(screen.queryByText('El rango de fechas no puede pasar de 93 días.')).not.toBeInTheDocument()

@@ -19,6 +19,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaOrdenes } from './pagina-ordenes'
 
@@ -156,7 +157,7 @@ describe('PaginaOrdenes', () => {
     await user.click(await screen.findByRole('button', { name: /Reintentar/i }))
     expect(await screen.findByText('Sin órdenes de servicio')).toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText('Estado'), 'abierta')
+    await elegirOpcion(user, screen.getByLabelText('Estado'), 'Abierta')
     expect(await screen.findByText('Sin órdenes con estos filtros')).toBeInTheDocument()
   })
 
@@ -207,7 +208,7 @@ describe('PaginaOrdenes', () => {
     expect(router.state.location.search).toEqual({ pagina: 2 })
     expect(history.length).toBe(1)
 
-    await user.selectOptions(screen.getByLabelText('Tipo'), 'mantenimiento')
+    await elegirOpcion(user, screen.getByLabelText('Tipo'), 'Mantenimiento')
     await waitFor(() => expect(router.state.location.search).toEqual({ tipo: 'mantenimiento' }))
     await user.click(screen.getByRole('button', { name: /Quitar filtros/i }))
     await waitFor(() => expect(router.state.location.search).toEqual({}))
@@ -432,21 +433,22 @@ describe('PaginaOrdenes', () => {
     const dialogo = await screen.findByRole('dialog')
     expect(within(dialogo).queryByLabelText(/Código de su autenticador/i)).not.toBeInTheDocument()
 
-    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
     await waitFor(() => expect(within(dialogo).getByLabelText(/Caseta/i)).not.toBeDisabled())
-    await user.selectOptions(within(dialogo).getByLabelText(/Caseta/i), CASETA_1)
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Caseta/i), 'Caseta Norte')
     await user.click(await within(dialogo).findByLabelText(/Controlador · ZK-C3 \(CTRL-01\)/i))
     await waitFor(() => expect(within(dialogo).getByLabelText(/Reporte de falla/i)).not.toBeDisabled())
-    await user.selectOptions(within(dialogo).getByLabelText(/Reporte de falla/i), REPORTE_1)
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Reporte de falla/i), /Falla intermitente/i)
 
     // Al cambiar de fraccionamiento se limpian caseta, equipos y reporte.
-    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_2)
-    expect(within(dialogo).getByLabelText(/Caseta/i)).toHaveValue('')
-    expect(within(dialogo).getByLabelText(/Reporte de falla/i)).toHaveValue('')
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Lomas del Sol')
+    expect(within(dialogo).getByLabelText(/Caseta/i)).toHaveTextContent('Sin caseta en particular')
+    expect(within(dialogo).getByLabelText(/Reporte de falla/i)).toHaveTextContent('No atiende ningún reporte')
 
-    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
-    await user.selectOptions(within(dialogo).getByLabelText(/Tipo de orden/i), 'reemplazo')
-    await user.selectOptions(within(dialogo).getByLabelText(/Caseta/i), CASETA_1)
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Tipo de orden/i), 'Reemplazo')
+    await waitFor(() => expect(within(dialogo).getByLabelText(/Caseta/i)).not.toBeDisabled())
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Caseta/i), 'Caseta Norte')
     await user.click(await within(dialogo).findByLabelText(/Controlador · ZK-C3 \(CTRL-01\)/i))
     await user.click(within(dialogo).getByRole('button', { name: 'Abrir orden' }))
 
@@ -605,8 +607,10 @@ describe('PaginaOrdenes', () => {
     const select2 = within(dialogoCerrar).getByLabelText(/Tab A9 · Serie TAB-02/i)
     await waitFor(() => expect(select1).not.toBeDisabled())
 
-    await user.selectOptions(select1, TAB_CASETA_1)
-    expect(within(select2).getByRole('option', { name: /Tablet 1/i })).toBeDisabled()
+    await elegirOpcion(user, select1, /Tablet 1/i)
+    await user.click(select2)
+    expect(await screen.findByRole('option', { name: /Tablet 1/i })).toHaveAttribute('aria-disabled', 'true')
+    await user.keyboard('{Escape}')
 
     const campoCodigo = within(dialogoCerrar).getByLabelText(/Código de su autenticador/i)
     await user.type(campoCodigo, '000000')
@@ -627,7 +631,7 @@ describe('PaginaOrdenes', () => {
       tablets: [{ equipoId: EQ_TAB_1, tabletId: TAB_CASETA_1 }],
     })
 
-    await user.selectOptions(select2, TAB_CASETA_2)
+    await elegirOpcion(user, select2, /Tablet 2/i)
     await user.type(campoCodigo, '654321')
     await user.click(within(dialogoCerrar).getByRole('button', { name: 'Cerrar orden' }))
 
@@ -707,7 +711,7 @@ describe('PaginaOrdenes', () => {
     const dialogoCancelar = dialogs[dialogs.length - 1]!
     expect(within(dialogoCancelar).getByText(/No incluya datos personales/i)).toBeInTheDocument()
 
-    await user.selectOptions(within(dialogoCancelar).getByLabelText(/Motivo/i), 'otro')
+    await elegirOpcion(user, within(dialogoCancelar).getByLabelText(/Motivo/i), 'Otro motivo')
     const campoTexto = within(dialogoCancelar).getByLabelText(/Explicación/i)
     const campoCodigo = within(dialogoCancelar).getByLabelText(/Código de su autenticador/i)
     await user.type(campoTexto, 'Corto')
@@ -797,20 +801,19 @@ describe('PaginaOrdenes', () => {
 
     await user.click(await screen.findByRole('button', { name: /Abrir orden/i }))
     const dialogo = await screen.findByRole('dialog')
-    await within(dialogo).findByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
+    await waitFor(() => expect(within(dialogo).getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
 
     const selectorReporte = within(dialogo).getByLabelText(/Reporte de falla/i)
     await waitFor(() => expect(selectorReporte).not.toBeDisabled())
     expect(paginasPedidas).toEqual(['1:50', '2:50'])
+    await user.click(selectorReporte)
     expect(
-      within(selectorReporte).getByRole('option', {
+      await screen.findByRole('option', {
         name: /Caseta Sur · No lee tags — Reporte en segunda página/i,
       }),
     ).toBeInTheDocument()
-    expect(
-      within(selectorReporte).queryByRole('option', { name: /Reporte de otro fraccionamiento/i }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Reporte de otro fraccionamiento/i })).not.toBeInTheDocument()
   })
 
   it('muestra error con reintento en filtros y al fallar fraccionamientos, casetas o reportes en el diálogo', async () => {
@@ -897,7 +900,7 @@ describe('PaginaOrdenes', () => {
     await user.click(await within(dialogo).findByRole('button', { name: /Reintentar/i }))
 
     await waitFor(() => expect(within(dialogo).getByLabelText(/Fraccionamiento/i)).not.toBeDisabled())
-    await user.selectOptions(within(dialogo).getByLabelText(/Fraccionamiento/i), FRACC_1)
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
 
     // Casetas y reportes fallan: ambos muestran error con reintento y quedan deshabilitados.
     await waitFor(() =>
@@ -914,7 +917,10 @@ describe('PaginaOrdenes', () => {
 
     await waitFor(() => expect(within(dialogo).getByLabelText(/Caseta/i)).not.toBeDisabled())
     await waitFor(() => expect(within(dialogo).getByLabelText(/Reporte de falla/i)).not.toBeDisabled())
-    expect(within(dialogo).getByRole('option', { name: 'Caseta Norte' })).toBeInTheDocument()
-    expect(within(dialogo).getByRole('option', { name: /Falla recuperada/i })).toBeInTheDocument()
+    await user.click(within(dialogo).getByLabelText(/Caseta/i))
+    expect(await screen.findByRole('option', { name: 'Caseta Norte' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(within(dialogo).getByLabelText(/Reporte de falla/i))
+    expect(await screen.findByRole('option', { name: /Falla recuperada/i })).toBeInTheDocument()
   })
 })

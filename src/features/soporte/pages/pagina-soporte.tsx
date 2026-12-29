@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -19,7 +19,17 @@ import { formatDateTime } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input, NativeSelect, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import { EstadoError, EstadoNoEncontrado, EstadoSinPermiso } from '@/components/patterns/estados'
@@ -183,25 +193,37 @@ function ConsultaResidente({
           className="flex min-w-0 flex-col gap-4"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo
-              id={ids.fraccionamiento}
-              etiqueta={t('residente.fraccionamiento')}
-              error={errors.fraccionamientoId?.message}
-              requerido
-            >
-              <NativeSelect
-                id={ids.fraccionamiento}
-                disabled={cargandoFraccionamientos}
-                {...formulario.register('fraccionamientoId')}
-              >
-                <option value="">{t('residente.elegir')}</option>
-                {fraccionamientos.map((fraccionamiento) => (
-                  <option key={fraccionamiento.id} value={fraccionamiento.id}>
-                    {fraccionamiento.nombre}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Campo>
+            <Controller
+              control={formulario.control}
+              name="fraccionamientoId"
+              render={({ field }) => (
+                <Campo
+                  id={ids.fraccionamiento}
+                  etiqueta={t('residente.fraccionamiento')}
+                  error={errors.fraccionamientoId?.message}
+                  requerido
+                >
+                  <Select
+                    name={field.name}
+                    value={valorParaSelect(field.value)}
+                    disabled={cargandoFraccionamientos}
+                    onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+                  >
+                    <SelectTrigger id={ids.fraccionamiento} ref={field.ref} onBlur={field.onBlur}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={VALOR_SELECT_VACIO}>{t('residente.elegir')}</SelectItem>
+                      {fraccionamientos.map((fraccionamiento) => (
+                        <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
+                          {fraccionamiento.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Campo>
+              )}
+            />
 
             <Campo
               id={ids.telefono}
@@ -220,21 +242,32 @@ function ConsultaResidente({
               />
             </Campo>
 
-            <Campo
-              id={ids.motivoClave}
-              etiqueta={t('residente.motivoClave')}
-              error={errors.clave?.message}
-              requerido
-              className="sm:col-span-2"
-            >
-              <NativeSelect id={ids.motivoClave} {...formulario.register('clave')}>
-                {MOTIVOS_SOPORTE_RESIDENTE.map((clave) => (
-                  <option key={clave} value={clave}>
-                    {t(`motivos.${clave}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Campo>
+            <Controller
+              control={formulario.control}
+              name="clave"
+              render={({ field }) => (
+                <Campo
+                  id={ids.motivoClave}
+                  etiqueta={t('residente.motivoClave')}
+                  error={errors.clave?.message}
+                  requerido
+                  className="sm:col-span-2"
+                >
+                  <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id={ids.motivoClave} ref={field.ref} onBlur={field.onBlur}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MOTIVOS_SOPORTE_RESIDENTE.map((clave) => (
+                        <SelectItem key={clave} value={clave}>
+                          {t(`motivos.${clave}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Campo>
+              )}
+            />
 
             <Campo
               id={ids.motivoTexto}

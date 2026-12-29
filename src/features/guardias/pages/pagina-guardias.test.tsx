@@ -15,6 +15,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaGuardias } from './pagina-guardias'
 
@@ -303,8 +304,8 @@ describe('PaginaGuardias', () => {
     expect(await screen.findByText('Elija un fraccionamiento')).toBeInTheDocument()
     expect(consultas).toHaveLength(0)
 
-    await screen.findByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getByLabelText('Fraccionamiento'), 'f-1')
+    await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
+    await elegirOpcion(user, screen.getByLabelText('Fraccionamiento'), 'Bosques del Valle')
     await user.clear(screen.getByLabelText('Inicio de semana'))
     await user.type(screen.getByLabelText('Inicio de semana'), '2026-12-17')
     await waitFor(() =>
@@ -415,6 +416,7 @@ describe('PaginaGuardias', () => {
     await user.click(screen.getByRole('button', { name: /Reintentar/i }))
 
     await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
+    await user.click(screen.getByLabelText('Fraccionamiento'))
     expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeAltaCaseta } from '@/entities/instalacion/hooks/use-instalacion'
@@ -8,7 +8,8 @@ import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -85,20 +86,31 @@ function FormularioAltaCaseta({
         />
       </Campo>
 
-      <Campo
-        id="alta-caseta-tipo-red"
-        etiqueta={t('altaCaseta.tipoRed')}
-        error={errors.tipoRed?.message}
-        requerido
-      >
-        <NativeSelect id="alta-caseta-tipo-red" {...formulario.register('tipoRed')}>
-          {TIPOS_RED_CASETA.map((tipoRed) => (
-            <option key={tipoRed} value={tipoRed}>
-              {t(`tipoRed.${tipoRed}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="tipoRed"
+        render={({ field }) => (
+          <Campo
+            id="alta-caseta-tipo-red"
+            etiqueta={t('altaCaseta.tipoRed')}
+            error={errors.tipoRed?.message}
+            requerido
+          >
+            <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="alta-caseta-tipo-red" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TIPOS_RED_CASETA.map((tipoRed) => (
+                  <SelectItem key={tipoRed} value={tipoRed}>
+                    {t(`tipoRed.${tipoRed}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <CampoCodigoAutenticador
         registro={formulario.register('codigo')}

@@ -27,7 +27,17 @@ import { formatDate } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -535,22 +545,28 @@ function FormularioFiltrosAsistencia({
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Campo id={ids.fraccionamiento} etiqueta={t('asistencia.filtros.fraccionamiento')} requerido>
-            <NativeSelect
-              id={ids.fraccionamiento}
+            <Select
               disabled={consultaFraccionamientos.isPending || consultaFraccionamientos.isError}
-              value={fraccionamientoId}
-              onChange={(evento) => {
-                setFraccionamientoId(evento.target.value)
+              value={valorParaSelect(fraccionamientoId)}
+              onValueChange={(valor) => {
+                setFraccionamientoId(valorDesdeSelect(valor))
                 setErrorFiltro('')
               }}
             >
-              <option value="">{t('asistencia.filtros.elegirFraccionamiento')}</option>
-              {fraccionamientos.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nombre}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id={ids.fraccionamiento}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>
+                  {t('asistencia.filtros.elegirFraccionamiento')}
+                </SelectItem>
+                {fraccionamientos.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
           <Campo id={ids.desde} etiqueta={t('asistencia.filtros.desde')} requerido>
             <Input

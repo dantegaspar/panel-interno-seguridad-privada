@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeAltaEquipo } from '@/entities/equipo/hooks/use-equipo'
@@ -8,7 +8,8 @@ import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -70,15 +71,31 @@ function FormularioAltaEquipo({ alCerrar }: { alCerrar: () => void }) {
       onSubmit={formulario.handleSubmit(enviar)}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo id="alta-equipo-tipo" etiqueta={t('altaEquipo.tipo')} error={errors.tipo?.message} requerido>
-          <NativeSelect id="alta-equipo-tipo" {...formulario.register('tipo')}>
-            {TIPOS_EQUIPO.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`tipo.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="tipo"
+          render={({ field }) => (
+            <Campo
+              id="alta-equipo-tipo"
+              etiqueta={t('altaEquipo.tipo')}
+              error={errors.tipo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="alta-equipo-tipo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_EQUIPO.map((tipo) => (
+                    <SelectItem key={tipo} value={tipo}>
+                      {t(`tipo.${tipo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
 
         <Campo
           id="alta-equipo-modelo"

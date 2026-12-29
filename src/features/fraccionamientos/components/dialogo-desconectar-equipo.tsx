@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDesconectarEquipoFraccionamiento } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
@@ -18,7 +18,16 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoLista, EstadoError } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -157,28 +166,46 @@ function SelectorTabletDesconexion({
       {casetas.isSuccess && tabletsSinRegistrar.length === 0 ? (
         <Alert tone="info">{t('equipos.desconexion.sinTabletsDisponibles')}</Alert>
       ) : null}
-      <Campo
-        id="desconectar-tablet"
-        etiqueta={t('equipos.desconexion.tabletEtiqueta')}
-        ayuda={t('equipos.desconexion.tabletAyuda')}
-        error={errors.tabletId?.message}
-        requerido
-      >
-        <NativeSelect id="desconectar-tablet" disabled={!habilitado} {...formulario.register('tabletId')}>
-          <option value="">{t('equipos.desconexion.tabletPlaceholder')}</option>
-          {tabletsSinRegistrar.map(({ casetaNombre, tablet }) => (
-            <option key={tablet.id} value={tablet.id}>
-              {t('equipos.desconexion.tabletOpcion', {
-                caseta: casetaNombre,
-                tablet: tablet.nombre,
-                estado: tablet.estaActivada
-                  ? t('equipos.desconexion.tabletActivada')
-                  : t('equipos.desconexion.tabletSinActivar'),
-              })}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="tabletId"
+        render={({ field }) => (
+          <Campo
+            id="desconectar-tablet"
+            etiqueta={t('equipos.desconexion.tabletEtiqueta')}
+            ayuda={t('equipos.desconexion.tabletAyuda')}
+            error={errors.tabletId?.message}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value ?? '')}
+              disabled={!habilitado}
+              onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+            >
+              <SelectTrigger id="desconectar-tablet" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>
+                  {t('equipos.desconexion.tabletPlaceholder')}
+                </SelectItem>
+                {tabletsSinRegistrar.map(({ casetaNombre, tablet }) => (
+                  <SelectItem key={tablet.id} value={tablet.id}>
+                    {t('equipos.desconexion.tabletOpcion', {
+                      caseta: casetaNombre,
+                      tablet: tablet.nombre,
+                      estado: tablet.estaActivada
+                        ? t('equipos.desconexion.tabletActivada')
+                        : t('equipos.desconexion.tabletSinActivar'),
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
     </div>
   )
 }

@@ -19,6 +19,10 @@ if (typeof window !== 'undefined') {
   document.elementFromPoint = () => null
   window.scrollTo = () => {}
   Element.prototype.scrollIntoView = () => {}
+  // Radix Select usa captura de puntero que jsdom no implementa.
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.setPointerCapture = () => {}
+  Element.prototype.releasePointerCapture = () => {}
   // jsdom no trae los enlaces locales de imágenes (blob:) que usa la foto del visitante.
   URL.createObjectURL = () => 'blob:prueba'
   URL.revokeObjectURL = () => {}

@@ -13,8 +13,18 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -185,39 +195,64 @@ function CamposDomicilioFraccionamiento({
             {...formulario.register('domicilio.municipio')}
           />
         </Campo>
-        <Campo
-          id="fracc-entidad"
-          etiqueta={t('altaFraccionamiento.entidad')}
-          error={errors.domicilio?.entidadFederativaClave?.message}
-          requerido
-        >
-          <NativeSelect id="fracc-entidad" {...formulario.register('domicilio.entidadFederativaClave')}>
-            <option value="" disabled>
-              {t('altaFraccionamiento.elegirEntidad')}
-            </option>
-            {ENTIDADES_FEDERATIVAS.map((entidad) => (
-              <option key={entidad.clave} value={entidad.clave}>
-                {entidad.nombre}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="domicilio.entidadFederativaClave"
+          render={({ field }) => (
+            <Campo
+              id="fracc-entidad"
+              etiqueta={t('altaFraccionamiento.entidad')}
+              error={errors.domicilio?.entidadFederativaClave?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="fracc-entidad" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue placeholder={t('altaFraccionamiento.elegirEntidad')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {ENTIDADES_FEDERATIVAS.map((entidad) => (
+                    <SelectItem key={entidad.clave} value={entidad.clave}>
+                      {entidad.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
 
-      <Campo
-        id="fracc-zona-horaria"
-        etiqueta={t('altaFraccionamiento.zonaHoraria')}
-        error={errors.zonaHoraria?.message}
-      >
-        <NativeSelect id="fracc-zona-horaria" {...formulario.register('zonaHoraria')}>
-          <option value="">{t('altaFraccionamiento.zonaHorariaDefecto')}</option>
-          {ZONAS_HORARIAS_MX.map((zona) => (
-            <option key={zona} value={zona}>
-              {zona}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="zonaHoraria"
+        render={({ field }) => (
+          <Campo
+            id="fracc-zona-horaria"
+            etiqueta={t('altaFraccionamiento.zonaHoraria')}
+            error={errors.zonaHoraria?.message}
+          >
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
+              onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+            >
+              <SelectTrigger id="fracc-zona-horaria" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>
+                  {t('altaFraccionamiento.zonaHorariaDefecto')}
+                </SelectItem>
+                {ZONAS_HORARIAS_MX.map((zona) => (
+                  <SelectItem key={zona} value={zona}>
+                    {zona}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import {
@@ -34,7 +34,17 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -106,41 +116,64 @@ function FormularioAsignarEquipo({ equipo, alCerrar }: { equipo: Equipo; alCerra
         alReintentar={() => void fraccionamientos.refetch()}
       />
 
-      <Campo
-        id="asignar-equipo-fraccionamiento"
-        etiqueta={t('asignar.fraccionamiento')}
-        error={errors.fraccionamientoId?.message}
-        requerido
-      >
-        <NativeSelect
-          id="asignar-equipo-fraccionamiento"
-          disabled={fraccionamientos.isPending || fraccionamientos.isError}
-          {...formulario.register('fraccionamientoId')}
-        >
-          <option value="">{t('asignar.fraccionamientoPlaceholder')}</option>
-          {(fraccionamientos.data ?? []).map((fraccionamiento) => (
-            <option key={fraccionamiento.id} value={fraccionamiento.id}>
-              {fraccionamiento.nombre}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="fraccionamientoId"
+        render={({ field }) => (
+          <Campo
+            id="asignar-equipo-fraccionamiento"
+            etiqueta={t('asignar.fraccionamiento')}
+            error={errors.fraccionamientoId?.message}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
+              disabled={fraccionamientos.isPending || fraccionamientos.isError}
+              onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+            >
+              <SelectTrigger id="asignar-equipo-fraccionamiento" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('asignar.fraccionamientoPlaceholder')}</SelectItem>
+                {(fraccionamientos.data ?? []).map((fraccionamiento) => (
+                  <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
+                    {fraccionamiento.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo
-          id="asignar-equipo-modalidad"
-          etiqueta={t('asignar.modalidad')}
-          error={errors.modalidad?.message}
-          requerido
-        >
-          <NativeSelect id="asignar-equipo-modalidad" {...formulario.register('modalidad')}>
-            {MODALIDADES_EQUIPO.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {t(`modalidad.${opcion}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="modalidad"
+          render={({ field }) => (
+            <Campo
+              id="asignar-equipo-modalidad"
+              etiqueta={t('asignar.modalidad')}
+              error={errors.modalidad?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="asignar-equipo-modalidad" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MODALIDADES_EQUIPO.map((opcion) => (
+                    <SelectItem key={opcion} value={opcion}>
+                      {t(`modalidad.${opcion}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
 
         <Campo
           id="asignar-equipo-fecha"
@@ -236,8 +269,33 @@ function FormularioDevolucion({ equipo, alCerrar }: { equipo: Equipo; alCerrar: 
   return (
     <FormularioMovimientoMotivo
       prefijo="devolucion"
-      motivos={MOTIVOS_DEVOLUCION}
-      registroMotivo={formulario.register('motivo')}
+      selectorMotivo={
+        <Controller
+          control={formulario.control}
+          name="motivo"
+          render={({ field }) => (
+            <Campo
+              id="devolucion-equipo-motivo"
+              etiqueta={t('devolucion.motivo')}
+              error={errors.motivo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="devolucion-equipo-motivo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOTIVOS_DEVOLUCION.map((motivo) => (
+                    <SelectItem key={motivo} value={motivo}>
+                      {t(`motivos.${motivo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
+      }
       registroReferencia={formulario.register('referencia')}
       registroCodigo={formulario.register('codigo')}
       errores={errors}
@@ -282,8 +340,33 @@ function FormularioReparacion({ equipo, alCerrar }: { equipo: Equipo; alCerrar: 
   return (
     <FormularioMovimientoMotivo
       prefijo="reparacion"
-      motivos={MOTIVOS_REPARACION}
-      registroMotivo={formulario.register('motivo')}
+      selectorMotivo={
+        <Controller
+          control={formulario.control}
+          name="motivo"
+          render={({ field }) => (
+            <Campo
+              id="reparacion-equipo-motivo"
+              etiqueta={t('reparacion.motivo')}
+              error={errors.motivo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="reparacion-equipo-motivo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOTIVOS_REPARACION.map((motivo) => (
+                    <SelectItem key={motivo} value={motivo}>
+                      {t(`motivos.${motivo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
+      }
       registroReferencia={formulario.register('referencia')}
       registroCodigo={formulario.register('codigo')}
       errores={errors}
@@ -328,10 +411,35 @@ function FormularioPerdida({ equipo, alCerrar }: { equipo: Equipo; alCerrar: () 
   return (
     <FormularioMovimientoMotivo
       prefijo="perdida"
-      motivos={MOTIVOS_PERDIDA}
       aviso={<Alert tone="alert">{t('perdida.aviso')}</Alert>}
       varianteEnviar="peligro"
-      registroMotivo={formulario.register('motivo')}
+      selectorMotivo={
+        <Controller
+          control={formulario.control}
+          name="motivo"
+          render={({ field }) => (
+            <Campo
+              id="perdida-equipo-motivo"
+              etiqueta={t('perdida.motivo')}
+              error={errors.motivo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="perdida-equipo-motivo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOTIVOS_PERDIDA.map((motivo) => (
+                    <SelectItem key={motivo} value={motivo}>
+                      {t(`motivos.${motivo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
+      }
       registroReferencia={formulario.register('referencia')}
       registroCodigo={formulario.register('codigo')}
       errores={errors}
@@ -374,10 +482,35 @@ function FormularioBaja({ equipo, alCerrar }: { equipo: Equipo; alCerrar: () => 
   return (
     <FormularioMovimientoMotivo
       prefijo="baja"
-      motivos={MOTIVOS_BAJA}
       aviso={<Alert tone="danger">{t('baja.aviso')}</Alert>}
       varianteEnviar="peligro"
-      registroMotivo={formulario.register('motivo')}
+      selectorMotivo={
+        <Controller
+          control={formulario.control}
+          name="motivo"
+          render={({ field }) => (
+            <Campo
+              id="baja-equipo-motivo"
+              etiqueta={t('baja.motivo')}
+              error={errors.motivo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="baja-equipo-motivo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOTIVOS_BAJA.map((motivo) => (
+                    <SelectItem key={motivo} value={motivo}>
+                      {t(`motivos.${motivo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
+      }
       registroReferencia={formulario.register('referencia')}
       registroCodigo={formulario.register('codigo')}
       errores={errors}
@@ -391,10 +524,9 @@ function FormularioBaja({ equipo, alCerrar }: { equipo: Equipo; alCerrar: () => 
 
 interface FormularioMovimientoMotivoProps {
   prefijo: 'devolucion' | 'reparacion' | 'perdida' | 'baja'
-  motivos: readonly DatosMotivoGenerico['motivo'][]
+  selectorMotivo: React.ReactNode
   aviso?: React.ReactNode
   varianteEnviar?: 'primario' | 'peligro'
-  registroMotivo: ReturnType<ReturnType<typeof useForm<DatosMotivoGenerico>>['register']>
   registroReferencia: ReturnType<ReturnType<typeof useForm<DatosMotivoGenerico>>['register']>
   registroCodigo: ReturnType<ReturnType<typeof useForm<DatosMotivoGenerico>>['register']>
   errores: {
@@ -410,10 +542,9 @@ interface FormularioMovimientoMotivoProps {
 
 function FormularioMovimientoMotivo({
   prefijo,
-  motivos,
+  selectorMotivo,
   aviso,
   varianteEnviar = 'primario',
-  registroMotivo,
   registroReferencia,
   registroCodigo,
   errores,
@@ -423,7 +554,6 @@ function FormularioMovimientoMotivo({
   onSubmit,
 }: FormularioMovimientoMotivoProps) {
   const { t } = useTranslation('inventario')
-  const idMotivo = `${prefijo}-equipo-motivo`
   const idReferencia = `${prefijo}-equipo-referencia`
 
   return (
@@ -438,15 +568,7 @@ function FormularioMovimientoMotivo({
       cargando={cargando}
       onSubmit={onSubmit}
     >
-      <Campo id={idMotivo} etiqueta={t(`${prefijo}.motivo`)} error={errores.motivo?.message} requerido>
-        <NativeSelect id={idMotivo} {...registroMotivo}>
-          {motivos.map((motivo) => (
-            <option key={motivo} value={motivo}>
-              {t(`motivos.${motivo}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      {selectorMotivo}
 
       <Campo
         id={idReferencia}

@@ -8,7 +8,16 @@ import type {
 import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/misc'
 import { ChipEstado } from '@/components/patterns/chip-estado'
 import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
@@ -48,19 +57,23 @@ export function AccionesAdministrador({
   return (
     <div className="flex flex-col gap-4">
       <Campo id={idFraccionamiento} etiqueta={t('administrador.fraccionamiento')}>
-        <NativeSelect
-          id={idFraccionamiento}
-          value={fraccionamientoId}
+        <Select
+          value={valorParaSelect(fraccionamientoId)}
           disabled={cargandoFraccionamientos}
-          onChange={(evento) => cambiarFraccionamiento(evento.target.value)}
+          onValueChange={(valor) => cambiarFraccionamiento(valorDesdeSelect(valor))}
         >
-          <option value="">{t('administrador.elegirFraccionamiento')}</option>
-          {fraccionamientos.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.nombre}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger id={idFraccionamiento}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={VALOR_SELECT_VACIO}>{t('administrador.elegirFraccionamiento')}</SelectItem>
+            {fraccionamientos.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                {item.nombre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Campo>
 
       {fraccionamientoId ? (
@@ -130,22 +143,26 @@ function SelectorAdministrador({
 
   return (
     <Campo id={idAdministrador} etiqueta={t('administrador.administrador')}>
-      <NativeSelect
-        id={idAdministrador}
-        value={administradorId}
-        onChange={(evento) => alCambiar(evento.target.value)}
+      <Select
+        value={valorParaSelect(administradorId)}
+        onValueChange={(valor) => alCambiar(valorDesdeSelect(valor))}
       >
-        <option value="">{t('administrador.elegirAdministrador')}</option>
-        {administradores.map((item) => {
-          const nombre = item.nombre ?? t('administrador.sinNombre')
-          const correo = item.correo ?? t('administrador.sinCorreo')
-          return (
-            <option key={item.id} value={item.id}>
-              {`${nombre} · ${correo}`}
-            </option>
-          )
-        })}
-      </NativeSelect>
+        <SelectTrigger id={idAdministrador}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={VALOR_SELECT_VACIO}>{t('administrador.elegirAdministrador')}</SelectItem>
+          {administradores.map((item) => {
+            const nombre = item.nombre ?? t('administrador.sinNombre')
+            const correo = item.correo ?? t('administrador.sinCorreo')
+            return (
+              <SelectItem key={item.id} value={item.id}>
+                {`${nombre} · ${correo}`}
+              </SelectItem>
+            )
+          })}
+        </SelectContent>
+      </Select>
     </Campo>
   )
 }
