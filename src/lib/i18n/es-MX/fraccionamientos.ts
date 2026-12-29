@@ -1,5 +1,6 @@
 /** Fraccionamientos de la empresa (conectado al sistema). */
 export const fraccionamientos = {
+  agregar: 'Agregar fraccionamiento',
   resumen: {
     total_one: '{{count}} fraccionamiento',
     total_other: '{{count}} fraccionamientos',
@@ -197,6 +198,21 @@ export const fraccionamientos = {
     etiqueta: 'Código de su autenticador',
     ayuda: 'Seis dígitos de su aplicación de autenticación.',
   },
+  altaFraccionamiento: {
+    titulo: 'Agregar fraccionamiento',
+    descripcion:
+      'Seleccione el cliente activo y su contrato vigente para crear el fraccionamiento y su primer administrador.',
+    cliente: 'Cliente activo',
+    clientePlaceholder: 'Seleccione un cliente',
+    sinClientesActivos: 'No hay clientes activos registrados.',
+    contrato: 'Contrato vigente',
+    contratoPlaceholder: 'Seleccione un contrato',
+    sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
+    planDesconocido: 'Plan del catálogo',
+    vigenciaRango: 'Del {{desde}} al {{hasta}}',
+    vigenciaDesde: 'Desde {{desde}} · sin fecha de fin',
+    enviar: 'Agregar fraccionamiento',
+  },
   validacion: {
     nombreRequerido: 'Ingrese el nombre.',
     correo: 'Ingrese un correo electrónico válido.',
@@ -204,6 +220,7 @@ export const fraccionamientos = {
     codigo: 'Ingrese los 6 dígitos de su aplicación de autenticación.',
     motivoClave: 'Seleccione un motivo.',
     motivoTextoMinimo: 'Ingrese al menos 10 caracteres.',
+    clienteRequerido: 'Seleccione un cliente activo.',
     contratoRequerido: 'Seleccione un contrato vigente.',
   },
 } as const

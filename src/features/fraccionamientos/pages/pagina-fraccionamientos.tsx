@@ -1,5 +1,6 @@
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, type ReactNode } from 'react'
+import { Plus } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { useListaFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
 import { useSesion } from '@/entities/sesion/hooks/use-sesion'
@@ -7,6 +8,7 @@ import { puedeVerSeccion } from '@/entities/sesion/secciones'
 import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import { formatDateTime } from '@/utils/format'
+import { Button } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -30,6 +32,8 @@ import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
 import { CeldaDoble } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
+import { DialogoAgregarFraccionamiento } from '../components/dialogo-agregar-fraccionamiento'
+
 const ruta = getRouteApi('/_privado/fraccionamientos')
 
 const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
@@ -48,6 +52,8 @@ export function PaginaFraccionamientos() {
   const { data: sesion } = useSesion()
   const papeles = sesion?.papeles ?? []
   const puedeVer = puedeVerSeccion(papeles, 'fraccionamientos')
+  const puedeAgregar = papeles.includes('direccion') || papeles.includes('operacion')
+  const [agregarAbierto, setAgregarAbierto] = useState(false)
   const consulta = useListaFraccionamientos(pagina, { enabled: puedeVer })
   const totalPaginas =
     consulta.data && !consulta.isError && consulta.data.total > 0
@@ -152,7 +158,17 @@ export function PaginaFraccionamientos() {
 
   return (
     <div className="flex flex-col gap-8">
-      <EncabezadoPagina titulo={t('navegacion:secciones.fraccionamientos')} />
+      <EncabezadoPagina
+        titulo={t('navegacion:secciones.fraccionamientos')}
+        acciones={
+          puedeAgregar ? (
+            <Button onClick={() => setAgregarAbierto(true)}>
+              <Plus aria-hidden />
+              {t('agregar')}
+            </Button>
+          ) : null
+        }
+      />
       <Lienzo>
         <LienzoSeccion
           descripcion={consulta.data ? t('resumen.total', { count: consulta.data.total }) : undefined}
@@ -160,6 +176,7 @@ export function PaginaFraccionamientos() {
           {renderContenido()}
         </LienzoSeccion>
       </Lienzo>
+      <DialogoAgregarFraccionamiento abierto={agregarAbierto} alCerrar={() => setAgregarAbierto(false)} />
     </div>
   )
 }

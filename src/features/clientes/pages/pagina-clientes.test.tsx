@@ -205,6 +205,7 @@ describe('PaginaClientes', () => {
   it('da de alta un cliente, rechaza código inválido y enfoca el campo RFC ante conflicto', async () => {
     let intentos = 0
     server.use(
+      ...handlersCatalogo(),
       http.get(`${baseUrl}/empresa/clientes`, () =>
         HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
       ),
@@ -251,6 +252,383 @@ describe('PaginaClientes', () => {
     await user.type(campoCodigo, '123456')
     await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
 
+    // Avanza al paso 2 («Contrato») dentro del mismo diálogo en lugar de cerrarse.
+    expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar después' })).toBeInTheDocument()
+    expect(screen.getByText('(Completado)')).toBeInTheDocument()
+  })
+
+  it('completa el alta guiada en tres pasos con su propio código y copia el contacto al primer administrador', async () => {
+    const codigosClientes: string[] = []
+    const codigosContratos: string[] = []
+    const enviosFraccionamiento: unknown[] = []
+    let clientesListados = false
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({
+          clientes: clientesListados ? [CLIENTE_ACTIVO] : [],
+          pagina: 1,
+          porPagina: 20,
+          total: clientesListados ? 1 : 0,
+        }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, async ({ request }) => {
+        const body = (await request.json()) as { codigo: string }
+        codigosClientes.push(body.codigo)
+        clientesListados = true
+        return HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })
+      }),
+      http.post(`${baseUrl}/empresa/clientes/cli-1/contratos`, async ({ request }) => {
+        const body = (await request.json()) as { codigo: string }
+        codigosContratos.push(body.codigo)
+        return HttpResponse.json(CONTRATO_VIGENTE, { status: 201 })
+      }),
+      http.post(`${baseUrl}/empresa/contratos/con-1/fraccionamientos`, async ({ request }) => {
+        enviosFraccionamiento.push(await request.json())
+        return HttpResponse.json(
+          {
+            fraccionamiento: {
+              id: 'f-1',
+              nombre: 'Bosques Norte',
+              domicilio: {
+                calle: 'Av. Reforma',
+                numeroExterior: '100',
+                numeroInterior: null,
+                colonia: 'Centro',
+                codigoPostal: '72000',
+                municipio: 'Puebla',
+                entidadFederativaClave: '21',
+              },
+              zonaHoraria: 'America/Mexico_City',
+              estaActivo: true,
+              creadoEn: '2026-12-29T12:00:00Z',
+              actualizadoEn: '2026-12-29T12:00:00Z',
+              tienePerimetro: false,
+            },
+            cliente: { clienteId: 'cli-1', razonSocial: CLIENTE_ACTIVO.razonSocial },
+            administradores: [],
+            correoEnviado: true,
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    // Paso 1: Cliente.
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    // Paso 2: Contrato.
+    expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
+    expect(await screen.findByText(/Cliente registrado: Administradora Bosques/i)).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '222222')
+    await user.click(screen.getByRole('button', { name: 'Registrar contrato' }))
+
+    // Paso 3: Fraccionamiento con copia del contacto del cliente.
+    expect(await screen.findByRole('heading', { name: 'Agregar fraccionamiento' })).toBeInTheDocument()
+    const casillaContacto = screen.getByRole('checkbox', {
+      name: 'Usar los datos del contacto del cliente',
+    })
+    await user.click(casillaContacto)
+
+    const campoAdminNombre = screen.getByLabelText(/Nombre completo/i)
+    const campoAdminCorreo = screen.getByLabelText(/Correo electrónico/i)
+    const campoAdminTelefono = screen.getByLabelText(/Teléfono/i)
+    expect(campoAdminNombre).toHaveValue('Mariana Treviño')
+    expect(campoAdminCorreo).toHaveValue('mariana@bosques.mx')
+    expect(campoAdminTelefono).toHaveValue('5512345678')
+    expect(casillaContacto).toBeChecked()
+
+    // Si se modifica un dato manualmente, la casilla se desmarca sola.
+    await user.type(campoAdminNombre, ' Jr.')
+    expect(casillaContacto).not.toBeChecked()
+    await user.click(casillaContacto)
+    expect(campoAdminNombre).toHaveValue('Mariana Treviño')
+    expect(casillaContacto).toBeChecked()
+
+    await user.type(screen.getByLabelText(/Nombre del fraccionamiento/i), 'Bosques Norte')
+    await user.type(screen.getByLabelText(/^Calle/i), 'Av. Reforma')
+    await user.type(screen.getByLabelText(/Número exterior/i), '100')
+    await user.type(screen.getByLabelText(/^Colonia/i), 'Centro')
+    await user.type(screen.getByLabelText(/Código postal/i), '72000')
+    await user.type(screen.getByLabelText(/Municipio o alcaldía/i), 'Puebla')
+    await elegirOpcion(user, screen.getByLabelText(/Entidad federativa/i), 'Puebla')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '333333')
+    await user.click(screen.getByRole('button', { name: 'Agregar fraccionamiento' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(codigosClientes).toEqual(['111111'])
+    expect(codigosContratos).toEqual(['222222'])
+    expect(enviosFraccionamiento).toHaveLength(1)
+    expect(enviosFraccionamiento[0]).toMatchObject({
+      codigo: '333333',
+      nombre: 'Bosques Norte',
+      administrador: {
+        nombre: 'Mariana Treviño',
+        correo: 'mariana@bosques.mx',
+        telefono: '+525512345678',
+      },
+    })
+  })
+
+  it('permite salir con Continuar después tras crear el cliente y retomar desde su detalle', async () => {
+    const avisoInfoSpy = vi.spyOn(toast, 'info')
+    let clientesListados = false
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({
+          clientes: clientesListados ? [CLIENTE_ACTIVO] : [],
+          pagina: 1,
+          porPagina: 20,
+          total: clientesListados ? 1 : 0,
+        }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, () => {
+        clientesListados = true
+        return HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })
+      }),
+      http.get(`${baseUrl}/empresa/clientes/cli-1`, () =>
+        HttpResponse.json({ ...CLIENTE_ACTIVO, totalDeFraccionamientos: 0, contratos: [] }),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Continuar después' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(avisoInfoSpy).toHaveBeenCalledWith(
+      'Progreso guardado. Puede continuar desde el detalle de Administradora Bosques, S.A. de C.V..',
+    )
+
+    await user.click(await screen.findByRole('button', { name: /Administradora Bosques/i }))
+    expect(await screen.findByRole('button', { name: /Nuevo contrato/i })).toBeInTheDocument()
+    avisoInfoSpy.mockRestore()
+  })
+
+  it('si falla el paso de fraccionamiento no repite el alta del cliente ni del contrato', async () => {
+    let llamadasCliente = 0
+    let llamadasContrato = 0
+    let llamadasFraccionamiento = 0
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, () => {
+        llamadasCliente += 1
+        return HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })
+      }),
+      http.post(`${baseUrl}/empresa/clientes/cli-1/contratos`, () => {
+        llamadasContrato += 1
+        return HttpResponse.json(CONTRATO_VIGENTE, { status: 201 })
+      }),
+      http.post(`${baseUrl}/empresa/contratos/con-1/fraccionamientos`, () => {
+        llamadasFraccionamiento += 1
+        if (llamadasFraccionamiento === 1) {
+          return HttpResponse.error()
+        }
+        return HttpResponse.json(
+          {
+            fraccionamiento: {
+              id: 'f-1',
+              nombre: 'Bosques Norte',
+              domicilio: {
+                calle: 'Av. Reforma',
+                numeroExterior: '100',
+                numeroInterior: null,
+                colonia: 'Centro',
+                codigoPostal: '72000',
+                municipio: 'Puebla',
+                entidadFederativaClave: '21',
+              },
+              zonaHoraria: 'America/Mexico_City',
+              estaActivo: true,
+              creadoEn: '2026-12-29T12:00:00Z',
+              actualizadoEn: '2026-12-29T12:00:00Z',
+              tienePerimetro: false,
+            },
+            cliente: { clienteId: 'cli-1', razonSocial: CLIENTE_ACTIVO.razonSocial },
+            administradores: [],
+            correoEnviado: true,
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '222222')
+    await user.click(screen.getByRole('button', { name: 'Registrar contrato' }))
+
+    expect(await screen.findByRole('heading', { name: 'Agregar fraccionamiento' })).toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Usar los datos del contacto del cliente' }))
+    await user.type(screen.getByLabelText(/Nombre del fraccionamiento/i), 'Bosques Norte')
+    await user.type(screen.getByLabelText(/^Calle/i), 'Av. Reforma')
+    await user.type(screen.getByLabelText(/Número exterior/i), '100')
+    await user.type(screen.getByLabelText(/^Colonia/i), 'Centro')
+    await user.type(screen.getByLabelText(/Código postal/i), '72000')
+    await user.type(screen.getByLabelText(/Municipio o alcaldía/i), 'Puebla')
+    await elegirOpcion(user, screen.getByLabelText(/Entidad federativa/i), 'Puebla')
+    const campoCodigo = screen.getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '333333')
+    await user.click(screen.getByRole('button', { name: 'Agregar fraccionamiento' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No se pudo conectar/i)
+    expect(campoCodigo).toHaveValue('')
+    expect(llamadasCliente).toBe(1)
+    expect(llamadasContrato).toBe(1)
+    expect(llamadasFraccionamiento).toBe(1)
+
+    await user.type(campoCodigo, '444444')
+    await user.click(screen.getByRole('button', { name: 'Agregar fraccionamiento' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(llamadasCliente).toBe(1)
+    expect(llamadasContrato).toBe(1)
+    expect(llamadasFraccionamiento).toBe(2)
+  })
+
+  it('evita doble alta de cliente al hacer doble clic en Registrar cliente', async () => {
+    let llamadasCliente = 0
+    let responderCliente!: () => void
+    const promesa = new Promise<void>((resolve) => {
+      responderCliente = resolve
+    })
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, async () => {
+        llamadasCliente += 1
+        await promesa
+        return HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.dblClick(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    await waitFor(() => expect(llamadasCliente).toBe(1))
+    responderCliente()
+    expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
+    expect(llamadasCliente).toBe(1)
+  })
+
+  it('muestra aviso y permite reintentar cuando falla la carga del catálogo en el paso de contrato', async () => {
+    let intentosPlanes = 0
+    server.use(
+      http.get(`${baseUrl}/empresa/planes`, () => {
+        intentosPlanes += 1
+        if (intentosPlanes === 1) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json([PLAN_PRO])
+      }),
+      http.get(`${baseUrl}/empresa/paquetes`, () => HttpResponse.json([PAQUETE_CENTINELA])),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, () => HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    await user.click(await screen.findByRole('button', { name: /Reintentar/i }))
+    expect(await screen.findByLabelText(/^Plan/i)).toBeInTheDocument()
+  })
+
+  it('explica en el paso 3 cuando el contrato creado aún no inicia y cierra con Listo', async () => {
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, () => HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })),
+      http.post(`${baseUrl}/empresa/clientes/cli-1/contratos`, () =>
+        HttpResponse.json(
+          { ...CONTRATO_VIGENTE, vigenteDesde: '2099-01-01', vigenteHasta: null },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '222222')
+    await user.click(screen.getByRole('button', { name: 'Registrar contrato' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Contrato registrado para iniciar después' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Listo' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 

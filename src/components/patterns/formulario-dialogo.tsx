@@ -13,6 +13,8 @@ interface FormularioDialogoProps {
   /** Error general de la operación (el de cada campo va en su `Campo`); con varios, uno por línea. */
   error?: string | null
   alCancelar: () => void
+  /** Permite sustituir la etiqueta «Cancelar» (por ejemplo, «Continuar después» en un alta guiada). */
+  etiquetaCancelar?: ReactNode
   etiquetaEnviar: ReactNode
   /** `peligro` para acciones que no se deshacen o restringen acceso. */
   varianteEnviar?: 'primario' | 'peligro'
@@ -32,6 +34,7 @@ export function FormularioDialogo({
   aviso,
   error,
   alCancelar,
+  etiquetaCancelar,
   etiquetaEnviar,
   varianteEnviar = 'primario',
   cargando = false,
@@ -68,7 +71,7 @@ export function FormularioDialogo({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={alCancelar}>
-            {t('acciones.cancelar')}
+            {etiquetaCancelar ?? t('acciones.cancelar')}
           </Button>
           <Button
             type="submit"

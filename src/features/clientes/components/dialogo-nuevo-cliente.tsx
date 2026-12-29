@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -92,13 +92,26 @@ function valoresIniciales(cliente?: Cliente): DatosEditarCliente {
   }
 }
 
-function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar: () => void }) {
+export function FormularioCliente({
+  cliente,
+  alCerrar,
+  alCrear,
+  etiquetaCancelar,
+}: {
+  cliente?: Cliente
+  alCerrar: () => void
+  /** Si se indica, al dar de alta se llama con el cliente creado en lugar de cerrar el diálogo. */
+  alCrear?: (cliente: Cliente) => void
+  etiquetaCancelar?: ReactNode
+}) {
   const { t } = useTranslation('clientes')
   const esEdicion = Boolean(cliente)
   const alta = useDarDeAltaCliente()
   const editar = useActualizarCliente(cliente?.id ?? '')
   const mutacion = esEdicion ? editar : alta
   const [sinCambios, setSinCambios] = useState('')
+  // Evita dos altas si llegan dos clics antes de que React deshabilite el botón.
+  const enviandoRef = useRef(false)
 
   const formulario = useForm<DatosEditarCliente>({
     resolver: zodResolver(esEdicion ? esquemaEditarCliente : esquemaAltaCliente),
@@ -107,12 +120,17 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
   const errorApi = useErroresFormularioCodigo(formulario, mutacion, OPCIONES_ERRORES)
 
   function enviar(datos: DatosEditarCliente) {
-    if (mutacion.isPending) return
+    if (enviandoRef.current || mutacion.isPending) return
     if (!cliente) {
+      enviandoRef.current = true
       alta.mutate(datos as DatosAltaCliente, {
         onSuccess: (creado) => {
           toast.success(t('formularioCliente.toastAlta', { nombre: creado.razonSocial }))
-          alCerrar()
+          if (alCrear) alCrear(creado)
+          else alCerrar()
+        },
+        onError: () => {
+          enviandoRef.current = false
         },
       })
       return
@@ -123,6 +141,7 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
       return
     }
     setSinCambios('')
+    enviandoRef.current = true
     editar.mutate(
       { actual: cliente, datos },
       {
@@ -130,8 +149,15 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
           toast.success(t('formularioCliente.toastEditar', { nombre: actualizado.razonSocial }))
           alCerrar()
         },
+        onError: () => {
+          enviandoRef.current = false
+        },
       },
     )
+  }
+
+  function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+    void formulario.handleSubmit(enviar)(evento)
   }
 
   return (
@@ -146,9 +172,10 @@ function FormularioCliente({ cliente, alCerrar }: { cliente?: Cliente; alCerrar:
       }
       error={sinCambios || errorApi}
       alCancelar={alCerrar}
+      etiquetaCancelar={etiquetaCancelar}
       etiquetaEnviar={esEdicion ? t('formularioCliente.enviarEditar') : t('formularioCliente.enviarAlta')}
       cargando={mutacion.isPending}
-      onSubmit={formulario.handleSubmit(enviar)}
+      onSubmit={manejarEnvio}
     >
       <div
         className="flex flex-col gap-4"

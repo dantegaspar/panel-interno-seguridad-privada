@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -108,7 +108,16 @@ function obtenerAvisoReglas(
   return null
 }
 
-function FormularioContrato({
+function obtenerDescripcionContrato(
+  esEdicion: boolean,
+  descripcionPersonalizada: string | undefined,
+  t: ReturnType<typeof useTranslation<'clientes'>>['t'],
+): string {
+  if (descripcionPersonalizada) return descripcionPersonalizada
+  return esEdicion ? t('contrato.descripcionEditar') : t('contrato.descripcionAlta')
+}
+
+export function FormularioContrato({
   clienteId,
   clienteEstado,
   contrato,
@@ -116,13 +125,24 @@ function FormularioContrato({
   paquetes,
   puedeCambiarPlanYFechasEnVigente,
   alCerrar,
-}: Omit<DialogoContratoProps, 'abierto' | 'contrato'> & { contrato?: Contrato }) {
+  alCrear,
+  etiquetaCancelar,
+  descripcionPersonalizada,
+}: Omit<DialogoContratoProps, 'abierto' | 'contrato'> & {
+  contrato?: Contrato
+  /** Si se indica, al crear el contrato se entrega al flujo guiado en lugar de cerrar el diálogo. */
+  alCrear?: (contrato: Contrato) => void
+  etiquetaCancelar?: ReactNode
+  descripcionPersonalizada?: string
+}) {
   const { t } = useTranslation('clientes')
   const esEdicion = Boolean(contrato)
   const alta = useDarDeAltaContrato(clienteId)
   const editar = useActualizarContrato(clienteId)
   const mutacion = esEdicion ? editar : alta
   const [sinCambios, setSinCambios] = useState('')
+  // Evita dos contratos si llegan dos clics antes de que React deshabilite el botón.
+  const enviandoRef = useRef(false)
 
   const esVigente = contrato ? contratoEstaVigente(contrato) : false
   const soloCobranza = Boolean(contrato) && esVigente && !puedeCambiarPlanYFechasEnVigente
@@ -139,12 +159,17 @@ function FormularioContrato({
   }
 
   function enviar(datos: DatosFormularioContrato) {
-    if (mutacion.isPending) return
+    if (enviandoRef.current || mutacion.isPending) return
     if (!contrato) {
+      enviandoRef.current = true
       alta.mutate(datos, {
-        onSuccess: () => {
+        onSuccess: (creado) => {
           toast.success(t('contrato.toastAlta'))
-          alCerrar()
+          if (alCrear) alCrear(creado)
+          else alCerrar()
+        },
+        onError: () => {
+          enviandoRef.current = false
         },
       })
       return
@@ -155,6 +180,7 @@ function FormularioContrato({
       return
     }
     setSinCambios('')
+    enviandoRef.current = true
     editar.mutate(
       { contratoId: contrato.id, actual: contrato, datos },
       {
@@ -162,20 +188,28 @@ function FormularioContrato({
           toast.success(t('contrato.toastEditar'))
           alCerrar()
         },
+        onError: () => {
+          enviandoRef.current = false
+        },
       },
     )
+  }
+
+  function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+    void formulario.handleSubmit(enviar)(evento)
   }
 
   return (
     <FormularioDialogo
       titulo={esEdicion ? t('contrato.tituloEditar') : t('contrato.tituloAlta')}
-      descripcion={esEdicion ? t('contrato.descripcionEditar') : t('contrato.descripcionAlta')}
+      descripcion={obtenerDescripcionContrato(esEdicion, descripcionPersonalizada, t)}
       aviso={obtenerAvisoReglas(soloCobranza, clienteSuspendido, t)}
       error={sinCambios || errorApi}
       alCancelar={alCerrar}
+      etiquetaCancelar={etiquetaCancelar}
       etiquetaEnviar={esEdicion ? t('contrato.enviarEditar') : t('contrato.enviarAlta')}
       cargando={mutacion.isPending}
-      onSubmit={formulario.handleSubmit(enviar)}
+      onSubmit={manejarEnvio}
     >
       <div className="flex flex-col gap-4" onChangeCapture={limpiarSinCambios}>
         <CamposPlanYFechas
