@@ -1,4 +1,4 @@
-// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 57b9320, rama fix/correcciones-prueba-28-dic).
+// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 5bc6373, rama develop).
 // No se edita a mano: pnpm contrato:api:tipos.
 
 export interface paths {
