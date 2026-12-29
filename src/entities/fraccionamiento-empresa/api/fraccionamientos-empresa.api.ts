@@ -1,5 +1,4 @@
 import { apiClient } from '@/lib/api/client'
-import type { ApiClient } from '@/lib/api/http/api-client'
 
 import {
   esquemaFichaFraccionamiento,
@@ -20,37 +19,6 @@ import {
   type ListaFraccionamientos,
   type RespuestaAltaAdministrador,
 } from '../types'
-
-/**
- * Contrato local temporal para PATCH /empresa/fraccionamientos/{fraccionamientoId}
- * mientras se actualizan contracts/api/openapi.json y src/types/api.d.ts.
- */
-interface RutasFraccionamientoPendientes {
-  '/empresa/fraccionamientos/{fraccionamientoId}': {
-    patch: {
-      parameters: {
-        path: { fraccionamientoId: string }
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            codigo: string
-            permiteGuardiasPropios: boolean
-          }
-        }
-      }
-      responses: {
-        200: {
-          content: {
-            'application/json': unknown
-          }
-        }
-      }
-    }
-  }
-}
-
-const clienteFraccionamientoPendiente = apiClient as unknown as ApiClient<RutasFraccionamientoPendientes>
 
 export const POR_PAGINA_FRACCIONAMIENTOS = 20
 export const POR_PAGINA_EQUIPOS_FRACCIONAMIENTO = 20
@@ -169,16 +137,13 @@ export async function actualizarPermiteGuardiasPropios(
   fraccionamientoId: string,
   datos: DatosPermiteGuardiasPropios,
 ): Promise<FichaFraccionamiento> {
-  const respuesta = await clienteFraccionamientoPendiente.PATCH(
-    '/empresa/fraccionamientos/{fraccionamientoId}',
-    {
-      params: { path: { fraccionamientoId } },
-      body: {
-        codigo: datos.codigo,
-        permiteGuardiasPropios: datos.permiteGuardiasPropios,
-      },
+  const respuesta = await apiClient.PATCH('/empresa/fraccionamientos/{fraccionamientoId}', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      codigo: datos.codigo,
+      permiteGuardiasPropios: datos.permiteGuardiasPropios,
     },
-  )
+  })
   return esquemaFichaFraccionamiento.parse(respuesta)
 }
 

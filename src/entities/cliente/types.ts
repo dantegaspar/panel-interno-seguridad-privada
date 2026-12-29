@@ -106,6 +106,7 @@ export const esquemaRespuestaAltaFraccionamiento = z.object({
     creadoEn: z.string(),
     actualizadoEn: z.string(),
     tienePerimetro: z.boolean(),
+    permiteGuardiasPropios: z.boolean(),
   }),
   cliente: z
     .object({

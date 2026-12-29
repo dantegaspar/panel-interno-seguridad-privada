@@ -287,6 +287,7 @@ describe('PaginaFraccionamientos', () => {
               creadoEn: '2026-12-29T12:00:00Z',
               actualizadoEn: '2026-12-29T12:00:00Z',
               tienePerimetro: false,
+              permiteGuardiasPropios: false,
             },
             cliente: { clienteId: 'cli-1', razonSocial: 'Administradora Bosques' },
             administradores: [],

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { i18n } from '@/lib/i18n'
+import type { components } from '@/types/api'
 import { REGEXP_CODIGO_AUTENTICADOR } from '@/components/patterns/campo-codigo-autenticador'
 
 export const TIPOS_RED_CASETA = ['ethernet', 'wifi', '4g'] as const
@@ -255,7 +256,10 @@ export const esquemaRetirarCertificado = z.object({
 })
 export type DatosRetirarCertificado = z.infer<typeof esquemaRetirarCertificado>
 
-// --- Tipos locales temporales de Centinelas (pendientes de publicarse en contracts/api/openapi.json) ---
+type EquipoCentinelaApi = components['schemas']['EquipoDeCentinelaRespuestaDto']
+type CentinelaApi = components['schemas']['CentinelaDeEmpresaRespuestaDto']
+type ListaCentinelasApi = components['schemas']['PaginaDeCentinelasDeEmpresaRespuestaDto']
+type CentinelaDadoDeAltaApi = components['schemas']['CentinelaDadoDeAltaRespuestaDto']
 
 export const ESTADOS_CENTINELA = [
   'fuera_de_servicio',
@@ -263,8 +267,8 @@ export const ESTADOS_CENTINELA = [
   'en_rondin',
   'en_revision',
   'cargando',
-] as const
-export type EstadoCentinela = (typeof ESTADOS_CENTINELA)[number]
+] as const satisfies readonly CentinelaApi['estado'][]
+export type EstadoCentinela = CentinelaApi['estado']
 
 /** Controles bidireccionales prohibidos en el nombre del Centinela por el contrato. */
 const REGEXP_CONTROLES_BIDI = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/
@@ -273,7 +277,7 @@ export const esquemaEquipoCentinela = z.object({
   id: z.string(),
   modelo: z.string(),
   numeroSerie: z.string(),
-})
+}) satisfies z.ZodType<EquipoCentinelaApi>
 export type EquipoCentinela = z.infer<typeof esquemaEquipoCentinela>
 
 export const esquemaCentinela = z.object({
@@ -282,7 +286,7 @@ export const esquemaCentinela = z.object({
   estado: z.enum(ESTADOS_CENTINELA),
   estadoCambiadoEn: z.string(),
   equipo: esquemaEquipoCentinela.nullable(),
-})
+}) satisfies z.ZodType<CentinelaApi>
 export type CentinelaInstalado = z.infer<typeof esquemaCentinela>
 
 export const esquemaListaCentinelas = z.object({
@@ -290,7 +294,7 @@ export const esquemaListaCentinelas = z.object({
   pagina: z.number().int(),
   porPagina: z.number().int(),
   total: z.number().int(),
-})
+}) satisfies z.ZodType<ListaCentinelasApi>
 export type ListaCentinelas = z.infer<typeof esquemaListaCentinelas>
 
 export const esquemaCentinelaDadoDeAlta = z.object({
@@ -299,7 +303,7 @@ export const esquemaCentinelaDadoDeAlta = z.object({
   estado: z.literal('fuera_de_servicio'),
   estadoCambiadoEn: z.string(),
   equipo: esquemaEquipoCentinela,
-})
+}) satisfies z.ZodType<CentinelaDadoDeAltaApi>
 export type CentinelaDadoDeAlta = z.infer<typeof esquemaCentinelaDadoDeAlta>
 
 export const esquemaAltaCentinela = z.object({

@@ -72,6 +72,7 @@ describe('fraccionamientos-empresa.api', () => {
             creadoEn: '2026-10-01T15:00:00Z',
             actualizadoEn: '2026-10-02T15:00:00Z',
             tienePerimetro: false,
+            permiteGuardiasPropios: false,
           },
           cliente: { clienteId: 'c-1', razonSocial: 'Grupo Altavista' },
           administradores: [
@@ -241,6 +242,7 @@ describe('fraccionamientos-empresa.api', () => {
             creadoEn: '2026-10-01T15:00:00Z',
             actualizadoEn: '2026-12-23T15:00:00Z',
             tienePerimetro: false,
+            permiteGuardiasPropios: false,
           },
           cliente: { clienteId: 'cli-2', razonSocial: 'Grupo Nuevo' },
           administradores: [],
@@ -257,6 +259,37 @@ describe('fraccionamientos-empresa.api', () => {
     expect(cuerpoRecibido).toEqual({ codigo: '123456', contratoId: 'con-9' })
     expect(ficha.cliente).toEqual({ clienteId: 'cli-2', razonSocial: 'Grupo Nuevo' })
     expect(ficha.fraccionamiento.permiteGuardiasPropios).toBe(false)
+  })
+
+  it('rechaza la ficha si falta permiteGuardiasPropios', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json({
+          fraccionamiento: {
+            id: 'f-1',
+            nombre: 'Altavista',
+            domicilio: {
+              calle: 'Av. Reforma',
+              numeroExterior: '100',
+              numeroInterior: null,
+              colonia: 'Centro',
+              codigoPostal: '72000',
+              municipio: 'Puebla',
+              entidadFederativaClave: '21',
+            },
+            zonaHoraria: 'America/Mexico_City',
+            estaActivo: true,
+            creadoEn: '2026-10-01T15:00:00Z',
+            actualizadoEn: '2026-10-02T15:00:00Z',
+            tienePerimetro: false,
+          },
+          cliente: null,
+          administradores: [],
+        }),
+      ),
+    )
+
+    await expect(obtenerFichaFraccionamiento('f-1')).rejects.toThrow()
   })
 
   it('actualiza permiteGuardiasPropios con PATCH estricto y valida el booleano devuelto', async () => {

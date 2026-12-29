@@ -1,5 +1,4 @@
 import { apiClient } from '@/lib/api/client'
-import type { ApiClient } from '@/lib/api/http/api-client'
 
 import {
   esquemaCarrilInstalado,
@@ -36,70 +35,6 @@ import {
   type OrdenServicio,
   type RespuestaAltaCaseta,
 } from '../types'
-
-/**
- * Contrato local temporal para las rutas de Centinelas de un fraccionamiento
- * mientras se actualizan contracts/api/openapi.json y src/types/api.d.ts.
- */
-interface RutasCentinelasPendientes {
-  '/empresa/fraccionamientos/{fraccionamientoId}/centinelas': {
-    get: {
-      parameters: {
-        path: { fraccionamientoId: string }
-        query?: { pagina?: number; porPagina?: number }
-      }
-      responses: {
-        200: {
-          content: {
-            'application/json': unknown
-          }
-        }
-      }
-    }
-    post: {
-      parameters: {
-        path: { fraccionamientoId: string }
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            equipoId: string
-            nombre: string
-            codigo: string
-          }
-        }
-      }
-      responses: {
-        201: {
-          content: {
-            'application/json': unknown
-          }
-        }
-      }
-    }
-  }
-  '/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}/baja': {
-    post: {
-      parameters: {
-        path: { fraccionamientoId: string; centinelaId: string }
-      }
-      requestBody: {
-        content: {
-          'application/json': {
-            codigo: string
-          }
-        }
-      }
-      responses: {
-        204: {
-          content?: never
-        }
-      }
-    }
-  }
-}
-
-const clienteCentinelasPendiente = apiClient as unknown as ApiClient<RutasCentinelasPendientes>
 
 export const POR_PAGINA_CENTINELAS = 20
 
@@ -300,13 +235,10 @@ export async function listarCentinelas(
   { pagina, porPagina = POR_PAGINA_CENTINELAS }: { pagina: number; porPagina?: number },
   signal?: AbortSignal,
 ): Promise<ListaCentinelas> {
-  const respuesta = await clienteCentinelasPendiente.GET(
-    '/empresa/fraccionamientos/{fraccionamientoId}/centinelas',
-    {
-      params: { path: { fraccionamientoId }, query: { pagina, porPagina } },
-      signal,
-    },
-  )
+  const respuesta = await apiClient.GET('/empresa/fraccionamientos/{fraccionamientoId}/centinelas', {
+    params: { path: { fraccionamientoId }, query: { pagina, porPagina } },
+    signal,
+  })
   return esquemaListaCentinelas.parse(respuesta)
 }
 
@@ -328,17 +260,14 @@ export async function darDeAltaCentinela(
   fraccionamientoId: string,
   datos: DatosAltaCentinela,
 ): Promise<CentinelaDadoDeAlta> {
-  const respuesta = await clienteCentinelasPendiente.POST(
-    '/empresa/fraccionamientos/{fraccionamientoId}/centinelas',
-    {
-      params: { path: { fraccionamientoId } },
-      body: {
-        equipoId: datos.equipoId,
-        nombre: datos.nombre.trim(),
-        codigo: datos.codigo,
-      },
+  const respuesta = await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/centinelas', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      equipoId: datos.equipoId,
+      nombre: datos.nombre.trim(),
+      codigo: datos.codigo,
     },
-  )
+  })
   return esquemaCentinelaDadoDeAlta.parse(respuesta)
 }
 
@@ -348,11 +277,8 @@ export async function darDeBajaCentinela(
   centinelaId: string,
   datos: DatosBajaCentinela,
 ): Promise<void> {
-  await clienteCentinelasPendiente.POST(
-    '/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}/baja',
-    {
-      params: { path: { fraccionamientoId, centinelaId } },
-      body: { codigo: datos.codigo },
-    },
-  )
+  await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}/baja', {
+    params: { path: { fraccionamientoId, centinelaId } },
+    body: { codigo: datos.codigo },
+  })
 }

@@ -72,6 +72,7 @@ function mockFraccionamientos() {
           creadoEn: '2026-10-01T15:00:00Z',
           actualizadoEn: '2026-10-01T15:00:00Z',
           tienePerimetro: true,
+          permiteGuardiasPropios: false,
         },
         cliente: null,
         administradores: [

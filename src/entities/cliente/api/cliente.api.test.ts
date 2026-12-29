@@ -281,6 +281,7 @@ describe('cliente.api', () => {
               creadoEn: '2026-12-23T12:00:00Z',
               actualizadoEn: '2026-12-23T12:00:00Z',
               tienePerimetro: false,
+              permiteGuardiasPropios: false,
             },
             cliente: { clienteId: 'cli-1', razonSocial: CLIENTE_EJEMPLO.razonSocial },
             administradores: [
@@ -339,7 +340,64 @@ describe('cliente.api', () => {
       },
       puedeGestionarListaRestringida: true,
     })
+    expect(respuesta.fraccionamiento.permiteGuardiasPropios).toBe(false)
     expect(respuesta.correoEnviado).toBe(false)
+  })
+
+  it('rechaza el alta de fraccionamiento si falta permiteGuardiasPropios', async () => {
+    server.use(
+      http.post(`${baseUrl}/empresa/contratos/con-1/fraccionamientos`, () =>
+        HttpResponse.json(
+          {
+            fraccionamiento: {
+              id: 'f-1',
+              nombre: 'Lomas Verdes',
+              domicilio: {
+                calle: 'Av. Principal',
+                numeroExterior: '12',
+                numeroInterior: null,
+                colonia: 'Centro',
+                codigoPostal: '72000',
+                municipio: 'Puebla',
+                entidadFederativaClave: '21',
+              },
+              zonaHoraria: 'America/Mexico_City',
+              estaActivo: true,
+              creadoEn: '2026-12-23T12:00:00Z',
+              actualizadoEn: '2026-12-23T12:00:00Z',
+              tienePerimetro: false,
+            },
+            cliente: { clienteId: 'cli-1', razonSocial: CLIENTE_EJEMPLO.razonSocial },
+            administradores: [],
+            correoEnviado: false,
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    await expect(
+      darDeAltaFraccionamientoContrato('con-1', {
+        nombre: 'Lomas Verdes',
+        domicilio: {
+          calle: 'Av. Principal',
+          numeroExterior: '12',
+          numeroInterior: '',
+          colonia: 'Centro',
+          codigoPostal: '72000',
+          municipio: 'Puebla',
+          entidadFederativaClave: '21',
+        },
+        zonaHoraria: '',
+        administrador: {
+          nombre: 'Laura Pérez',
+          correo: 'laura@lomas.mx',
+          telefono: '2221234567',
+        },
+        puedeGestionarListaRestringida: true,
+        codigo: '123456',
+      }),
+    ).rejects.toThrow()
   })
 
   it('recorre todas las páginas al listar todos los clientes', async () => {

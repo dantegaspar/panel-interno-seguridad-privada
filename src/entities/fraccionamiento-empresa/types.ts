@@ -68,8 +68,7 @@ export const esquemaFichaFraccionamiento = z.object({
     creadoEn: z.string(),
     actualizadoEn: z.string(),
     tienePerimetro: z.boolean(),
-    // Tipo local temporal: falta en contracts/api/openapi.json hasta que se actualice el contrato fijado.
-    permiteGuardiasPropios: z.boolean().default(false),
+    permiteGuardiasPropios: z.boolean(),
   }),
   cliente: esquemaClienteFraccionamiento.nullable(),
   administradores: z.array(esquemaAdministradorFraccionamiento),

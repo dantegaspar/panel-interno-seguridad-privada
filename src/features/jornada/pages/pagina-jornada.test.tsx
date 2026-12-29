@@ -78,6 +78,7 @@ function mockFicha(zonaHoraria = 'America/Mexico_City') {
           creadoEn: '2026-10-01T15:00:00Z',
           actualizadoEn: '2026-10-01T15:00:00Z',
           tienePerimetro: false,
+          permiteGuardiasPropios: false,
         },
         cliente: null,
         administradores: [],
