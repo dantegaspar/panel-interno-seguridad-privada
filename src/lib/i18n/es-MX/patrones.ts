@@ -104,6 +104,11 @@ export const patrones = {
   formulario: {
     revisaCampos: 'Revise estos campos:',
   },
+  campoHexadecimal: {
+    faltan_one: 'Falta {{count}} carácter',
+    faltan_other: 'Faltan {{count}} caracteres',
+    completa: 'Completa',
+  },
   cambiosSinGuardar: {
     titulo: 'Tiene cambios sin guardar',
     descripcion: 'Al salir de esta pantalla se perderán los cambios no guardados.',

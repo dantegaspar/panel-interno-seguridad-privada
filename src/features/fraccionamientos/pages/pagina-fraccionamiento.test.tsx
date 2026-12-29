@@ -554,6 +554,7 @@ describe('PaginaFraccionamiento', () => {
   it('vincula controlador, confirma huella y retira certificado en orden de reemplazo con varios equipos nuevos', async () => {
     let tieneCertificado = false
     let cuerpoRetiro: unknown
+    const cuerposConfirmacion: Array<{ huella: string; codigo: string }> = []
     server.use(
       http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
       http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () =>
@@ -586,7 +587,8 @@ describe('PaginaFraccionamiento', () => {
       http.post(
         `${baseUrl}/empresa/fraccionamientos/f-1/controladores/ctl-1/certificado/confirmacion`,
         async ({ request }) => {
-          const body = (await request.json()) as { huella: string }
+          const body = (await request.json()) as { huella: string; codigo: string }
+          cuerposConfirmacion.push(body)
           if (body.huella === '0000000000000000') {
             return problemHttpResponse(422, 'validacion', {
               errores: [{ campo: 'huella', mensaje: 'La huella no coincide con el controlador.' }],
@@ -676,7 +678,12 @@ describe('PaginaFraccionamiento', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmar vinculación' }))
     const campoHuella = screen.getByLabelText(/Huella del certificado/i)
     const campoCodigo = screen.getByLabelText(/Código de su autenticador/i)
+    expect(campoHuella).toHaveClass('font-mono')
+    expect(screen.getByText('Faltan 16 caracteres')).toBeInTheDocument()
+
     await user.type(campoHuella, '0000000000000000')
+    expect(campoHuella).toHaveValue('0000 0000 0000 0000')
+    expect(screen.getByText('Completa')).toBeInTheDocument()
     await user.type(campoCodigo, '123456')
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar vinculación' }),
@@ -687,13 +694,23 @@ describe('PaginaFraccionamiento', () => {
     expect(campoCodigo).toHaveValue('')
 
     await user.clear(campoHuella)
-    await user.type(campoHuella, 'A1B2 C3D4 E5F6 0718')
+    await user.click(campoHuella)
+    await user.paste('a1b2-c3d4-e5')
+    expect(campoHuella).toHaveValue('A1B2 C3D4 E5')
+    expect(screen.getByText('Faltan 6 caracteres')).toBeInTheDocument()
+    await user.paste('f6 0718 9999')
+    expect(campoHuella).toHaveValue('A1B2 C3D4 E5F6 0718')
+    expect(screen.getByText('Completa')).toBeInTheDocument()
     await user.type(campoCodigo, '123456')
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar vinculación' }),
     )
 
     expect(await screen.findByText('Certificado confirmado · Conexión sin verificar')).toBeInTheDocument()
+    expect(cuerposConfirmacion).toEqual([
+      { huella: '0000000000000000', codigo: '123456' },
+      { huella: 'A1B2C3D4E5F60718', codigo: '123456' },
+    ])
 
     await user.click(screen.getByRole('button', { name: 'Retirar certificado' }))
     const selectorOrden = await screen.findByLabelText(/Orden de servicio/i)

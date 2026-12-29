@@ -232,11 +232,16 @@ export const esquemaCodigoVinculacionControlador = z.object({
 })
 export type DatosCodigoVinculacionControlador = z.infer<typeof esquemaCodigoVinculacionControlador>
 
+/** Longitud hexadecimal exacta que exige la confirmación de vinculación del controlador. */
+export const LONGITUD_HUELLA_CONTROLADOR = 16
+
+const REGEXP_HUELLA_CONTROLADOR = new RegExp(`^[0-9a-fA-F]{${LONGITUD_HUELLA_CONTROLADOR}}$`)
+
 export const esquemaConfirmarVinculacion = z.object({
   huella: z
     .string()
     .trim()
-    .refine((valor) => /^[0-9a-fA-F]{16}$/.test(valor.replace(/\s+/g, '')), {
+    .refine((valor) => REGEXP_HUELLA_CONTROLADOR.test(valor.replace(/\s+/g, '')), {
       error: () => i18n.t('instalacion:validacion.huella'),
     }),
   codigo: campoCodigo,

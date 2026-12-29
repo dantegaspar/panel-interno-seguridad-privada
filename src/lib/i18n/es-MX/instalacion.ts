@@ -140,7 +140,8 @@ export const instalacion = {
     titulo: 'Confirmar vinculación de {{serie}}',
     descripcion: 'Ingrese los primeros 16 caracteres de la huella que muestra el controlador.',
     huella: 'Huella del certificado',
-    huellaAyuda: 'Primeros 16 caracteres hexadecimales. Se aceptan espacios y mayúsculas.',
+    huellaAyuda:
+      'Primeros 16 caracteres (números y letras de la A a la F). Puede pegar con espacios o guiones.',
     enviar: 'Confirmar vinculación',
     toastTitulo: 'Controlador vinculado: {{serie}}',
   },

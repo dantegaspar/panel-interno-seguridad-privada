@@ -1,18 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useConfirmarVinculacionControlador } from '@/entities/instalacion/hooks/use-instalacion'
 import {
   esquemaConfirmarVinculacion,
+  LONGITUD_HUELLA_CONTROLADOR,
   type ControladorInstalado,
   type DatosConfirmarVinculacion,
 } from '@/entities/instalacion/types'
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
+import { CampoHexadecimal } from '@/components/ui/campo-hexadecimal'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -92,12 +93,20 @@ function FormularioConfirmarVinculacion({
         error={errors.huella?.message}
         requerido
       >
-        <Input
-          id="confirmar-vinculacion-huella"
-          autoComplete="off"
-          spellCheck={false}
-          className="font-mono"
-          {...formulario.register('huella')}
+        <Controller
+          control={formulario.control}
+          name="huella"
+          render={({ field }) => (
+            <CampoHexadecimal
+              id="confirmar-vinculacion-huella"
+              ref={field.ref}
+              name={field.name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              longitud={LONGITUD_HUELLA_CONTROLADOR}
+            />
+          )}
         />
       </Campo>
 
