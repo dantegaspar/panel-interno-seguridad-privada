@@ -332,7 +332,7 @@ describe('PaginaClientes', () => {
 
     // Paso 2: Contrato.
     expect(await screen.findByRole('heading', { name: 'Nuevo contrato' })).toBeInTheDocument()
-    expect(await screen.findByText(/Cliente registrado: Administradora Bosques/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Cliente registrado: «Administradora Bosques/i)).toBeInTheDocument()
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '222222')
     await user.click(screen.getByRole('button', { name: 'Registrar contrato' }))
 
@@ -421,12 +421,45 @@ describe('PaginaClientes', () => {
     await user.click(await screen.findByRole('button', { name: 'Continuar después' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(avisoInfoSpy).toHaveBeenCalledWith(
-      'Progreso guardado. Puede continuar desde el detalle de Administradora Bosques, S.A. de C.V..',
+      'Progreso guardado. Puede continuar desde el detalle de «Administradora Bosques, S.A. de C.V.».',
     )
 
     await user.click(await screen.findByRole('button', { name: /Administradora Bosques/i }))
     expect(await screen.findByRole('button', { name: /Nuevo contrato/i })).toBeInTheDocument()
     avisoInfoSpy.mockRestore()
+  })
+
+  it('sin planes en el catálogo dice qué falta y deja continuar después', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/planes`, () => HttpResponse.json([])),
+      http.get(`${baseUrl}/empresa/paquetes`, () => HttpResponse.json([])),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/clientes`, () => HttpResponse.json(CLIENTE_ACTIVO, { status: 201 })),
+    )
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo cliente/i }))
+    await user.type(screen.getByLabelText(/Razón social/i), CLIENTE_ACTIVO.razonSocial)
+    await user.type(screen.getByLabelText(/RFC/i), CLIENTE_ACTIVO.rfc)
+    await user.type(screen.getByLabelText(/Domicilio fiscal/i), CLIENTE_ACTIVO.domicilioFiscal)
+    await user.type(screen.getByLabelText(/Persona de contacto/i), CLIENTE_ACTIVO.contacto.nombre)
+    await user.type(screen.getByLabelText(/Correo de contacto/i), CLIENTE_ACTIVO.contacto.correo)
+    await user.type(screen.getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(screen.getByRole('button', { name: 'Registrar cliente' }))
+
+    const plan = await screen.findByRole('combobox', { name: /^Plan/ })
+    expect(plan).toBeDisabled()
+    expect(plan).toHaveAccessibleDescription(/Todavía no hay planes en el catálogo/)
+
+    // Aunque intente guardar, el aviso sigue diciendo qué falta y no «Seleccione un plan».
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '222222')
+    await user.click(screen.getByRole('button', { name: 'Registrar contrato' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Dirección o Cobranza los registra/)
+    expect(screen.getByRole('button', { name: 'Continuar después' })).toBeEnabled()
   })
 
   it('si falla el paso de fraccionamiento no repite el alta del cliente ni del contrato', async () => {

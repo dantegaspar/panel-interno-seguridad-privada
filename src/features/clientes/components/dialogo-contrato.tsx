@@ -259,17 +259,26 @@ function CamposPlanYFechas({
   const { errors } = formulario.formState
   const planFaltante =
     contrato && !planes.some((plan) => plan.id === contrato.plan.planId) ? contrato.plan : null
+  // Sin planes la lista saldría vacía: se dice qué falta y quién lo registra.
+  const sinPlanes = planes.length === 0 && !planFaltante
+  const avisoSinPlanes = sinPlanes ? t('contrato.sinPlanesCatalogo') : undefined
   return (
     <>
       <Controller
         control={formulario.control}
         name="planId"
         render={({ field }) => (
-          <Campo id="contrato-plan" etiqueta={t('contrato.plan')} error={errors.planId?.message} requerido>
+          <Campo
+            id="contrato-plan"
+            etiqueta={t('contrato.plan')}
+            ayuda={avisoSinPlanes}
+            error={errors.planId ? (avisoSinPlanes ?? errors.planId.message) : undefined}
+            requerido
+          >
             <Select
               name={field.name}
               value={field.value}
-              disabled={bloquearPlan}
+              disabled={bloquearPlan || sinPlanes}
               onValueChange={(valor) => {
                 alCambiar()
                 field.onChange(valor)

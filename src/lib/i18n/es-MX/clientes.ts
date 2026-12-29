@@ -129,6 +129,8 @@ export const clientes = {
     avisoSuspendido: 'Este cliente está suspendido: no se pueden cambiar el plan ni los paquetes.',
     plan: 'Plan',
     elegirPlan: 'Seleccione un plan',
+    sinPlanesCatalogo:
+      'Todavía no hay planes en el catálogo. Dirección o Cobranza los registra en «Planes y cobranza».',
     opcionPlan: '{{nombre}} · {{precio}}',
     paquetes: 'Paquetes',
     sinPaquetesCatalogo: 'No hay paquetes registrados en el catálogo.',
@@ -148,14 +150,14 @@ export const clientes = {
     pasoActual: 'Paso {{actual}} de {{total}}',
     pasoCompletado: 'Completado',
     continuarDespues: 'Continuar después',
-    toastContinuarDespues: 'Progreso guardado. Puede continuar desde el detalle de {{nombre}}.',
+    toastContinuarDespues: 'Progreso guardado. Puede continuar desde el detalle de «{{nombre}}».',
     pasos: {
       cliente: 'Cliente',
       contrato: 'Contrato',
       fraccionamiento: 'Fraccionamiento',
     },
     descripcionContrato:
-      'Cliente registrado: {{nombre}}. Los precios pactados se toman del catálogo vigente hoy.',
+      'Cliente registrado: «{{nombre}}». Los precios pactados se toman del catálogo vigente hoy.',
     descripcionFraccionamiento:
       'Se creará el fraccionamiento en el contrato recién registrado de {{nombre}} junto con su primer administrador.',
     contratoPorIniciarTitulo: 'Contrato registrado para iniciar después',
