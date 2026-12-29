@@ -139,7 +139,7 @@ function AccesosRapidos() {
   const grupos = accesosVisibles(sesion?.papeles ?? [])
   if (grupos.length === 0) return null
   return (
-    <NavigationMenu viewport={false} className="ml-3 max-lg:hidden">
+    <NavigationMenu viewport={false} aria-label={t('barra.accesosRapidos')} className="ml-3 max-lg:hidden">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger className="bg-transparent">

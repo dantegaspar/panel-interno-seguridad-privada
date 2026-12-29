@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 import { Toaster } from 'sonner'
 
+import { useTranslation } from '@/lib/i18n'
 import { applyTheme, useUiPreferences } from '@/stores/preferences'
 import { toastIcons } from '@/components/ui/toast-icons'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -17,6 +18,8 @@ interface AppProvidersProps {
 /** Todo lo global de la aplicación en un solo lugar: datos, tema, animación y avisos. */
 export function AppProviders({ queryClient, children }: AppProvidersProps) {
   useVisualPreferences()
+  const { t } = useTranslation('comun')
+  const theme = useUiPreferences((state) => state.theme)
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -24,6 +27,8 @@ export function AppProviders({ queryClient, children }: AppProvidersProps) {
         <TooltipProvider delayDuration={300}>
           {children}
           <Toaster
+            theme={theme}
+            customAriaLabel={t('avisos.region')}
             position="top-right"
             // Debajo de la barra superior flotante (12 px de margen + 56 px de alto + 12 px), para no tapar la cuenta.
             offset={{ top: 80 }}
@@ -31,7 +36,11 @@ export function AppProviders({ queryClient, children }: AppProvidersProps) {
             richColors
             closeButton
             icons={toastIcons}
-            toastOptions={{ duration: 6000, classNames: { error: 'aviso-error' } }}
+            toastOptions={{
+              duration: 6000,
+              classNames: { error: 'aviso-error' },
+              closeButtonAriaLabel: t('avisos.cerrar'),
+            }}
           />
         </TooltipProvider>
       </MotionConfig>
