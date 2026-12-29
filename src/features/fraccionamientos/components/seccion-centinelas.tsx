@@ -196,11 +196,9 @@ function ContenidoCentinelas({
               <TableHead>{t('centinelas.columnas.estado')}</TableHead>
               <TableHead className="hidden @[40rem]:table-cell">{t('centinelas.columnas.desde')}</TableHead>
               <TableHead className="hidden @[52rem]:table-cell">{t('centinelas.columnas.equipo')}</TableHead>
-              {fraccionamientoActivo ? (
-                <TableHead className="text-right">
-                  <span className="sr-only">{t('centinelas.columnas.acciones')}</span>
-                </TableHead>
-              ) : null}
+              <TableHead className="text-right">
+                <span className="sr-only">{t('centinelas.columnas.acciones')}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -223,20 +221,19 @@ function ContenidoCentinelas({
                     {formatDateTime(centinela.estadoCambiadoEn)}
                   </TableCell>
                   <TableCell className="cifras hidden @[52rem]:table-cell">{textoEquipo}</TableCell>
-                  {fraccionamientoActivo ? (
-                    <TableCell className="text-right">
-                      <Button
-                        variant="dangerSoft"
-                        size="sm"
-                        className="max-sm:min-h-12"
-                        aria-label={t('centinelas.darDeBajaEtiqueta', { nombre: centinela.nombre })}
-                        onClick={() => alPedirBaja(centinela)}
-                      >
-                        <Trash2 aria-hidden />
-                        {t('centinelas.darDeBaja')}
-                      </Button>
-                    </TableCell>
-                  ) : null}
+                  {/* También en un fraccionamiento dado de baja: hay que retirar el Centinela para devolver su equipo. */}
+                  <TableCell className="text-right">
+                    <Button
+                      variant="dangerSoft"
+                      size="sm"
+                      className="max-sm:min-h-12"
+                      aria-label={t('centinelas.darDeBajaEtiqueta', { nombre: centinela.nombre })}
+                      onClick={() => alPedirBaja(centinela)}
+                    >
+                      <Trash2 aria-hidden />
+                      {t('centinelas.darDeBaja')}
+                    </Button>
+                  </TableCell>
                 </TableRow>
               )
             })}

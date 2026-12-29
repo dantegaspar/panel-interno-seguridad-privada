@@ -147,9 +147,7 @@ function FormularioAltaCentinela({
     alta.mutate(datos, {
       onSuccess: (respuesta) => {
         alCompletarAlta()
-        toast.success(t('centinelas.alta.toastTitulo', { nombre: respuesta.nombre }), {
-          description: t('centinelas.avisoAltaExitosa'),
-        })
+        toast.success(t('centinelas.alta.toastTitulo', { nombre: respuesta.nombre }))
         alCerrar()
       },
     })

@@ -119,7 +119,7 @@ describe('SeccionCentinelas', () => {
     expect(await screen.findByRole('button', { name: /Agregar Centinela/i })).toBeInTheDocument()
   })
 
-  it('lista todos los estados, equipo nulo, fecha y oculta acciones en fraccionamiento inactivo', async () => {
+  it('lista todos los estados, equipo nulo y fecha; en un fraccionamiento dado de baja solo deja dar de baja', async () => {
     const centinelas: CentinelaInstalado[] = [
       {
         id: 'cen-1',
@@ -175,7 +175,7 @@ describe('SeccionCentinelas', () => {
     expect(screen.getByText('Sin equipo enlazado')).toBeInTheDocument()
     expect(screen.getByText('Ranger X1 · Serie CEN-001')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Agregar Centinela/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Dar de baja/i })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Dar de baja/i })).toHaveLength(5)
   })
 
   it('explica y lleva a Inventario cuando no hay equipos de tipo Centinela libres', async () => {
@@ -348,9 +348,7 @@ describe('SeccionCentinelas', () => {
       ),
     ).toBeInTheDocument()
     expect(await screen.findByText('Beta 1')).toBeInTheDocument()
-    expect(avisoSpy).toHaveBeenCalledWith('Centinela agregado: Beta 1', {
-      description: 'Quedará fuera de servicio hasta que un guardia lo ponga disponible desde la tablet.',
-    })
+    expect(avisoSpy).toHaveBeenCalledExactlyOnceWith('Centinela agregado: Beta 1')
     avisoSpy.mockRestore()
   })
 
