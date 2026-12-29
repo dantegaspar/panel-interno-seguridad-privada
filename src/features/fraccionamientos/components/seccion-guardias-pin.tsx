@@ -39,14 +39,27 @@ interface SeccionGuardiasPinProps {
 
 /**
  * Diálogo para restablecer el PIN de un guardia. El PIN nuevo vive solo en estado local mientras el diálogo
- * sigue abierto y se descarta por completo al cerrarlo.
+ * sigue abierto y se descarta por completo al cerrarlo. Mientras se envía o se ve el PIN no se cierra con
+ * Escape ni con un clic afuera: se perdería sin entregarlo.
  */
 export function SeccionGuardiasPin({ fraccionamientoId, guardia, alCerrar }: SeccionGuardiasPinProps) {
+  const [retenido, setRetenido] = useState(false)
+
+  function cerrar() {
+    setRetenido(false)
+    alCerrar()
+  }
+
   return (
-    <Dialog open={guardia !== null} onOpenChange={(sigue) => !sigue && alCerrar()}>
-      <DialogContent>
+    <Dialog open={guardia !== null} onOpenChange={(sigue) => !sigue && !retenido && cerrar()}>
+      <DialogContent hideClose={retenido}>
         {guardia ? (
-          <ContenidoPin fraccionamientoId={fraccionamientoId} guardia={guardia} alCerrar={alCerrar} />
+          <ContenidoPin
+            fraccionamientoId={fraccionamientoId}
+            guardia={guardia}
+            alRetener={setRetenido}
+            alCerrar={cerrar}
+          />
         ) : null}
       </DialogContent>
     </Dialog>
@@ -56,10 +69,12 @@ export function SeccionGuardiasPin({ fraccionamientoId, guardia, alCerrar }: Sec
 function ContenidoPin({
   fraccionamientoId,
   guardia,
+  alRetener,
   alCerrar,
 }: {
   fraccionamientoId: string
   guardia: GuardiaFraccionamiento
+  alRetener: (retenido: boolean) => void
   alCerrar: () => void
 }) {
   const { t } = useTranslation('guardias')
@@ -80,6 +95,7 @@ function ContenidoPin({
 
   function enviar(datos: DatosRestablecerPin) {
     if (mutacion.isPending) return
+    alRetener(true)
     mutacion.mutate(
       { fraccionamientoId, guardiaId: guardia.id, datos },
       {
@@ -88,6 +104,7 @@ function ContenidoPin({
           toast.success(t('pin.toastTitulo', { nombre: guardia.nombre }))
           mutacion.reset()
         },
+        onError: () => alRetener(false),
       },
     )
   }

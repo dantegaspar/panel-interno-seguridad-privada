@@ -65,6 +65,7 @@ export const guardias = {
     resumen_other: '{{count}} guardias vigentes',
     vaciaTitulo: 'Sin guardias vigentes',
     vaciaDescripcion: 'Este fraccionamiento no tiene guardias vigentes por el momento.',
+    asignarDesdePlantilla: 'Asignar desde Plantilla',
     columnas: {
       nombre: 'Guardia',
       plantilla: 'Plantilla',
@@ -121,16 +122,13 @@ export const guardias = {
     vaciaDescripcion: 'Cuando dé de alta un guardia, aparecerá aquí.',
     vaciaFiltrosTitulo: 'Ningún guardia coincide con los filtros',
     vaciaFiltrosDescripcion: 'Pruebe con otro estado, fraccionamiento o número de empleado.',
-    verFicha: 'Ver ficha',
     asignacionesVigentes_one: '{{count}} vigente',
     asignacionesVigentes_other: '{{count}} vigentes',
     sinAsignacionesVigentes: 'Ninguna',
     columnas: {
-      numeroEmpleado: 'Número de empleado',
-      nombre: 'Nombre',
+      guardia: 'Guardia',
       estado: 'Estado',
       asignacionesVigentes: 'Asignaciones vigentes',
-      acciones: 'Acciones',
     },
     filtros: {
       numeroEmpleado: 'Número de empleado',

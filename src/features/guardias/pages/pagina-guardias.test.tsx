@@ -429,7 +429,7 @@ describe('PaginaGuardias', () => {
     const user = userEvent.setup()
     renderizar(['direccion'])
 
-    await user.click(await screen.findByRole('button', { name: 'Ver ficha' }))
+    await user.click(await screen.findByRole('button', { name: /IG-0142/ }))
     await user.click(await screen.findByRole('button', { name: 'Asignar a un fraccionamiento' }))
 
     const dialogo = await screen.findByRole('dialog')
@@ -545,7 +545,7 @@ describe('PaginaGuardias', () => {
     const user = userEvent.setup()
     renderizar(['direccion'])
 
-    await user.click(await screen.findByRole('button', { name: 'Ver ficha' }))
+    await user.click(await screen.findByRole('button', { name: /IG-0142/ }))
     expect(
       await screen.findByText('Capture de nuevo la CURP de este guardia para completar su ficha.'),
     ).toBeInTheDocument()

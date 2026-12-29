@@ -43,6 +43,7 @@ import {
   type ColumnaEsqueleto,
 } from '@/components/patterns/estados'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
+import { CeldaDoble } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { TONO_ESTADO_GUARDIA_EMPRESA } from '../utils/presentacion'
@@ -58,10 +59,8 @@ export interface FiltrosUrlPlantilla {
 
 const COLUMNAS_ESQUELETO: ColumnaEsqueleto[] = [
   { forma: 'texto', nivel: 'principal' },
-  { forma: 'texto', nivel: 'importante' },
   { forma: 'chip', nivel: 'importante' },
   { forma: 'texto', nivel: 'secundaria' },
-  { forma: 'accion', nivel: 'accion' },
 ]
 
 interface SeccionPlantillaProps {
@@ -165,22 +164,28 @@ export function SeccionPlantilla({
           <Table className="text-tabla">
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-36">{t('plantilla.columnas.numeroEmpleado')}</TableHead>
-                <TableHead className="min-w-44">{t('plantilla.columnas.nombre')}</TableHead>
+                <TableHead className="min-w-44">{t('plantilla.columnas.guardia')}</TableHead>
                 <TableHead>{t('plantilla.columnas.estado')}</TableHead>
                 <TableHead className="hidden @[48rem]:table-cell">
                   {t('plantilla.columnas.asignacionesVigentes')}
-                </TableHead>
-                <TableHead className="w-28 text-right">
-                  <span className="sr-only">{t('plantilla.columnas.acciones')}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {guardias.map((guardia) => (
-                <TableRow key={guardia.id}>
-                  <TableCell className="cifras min-w-36 font-medium">{guardia.numeroEmpleado}</TableCell>
-                  <TableCell className="min-w-44">{guardia.nombre || t('plantilla.sinNombre')}</TableCell>
+                <TableRow key={guardia.id} data-interactiva="" className="relative cursor-pointer">
+                  <TableCell className="min-w-44">
+                    <button
+                      type="button"
+                      onClick={() => setGuardiaFichaId(guardia.id)}
+                      className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
+                    >
+                      <CeldaDoble
+                        principal={guardia.nombre || t('plantilla.sinNombre')}
+                        secundario={<span className="font-mono">{guardia.numeroEmpleado}</span>}
+                      />
+                    </button>
+                  </TableCell>
                   <TableCell>
                     <ChipEstado tono={TONO_ESTADO_GUARDIA_EMPRESA[guardia.estado]}>
                       {t(`plantilla.estado.${guardia.estado}`)}
@@ -190,16 +195,6 @@ export function SeccionPlantilla({
                     {guardia.asignacionesVigentes > 0
                       ? t('plantilla.asignacionesVigentes', { count: guardia.asignacionesVigentes })
                       : t('plantilla.sinAsignacionesVigentes')}
-                  </TableCell>
-                  <TableCell className="w-28 text-right">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setGuardiaFichaId(guardia.id)}
-                    >
-                      {t('plantilla.verFicha')}
-                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

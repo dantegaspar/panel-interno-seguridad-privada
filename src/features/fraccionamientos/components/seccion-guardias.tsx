@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 
 import { useListaGuardiasFraccionamiento } from '@/entities/guardia-empresa/hooks/use-guardia-empresa'
@@ -55,10 +56,22 @@ export function SeccionGuardias({ fraccionamientoId }: { fraccionamientoId: stri
     )
   }
 
-  return <ListaGuardiasFraccionamiento key={fraccionamientoId} fraccionamientoId={fraccionamientoId} />
+  return (
+    <ListaGuardiasFraccionamiento
+      key={fraccionamientoId}
+      fraccionamientoId={fraccionamientoId}
+      puedeAsignar={papeles.includes('direccion') || papeles.includes('coordinacion_guardias')}
+    />
+  )
 }
 
-function ListaGuardiasFraccionamiento({ fraccionamientoId }: { fraccionamientoId: string }) {
+function ListaGuardiasFraccionamiento({
+  fraccionamientoId,
+  puedeAsignar,
+}: {
+  fraccionamientoId: string
+  puedeAsignar: boolean
+}) {
   const { t } = useTranslation('guardias')
   const [pagina, setPagina] = useState(1)
   const [guardiaFichaId, setGuardiaFichaId] = useState<string | null>(null)
@@ -96,8 +109,10 @@ function ListaGuardiasFraccionamiento({ fraccionamientoId }: { fraccionamientoId
           <Table className="text-tabla">
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-44">{t('seccionFraccionamiento.columnas.nombre')}</TableHead>
-                <TableHead>{t('seccionFraccionamiento.columnas.plantilla')}</TableHead>
+                <TableHead className="min-w-36">{t('seccionFraccionamiento.columnas.nombre')}</TableHead>
+                <TableHead className="hidden @[36rem]:table-cell">
+                  {t('seccionFraccionamiento.columnas.plantilla')}
+                </TableHead>
                 <TableHead className="hidden @[52rem]:table-cell">
                   {t('seccionFraccionamiento.columnas.cuenta')}
                 </TableHead>
@@ -112,8 +127,8 @@ function ListaGuardiasFraccionamiento({ fraccionamientoId }: { fraccionamientoId
             <TableBody>
               {guardias.map((guardia) => (
                 <TableRow key={guardia.id}>
-                  <TableCell className="min-w-44 font-medium">{guardia.nombre}</TableCell>
-                  <TableCell>
+                  <TableCell className="min-w-36 font-medium">{guardia.nombre}</TableCell>
+                  <TableCell className="hidden @[36rem]:table-cell">
                     <ChipEstado tono={guardia.estaEnLaPlantilla ? 'info' : 'neutro'}>
                       {guardia.estaEnLaPlantilla
                         ? t('seccionFraccionamiento.enPlantilla')
@@ -129,7 +144,7 @@ function ListaGuardiasFraccionamiento({ fraccionamientoId }: { fraccionamientoId
                     {formatDateTime(guardia.creadoEn)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="inline-flex flex-wrap justify-end gap-2">
+                    <div className="inline-flex flex-col items-end gap-2 @[36rem]:flex-row">
                       <Button size="sm" variant="secondary" onClick={() => setGuardiaFichaId(guardia.id)}>
                         {t('seccionFraccionamiento.verFicha')}
                       </Button>
@@ -153,6 +168,15 @@ function ListaGuardiasFraccionamiento({ fraccionamientoId }: { fraccionamientoId
       titulo={t('seccionFraccionamiento.titulo')}
       descripcion={
         consulta.data ? t('seccionFraccionamiento.resumen', { count: consulta.data.total }) : undefined
+      }
+      acciones={
+        puedeAsignar ? (
+          <Button size="sm" asChild>
+            <Link to="/guardias" search={{ seccion: 'plantilla' }}>
+              {t('seccionFraccionamiento.asignarDesdePlantilla')}
+            </Link>
+          </Button>
+        ) : null
       }
     >
       {renderContenido()}

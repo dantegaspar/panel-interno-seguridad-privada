@@ -6,7 +6,7 @@ import {
 import type { TonoEstado } from '@/components/patterns/chip-estado'
 
 export const TONO_ESTADO_GUARDIA_EMPRESA: Record<EstadoGuardiaEmpresa, TonoEstado> = {
-  asignado: 'exito',
+  asignado: 'info',
   sin_asignar: 'aviso',
   dado_de_baja: 'neutro',
   baja_incompleta: 'peligro',

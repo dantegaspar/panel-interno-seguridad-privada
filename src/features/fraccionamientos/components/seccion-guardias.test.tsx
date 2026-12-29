@@ -1,4 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -30,10 +37,21 @@ function renderizar(papeles: Papel[], fraccionamientoId = 'f-1') {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   queryClient.setQueryData(sesionKeys.all, sesionCon(papeles))
+  const rutaRaiz = createRootRoute()
+  const rutaSeccion = createRoute({
+    getParentRoute: () => rutaRaiz,
+    path: '/',
+    component: () => <SeccionGuardias fraccionamientoId={fraccionamientoId} />,
+  })
+  const rutaGuardias = createRoute({ getParentRoute: () => rutaRaiz, path: '/guardias' })
+  const router = createRouter({
+    routeTree: rutaRaiz.addChildren([rutaSeccion, rutaGuardias]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <SeccionGuardias fraccionamientoId={fraccionamientoId} />
+      <RouterProvider router={router as never} />
     </QueryClientProvider>,
   )
 }
@@ -71,6 +89,7 @@ describe('SeccionGuardias', () => {
     await user.click(screen.getByRole('button', { name: /Reintentar/i }))
 
     expect(await screen.findByText('Sin guardias vigentes')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Asignar desde Plantilla' })).not.toBeInTheDocument()
   })
 
   it('muestra guardias vigentes, abre ficha y restablece PIN enseñándolo una sola vez', async () => {
@@ -126,6 +145,10 @@ describe('SeccionGuardias', () => {
 
     expect(await screen.findByText('Marco Ruiz')).toBeInTheDocument()
     expect(screen.getByText('En plantilla')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Asignar desde Plantilla' })).toHaveAttribute(
+      'href',
+      '/guardias?seccion=plantilla',
+    )
 
     await user.click(screen.getByRole('button', { name: 'Ver ficha' }))
     expect(await screen.findByText('Ficha del guardia')).toBeInTheDocument()
@@ -147,6 +170,10 @@ describe('SeccionGuardias', () => {
     expect(screen.getByText(/El PIN anterior dejó de servir/i)).toBeInTheDocument()
     expect(avisoSpy).toHaveBeenCalledWith('PIN restablecido: Marco Ruiz')
     expect(avisoSpy).not.toHaveBeenCalledWith(expect.stringContaining('739104'))
+
+    // El PIN se muestra una sola vez: Escape no lo cierra.
+    await user.keyboard('{Escape}')
+    expect(screen.getByText('739104')).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: 'Cerrar' })[0]!)
     await waitFor(() => expect(screen.queryByText('739104')).not.toBeInTheDocument())
