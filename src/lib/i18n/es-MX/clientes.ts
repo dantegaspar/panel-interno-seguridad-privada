@@ -32,7 +32,7 @@ export const clientes = {
   formularioCliente: {
     tituloAlta: 'Nuevo cliente',
     tituloEditar: 'Editar datos de {{nombre}}',
-    descripcionAlta: 'El cliente nacerá activo. El RFC es obligatorio y único.',
+    descripcionAlta: 'El cliente queda activo al registrarlo. El RFC no se puede repetir.',
     descripcionEditar: 'Modifique solo los datos necesarios. El estado no se cambia aquí.',
     razonSocial: 'Razón social',
     rfc: 'RFC',
@@ -129,6 +129,8 @@ export const clientes = {
     avisoSuspendido: 'Este cliente está suspendido: no se pueden cambiar el plan ni los paquetes.',
     plan: 'Plan',
     elegirPlan: 'Seleccione un plan',
+    sinPlanesCatalogo:
+      'Todavía no hay planes en el catálogo. Dirección o Cobranza los registra en «Planes y cobranza».',
     opcionPlan: '{{nombre}} · {{precio}}',
     paquetes: 'Paquetes',
     sinPaquetesCatalogo: 'No hay paquetes registrados en el catálogo.',
@@ -142,6 +144,26 @@ export const clientes = {
     sinCambios: 'No hay cambios por guardar.',
     toastAlta: 'Contrato registrado',
     toastEditar: 'Contrato actualizado',
+  },
+  altaGuiada: {
+    etiquetaPasos: 'Pasos del alta guiada',
+    pasoActual: 'Paso {{actual}} de {{total}}',
+    pasoCompletado: 'Completado',
+    continuarDespues: 'Continuar después',
+    toastContinuarDespues: 'Progreso guardado. Puede continuar desde el detalle de «{{nombre}}».',
+    pasos: {
+      cliente: 'Cliente',
+      contrato: 'Contrato',
+      fraccionamiento: 'Fraccionamiento',
+    },
+    descripcionContrato:
+      'Cliente registrado: «{{nombre}}». Los precios pactados se toman del catálogo vigente hoy.',
+    descripcionFraccionamiento:
+      'Se creará el fraccionamiento en el contrato recién registrado de {{nombre}} junto con su primer administrador.',
+    contratoPorIniciarTitulo: 'Contrato registrado para iniciar después',
+    contratoPorIniciarDescripcion:
+      'El contrato de {{nombre}} inicia el {{fecha}}, por lo que todavía no puede agregar un fraccionamiento. Podrá hacerlo desde el detalle del cliente cuando el contrato esté vigente.',
+    cerrarSinFraccionamiento: 'Listo',
   },
   altaFraccionamiento: {
     titulo: 'Agregar fraccionamiento',
@@ -159,6 +181,7 @@ export const clientes = {
     zonaHoraria: 'Zona horaria',
     zonaHorariaDefecto: 'Ciudad de México (por omisión)',
     seccionAdministrador: 'Primer administrador',
+    usarContactoCliente: 'Usar los datos del contacto del cliente',
     adminNombre: 'Nombre completo',
     adminCorreo: 'Correo electrónico',
     adminTelefono: 'Teléfono',

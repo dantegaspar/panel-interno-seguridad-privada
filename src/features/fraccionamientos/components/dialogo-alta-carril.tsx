@@ -16,8 +16,18 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -111,40 +121,78 @@ function FormularioAltaCarril({
       </Campo>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Campo id="alta-carril-tipo" etiqueta={t('altaCarril.tipo')} error={errors.tipo?.message} requerido>
-          <NativeSelect id="alta-carril-tipo" {...formulario.register('tipo')}>
-            {TIPOS_CARRIL.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`carril.tipo.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="tipo"
+          render={({ field }) => (
+            <Campo
+              id="alta-carril-tipo"
+              etiqueta={t('altaCarril.tipo')}
+              error={errors.tipo?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="alta-carril-tipo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_CARRIL.map((tipo) => (
+                    <SelectItem key={tipo} value={tipo}>
+                      {t(`carril.tipo.${tipo}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
 
-        <Campo
-          id="alta-carril-sentido"
-          etiqueta={t('altaCarril.sentido')}
-          error={errors.sentido?.message}
-          requerido
-        >
-          <NativeSelect id="alta-carril-sentido" {...formulario.register('sentido')}>
-            {SENTIDOS_CARRIL.map((sentido) => (
-              <option key={sentido} value={sentido}>
-                {t(`carril.sentido.${sentido}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="sentido"
+          render={({ field }) => (
+            <Campo
+              id="alta-carril-sentido"
+              etiqueta={t('altaCarril.sentido')}
+              error={errors.sentido?.message}
+              requerido
+            >
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="alta-carril-sentido" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SENTIDOS_CARRIL.map((sentido) => (
+                    <SelectItem key={sentido} value={sentido}>
+                      {t(`carril.sentido.${sentido}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
 
-        <Campo id="alta-carril-uso" etiqueta={t('altaCarril.uso')} error={errors.uso?.message} requerido>
-          <NativeSelect id="alta-carril-uso" {...formulario.register('uso')}>
-            {USOS_CARRIL.map((uso) => (
-              <option key={uso} value={uso}>
-                {t(`altaCarril.usos.${uso}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="uso"
+          render={({ field }) => (
+            <Campo id="alta-carril-uso" etiqueta={t('altaCarril.uso')} error={errors.uso?.message} requerido>
+              <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="alta-carril-uso" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {USOS_CARRIL.map((uso) => (
+                    <SelectItem key={uso} value={uso}>
+                      {t(`altaCarril.usos.${uso}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
 
       <Controller
@@ -156,26 +204,30 @@ function FormularioAltaCarril({
             etiqueta={t('altaCarril.controlador')}
             error={errors.controladorId?.message}
           >
-            <NativeSelect
-              id="alta-carril-controlador"
-              value={field.value}
-              onBlur={field.onBlur}
-              onChange={(evento) => {
-                const valor = evento.target.value
-                field.onChange(valor)
-                if (!valor) {
+            <Select
+              name={field.name}
+              value={valorParaSelect(field.value)}
+              onValueChange={(valor) => {
+                const limpio = valorDesdeSelect(valor)
+                field.onChange(limpio)
+                if (!limpio) {
                   formulario.setValue('numeroRelevador', '', { shouldValidate: true })
                   formulario.setValue('tieneSenalesEstado', false)
                 }
               }}
             >
-              <option value="">{t('altaCarril.sinControladorOpcion')}</option>
-              {caseta.controladores.map((controlador) => (
-                <option key={controlador.id} value={controlador.id}>
-                  {`${controlador.modelo} · ${controlador.numeroSerie}`}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id="alta-carril-controlador" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('altaCarril.sinControladorOpcion')}</SelectItem>
+                {caseta.controladores.map((controlador) => (
+                  <SelectItem key={controlador.id} value={controlador.id}>
+                    {`${controlador.modelo} · ${controlador.numeroSerie}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
         )}
       />

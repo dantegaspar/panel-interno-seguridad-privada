@@ -19,6 +19,8 @@ export const comun = {
     abrirPluma: 'Abrir pluma',
     salir: 'Cerrar sesión',
   },
+  // Los avisos que aparecen y se van solos, para quien usa lector de pantalla.
+  avisos: { region: 'Avisos', cerrar: 'Cerrar aviso' },
   estados: {
     cargando: 'Cargando…',
     sinResultados: 'Sin resultados',

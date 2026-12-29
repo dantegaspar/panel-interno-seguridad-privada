@@ -6,8 +6,18 @@ import type { FraccionamientoResumen } from '@/entities/fraccionamiento-empresa/
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 
 export interface FiltrosUrlEquipos {
   tipo?: TipoEquipo
@@ -76,54 +86,66 @@ export function FiltrosEquipos({ filtros, fraccionamientos, alCambiar, alLimpiar
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-equipo-tipo">{t('filtros.tipo')}</Label>
-          <NativeSelect
-            id="filtro-equipo-tipo"
-            value={filtros.tipo ?? ''}
-            onChange={(evento) =>
-              alCambiar({ tipo: (evento.target.value || undefined) as TipoEquipo | undefined })
+          <Select
+            value={valorParaSelect(filtros.tipo ?? '')}
+            onValueChange={(valor) =>
+              alCambiar({ tipo: (valorDesdeSelect(valor) || undefined) as TipoEquipo | undefined })
             }
           >
-            <option value="">{t('filtros.todosLosTipos')}</option>
-            {TIPOS_EQUIPO.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`tipo.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-equipo-tipo">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosTipos')}</SelectItem>
+              {TIPOS_EQUIPO.map((tipo) => (
+                <SelectItem key={tipo} value={tipo}>
+                  {t(`tipo.${tipo}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-equipo-estado">{t('filtros.estado')}</Label>
-          <NativeSelect
-            id="filtro-equipo-estado"
-            value={filtros.estado ?? ''}
-            onChange={(evento) =>
-              alCambiar({ estado: (evento.target.value || undefined) as EstadoEquipo | undefined })
+          <Select
+            value={valorParaSelect(filtros.estado ?? '')}
+            onValueChange={(valor) =>
+              alCambiar({ estado: (valorDesdeSelect(valor) || undefined) as EstadoEquipo | undefined })
             }
           >
-            <option value="">{t('filtros.todosLosEstados')}</option>
-            {ESTADOS_EQUIPO.map((estado) => (
-              <option key={estado} value={estado}>
-                {t(`estado.${estado}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-equipo-estado">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosEstados')}</SelectItem>
+              {ESTADOS_EQUIPO.map((estado) => (
+                <SelectItem key={estado} value={estado}>
+                  {t(`estado.${estado}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-equipo-fraccionamiento">{t('filtros.fraccionamiento')}</Label>
-          <NativeSelect
-            id="filtro-equipo-fraccionamiento"
-            value={filtros.fraccionamientoId ?? ''}
-            onChange={(evento) => alCambiar({ fraccionamientoId: evento.target.value || undefined })}
+          <Select
+            value={valorParaSelect(filtros.fraccionamientoId ?? '')}
+            onValueChange={(valor) => alCambiar({ fraccionamientoId: valorDesdeSelect(valor) || undefined })}
           >
-            <option value="">{t('filtros.todosLosFraccionamientos')}</option>
-            {fraccionamientos.map((fraccionamiento) => (
-              <option key={fraccionamiento.id} value={fraccionamiento.id}>
-                {fraccionamiento.nombre}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-equipo-fraccionamiento">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosFraccionamientos')}</SelectItem>
+              {fraccionamientos.map((fraccionamiento) => (
+                <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
+                  {fraccionamiento.nombre}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

@@ -24,8 +24,17 @@ import { useTranslation } from '@/lib/i18n'
 import { applyApiFieldErrors, getGeneralApiErrors, type ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { EstadoCargandoLista, EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -157,20 +166,24 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
               error={errors.fraccionamientoId?.message}
               requerido
             >
-              <NativeSelect
-                id="abrir-orden-fraccionamiento"
+              <Select
+                name={field.name}
                 disabled={fraccionamientos.isPending || fraccionamientos.isError}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChange={(evento) => cambiarFraccionamiento(evento.target.value)}
+                value={valorParaSelect(field.value)}
+                onValueChange={(valor) => cambiarFraccionamiento(valorDesdeSelect(valor))}
               >
-                <option value="">{t('abrir.fraccionamientoPlaceholder')}</option>
-                {(fraccionamientos.data ?? []).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.nombre}
-                  </option>
-                ))}
-              </NativeSelect>
+                <SelectTrigger id="abrir-orden-fraccionamiento" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VALOR_SELECT_VACIO}>{t('abrir.fraccionamientoPlaceholder')}</SelectItem>
+                  {(fraccionamientos.data ?? []).map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Campo>
           )}
         />
@@ -180,18 +193,22 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
           name="tipo"
           render={({ field }) => (
             <Campo id="abrir-orden-tipo" etiqueta={t('abrir.tipo')} error={errors.tipo?.message} requerido>
-              <NativeSelect
-                id="abrir-orden-tipo"
+              <Select
+                name={field.name}
                 value={field.value}
-                onBlur={field.onBlur}
-                onChange={(evento) => cambiarTipo(evento.target.value as TipoOrdenServicio)}
+                onValueChange={(valor) => cambiarTipo(valor as TipoOrdenServicio)}
               >
-                {TIPOS_ORDEN_SERVICIO.map((opcion) => (
-                  <option key={opcion} value={opcion}>
-                    {t(`tipo.${opcion}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+                <SelectTrigger id="abrir-orden-tipo" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS_ORDEN_SERVICIO.map((opcion) => (
+                    <SelectItem key={opcion} value={opcion}>
+                      {t(`tipo.${opcion}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Campo>
           )}
         />
@@ -203,20 +220,32 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
           consulta={casetas}
           alReintentar={() => void casetas.refetch()}
         />
-        <Campo id="abrir-orden-caseta" etiqueta={t('abrir.caseta')} error={errors.casetaId?.message}>
-          <NativeSelect
-            id="abrir-orden-caseta"
-            disabled={!fraccionamientoId || !casetas.isSuccess}
-            {...formulario.register('casetaId')}
-          >
-            <option value="">{t('abrir.casetaPlaceholder')}</option>
-            {(casetas.data?.casetas ?? []).map((caseta) => (
-              <option key={caseta.id} value={caseta.id}>
-                {caseta.nombre}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="casetaId"
+          render={({ field }) => (
+            <Campo id="abrir-orden-caseta" etiqueta={t('abrir.caseta')} error={errors.casetaId?.message}>
+              <Select
+                name={field.name}
+                disabled={!fraccionamientoId || !casetas.isSuccess}
+                value={valorParaSelect(field.value)}
+                onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+              >
+                <SelectTrigger id="abrir-orden-caseta" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VALOR_SELECT_VACIO}>{t('abrir.casetaPlaceholder')}</SelectItem>
+                  {(casetas.data?.casetas ?? []).map((caseta) => (
+                    <SelectItem key={caseta.id} value={caseta.id}>
+                      {caseta.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
 
       <Controller
@@ -317,29 +346,45 @@ function FormularioAbrirOrden({ alCerrar }: { alCerrar: () => void }) {
           consulta={reportes}
           alReintentar={() => void reportes.refetch()}
         />
-        <Campo id="abrir-orden-reporte" etiqueta={t('abrir.reporte')} error={errors.reporteEquipoId?.message}>
-          <NativeSelect
-            id="abrir-orden-reporte"
-            disabled={!fraccionamientoId || !reportes.isSuccess}
-            {...formulario.register('reporteEquipoId')}
-          >
-            <option value="">{t('abrir.reportePlaceholder')}</option>
-            {reportesDelFraccionamiento.map((reporte) => (
-              <option key={reporte.id} value={reporte.id}>
-                {reporte.nombreCaseta
-                  ? t('abrir.reporteOpcionConCaseta', {
-                      caseta: reporte.nombreCaseta,
-                      motivo: t(`motivosReporte.${reporte.motivo}`),
-                      texto: reporte.texto,
-                    })
-                  : t('abrir.reporteOpcion', {
-                      motivo: t(`motivosReporte.${reporte.motivo}`),
-                      texto: reporte.texto,
-                    })}
-              </option>
-            ))}
-          </NativeSelect>
-        </Campo>
+        <Controller
+          control={formulario.control}
+          name="reporteEquipoId"
+          render={({ field }) => (
+            <Campo
+              id="abrir-orden-reporte"
+              etiqueta={t('abrir.reporte')}
+              error={errors.reporteEquipoId?.message}
+            >
+              <Select
+                name={field.name}
+                disabled={!fraccionamientoId || !reportes.isSuccess}
+                value={valorParaSelect(field.value)}
+                onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+              >
+                <SelectTrigger id="abrir-orden-reporte" ref={field.ref} onBlur={field.onBlur}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VALOR_SELECT_VACIO}>{t('abrir.reportePlaceholder')}</SelectItem>
+                  {reportesDelFraccionamiento.map((reporte) => (
+                    <SelectItem key={reporte.id} value={reporte.id}>
+                      {reporte.nombreCaseta
+                        ? t('abrir.reporteOpcionConCaseta', {
+                            caseta: reporte.nombreCaseta,
+                            motivo: t(`motivosReporte.${reporte.motivo}`),
+                            texto: reporte.texto,
+                          })
+                        : t('abrir.reporteOpcion', {
+                            motivo: t(`motivosReporte.${reporte.motivo}`),
+                            texto: reporte.texto,
+                          })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Campo>
+          )}
+        />
       </div>
     </FormularioDialogo>
   )

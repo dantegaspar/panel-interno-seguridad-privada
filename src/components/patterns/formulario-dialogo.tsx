@@ -1,4 +1,4 @@
-import type { FormEvent, FormEventHandler, ReactNode } from 'react'
+import { useRef, type FormEvent, type ReactNode } from 'react'
 
 import { useTranslation } from '@/lib/i18n'
 import { Alert } from '@/components/ui/alert'
@@ -13,11 +13,16 @@ interface FormularioDialogoProps {
   /** Error general de la operación (el de cada campo va en su `Campo`); con varios, uno por línea. */
   error?: string | null
   alCancelar: () => void
+  /** Permite sustituir la etiqueta «Cancelar» (por ejemplo, «Continuar después» en un alta guiada). */
+  etiquetaCancelar?: ReactNode
   etiquetaEnviar: ReactNode
   /** `peligro` para acciones que no se deshacen o restringen acceso. */
   varianteEnviar?: 'primario' | 'peligro'
   cargando?: boolean
-  onSubmit: FormEventHandler<HTMLFormElement>
+  /** Todavía no se puede enviar y el diálogo ya dice por qué (por ejemplo, no hay nada que elegir). */
+  envioDeshabilitado?: boolean
+  /** Con `handleSubmit`, su promesa dice cuándo terminó de validar y arrancó la operación. */
+  onSubmit: (evento: FormEvent<HTMLFormElement>) => unknown
   children: ReactNode
 }
 
@@ -32,20 +37,31 @@ export function FormularioDialogo({
   aviso,
   error,
   alCancelar,
+  etiquetaCancelar,
   etiquetaEnviar,
   varianteEnviar = 'primario',
   cargando = false,
+  envioDeshabilitado = false,
   onSubmit,
   children,
 }: FormularioDialogoProps) {
   const { t } = useTranslation('comun')
 
+  // Dos clics antes de que React deshabilite el botón mandarían la operación dos veces.
+  const enviandoRef = useRef(false)
+
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
-    if (cargando) {
+    if (cargando || envioDeshabilitado || enviandoRef.current) {
       evento.preventDefault()
       return
     }
-    onSubmit(evento)
+    enviandoRef.current = true
+    // Se libera después del render que deshabilita el botón, o enseguida si un campo no es válido.
+    void Promise.resolve(onSubmit(evento)).finally(() =>
+      setTimeout(() => {
+        enviandoRef.current = false
+      }),
+    )
   }
 
   return (
@@ -68,12 +84,13 @@ export function FormularioDialogo({
 
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={alCancelar}>
-            {t('acciones.cancelar')}
+            {etiquetaCancelar ?? t('acciones.cancelar')}
           </Button>
           <Button
             type="submit"
             variant={varianteEnviar === 'peligro' ? 'danger' : 'primary'}
             loading={cargando}
+            disabled={envioDeshabilitado}
           >
             {etiquetaEnviar}
           </Button>

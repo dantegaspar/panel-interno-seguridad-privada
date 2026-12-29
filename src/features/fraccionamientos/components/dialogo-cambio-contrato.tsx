@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { usePlanes } from '@/entities/catalogo/hooks/use-catalogo'
@@ -18,7 +18,16 @@ import { formatDate } from '@/utils/format'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoLista, EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 import { Campo } from '@/components/patterns/formulario'
@@ -140,7 +149,7 @@ function FormularioCambioContrato({
           contratosVigentes={contratosVigentes}
           nombresPlanes={nombresPlanes}
           error={errors.contratoId?.message}
-          registro={formulario.register('contratoId')}
+          control={formulario.control}
         />
       ) : null}
 
@@ -178,18 +187,22 @@ function SelectorClienteActivo({
 
   return (
     <Campo id="cambio-contrato-cliente" etiqueta={t('cambioContrato.cliente')} requerido>
-      <NativeSelect
-        id="cambio-contrato-cliente"
-        value={clienteId}
-        onChange={(evento) => alCambiar(evento.target.value)}
+      <Select
+        value={valorParaSelect(clienteId)}
+        onValueChange={(valor) => alCambiar(valorDesdeSelect(valor))}
       >
-        <option value="">{t('cambioContrato.clientePlaceholder')}</option>
-        {clientesActivos.map((cliente) => (
-          <option key={cliente.id} value={cliente.id}>
-            {cliente.razonSocial}
-          </option>
-        ))}
-      </NativeSelect>
+        <SelectTrigger id="cambio-contrato-cliente">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={VALOR_SELECT_VACIO}>{t('cambioContrato.clientePlaceholder')}</SelectItem>
+          {clientesActivos.map((cliente) => (
+            <SelectItem key={cliente.id} value={cliente.id}>
+              {cliente.razonSocial}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </Campo>
   )
 }
@@ -212,13 +225,13 @@ function SelectorContratoVigente({
   contratosVigentes,
   nombresPlanes,
   error,
-  registro,
+  control,
 }: {
   consulta: ReturnType<typeof useContratosCliente>
   contratosVigentes: Contrato[]
   nombresPlanes: ReadonlyMap<string, string>
   error?: string
-  registro: ReturnType<ReturnType<typeof useForm<DatosCambioContrato>>['register']>
+  control: ReturnType<typeof useForm<DatosCambioContrato>>['control']
 }): ReactNode {
   const { t } = useTranslation('fraccionamientos')
 
@@ -232,18 +245,34 @@ function SelectorContratoVigente({
   }
 
   return (
-    <Campo id="cambio-contrato-id" etiqueta={t('cambioContrato.contrato')} error={error} requerido>
-      <NativeSelect id="cambio-contrato-id" {...registro}>
-        <option value="">{t('cambioContrato.contratoPlaceholder')}</option>
-        {contratosVigentes.map((contrato) => {
-          const nombrePlan = nombresPlanes.get(contrato.plan.planId) ?? t('cambioContrato.planDesconocido')
-          return (
-            <option key={contrato.id} value={contrato.id}>
-              {`${nombrePlan} · ${formatearVigenciaContrato(contrato, t)}`}
-            </option>
-          )
-        })}
-      </NativeSelect>
-    </Campo>
+    <Controller
+      control={control}
+      name="contratoId"
+      render={({ field }) => (
+        <Campo id="cambio-contrato-id" etiqueta={t('cambioContrato.contrato')} error={error} requerido>
+          <Select
+            name={field.name}
+            value={valorParaSelect(field.value)}
+            onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
+          >
+            <SelectTrigger id="cambio-contrato-id" ref={field.ref} onBlur={field.onBlur}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('cambioContrato.contratoPlaceholder')}</SelectItem>
+              {contratosVigentes.map((contrato) => {
+                const nombrePlan =
+                  nombresPlanes.get(contrato.plan.planId) ?? t('cambioContrato.planDesconocido')
+                return (
+                  <SelectItem key={contrato.id} value={contrato.id}>
+                    {`${nombrePlan} · ${formatearVigenciaContrato(contrato, t)}`}
+                  </SelectItem>
+                )
+              })}
+            </SelectContent>
+          </Select>
+        </Campo>
+      )}
+    />
   )
 }

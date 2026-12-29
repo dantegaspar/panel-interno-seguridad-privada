@@ -3,31 +3,40 @@ import { apiClient } from '@/lib/api/client'
 import {
   esquemaCarrilInstalado,
   esquemaCasetasInstalacion,
+  esquemaCentinelaDadoDeAlta,
   esquemaCodigoVinculacionControladorRespuesta,
   esquemaCodigoVinculacionTabletRespuesta,
   esquemaControladorConectado,
   esquemaControladorInstalado,
   esquemaLectorInstalado,
+  esquemaListaCentinelas,
   esquemaListaOrdenesServicio,
   esquemaRespuestaAltaCaseta,
   type CarrilInstalado,
   type CasetasInstalacion,
+  type CentinelaDadoDeAlta,
+  type CentinelaInstalado,
   type CodigoVinculacionControladorRespuesta,
   type CodigoVinculacionTabletRespuesta,
   type ControladorConectado,
   type ControladorInstalado,
   type DatosAltaCarril,
   type DatosAltaCaseta,
+  type DatosAltaCentinela,
   type DatosAltaControlador,
   type DatosAltaLector,
+  type DatosBajaCentinela,
   type DatosCodigoVinculacionControlador,
   type DatosCodigoVinculacionTablet,
   type DatosConfirmarVinculacion,
   type DatosRetirarCertificado,
   type LectorInstalado,
+  type ListaCentinelas,
   type OrdenServicio,
   type RespuestaAltaCaseta,
 } from '../types'
+
+export const POR_PAGINA_CENTINELAS = 20
 
 /** Consulta las casetas activas con carriles, lectores, controladores y tablets vigentes. */
 export async function obtenerCasetasInstalacion(
@@ -218,4 +227,58 @@ export async function retirarCertificadoControlador(
         : { codigo: datos.codigo, ordenServicioId: datos.ordenServicioId },
     },
   )
+}
+
+/** Lista paginada de Centinelas vigentes de un fraccionamiento (funciona también en inactivos). */
+export async function listarCentinelas(
+  fraccionamientoId: string,
+  { pagina, porPagina = POR_PAGINA_CENTINELAS }: { pagina: number; porPagina?: number },
+  signal?: AbortSignal,
+): Promise<ListaCentinelas> {
+  const respuesta = await apiClient.GET('/empresa/fraccionamientos/{fraccionamientoId}/centinelas', {
+    params: { path: { fraccionamientoId }, query: { pagina, porPagina } },
+    signal,
+  })
+  return esquemaListaCentinelas.parse(respuesta)
+}
+
+/** Recorre todas las páginas de Centinelas vigentes para saber qué equipos del inventario ya están enlazados. */
+export async function listarTodosLosCentinelas(
+  fraccionamientoId: string,
+  signal?: AbortSignal,
+): Promise<CentinelaInstalado[]> {
+  const todos: CentinelaInstalado[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarCentinelas(fraccionamientoId, { pagina, porPagina: 50 }, signal)
+    todos.push(...respuesta.centinelas)
+    if (respuesta.centinelas.length === 0 || todos.length >= respuesta.total) return todos
+  }
+}
+
+/** Da de alta un Centinela fuera de servicio y lo enlaza al equipo del inventario en la misma transacción. */
+export async function darDeAltaCentinela(
+  fraccionamientoId: string,
+  datos: DatosAltaCentinela,
+): Promise<CentinelaDadoDeAlta> {
+  const respuesta = await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/centinelas', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      equipoId: datos.equipoId,
+      nombre: datos.nombre.trim(),
+      codigo: datos.codigo,
+    },
+  })
+  return esquemaCentinelaDadoDeAlta.parse(respuesta)
+}
+
+/** Da de baja un Centinela vigente y desenlaza su equipo del inventario (204 sin cuerpo). */
+export async function darDeBajaCentinela(
+  fraccionamientoId: string,
+  centinelaId: string,
+  datos: DatosBajaCentinela,
+): Promise<void> {
+  await apiClient.POST('/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}/baja', {
+    params: { path: { fraccionamientoId, centinelaId } },
+    body: { codigo: datos.codigo },
+  })
 }

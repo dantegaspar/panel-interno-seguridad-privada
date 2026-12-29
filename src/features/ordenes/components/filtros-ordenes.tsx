@@ -10,8 +10,17 @@ import {
 import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
-import { NativeSelect } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import { EstadoError, EstadoSinPermiso } from '@/components/patterns/estados'
 
 export interface FiltrosUrlOrdenes {
@@ -56,55 +65,67 @@ export function FiltrosOrdenes({
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-orden-fraccionamiento">{t('filtros.fraccionamiento')}</Label>
-          <NativeSelect
-            id="filtro-orden-fraccionamiento"
+          <Select
             disabled={consultaFraccionamientos.isPending || consultaFraccionamientos.isError}
-            value={filtros.fraccionamientoId ?? ''}
-            onChange={(evento) => alCambiar({ fraccionamientoId: evento.target.value || undefined })}
+            value={valorParaSelect(filtros.fraccionamientoId ?? '')}
+            onValueChange={(valor) => alCambiar({ fraccionamientoId: valorDesdeSelect(valor) || undefined })}
           >
-            <option value="">{t('filtros.todosLosFraccionamientos')}</option>
-            {fraccionamientos.map((fraccionamiento) => (
-              <option key={fraccionamiento.id} value={fraccionamiento.id}>
-                {fraccionamiento.nombre}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-orden-fraccionamiento">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosFraccionamientos')}</SelectItem>
+              {fraccionamientos.map((fraccionamiento) => (
+                <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
+                  {fraccionamiento.nombre}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-orden-tipo">{t('filtros.tipo')}</Label>
-          <NativeSelect
-            id="filtro-orden-tipo"
-            value={filtros.tipo ?? ''}
-            onChange={(evento) =>
-              alCambiar({ tipo: (evento.target.value || undefined) as TipoOrdenServicio | undefined })
+          <Select
+            value={valorParaSelect(filtros.tipo ?? '')}
+            onValueChange={(valor) =>
+              alCambiar({ tipo: (valorDesdeSelect(valor) || undefined) as TipoOrdenServicio | undefined })
             }
           >
-            <option value="">{t('filtros.todosLosTipos')}</option>
-            {TIPOS_ORDEN_SERVICIO.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {t(`tipo.${tipo}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-orden-tipo">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosTipos')}</SelectItem>
+              {TIPOS_ORDEN_SERVICIO.map((tipo) => (
+                <SelectItem key={tipo} value={tipo}>
+                  {t(`tipo.${tipo}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="filtro-orden-estado">{t('filtros.estado')}</Label>
-          <NativeSelect
-            id="filtro-orden-estado"
-            value={filtros.estado ?? ''}
-            onChange={(evento) =>
-              alCambiar({ estado: (evento.target.value || undefined) as EstadoOrdenServicio | undefined })
+          <Select
+            value={valorParaSelect(filtros.estado ?? '')}
+            onValueChange={(valor) =>
+              alCambiar({ estado: (valorDesdeSelect(valor) || undefined) as EstadoOrdenServicio | undefined })
             }
           >
-            <option value="">{t('filtros.todosLosEstados')}</option>
-            {ESTADOS_ORDEN_SERVICIO.map((estado) => (
-              <option key={estado} value={estado}>
-                {t(`estado.${estado}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            <SelectTrigger id="filtro-orden-estado">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosLosEstados')}</SelectItem>
+              {ESTADOS_ORDEN_SERVICIO.map((estado) => (
+                <SelectItem key={estado} value={estado}>
+                  {t(`estado.${estado}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

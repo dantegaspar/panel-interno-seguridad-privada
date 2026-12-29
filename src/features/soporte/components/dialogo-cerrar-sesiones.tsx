@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useCerrarSesionesResidente } from '@/entities/soporte/hooks/use-soporte'
@@ -13,7 +13,8 @@ import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -105,20 +106,31 @@ function FormularioCerrarSesiones({
       cargando={mutacion.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
-      <Campo
-        id="cierre-residente-motivo-clave"
-        etiqueta={t('cerrarSesiones.motivoClave')}
-        error={errors.clave?.message}
-        requerido
-      >
-        <NativeSelect id="cierre-residente-motivo-clave" {...formulario.register('clave')}>
-          {MOTIVOS_SOPORTE_RESIDENTE.map((clave) => (
-            <option key={clave} value={clave}>
-              {t(`motivos.${clave}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="clave"
+        render={({ field }) => (
+          <Campo
+            id="cierre-residente-motivo-clave"
+            etiqueta={t('cerrarSesiones.motivoClave')}
+            error={errors.clave?.message}
+            requerido
+          >
+            <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="cierre-residente-motivo-clave" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOTIVOS_SOPORTE_RESIDENTE.map((clave) => (
+                  <SelectItem key={clave} value={clave}>
+                    {t(`motivos.${clave}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <Campo
         id="cierre-residente-motivo-texto"

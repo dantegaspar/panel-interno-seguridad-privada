@@ -16,6 +16,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaSoporte } from './pagina-soporte'
 
@@ -71,6 +72,7 @@ function mockFraccionamientos() {
           creadoEn: '2026-10-01T15:00:00Z',
           actualizadoEn: '2026-10-01T15:00:00Z',
           tienePerimetro: true,
+          permiteGuardiasPropios: false,
         },
         cliente: null,
         administradores: [
@@ -149,8 +151,9 @@ describe('PaginaSoporte', () => {
     const user = userEvent.setup()
     const { router } = renderizar(['soporte'])
 
-    await screen.findAllByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getAllByLabelText(/Fraccionamiento/i)[0]!, 'f-1')
+    const selectorFracc = (await screen.findAllByLabelText(/Fraccionamiento/i))[0]!
+    await waitFor(() => expect(selectorFracc).not.toBeDisabled())
+    await elegirOpcion(user, selectorFracc, 'Bosques del Valle')
     await user.type(screen.getByLabelText(/Teléfono/i), '2221234567')
     await user.type(screen.getByLabelText(/Detalle del motivo/i), 'Llamó del 222 123 4567 pidiendo ayuda')
     await user.click(screen.getByRole('button', { name: 'Buscar cuenta' }))
@@ -179,8 +182,9 @@ describe('PaginaSoporte', () => {
     const user = userEvent.setup()
     renderizar(['soporte'])
 
-    await screen.findAllByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getAllByLabelText(/Fraccionamiento/i)[0]!, 'f-1')
+    const selectorFracc = (await screen.findAllByLabelText(/Fraccionamiento/i))[0]!
+    await waitFor(() => expect(selectorFracc).not.toBeDisabled())
+    await elegirOpcion(user, selectorFracc, 'Bosques del Valle')
     await user.type(screen.getByLabelText(/Teléfono/i), '2221234567')
     await user.type(screen.getByLabelText(/Detalle del motivo/i), 'Perdió su celular el lunes')
     await user.click(screen.getByRole('button', { name: 'Buscar cuenta' }))
@@ -217,8 +221,9 @@ describe('PaginaSoporte', () => {
     const user = userEvent.setup()
     renderizar(['direccion'])
 
-    await screen.findAllByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getAllByLabelText(/Fraccionamiento/i)[0]!, 'f-1')
+    const selectorFracc = (await screen.findAllByLabelText(/Fraccionamiento/i))[0]!
+    await waitFor(() => expect(selectorFracc).not.toBeDisabled())
+    await elegirOpcion(user, selectorFracc, 'Bosques del Valle')
     await user.type(screen.getByLabelText(/Teléfono/i), '5511223344')
     await user.type(screen.getByLabelText(/Detalle del motivo/i), 'A solicitud del titular de cuenta')
     await user.click(screen.getByRole('button', { name: 'Buscar cuenta' }))
@@ -278,9 +283,10 @@ describe('PaginaSoporte', () => {
     const user = userEvent.setup()
     renderizar(['soporte'])
 
-    await screen.findAllByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getAllByLabelText(/Fraccionamiento/i)[1]!, 'f-1')
-    await user.selectOptions(await screen.findByLabelText(/Administrador vigente/i), 'a-1')
+    const selectorFracc = (await screen.findAllByLabelText(/Fraccionamiento/i))[1]!
+    await waitFor(() => expect(selectorFracc).not.toBeDisabled())
+    await elegirOpcion(user, selectorFracc, 'Bosques del Valle')
+    await elegirOpcion(user, await screen.findByLabelText(/Administrador vigente/i), /Mario Soto/i)
 
     await user.click(screen.getByRole('button', { name: 'Restablecer doble factor' }))
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
@@ -339,6 +345,13 @@ describe('PaginaSoporte', () => {
     const botonReintentar = await screen.findByRole('button', { name: /Reintentar/i })
     fallo = false
     await user.click(botonReintentar)
-    expect(await screen.findAllByRole('option', { name: 'Bosques del Valle' })).toHaveLength(2)
+    const selectores = screen.getAllByLabelText(/Fraccionamiento/i)
+    await waitFor(() => expect(selectores[0]!).not.toBeDisabled())
+    await waitFor(() => expect(selectores[1]!).not.toBeDisabled())
+    await user.click(selectores[0]!)
+    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await user.click(selectores[1]!)
+    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
   })
 })

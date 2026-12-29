@@ -1,22 +1,32 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { equipoKeys } from '@/entities/equipo/hooks/equipo.keys'
+import { fraccionamientosEmpresaKeys } from '@/entities/fraccionamiento-empresa/hooks/fraccionamientos-empresa.keys'
 
 import {
   confirmarVinculacionControlador,
   darDeAltaCarril,
   darDeAltaCaseta,
+  darDeAltaCentinela,
   darDeAltaControlador,
   darDeAltaLector,
+  darDeBajaCentinela,
+  listarCentinelas,
   listarOrdenesParaRetiro,
+  listarTodosLosCentinelas,
   obtenerCasetasInstalacion,
   pedirCodigoVinculacionControlador,
   pedirCodigoVinculacionTablet,
+  POR_PAGINA_CENTINELAS,
   retirarCertificadoControlador,
 } from '../api/instalacion.api'
 import type {
   DatosAltaCarril,
   DatosAltaCaseta,
+  DatosAltaCentinela,
   DatosAltaControlador,
   DatosAltaLector,
+  DatosBajaCentinela,
   DatosCodigoVinculacionControlador,
   DatosCodigoVinculacionTablet,
   DatosConfirmarVinculacion,
@@ -140,6 +150,61 @@ export function useRetirarCertificadoControlador(fraccionamientoId: string) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: instalacionKeys.casetas(fraccionamientoId) }),
         queryClient.invalidateQueries({ queryKey: instalacionKeys.ordenesRetiro(fraccionamientoId) }),
+      ])
+    },
+  })
+}
+
+export function useListaCentinelas(
+  fraccionamientoId: string,
+  pagina: number,
+  { porPagina = POR_PAGINA_CENTINELAS, enabled = true } = {},
+) {
+  return useQuery({
+    queryKey: instalacionKeys.centinelasLista(fraccionamientoId, pagina, porPagina),
+    queryFn: ({ signal }) => listarCentinelas(fraccionamientoId, { pagina, porPagina }, signal),
+    placeholderData: keepPreviousData,
+    enabled: Boolean(fraccionamientoId) && enabled,
+  })
+}
+
+/** Todos los Centinelas vigentes del fraccionamiento, para saber qué equipos del inventario ya están enlazados. */
+export function useTodosLosCentinelas(fraccionamientoId: string, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: instalacionKeys.centinelasTodos(fraccionamientoId),
+    queryFn: ({ signal }) => listarTodosLosCentinelas(fraccionamientoId, signal),
+    enabled: Boolean(fraccionamientoId) && enabled,
+  })
+}
+
+export function useDarDeAltaCentinela(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosAltaCentinela) => darDeAltaCentinela(fraccionamientoId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: instalacionKeys.centinelas(fraccionamientoId) }),
+        queryClient.invalidateQueries({ queryKey: equipoKeys.all }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.equipos(fraccionamientoId) }),
+      ])
+    },
+  })
+}
+
+export function useDarDeBajaCentinela(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: ({ centinelaId, datos }: { centinelaId: string; datos: DatosBajaCentinela }) =>
+      darDeBajaCentinela(fraccionamientoId, centinelaId, datos),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: instalacionKeys.centinelas(fraccionamientoId) }),
+        queryClient.invalidateQueries({ queryKey: equipoKeys.all }),
+        queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.equipos(fraccionamientoId) }),
       ])
     },
   })

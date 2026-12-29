@@ -13,6 +13,7 @@ export const inventario = {
     entregarTags: 'Entregar tags',
     editar: 'Editar datos',
     asignar: 'Asignar',
+    asignarEquipo: 'Asignar {{serie}}',
     devolver: 'Registrar devolución',
     reparar: 'Enviar a reparación',
     perdida: 'Reportar pérdida',
@@ -193,6 +194,11 @@ export const inventario = {
     finGarantiaAyuda: 'Opcional.',
     enviar: 'Registrar equipo',
     toastTitulo: 'Equipo registrado: {{serie}}',
+    exitoTitulo: 'Equipo registrado',
+    exitoDescripcion:
+      '{{tipo}} · {{modelo}} ({{serie}}) quedó en almacén. ¿Desea asignarlo a un fraccionamiento ahora?',
+    asignarAhora: 'Asignar ahora',
+    masTarde: 'Más tarde',
   },
   editarEquipo: {
     titulo: 'Editar datos del equipo',
@@ -209,7 +215,7 @@ export const inventario = {
   },
   asignar: {
     titulo: 'Asignar equipo',
-    descripcion: 'El equipo queda asignado al fraccionamiento elegido.',
+    descripcion: '{{tipo}} · {{modelo}} ({{serie}}) quedará asignado al fraccionamiento elegido.',
     avisoVenta:
       'La modalidad de venta saca el equipo del inventario activo. Conserva su historial y garantía.',
     fraccionamiento: 'Fraccionamiento',

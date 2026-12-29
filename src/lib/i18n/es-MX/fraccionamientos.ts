@@ -1,5 +1,6 @@
 /** Fraccionamientos de la empresa (conectado al sistema). */
 export const fraccionamientos = {
+  agregar: 'Agregar fraccionamiento',
   resumen: {
     total_one: '{{count}} fraccionamiento',
     total_other: '{{count}} fraccionamientos',
@@ -76,6 +77,22 @@ export const fraccionamientos = {
     avisoContrato: 'Si pertenece a un cliente, su contrato debe seguir vigente y tener lugar en su plan.',
     enviar: 'Reactivar fraccionamiento',
     toastTitulo: 'Fraccionamiento reactivado: {{nombre}}',
+  },
+  guardiasPropios: {
+    etiqueta: 'Permitir guardias propios',
+    descripcion: 'El fraccionamiento podrá dar de alta a sus propios guardias desde su panel.',
+    estadoSi: 'Permitido',
+    estadoNo: 'Solo la empresa',
+    tituloActivar: 'Permitir guardias propios en {{nombre}}',
+    tituloDesactivar: 'Desactivar guardias propios en {{nombre}}',
+    avisoActivar:
+      'La administración del fraccionamiento podrá dar de alta y editar guardias propios desde su panel.',
+    avisoDesactivar:
+      'La administración del fraccionamiento ya no podrá dar de alta ni editar guardias propios. Podrá seguir consultándolos, restablecer su PIN y registrar retiros.',
+    enviarActivar: 'Permitir guardias propios',
+    enviarDesactivar: 'Desactivar guardias propios',
+    toastActivado: 'Guardias propios permitidos en {{nombre}}',
+    toastDesactivado: 'Guardias propios desactivados en {{nombre}}',
   },
   equipos: {
     total_one: '{{count}} equipo asignado',
@@ -176,7 +193,7 @@ export const fraccionamientos = {
     sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
     planDesconocido: 'Plan del catálogo',
     vigenciaRango: 'Del {{desde}} al {{hasta}}',
-    vigenciaDesde: 'Desde {{desde}} · sin fecha de fin',
+    vigenciaDesde: 'Desde {{desde}}',
     enviarAsignar: 'Asignar contrato',
     enviarCambiar: 'Cambiar de contrato',
     toastAsignar: 'Contrato asignado a {{nombre}}',
@@ -197,6 +214,21 @@ export const fraccionamientos = {
     etiqueta: 'Código de su autenticador',
     ayuda: 'Seis dígitos de su aplicación de autenticación.',
   },
+  altaFraccionamiento: {
+    titulo: 'Agregar fraccionamiento',
+    descripcion:
+      'Seleccione el cliente activo y su contrato vigente para crear el fraccionamiento y su primer administrador.',
+    cliente: 'Cliente activo',
+    clientePlaceholder: 'Seleccione un cliente',
+    sinClientesActivos: 'No hay clientes activos registrados.',
+    contrato: 'Contrato vigente',
+    contratoPlaceholder: 'Seleccione un contrato',
+    sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
+    planDesconocido: 'Plan del catálogo',
+    vigenciaRango: 'Del {{desde}} al {{hasta}}',
+    vigenciaDesde: 'Desde {{desde}}',
+    enviar: 'Agregar fraccionamiento',
+  },
   validacion: {
     nombreRequerido: 'Ingrese el nombre.',
     correo: 'Ingrese un correo electrónico válido.',
@@ -204,6 +236,7 @@ export const fraccionamientos = {
     codigo: 'Ingrese los 6 dígitos de su aplicación de autenticación.',
     motivoClave: 'Seleccione un motivo.',
     motivoTextoMinimo: 'Ingrese al menos 10 caracteres.',
+    clienteRequerido: 'Seleccione un cliente activo.',
     contratoRequerido: 'Seleccione un contrato vigente.',
   },
 } as const

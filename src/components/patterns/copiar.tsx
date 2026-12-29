@@ -28,6 +28,13 @@ export async function copiarAlPortapapeles(texto: string) {
   if (!copiado) throw new Error('No se pudo copiar')
 }
 
+/** «Correo» pasa a «correo» dentro de la frase; una sigla se queda igual: «PIN del guardia». */
+function dentroDeFrase(texto: string) {
+  const [primera = ''] = texto.split(' ')
+  const esSigla = primera.length > 1 && primera === primera.toLocaleUpperCase()
+  return esSigla ? texto : texto.charAt(0).toLocaleLowerCase() + texto.slice(1)
+}
+
 interface BotonCopiarProps {
   /** Lo que se copia, sin formato de pantalla (el teléfono completo, no el enmascarado). */
   texto: string
@@ -55,7 +62,7 @@ export function BotonCopiar({ texto, que, className }: BotonCopiarProps) {
     }
   }
 
-  const etiqueta = copiado ? t('copiar.copiado') : t('copiar.copiar', { que: que.toLocaleLowerCase() })
+  const etiqueta = copiado ? t('copiar.copiado') : t('copiar.copiar', { que: dentroDeFrase(que) })
 
   return (
     <Tooltip>

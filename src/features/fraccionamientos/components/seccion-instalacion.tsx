@@ -30,6 +30,7 @@ import { DialogoConfirmarVinculacion } from './dialogo-confirmar-vinculacion'
 import { DialogoRetirarCertificado } from './dialogo-retirar-certificado'
 import { DialogoVinculacionControlador } from './dialogo-vinculacion-controlador'
 import { DialogoVinculacionTablet } from './dialogo-vinculacion-tablet'
+import { SeccionCentinelas } from './seccion-centinelas'
 import { SeccionLevantamientos } from './seccion-levantamientos'
 
 interface SeccionInstalacionProps {
@@ -279,6 +280,7 @@ export function SeccionInstalacion({
       {!fraccionamientoActivo ? <Alert tone="info">{t('avisoDadoDeBaja')}</Alert> : null}
 
       <LienzoSeccion
+        titulo={t('resumen.titulo')}
         descripcion={consulta.data ? t('resumen.total', { count: casetas.length }) : undefined}
         acciones={
           fraccionamientoActivo && casetas.length > 0 ? (
@@ -291,6 +293,14 @@ export function SeccionInstalacion({
       >
         {renderContenido()}
       </LienzoSeccion>
+
+      {/* Con `key`: el aviso, la página y los diálogos no pasan de un fraccionamiento a otro. */}
+      <SeccionCentinelas
+        key={fraccionamientoId}
+        fraccionamientoId={fraccionamientoId}
+        fraccionamientoActivo={fraccionamientoActivo}
+        puedeVer={puedeVer}
+      />
 
       <SeccionLevantamientos
         fraccionamientoId={fraccionamientoId}

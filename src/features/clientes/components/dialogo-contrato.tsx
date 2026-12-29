@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Controller, useForm, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -20,8 +20,9 @@ import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codig
 import { Alert } from '@/components/ui/alert'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -107,7 +108,16 @@ function obtenerAvisoReglas(
   return null
 }
 
-function FormularioContrato({
+function obtenerDescripcionContrato(
+  esEdicion: boolean,
+  descripcionPersonalizada: string | undefined,
+  t: ReturnType<typeof useTranslation<'clientes'>>['t'],
+): string {
+  if (descripcionPersonalizada) return descripcionPersonalizada
+  return esEdicion ? t('contrato.descripcionEditar') : t('contrato.descripcionAlta')
+}
+
+export function FormularioContrato({
   clienteId,
   clienteEstado,
   contrato,
@@ -115,13 +125,24 @@ function FormularioContrato({
   paquetes,
   puedeCambiarPlanYFechasEnVigente,
   alCerrar,
-}: Omit<DialogoContratoProps, 'abierto' | 'contrato'> & { contrato?: Contrato }) {
+  alCrear,
+  etiquetaCancelar,
+  descripcionPersonalizada,
+}: Omit<DialogoContratoProps, 'abierto' | 'contrato'> & {
+  contrato?: Contrato
+  /** Si se indica, al crear el contrato se entrega al flujo guiado en lugar de cerrar el diálogo. */
+  alCrear?: (contrato: Contrato) => void
+  etiquetaCancelar?: ReactNode
+  descripcionPersonalizada?: string
+}) {
   const { t } = useTranslation('clientes')
   const esEdicion = Boolean(contrato)
   const alta = useDarDeAltaContrato(clienteId)
   const editar = useActualizarContrato(clienteId)
   const mutacion = esEdicion ? editar : alta
   const [sinCambios, setSinCambios] = useState('')
+  // Evita dos contratos si llegan dos clics antes de que React deshabilite el botón.
+  const enviandoRef = useRef(false)
 
   const esVigente = contrato ? contratoEstaVigente(contrato) : false
   const soloCobranza = Boolean(contrato) && esVigente && !puedeCambiarPlanYFechasEnVigente
@@ -138,12 +159,17 @@ function FormularioContrato({
   }
 
   function enviar(datos: DatosFormularioContrato) {
-    if (mutacion.isPending) return
+    if (enviandoRef.current || mutacion.isPending) return
     if (!contrato) {
+      enviandoRef.current = true
       alta.mutate(datos, {
-        onSuccess: () => {
+        onSuccess: (creado) => {
           toast.success(t('contrato.toastAlta'))
-          alCerrar()
+          if (alCrear) alCrear(creado)
+          else alCerrar()
+        },
+        onError: () => {
+          enviandoRef.current = false
         },
       })
       return
@@ -154,6 +180,7 @@ function FormularioContrato({
       return
     }
     setSinCambios('')
+    enviandoRef.current = true
     editar.mutate(
       { contratoId: contrato.id, actual: contrato, datos },
       {
@@ -161,20 +188,28 @@ function FormularioContrato({
           toast.success(t('contrato.toastEditar'))
           alCerrar()
         },
+        onError: () => {
+          enviandoRef.current = false
+        },
       },
     )
+  }
+
+  function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+    void formulario.handleSubmit(enviar)(evento)
   }
 
   return (
     <FormularioDialogo
       titulo={esEdicion ? t('contrato.tituloEditar') : t('contrato.tituloAlta')}
-      descripcion={esEdicion ? t('contrato.descripcionEditar') : t('contrato.descripcionAlta')}
+      descripcion={obtenerDescripcionContrato(esEdicion, descripcionPersonalizada, t)}
       aviso={obtenerAvisoReglas(soloCobranza, clienteSuspendido, t)}
       error={sinCambios || errorApi}
       alCancelar={alCerrar}
+      etiquetaCancelar={etiquetaCancelar}
       etiquetaEnviar={esEdicion ? t('contrato.enviarEditar') : t('contrato.enviarAlta')}
       cargando={mutacion.isPending}
-      onSubmit={formulario.handleSubmit(enviar)}
+      onSubmit={manejarEnvio}
     >
       <div className="flex flex-col gap-4" onChangeCapture={limpiarSinCambios}>
         <CamposPlanYFechas
@@ -183,6 +218,7 @@ function FormularioContrato({
           contrato={contrato}
           bloquearPlan={soloCobranza || clienteSuspendido}
           bloquearFechas={soloCobranza}
+          alCambiar={limpiarSinCambios}
         />
 
         <CampoPaquetesContrato
@@ -210,42 +246,69 @@ function CamposPlanYFechas({
   contrato,
   bloquearPlan,
   bloquearFechas,
+  alCambiar,
 }: {
   formulario: UseFormReturn<DatosFormularioContrato>
   planes: readonly PlanCatalogo[]
   contrato?: Contrato
   bloquearPlan: boolean
   bloquearFechas: boolean
+  alCambiar: () => void
 }) {
   const { t } = useTranslation('clientes')
   const { errors } = formulario.formState
   const planFaltante =
     contrato && !planes.some((plan) => plan.id === contrato.plan.planId) ? contrato.plan : null
+  // Sin planes la lista saldría vacía: se dice qué falta y quién lo registra.
+  const sinPlanes = planes.length === 0 && !planFaltante
+  const avisoSinPlanes = sinPlanes ? t('contrato.sinPlanesCatalogo') : undefined
   return (
     <>
-      <Campo id="contrato-plan" etiqueta={t('contrato.plan')} error={errors.planId?.message} requerido>
-        <NativeSelect id="contrato-plan" disabled={bloquearPlan} {...formulario.register('planId')}>
-          <option value="" disabled>
-            {t('contrato.elegirPlan')}
-          </option>
-          {planFaltante ? (
-            <option value={planFaltante.planId}>
-              {t('contrato.opcionPlan', {
-                nombre: t('detalle.planDesconocido'),
-                precio: formatCurrency(planFaltante.precioPactadoEnCentavos / 100),
-              })}
-            </option>
-          ) : null}
-          {planes.map((plan) => (
-            <option key={plan.id} value={plan.id}>
-              {t('contrato.opcionPlan', {
-                nombre: plan.nombre,
-                precio: formatCurrency(plan.precioVigente.precioEnCentavos / 100),
-              })}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="planId"
+        render={({ field }) => (
+          <Campo
+            id="contrato-plan"
+            etiqueta={t('contrato.plan')}
+            ayuda={avisoSinPlanes}
+            error={errors.planId ? (avisoSinPlanes ?? errors.planId.message) : undefined}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={field.value}
+              disabled={bloquearPlan || sinPlanes}
+              onValueChange={(valor) => {
+                alCambiar()
+                field.onChange(valor)
+              }}
+            >
+              <SelectTrigger id="contrato-plan" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue placeholder={t('contrato.elegirPlan')} />
+              </SelectTrigger>
+              <SelectContent>
+                {planFaltante ? (
+                  <SelectItem value={planFaltante.planId}>
+                    {t('contrato.opcionPlan', {
+                      nombre: t('detalle.planDesconocido'),
+                      precio: formatCurrency(planFaltante.precioPactadoEnCentavos / 100),
+                    })}
+                  </SelectItem>
+                ) : null}
+                {planes.map((plan) => (
+                  <SelectItem key={plan.id} value={plan.id}>
+                    {t('contrato.opcionPlan', {
+                      nombre: plan.nombre,
+                      precio: formatCurrency(plan.precioVigente.precioEnCentavos / 100),
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo
@@ -276,20 +339,38 @@ function CamposPlanYFechas({
         </Campo>
       </div>
 
-      <Campo
-        id="contrato-modalidad-tablets"
-        etiqueta={t('contrato.modalidadDeTablets')}
-        error={errors.modalidadDeTablets?.message}
-        requerido
-      >
-        <NativeSelect id="contrato-modalidad-tablets" {...formulario.register('modalidadDeTablets')}>
-          {MODALIDADES_TABLETS.map((modalidad) => (
-            <option key={modalidad} value={modalidad}>
-              {t(`modalidadTablets.${modalidad}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="modalidadDeTablets"
+        render={({ field }) => (
+          <Campo
+            id="contrato-modalidad-tablets"
+            etiqueta={t('contrato.modalidadDeTablets')}
+            error={errors.modalidadDeTablets?.message}
+            requerido
+          >
+            <Select
+              name={field.name}
+              value={field.value}
+              onValueChange={(valor) => {
+                alCambiar()
+                field.onChange(valor)
+              }}
+            >
+              <SelectTrigger id="contrato-modalidad-tablets" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MODALIDADES_TABLETS.map((modalidad) => (
+                  <SelectItem key={modalidad} value={modalidad}>
+                    {t(`modalidadTablets.${modalidad}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
     </>
   )
 }

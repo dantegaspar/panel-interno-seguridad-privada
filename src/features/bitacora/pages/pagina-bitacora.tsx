@@ -21,7 +21,17 @@ import { formatDate } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -472,46 +482,58 @@ function FormularioFiltros({
             />
           </Campo>
           <Campo id={ids.fraccionamiento} etiqueta={t('filtros.fraccionamiento')}>
-            <NativeSelect
-              id={ids.fraccionamiento}
-              value={fraccionamientoId}
-              onChange={(evento) => setFraccionamientoId(evento.target.value)}
+            <Select
+              value={valorParaSelect(fraccionamientoId)}
+              onValueChange={(valor) => setFraccionamientoId(valorDesdeSelect(valor))}
             >
-              <option value="">{t('filtros.todosFraccionamientos')}</option>
-              {fraccionamientos.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nombre}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id={ids.fraccionamiento}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todosFraccionamientos')}</SelectItem>
+                {fraccionamientos.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.nombre}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
           <Campo id={ids.persona} etiqueta={t('filtros.persona')}>
-            <NativeSelect
-              id={ids.persona}
-              value={personalId}
-              onChange={(evento) => setPersonalId(evento.target.value)}
+            <Select
+              value={valorParaSelect(personalId)}
+              onValueChange={(valor) => setPersonalId(valorDesdeSelect(valor))}
             >
-              <option value="">{t('filtros.todasPersonas')}</option>
-              {personas.map((persona) => (
-                <option key={persona.id} value={persona.id}>
-                  {persona.nombre ?? persona.correo ?? t('personaDesconocida')}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id={ids.persona}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todasPersonas')}</SelectItem>
+                {personas.map((persona) => (
+                  <SelectItem key={persona.id} value={persona.id}>
+                    {persona.nombre ?? persona.correo ?? t('personaDesconocida')}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
           <Campo id={ids.accion} etiqueta={t('filtros.accion')}>
-            <NativeSelect
-              id={ids.accion}
-              value={accion}
-              onChange={(evento) => setAccion(evento.target.value)}
+            <Select
+              value={valorParaSelect(accion)}
+              onValueChange={(valor) => setAccion(valorDesdeSelect(valor))}
             >
-              <option value="">{t('filtros.todasAcciones')}</option>
-              {ACCIONES_PERSONAL.map((clave) => (
-                <option key={clave} value={clave}>
-                  {t(`acciones.${clave}`)}
-                </option>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id={ids.accion}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={VALOR_SELECT_VACIO}>{t('filtros.todasAcciones')}</SelectItem>
+                {ACCIONES_PERSONAL.map((clave) => (
+                  <SelectItem key={clave} value={clave}>
+                    {t(`acciones.${clave}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
         </div>
 

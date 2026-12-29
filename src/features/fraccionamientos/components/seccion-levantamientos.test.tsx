@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { CasetaInstalada } from '@/entities/instalacion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { SeccionInstalacion } from './seccion-instalacion'
 import { SeccionLevantamientos } from './seccion-levantamientos'
@@ -76,6 +77,9 @@ describe('SeccionLevantamientos', () => {
     server.use(
       http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/casetas`, () =>
         HttpResponse.json({ casetas: [] }),
+      ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/centinelas`, () =>
+        HttpResponse.json({ centinelas: [], pagina: 1, porPagina: 20, total: 0 }),
       ),
       http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/levantamientos`, () =>
         HttpResponse.json({ levantamientos: [], pagina: 1, porPagina: 20, total: 0 }),
@@ -207,7 +211,7 @@ describe('SeccionLevantamientos', () => {
     const campoMarca = within(dialogo).getByLabelText(/Marca de la pluma/i)
     const campoDistancia = within(dialogo).getByLabelText(/Distancia de lectura/i)
     await user.type(campoMarca, 'BFT')
-    await user.selectOptions(within(dialogo).getByLabelText(/Tipo de red/i), 'wifi')
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Tipo de red/i), 'Wi-Fi')
     await user.type(within(dialogo).getByLabelText(/Electricidad/i), '120V con respaldo')
     await user.type(campoDistancia, '9.55')
     await user.click(within(dialogo).getByRole('button', { name: 'Registrar levantamiento' }))

@@ -33,7 +33,7 @@ import { CeldaDoble } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { DetalleCliente } from '../components/detalle-cliente'
-import { DialogoNuevoCliente } from '../components/dialogo-nuevo-cliente'
+import { DialogoAltaClienteGuiada } from '../components/dialogo-alta-cliente-guiada'
 
 const ruta = getRouteApi('/_privado/clientes')
 
@@ -171,7 +171,7 @@ export function PaginaClientes() {
           {renderContenido()}
         </LienzoSeccion>
       </Lienzo>
-      <DialogoNuevoCliente abierto={nuevoAbierto} alCerrar={() => setNuevoAbierto(false)} />
+      <DialogoAltaClienteGuiada abierto={nuevoAbierto} alCerrar={() => setNuevoAbierto(false)} />
       <DetalleCliente clienteId={seleccionadoId} papeles={papeles} alCerrar={() => setSeleccionadoId(null)} />
     </div>
   )

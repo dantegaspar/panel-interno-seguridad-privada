@@ -8,7 +8,7 @@ import { useTranslation } from '@/lib/i18n'
 import { formatDateTime, formatNumber } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { NativeSelect } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   EstadoCargandoDefiniciones,
   EstadoError,
@@ -89,17 +89,18 @@ export function SeccionLimites({
       <Card className="p-4">
         <div className="max-w-xs">
           <Campo id={idAnio} etiqueta={t('limites.anio')}>
-            <NativeSelect
-              id={idAnio}
-              value={String(anio)}
-              onChange={(evento) => alCambiarAnio(Number(evento.target.value))}
-            >
-              {aniosDisponibles(anio).map((opcion) => (
-                <option key={opcion} value={String(opcion)}>
-                  {opcion}
-                </option>
-              ))}
-            </NativeSelect>
+            <Select value={String(anio)} onValueChange={(valor) => alCambiarAnio(Number(valor))}>
+              <SelectTrigger id={idAnio}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {aniosDisponibles(anio).map((opcion) => (
+                  <SelectItem key={opcion} value={String(opcion)}>
+                    {opcion}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Campo>
         </div>
       </Card>

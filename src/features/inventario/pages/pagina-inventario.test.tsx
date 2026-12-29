@@ -15,6 +15,7 @@ import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaInventario } from './pagina-inventario'
 
@@ -219,7 +220,7 @@ describe('PaginaInventario', () => {
     expect(params.get('estado')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
-    expect(await screen.findByText('TB-100')).toBeInTheDocument()
+    expect((await screen.findAllByText('TB-100'))[0]).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('Bosques del Sur')).toBeInTheDocument()
   })
 
@@ -282,6 +283,12 @@ describe('PaginaInventario', () => {
 
     await user.type(campoCodigo, '222222')
     await user.click(screen.getByRole('button', { name: 'Registrar equipo' }))
+
+    const dialogoExito = await screen.findByRole('dialog')
+    expect(within(dialogoExito).getByRole('heading', { name: 'Equipo registrado' })).toBeInTheDocument()
+    expect(within(dialogoExito).getByText(/SER-9/)).toBeInTheDocument()
+    expect(within(dialogoExito).getByRole('button', { name: 'Asignar ahora' })).toBeInTheDocument()
+    await user.click(within(dialogoExito).getByRole('button', { name: 'Más tarde' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
@@ -375,11 +382,12 @@ describe('PaginaInventario', () => {
 
     // Asignación con modalidad venta
     await user.click(screen.getByRole('button', { name: 'Asignar' }))
-    await user.selectOptions(
-      screen.getByLabelText(/Fraccionamiento/i, { selector: 'select#asignar-equipo-fraccionamiento' }),
-      FRACC_ID,
+    await elegirOpcion(
+      user,
+      screen.getByLabelText(/Fraccionamiento/i, { selector: '#asignar-equipo-fraccionamiento' }),
+      'Bosques del Sur',
     )
-    await user.selectOptions(screen.getByLabelText(/Modalidad/i), 'venta')
+    await elegirOpcion(user, screen.getByLabelText(/Modalidad/i), 'Venta')
     expect(
       await screen.findByText(/La modalidad de venta saca el equipo del inventario activo/i),
     ).toBeInTheDocument()
@@ -461,7 +469,7 @@ describe('PaginaInventario', () => {
     expect(await screen.findByText('20 tags')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Entregar tags' }))
-    await user.selectOptions(screen.getByLabelText(/Fraccionamiento/i), FRACC_ID)
+    await elegirOpcion(user, screen.getByLabelText(/Fraccionamiento/i), 'Bosques del Sur')
     await user.type(screen.getByLabelText(/Cantidad a entregar/i), '10')
     await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(screen.getByRole('button', { name: 'Entregar tags' }))
@@ -651,7 +659,10 @@ describe('PaginaInventario', () => {
 
     falloFracc = false
     await user.click(within(dialogoAsignar).getByRole('button', { name: /Reintentar/i }))
-    expect(await within(dialogoAsignar).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await waitFor(() => expect(selectorAsignar).not.toBeDisabled())
+    await user.click(selectorAsignar)
+    expect(await screen.findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
     vistaEquipos.unmount()
 
     falloFracc = true
@@ -659,11 +670,341 @@ describe('PaginaInventario', () => {
     await user.click(await screen.findByRole('button', { name: /TagMX/i }))
     await user.click(await screen.findByRole('button', { name: 'Entregar tags' }))
     const dialogoTags = await screen.findByRole('dialog')
-    expect(within(dialogoTags).getByLabelText(/Fraccionamiento/i)).toBeDisabled()
+    const selectorTags = within(dialogoTags).getByLabelText(/Fraccionamiento/i)
+    expect(selectorTags).toBeDisabled()
     expect(await within(dialogoTags).findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
 
     falloFracc = false
     await user.click(within(dialogoTags).getByRole('button', { name: /Reintentar/i }))
-    expect(await within(dialogoTags).findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+    await waitFor(() => expect(selectorTags).not.toBeDisabled())
+    await user.click(selectorTags)
+    expect(await screen.findByRole('option', { name: 'Bosques del Sur' })).toBeInTheDocument()
+  })
+
+  it('muestra «Asignar» en renglones en almacén o devuelto solo para dirección y técnico', async () => {
+    const estados = [
+      { id: '11111111-1111-4111-8111-111111111101', estado: 'en_almacen', serie: 'SER-ALM' },
+      { id: '11111111-1111-4111-8111-111111111102', estado: 'devuelto', serie: 'SER-DEV' },
+      { id: '11111111-1111-4111-8111-111111111103', estado: 'asignado', serie: 'SER-ASI' },
+      { id: '11111111-1111-4111-8111-111111111104', estado: 'instalado', serie: 'SER-INS' },
+      { id: '11111111-1111-4111-8111-111111111105', estado: 'en_reparacion', serie: 'SER-REP' },
+      { id: '11111111-1111-4111-8111-111111111106', estado: 'perdido', serie: 'SER-PER' },
+      { id: '11111111-1111-4111-8111-111111111107', estado: 'vendido', serie: 'SER-VEN' },
+      { id: '11111111-1111-4111-8111-111111111108', estado: 'dado_de_baja', serie: 'SER-BAJ' },
+    ] as const
+
+    mockFraccionamientos()
+    server.use(
+      http.get(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json({
+          equipos: estados.map((fila) => ({
+            id: fila.id,
+            tipo: 'controlador',
+            modelo: 'IG-C100',
+            numeroSerie: fila.serie,
+            costoEnCentavos: 250000,
+            estado: fila.estado,
+            asignacion:
+              fila.estado === 'asignado' || fila.estado === 'instalado' || fila.estado === 'vendido'
+                ? {
+                    fraccionamientoId: FRACC_ID,
+                    modalidad: fila.estado === 'vendido' ? 'venta' : 'renta',
+                    fecha: '2026-12-10',
+                    referenciaActa: 'ACTA-1',
+                  }
+                : null,
+            finGarantia: null,
+            creadoEn: '2026-12-01T12:00:00Z',
+          })),
+          pagina: 1,
+          porPagina: 20,
+          total: estados.length,
+        }),
+      ),
+    )
+
+    for (const papel of ['tecnico', 'direccion'] as const) {
+      const vista = renderizar([papel])
+      expect((await screen.findAllByText('SER-ALM'))[0]).toBeInTheDocument()
+      const tabla = screen.getByRole('table')
+      const botonesAsignar = within(tabla).getAllByRole('button', { name: /^Asignar / })
+      expect(botonesAsignar).toHaveLength(2)
+      expect(within(tabla).getByRole('button', { name: 'Asignar SER-ALM' })).toBeInTheDocument()
+      expect(within(tabla).getByRole('button', { name: 'Asignar SER-DEV' })).toBeInTheDocument()
+      vista.unmount()
+    }
+
+    for (const papel of ['operacion', 'soporte'] as const) {
+      const vista = renderizar([papel])
+      expect((await screen.findAllByText('SER-ALM'))[0]).toBeInTheDocument()
+      const tabla = screen.getByRole('table')
+      expect(within(tabla).queryByRole('button', { name: /Asignar/i })).not.toBeInTheDocument()
+      vista.unmount()
+    }
+  })
+
+  it('asigna desde el renglón sin abrir el detalle y resiste error de red y doble toque', async () => {
+    let llamadasDetalle = 0
+    let llamadasMovimientos = 0
+    let intentosAsignar = 0
+    let cuerpoEnviado: unknown
+    let estadoActual: 'en_almacen' | 'asignado' = 'en_almacen'
+    let liberarRespuesta: (() => void) | undefined
+
+    mockFraccionamientos()
+    server.use(
+      http.get(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json({
+          equipos: [
+            {
+              id: EQUIPO_ID,
+              tipo: 'controlador',
+              modelo: 'IG-C100',
+              numeroSerie: 'SER-01',
+              costoEnCentavos: 250000,
+              estado: estadoActual,
+              asignacion:
+                estadoActual === 'asignado'
+                  ? {
+                      fraccionamientoId: FRACC_ID,
+                      modalidad: 'renta',
+                      fecha: '2026-12-20',
+                      referenciaActa: 'ACTA-FILA',
+                    }
+                  : null,
+              finGarantia: null,
+              creadoEn: '2026-12-01T12:00:00Z',
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/equipos/${EQUIPO_ID}`, () => {
+        llamadasDetalle += 1
+        return HttpResponse.json({})
+      }),
+      http.get(`${baseUrl}/empresa/equipos/${EQUIPO_ID}/movimientos`, () => {
+        llamadasMovimientos += 1
+        return HttpResponse.json({ movimientos: [], pagina: 1, porPagina: 20, total: 0 })
+      }),
+      http.post(`${baseUrl}/empresa/equipos/${EQUIPO_ID}/asignacion`, async ({ request }) => {
+        intentosAsignar += 1
+        cuerpoEnviado = await request.json()
+        if (intentosAsignar === 1) {
+          return HttpResponse.error()
+        }
+        await new Promise<void>((resolve) => {
+          liberarRespuesta = resolve
+        })
+        estadoActual = 'asignado'
+        return HttpResponse.json({
+          id: EQUIPO_ID,
+          tipo: 'controlador',
+          modelo: 'IG-C100',
+          numeroSerie: 'SER-01',
+          costoEnCentavos: 250000,
+          estado: 'asignado',
+          asignacion: {
+            fraccionamientoId: FRACC_ID,
+            modalidad: 'renta',
+            fecha: '2026-12-20',
+            referenciaActa: 'ACTA-FILA',
+          },
+          finGarantia: null,
+          creadoEn: '2026-12-01T12:00:00Z',
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['tecnico'])
+
+    await user.click(await screen.findByRole('button', { name: 'Asignar SER-01' }))
+
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByRole('heading', { name: 'Asignar equipo' })).toBeInTheDocument()
+    expect(within(dialogo).getByText(/Controlador de pluma · IG-C100 \(SER-01\)/)).toBeInTheDocument()
+    expect(within(dialogo).queryByText('Historial de movimientos')).not.toBeInTheDocument()
+    expect(llamadasDetalle).toBe(0)
+    expect(llamadasMovimientos).toBe(0)
+
+    await elegirOpcion(
+      user,
+      within(dialogo).getByLabelText(/Fraccionamiento/i, { selector: '#asignar-equipo-fraccionamiento' }),
+      'Bosques del Sur',
+    )
+    await user.type(within(dialogo).getByLabelText(/Referencia del acta/i), 'ACTA-FILA')
+    const campoCodigo = within(dialogo).getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '111111')
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar equipo' }))
+
+    expect(await within(dialogo).findByRole('alert')).toBeInTheDocument()
+    expect(intentosAsignar).toBe(1)
+
+    await user.clear(campoCodigo)
+    await user.type(campoCodigo, '222222')
+    const botonEnviar = within(dialogo).getByRole('button', { name: 'Asignar equipo' })
+    await user.click(botonEnviar)
+    await user.click(botonEnviar)
+
+    await waitFor(() => expect(intentosAsignar).toBe(2))
+    expect(botonEnviar).toBeDisabled()
+
+    liberarRespuesta?.()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(cuerpoEnviado).toMatchObject({
+      fraccionamientoId: FRACC_ID,
+      modalidad: 'renta',
+      referenciaActa: 'ACTA-FILA',
+      codigo: '222222',
+    })
+    expect(await within(screen.getByRole('table')).findByText('Asignado')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('table')).queryByRole('button', { name: /Asignar/i }),
+    ).not.toBeInTheDocument()
+    expect(llamadasDetalle).toBe(0)
+    expect(llamadasMovimientos).toBe(0)
+  })
+
+  it('tras registrar un equipo ofrece «Asignar ahora» con ese equipo elegido y reinicia el alta al reabrir', async () => {
+    const NUEVO_ID = '44444444-4444-4444-8444-444444444444'
+    let rutaAsignacion = ''
+    let cuerpoAsignacion: unknown
+
+    mockFraccionamientos()
+    server.use(
+      http.get(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json({ equipos: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json(
+          {
+            id: NUEVO_ID,
+            tipo: 'controlador',
+            modelo: 'IG-C200',
+            numeroSerie: 'SER-NEW',
+            costoEnCentavos: 350000,
+            estado: 'en_almacen',
+            asignacion: null,
+            finGarantia: null,
+            creadoEn: '2026-12-29T12:00:00Z',
+          },
+          { status: 201 },
+        ),
+      ),
+      http.post(`${baseUrl}/empresa/equipos/:equipoId/asignacion`, async ({ params, request }) => {
+        rutaAsignacion = String(params.equipoId)
+        cuerpoAsignacion = await request.json()
+        return HttpResponse.json({
+          id: NUEVO_ID,
+          tipo: 'controlador',
+          modelo: 'IG-C200',
+          numeroSerie: 'SER-NEW',
+          costoEnCentavos: 350000,
+          estado: 'asignado',
+          asignacion: {
+            fraccionamientoId: FRACC_ID,
+            modalidad: 'renta',
+            fecha: '2026-12-29',
+            referenciaActa: 'ACTA-NEW',
+          },
+          finGarantia: null,
+          creadoEn: '2026-12-29T12:00:00Z',
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['tecnico'])
+
+    await user.click(await screen.findByRole('button', { name: /Registrar equipo/i }))
+    await user.type(screen.getByLabelText(/Modelo/i), 'IG-C200')
+    await user.type(
+      screen.getByLabelText(/Número de serie/i, { selector: 'input#alta-equipo-serie' }),
+      'SER-NEW',
+    )
+    await user.type(screen.getByLabelText(/Costo en pesos/i), '3500')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
+    await user.click(screen.getByRole('button', { name: 'Registrar equipo' }))
+
+    const dialogoExito = await screen.findByRole('dialog')
+    expect(within(dialogoExito).getByRole('heading', { name: 'Equipo registrado' })).toBeInTheDocument()
+    expect(within(dialogoExito).getByText(/Controlador de pluma · IG-C200 \(SER-NEW\)/)).toBeInTheDocument()
+    expect(within(dialogoExito).getByRole('button', { name: 'Más tarde' })).toBeInTheDocument()
+    await user.click(within(dialogoExito).getByRole('button', { name: 'Asignar ahora' }))
+
+    const dialogoAsignar = await screen.findByRole('dialog')
+    expect(within(dialogoAsignar).getByRole('heading', { name: 'Asignar equipo' })).toBeInTheDocument()
+    expect(within(dialogoAsignar).getByText(/Controlador de pluma · IG-C200 \(SER-NEW\)/)).toBeInTheDocument()
+
+    await elegirOpcion(
+      user,
+      within(dialogoAsignar).getByLabelText(/Fraccionamiento/i, {
+        selector: '#asignar-equipo-fraccionamiento',
+      }),
+      'Bosques del Sur',
+    )
+    await user.type(within(dialogoAsignar).getByLabelText(/Referencia del acta/i), 'ACTA-NEW')
+    await user.type(within(dialogoAsignar).getByLabelText(/Código de su autenticador/i), '654321')
+    await user.click(within(dialogoAsignar).getByRole('button', { name: 'Asignar equipo' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(rutaAsignacion).toBe(NUEVO_ID)
+    expect(cuerpoAsignacion).toMatchObject({
+      fraccionamientoId: FRACC_ID,
+      modalidad: 'renta',
+      referenciaActa: 'ACTA-NEW',
+      codigo: '654321',
+    })
+
+    // Reabrir «Registrar equipo» debe mostrar un formulario limpio, no el éxito anterior.
+    await user.click(screen.getByRole('button', { name: /Registrar equipo/i }))
+    const dialogoNuevo = await screen.findByRole('dialog')
+    expect(within(dialogoNuevo).getByRole('heading', { name: 'Registrar equipo' })).toBeInTheDocument()
+    expect(within(dialogoNuevo).getByLabelText(/Modelo/i)).toHaveValue('')
+  })
+
+  it('cierra el diálogo de éxito con Escape sin abrir la asignación', async () => {
+    mockFraccionamientos()
+    server.use(
+      http.get(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json({ equipos: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/equipos`, () =>
+        HttpResponse.json(
+          {
+            id: EQUIPO_ID,
+            tipo: 'tablet',
+            modelo: 'Tab-Z',
+            numeroSerie: 'SER-ESC',
+            costoEnCentavos: 400000,
+            estado: 'en_almacen',
+            asignacion: null,
+            finGarantia: null,
+            creadoEn: '2026-12-29T12:00:00Z',
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('button', { name: /Registrar equipo/i }))
+    await user.type(screen.getByLabelText(/Modelo/i), 'Tab-Z')
+    await user.type(
+      screen.getByLabelText(/Número de serie/i, { selector: 'input#alta-equipo-serie' }),
+      'SER-ESC',
+    )
+    await user.type(screen.getByLabelText(/Costo en pesos/i), '4000')
+    await user.type(screen.getByLabelText(/Código de su autenticador/i), '123456')
+    await user.click(screen.getByRole('button', { name: 'Registrar equipo' }))
+
+    expect(await screen.findByRole('heading', { name: 'Equipo registrado' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })

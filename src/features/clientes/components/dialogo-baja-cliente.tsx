@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, type ReactNode } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeBajaCliente } from '@/entities/cliente/hooks/use-clientes'
@@ -19,7 +19,7 @@ import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codig
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { NativeSelect } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { EstadoCargandoDetalle, EstadoError } from '@/components/patterns/estados'
@@ -91,15 +91,31 @@ function ContenidoBajaCliente({ cliente, alCerrar }: { cliente: Cliente; alCerra
       cargando={baja.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
-      <Campo id="baja-cliente-motivo" etiqueta={t('baja.motivo')} error={errors.motivo?.message} requerido>
-        <NativeSelect id="baja-cliente-motivo" {...formulario.register('motivo')}>
-          {MOTIVOS_BAJA_CLIENTE.map((motivo) => (
-            <option key={motivo} value={motivo}>
-              {t(`baja.motivos.${motivo}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="motivo"
+        render={({ field }) => (
+          <Campo
+            id="baja-cliente-motivo"
+            etiqueta={t('baja.motivo')}
+            error={errors.motivo?.message}
+            requerido
+          >
+            <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="baja-cliente-motivo" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOTIVOS_BAJA_CLIENTE.map((motivo) => (
+                  <SelectItem key={motivo} value={motivo}>
+                    {t(`baja.motivos.${motivo}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <CampoCodigoAutenticador
         registro={formulario.register('codigo')}

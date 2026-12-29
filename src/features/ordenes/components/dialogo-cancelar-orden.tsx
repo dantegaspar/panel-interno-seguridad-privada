@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useCancelarOrdenServicio } from '@/entities/orden-servicio/hooks/use-orden-servicio'
@@ -14,7 +14,8 @@ import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { NativeSelect, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
 import { Campo } from '@/components/patterns/formulario'
 import { FormularioDialogo } from '@/components/patterns/formulario-dialogo'
@@ -91,20 +92,31 @@ function FormularioCancelarOrden({
       cargando={cancelar.isPending}
       onSubmit={formulario.handleSubmit(enviar)}
     >
-      <Campo
-        id="cancelar-orden-motivo-clave"
-        etiqueta={t('cancelar.motivoClave')}
-        error={errors.clave?.message}
-        requerido
-      >
-        <NativeSelect id="cancelar-orden-motivo-clave" {...formulario.register('clave')}>
-          {MOTIVOS_CANCELACION_ORDEN.map((motivo) => (
-            <option key={motivo} value={motivo}>
-              {t(`motivosCancelacion.${motivo}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </Campo>
+      <Controller
+        control={formulario.control}
+        name="clave"
+        render={({ field }) => (
+          <Campo
+            id="cancelar-orden-motivo-clave"
+            etiqueta={t('cancelar.motivoClave')}
+            error={errors.clave?.message}
+            requerido
+          >
+            <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="cancelar-orden-motivo-clave" ref={field.ref} onBlur={field.onBlur}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOTIVOS_CANCELACION_ORDEN.map((motivo) => (
+                  <SelectItem key={motivo} value={motivo}>
+                    {t(`motivosCancelacion.${motivo}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        )}
+      />
 
       <Campo
         id="cancelar-orden-motivo-texto"

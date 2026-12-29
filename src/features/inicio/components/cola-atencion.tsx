@@ -57,7 +57,13 @@ function ElementoDeCola({ elemento }: { elemento: ElementoCola }) {
         </p>
       </div>
       <Button asChild variant="secondary" size="sm" className="shrink-0 self-start">
-        <Link to={RUTA_POR_SECCION[seccion]}>{t(`cola.tipos.${elemento.tipo}.accion`)}</Link>
+        {elemento.tipo === 'retiro' ? (
+          <Link to="/guardias" search={{ seccion: 'retiros' }}>
+            {t(`cola.tipos.${elemento.tipo}.accion`)}
+          </Link>
+        ) : (
+          <Link to={RUTA_POR_SECCION[seccion]}>{t(`cola.tipos.${elemento.tipo}.accion`)}</Link>
+        )}
       </Button>
     </li>
   )

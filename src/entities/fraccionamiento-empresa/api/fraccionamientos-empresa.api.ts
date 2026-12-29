@@ -10,6 +10,7 @@ import {
   type DatosCambioContrato,
   type DatosCodigoFraccionamiento,
   type DatosDesconectarEquipo,
+  type DatosPermiteGuardiasPropios,
   type EquipoFraccionamiento,
   type EquipoPorRecuperar,
   type FichaFraccionamiento,
@@ -126,6 +127,21 @@ export async function cambiarContratoFraccionamiento(
     body: {
       codigo: datos.codigo,
       contratoId: datos.contratoId,
+    },
+  })
+  return esquemaFichaFraccionamiento.parse(respuesta)
+}
+
+/** Cambia si el fraccionamiento puede dar de alta y editar sus propios guardias (acción crítica). */
+export async function actualizarPermiteGuardiasPropios(
+  fraccionamientoId: string,
+  datos: DatosPermiteGuardiasPropios,
+): Promise<FichaFraccionamiento> {
+  const respuesta = await apiClient.PATCH('/empresa/fraccionamientos/{fraccionamientoId}', {
+    params: { path: { fraccionamientoId } },
+    body: {
+      codigo: datos.codigo,
+      permiteGuardiasPropios: datos.permiteGuardiasPropios,
     },
   })
   return esquemaFichaFraccionamiento.parse(respuesta)

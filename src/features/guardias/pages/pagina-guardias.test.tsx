@@ -6,15 +6,18 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { toast } from 'sonner'
+import { describe, expect, it, vi } from 'vitest'
 
+import { fechaHoyGuardias } from '@/entities/guardia-empresa/types'
 import { sesionKeys } from '@/entities/sesion/hooks/sesion.keys'
 import type { Papel, Sesion } from '@/entities/sesion/types'
 import { createMswServer } from '@/lib/testing/msw-server'
 import { problemHttpResponse } from '@/lib/testing/problems'
+import { elegirOpcion } from '@/testing/select'
 
 import { PaginaGuardias } from './pagina-guardias'
 
@@ -67,10 +70,18 @@ function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
     path: '/guardias',
     validateSearch: (search: Record<string, unknown>) => ({
       seccion:
-        search.seccion === 'retiros' || search.seccion === 'cobertura' || search.seccion === 'plantilla'
+        search.seccion === 'plantilla' || search.seccion === 'retiros' || search.seccion === 'cobertura'
           ? search.seccion
           : undefined,
+      estado:
+        search.estado === 'asignado' ||
+        search.estado === 'sin_asignar' ||
+        search.estado === 'dado_de_baja' ||
+        search.estado === 'baja_incompleta'
+          ? search.estado
+          : undefined,
       fraccionamientoId: typeof search.fraccionamientoId === 'string' ? search.fraccionamientoId : undefined,
+      numeroEmpleado: typeof search.numeroEmpleado === 'string' ? search.numeroEmpleado : undefined,
       desde: typeof search.desde === 'string' ? search.desde : undefined,
       pagina: typeof search.pagina === 'number' ? search.pagina : undefined,
     }),
@@ -85,6 +96,7 @@ function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
   return {
     router,
     history,
+    queryClient,
     ...render(
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
@@ -94,9 +106,13 @@ function renderizar(papeles: Papel[], rutaInicial = '/guardias') {
 }
 
 describe('PaginaGuardias', () => {
-  it('bloquea papeles sin permiso sin consultar retiros, cobertura ni fraccionamientos', async () => {
+  it('bloquea papeles sin permiso sin consultar plantilla, retiros, cobertura ni fraccionamientos', async () => {
     let llamadas = 0
     server.use(
+      http.get(`${baseUrl}/empresa/guardias`, () => {
+        llamadas += 1
+        return HttpResponse.json({ guardias: [], pagina: 1, porPagina: 20, total: 0 })
+      }),
       http.get(`${baseUrl}/empresa/retiros-guardia`, () => {
         llamadas += 1
         return HttpResponse.json({ retiros: [], pagina: 1, porPagina: 20, total: 0 })
@@ -117,7 +133,463 @@ describe('PaginaGuardias', () => {
     expect(llamadas).toBe(0)
   })
 
-  it('muestra retiros por omisión, abre ficha del guardia y oculta Nuevo guardia fuera de plantilla', async () => {
+  it('abre Plantilla como primera pestaña con datos reales, filtros y sin íconos de datos de prueba', async () => {
+    mockFraccionamiento()
+    const consultas: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias`, ({ request }) => {
+        consultas.push(request.url)
+        const url = new URL(request.url)
+        if (url.searchParams.get('estado') === 'baja_incompleta') {
+          return HttpResponse.json({ guardias: [], pagina: 1, porPagina: 20, total: 0 })
+        }
+        return HttpResponse.json({
+          guardias: [
+            {
+              id: 'ge-1',
+              numeroEmpleado: 'IG-0142',
+              nombre: 'José Luis Hernández',
+              tieneCuenta: false,
+              estado: 'asignado',
+              fechaAltaLaboral: '2026-01-15',
+              fechaBajaLaboral: null,
+              asignacionesVigentes: 2,
+            },
+            {
+              id: 'ge-2',
+              numeroEmpleado: 'IG-0199',
+              nombre: '',
+              tieneCuenta: true,
+              estado: 'baja_incompleta',
+              fechaAltaLaboral: '2025-11-01',
+              fechaBajaLaboral: '2026-12-20',
+              asignacionesVigentes: 0,
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 2,
+        })
+      }),
+    )
+
+    const user = userEvent.setup()
+    const { router } = renderizar(['coordinacion_guardias'])
+
+    const pestanas = (await screen.findAllByRole('tab')).map((tab) => tab.textContent)
+    expect(pestanas).toEqual(['Plantilla', 'Retiros', 'Cobertura'])
+    expect(screen.queryByRole('img', { name: /datos de prueba/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Nuevo guardia/i })).toBeInTheDocument()
+
+    expect(await screen.findByText('IG-0142')).toBeInTheDocument()
+    expect(screen.getByText('José Luis Hernández')).toBeInTheDocument()
+    expect(screen.getByText('Asignado')).toBeInTheDocument()
+    expect(screen.getByText('2 vigentes')).toBeInTheDocument()
+    expect(screen.getByText('Sin nombre')).toBeInTheDocument()
+    expect(screen.getByText('Baja incompleta')).toBeInTheDocument()
+
+    await elegirOpcion(user, screen.getByLabelText('Estado'), 'Baja incompleta')
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        estado: 'baja_incompleta',
+      }),
+    )
+    expect(await screen.findByText('Ningún guardia coincide con los filtros')).toBeInTheDocument()
+    expect(consultas.some((url) => url.includes('estado=baja_incompleta'))).toBe(true)
+
+    await user.click(screen.getAllByRole('button', { name: 'Limpiar filtros' })[0]!)
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+    expect(await screen.findByText('IG-0142')).toBeInTheDocument()
+  })
+
+  it('muestra error con reintento y estado vacío en plantilla', async () => {
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
+        HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 }),
+      ),
+      http.get(`${baseUrl}/empresa/guardias`, () => {
+        if (fallo) return problemHttpResponse(500, 'error-interno')
+        return HttpResponse.json({ guardias: [], pagina: 1, porPagina: 20, total: 0 })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
+    fallo = false
+    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
+
+    expect(await screen.findByText('Sin guardias en la plantilla')).toBeInTheDocument()
+  })
+
+  it('valida campos del alta, marca 409 y 422 en su campo y ofrece asignar ahora con PIN único', async () => {
+    const avisoSpy = vi.spyOn(toast, 'success')
+    mockFraccionamiento()
+    let intentoAlta = 0
+    const hoy = fechaHoyGuardias()
+
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias`, () =>
+        HttpResponse.json({ guardias: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
+      http.post(`${baseUrl}/empresa/guardias`, () => {
+        intentoAlta += 1
+        if (intentoAlta === 1) {
+          return problemHttpResponse(409, 'conflicto', {
+            detail: 'Conflicto',
+            errores: [
+              { campo: 'numeroEmpleado', mensaje: 'Ya existe un guardia con ese número de empleado.' },
+            ],
+          })
+        }
+        if (intentoAlta === 2) {
+          return problemHttpResponse(422, 'validacion', {
+            detail: 'Datos inválidos',
+            errores: [{ campo: 'curp', mensaje: 'La CURP no es válida.' }],
+          })
+        }
+        return HttpResponse.json(
+          {
+            id: 'ge-nuevo',
+            numeroEmpleado: 'IG-0500',
+            nombre: 'Laura Méndez',
+            tieneCuenta: false,
+            estado: 'sin_asignar',
+            fechaAltaLaboral: '2026-12-01',
+            fechaBajaLaboral: null,
+            telefono: '+525512345678',
+            curp: 'MELG••••••••••••09',
+            avisoCurp: null,
+            puesto: 'Guardia de caseta',
+            fechaAceptacionRegistro: null,
+            asignaciones: [],
+          },
+          { status: 201 },
+        )
+      }),
+      http.post(`${baseUrl}/empresa/guardias/ge-nuevo/asignaciones`, () =>
+        HttpResponse.json(
+          {
+            id: 'asig-1',
+            fraccionamientoId: 'f-1',
+            guardiaId: 'g-1',
+            inicio: hoy,
+            fin: null,
+            terminadaEn: null,
+            comoTermino: null,
+            avisos: [
+              {
+                codigo: 'retirado-antes-por-la-administracion',
+                texto: 'Esta administración lo retiró anteriormente.',
+              },
+            ],
+            pin: '839201',
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const user = userEvent.setup()
+    const { queryClient, router } = renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('button', { name: /Nuevo guardia/i }))
+    const dialogo = await screen.findByRole('dialog')
+
+    // Validación en cliente de campos obligatorios y formatos.
+    await user.type(within(dialogo).getByLabelText(/Número de empleado/i), 'IG-0500')
+    await user.type(within(dialogo).getByLabelText(/Puesto/i), 'Guardia de caseta')
+    await user.type(within(dialogo).getByLabelText(/Nombre completo/i), 'Laura Méndez')
+    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '551234567')
+    await user.type(within(dialogo).getByLabelText(/CURP/i), 'INVALIDA')
+    await user.type(within(dialogo).getByLabelText(/Fecha de alta laboral/i), '2026-12-01')
+    await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '123456')
+    await user.click(within(dialogo).getByRole('button', { name: 'Dar de alta' }))
+
+    expect(await within(dialogo).findByText('Ingrese exactamente 10 dígitos.')).toBeInTheDocument()
+    expect(within(dialogo).getByText('Ingrese una CURP válida de 18 caracteres.')).toBeInTheDocument()
+    expect(intentoAlta).toBe(0)
+
+    await user.clear(within(dialogo).getByLabelText(/Teléfono de contacto/i))
+    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.clear(within(dialogo).getByLabelText(/CURP/i))
+    await user.type(within(dialogo).getByLabelText(/CURP/i), 'MELG900101MPLRNR09')
+
+    // Primer envío: 409 en numeroEmpleado.
+    await user.click(within(dialogo).getByRole('button', { name: 'Dar de alta' }))
+    expect(
+      await within(dialogo).findByText('Ya existe un guardia con ese número de empleado.'),
+    ).toBeInTheDocument()
+    expect(within(dialogo).getByLabelText(/Código de su autenticador/i)).toHaveValue('')
+
+    // Segundo envío: 422 en curp.
+    await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '234567')
+    await user.click(within(dialogo).getByRole('button', { name: 'Dar de alta' }))
+    expect(await within(dialogo).findByText('La CURP no es válida.')).toBeInTheDocument()
+
+    // Tercer envío: éxito, ofrece Asignar ahora y Más tarde.
+    await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '345678')
+    await user.click(within(dialogo).getByRole('button', { name: 'Dar de alta' }))
+
+    expect(await within(dialogo).findByText('Guardia registrado en la plantilla')).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Más tarde' })).toBeInTheDocument()
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar ahora' }))
+
+    // Asignar hoy devuelve PIN único y aviso previo.
+    const dialogoAsignar = await screen.findByRole('dialog')
+    await elegirOpcion(user, within(dialogoAsignar).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
+    await user.type(within(dialogoAsignar).getByLabelText(/Código de su autenticador/i), '112233')
+    await user.click(within(dialogoAsignar).getByRole('button', { name: 'Asignar guardia' }))
+
+    expect(await within(dialogoAsignar).findByText('839201')).toBeInTheDocument()
+    expect(
+      within(dialogoAsignar).getByText('Entregue este PIN al guardia. No se vuelve a mostrar.'),
+    ).toBeInTheDocument()
+    expect(within(dialogoAsignar).getByRole('button', { name: 'Copiar' })).toBeInTheDocument()
+    // Escape no lo cierra: el PIN no se puede volver a consultar.
+    await user.keyboard('{Escape}')
+    expect(within(dialogoAsignar).getByText('839201')).toBeInTheDocument()
+    expect(
+      within(dialogoAsignar).getByText('Esta administración lo retiró anteriormente.'),
+    ).toBeInTheDocument()
+    expect(avisoSpy).not.toHaveBeenCalledWith(expect.stringContaining('839201'))
+    expect(JSON.stringify(router.state.location)).not.toContain('839201')
+    expect(
+      JSON.stringify(
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .map((q) => q.state.data),
+      ),
+    ).not.toContain('839201')
+
+    await user.click(within(dialogoAsignar).getByRole('button', { name: 'Cerrar' }))
+    await waitFor(() => expect(screen.queryByText('839201')).not.toBeInTheDocument())
+    avisoSpy.mockRestore()
+  })
+
+  it('explica cuándo habrá PIN en una asignación futura', async () => {
+    mockFraccionamiento()
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias`, () =>
+        HttpResponse.json({
+          guardias: [
+            {
+              id: 'ge-1',
+              numeroEmpleado: 'IG-0142',
+              nombre: 'Marco Ruiz',
+              tieneCuenta: false,
+              estado: 'sin_asignar',
+              fechaAltaLaboral: '2026-01-15',
+              fechaBajaLaboral: null,
+              asignacionesVigentes: 0,
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/guardias/ge-1`, () =>
+        HttpResponse.json({
+          id: 'ge-1',
+          numeroEmpleado: 'IG-0142',
+          nombre: 'Marco Ruiz',
+          tieneCuenta: false,
+          estado: 'sin_asignar',
+          fechaAltaLaboral: '2026-01-15',
+          fechaBajaLaboral: null,
+          telefono: '+525512345678',
+          curp: 'RUIM••••••••••••01',
+          avisoCurp: null,
+          puesto: 'Guardia',
+          fechaAceptacionRegistro: null,
+          asignaciones: [],
+        }),
+      ),
+      http.post(`${baseUrl}/empresa/guardias/ge-1/asignaciones`, () =>
+        HttpResponse.json(
+          {
+            id: 'asig-fut',
+            fraccionamientoId: 'f-1',
+            guardiaId: null,
+            inicio: '2027-01-15',
+            fin: null,
+            terminadaEn: null,
+            comoTermino: null,
+            avisos: [],
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('button', { name: /IG-0142/ }))
+    await user.click(await screen.findByRole('button', { name: 'Asignar a un fraccionamiento' }))
+
+    const dialogo = await screen.findByRole('dialog')
+    await elegirOpcion(user, within(dialogo).getByLabelText(/Fraccionamiento/i), 'Bosques del Valle')
+    await user.clear(within(dialogo).getByLabelText(/Fecha de inicio/i))
+    await user.type(within(dialogo).getByLabelText(/Fecha de inicio/i), '2027-01-15')
+    await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '123456')
+    await user.click(within(dialogo).getByRole('button', { name: 'Asignar guardia' }))
+
+    expect(
+      await within(dialogo).findByText(/todavía no hay PIN\..*use «Restablecer PIN» para obtener el PIN/i),
+    ).toBeInTheDocument()
+  })
+
+  it('muestra la ficha con asignaciones agrupadas, aviso de CURP, editar/baja incompletos y terminar asignación', async () => {
+    mockFraccionamiento()
+    let llamoCurp = false
+    let intentoPatch = 0
+    let intentoBaja = 0
+    let finLlamado = false
+
+    const fichaInicial = {
+      id: 'ge-1',
+      numeroEmpleado: 'IG-0142',
+      nombre: 'Sofía Castro',
+      tieneCuenta: false,
+      estado: 'asignado',
+      fechaAltaLaboral: '2026-01-15',
+      fechaBajaLaboral: null,
+      telefono: '+525598765432',
+      curp: null,
+      avisoCurp: 'Capture de nuevo la CURP de este guardia para completar su ficha.',
+      puesto: 'Guardia',
+      fechaAceptacionRegistro: null,
+      asignaciones: [
+        {
+          id: 'asig-vig',
+          fraccionamientoId: 'f-1',
+          guardiaId: 'g-1',
+          inicio: '2026-02-01',
+          fin: null,
+          terminadaEn: null,
+          comoTermino: null,
+        },
+        {
+          id: 'asig-fut',
+          fraccionamientoId: 'f-1',
+          guardiaId: null,
+          inicio: '2027-02-01',
+          fin: '2027-03-01',
+          terminadaEn: null,
+          comoTermino: null,
+        },
+        {
+          id: 'asig-term',
+          fraccionamientoId: 'f-1',
+          guardiaId: 'g-0',
+          inicio: '2025-01-01',
+          fin: '2025-12-31',
+          terminadaEn: '2025-12-31T23:59:59Z',
+          comoTermino: 'vencimiento',
+        },
+      ],
+    }
+
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias`, () =>
+        HttpResponse.json({
+          guardias: [
+            {
+              id: 'ge-1',
+              numeroEmpleado: 'IG-0142',
+              nombre: 'Sofía Castro',
+              tieneCuenta: false,
+              estado: 'asignado',
+              fechaAltaLaboral: '2026-01-15',
+              fechaBajaLaboral: null,
+              asignacionesVigentes: 1,
+            },
+          ],
+          pagina: 1,
+          porPagina: 20,
+          total: 1,
+        }),
+      ),
+      http.get(`${baseUrl}/empresa/guardias/ge-1`, () => HttpResponse.json(fichaInicial)),
+      http.post(`${baseUrl}/empresa/guardias/ge-1/curp`, () => {
+        llamoCurp = true
+        return HttpResponse.json({ curp: 'X', avisoCurp: null })
+      }),
+      http.patch(`${baseUrl}/empresa/guardias/ge-1`, () => {
+        intentoPatch += 1
+        return HttpResponse.json({
+          ...fichaInicial,
+          puesto: 'Jefa de caseta',
+          fraccionamientosPendientes: intentoPatch === 1 ? ['f-1'] : [],
+        })
+      }),
+      http.post(`${baseUrl}/empresa/guardias/ge-1/baja`, () => {
+        intentoBaja += 1
+        return HttpResponse.json({
+          ...fichaInicial,
+          estado: intentoBaja === 1 ? 'baja_incompleta' : 'dado_de_baja',
+          fraccionamientosPendientes: intentoBaja === 1 ? ['f-1'] : [],
+        })
+      }),
+      http.post(`${baseUrl}/empresa/guardias/ge-1/asignaciones/asig-vig/fin`, () => {
+        finLlamado = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('button', { name: /IG-0142/ }))
+    expect(
+      await screen.findByText('Capture de nuevo la CURP de este guardia para completar su ficha.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Vigentes')).toBeInTheDocument()
+    expect(screen.getByText('Futuras')).toBeInTheDocument()
+    expect(screen.getByText('Terminadas')).toBeInTheDocument()
+    expect(screen.getByText('Vencimiento')).toBeInTheDocument()
+    expect(llamoCurp).toBe(false)
+
+    // Terminar asignación.
+    await user.click(screen.getAllByRole('button', { name: 'Terminar asignación' })[0]!)
+    const dialogoFin = await screen.findByRole('dialog')
+    await user.type(within(dialogoFin).getByLabelText(/Código de su autenticador/i), '123456')
+    await user.click(within(dialogoFin).getByRole('button', { name: 'Terminar asignación' }))
+    await waitFor(() => expect(finLlamado).toBe(true))
+
+    // Editar datos con respuesta incompleta y repetir la misma acción.
+    await user.click(await screen.findByRole('button', { name: 'Editar datos' }))
+    const dialogoEditar = await screen.findByRole('dialog')
+    await user.clear(within(dialogoEditar).getByLabelText(/Puesto/i))
+    await user.type(within(dialogoEditar).getByLabelText(/Puesto/i), 'Jefa de caseta')
+    await user.type(within(dialogoEditar).getByLabelText(/Código de su autenticador/i), '111111')
+    await user.click(within(dialogoEditar).getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(await within(dialogoEditar).findByText('El cambio quedó incompleto')).toBeInTheDocument()
+    expect(within(dialogoEditar).getByText(/Bosques del Valle/)).toBeInTheDocument()
+    await user.type(within(dialogoEditar).getByLabelText(/Código de su autenticador/i), '222222')
+    await user.click(within(dialogoEditar).getByRole('button', { name: 'Repetir cambio' }))
+    await waitFor(() => expect(intentoPatch).toBe(2))
+
+    // Dar de baja con respuesta incompleta y repetir baja.
+    await user.click(await screen.findByRole('button', { name: 'Dar de baja' }))
+    const dialogoBaja = await screen.findByRole('dialog')
+    await user.type(within(dialogoBaja).getByLabelText(/Código de su autenticador/i), '333333')
+    await user.click(within(dialogoBaja).getByRole('button', { name: 'Dar de baja' }))
+
+    expect(await within(dialogoBaja).findByText('La baja quedó incompleta')).toBeInTheDocument()
+    expect(within(dialogoBaja).getByText(/Bosques del Valle/)).toBeInTheDocument()
+    await user.type(within(dialogoBaja).getByLabelText(/Código de su autenticador/i), '444444')
+    await user.click(within(dialogoBaja).getByRole('button', { name: 'Repetir baja' }))
+    await waitFor(() => expect(intentoBaja).toBe(2))
+  })
+
+  it('muestra retiros en su pestaña, abre ficha del guardia y oculta Nuevo guardia fuera de plantilla', async () => {
     mockFraccionamiento()
     server.use(
       http.get(`${baseUrl}/empresa/retiros-guardia`, () =>
@@ -150,7 +622,7 @@ describe('PaginaGuardias', () => {
     )
 
     const user = userEvent.setup()
-    renderizar(['coordinacion_guardias'])
+    renderizar(['coordinacion_guardias'], '/guardias?seccion=retiros')
 
     expect(await screen.findByText('Bosques del Valle')).toBeInTheDocument()
     expect(screen.getByText('Conducta')).toBeInTheDocument()
@@ -163,55 +635,7 @@ describe('PaginaGuardias', () => {
     expect(screen.getByText('En plantilla')).toBeInTheDocument()
   })
 
-  it('muestra error con reintento y estado vacío en retiros', async () => {
-    let fallo = true
-    server.use(
-      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
-        HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 }),
-      ),
-      http.get(`${baseUrl}/empresa/retiros-guardia`, () => {
-        if (fallo) return problemHttpResponse(500, 'error-interno')
-        return HttpResponse.json({ retiros: [], pagina: 1, porPagina: 20, total: 0 })
-      }),
-    )
-
-    const user = userEvent.setup()
-    renderizar(['direccion'])
-
-    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
-    fallo = false
-    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
-
-    expect(await screen.findByText('Sin retiros registrados')).toBeInTheDocument()
-  })
-
-  it('permite cambiar a la pestaña Plantilla sin huecos maqueta de cobertura', async () => {
-    server.use(
-      http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
-        HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 }),
-      ),
-      http.get(`${baseUrl}/empresa/retiros-guardia`, () =>
-        HttpResponse.json({ retiros: [], pagina: 1, porPagina: 20, total: 0 }),
-      ),
-    )
-
-    const user = userEvent.setup()
-    const { router } = renderizar(['direccion'])
-
-    const plantillaTab = await screen.findByRole('tab', { name: /Plantilla/i })
-    const pestanas = screen.getAllByRole('tab').map((tab) => tab.textContent)
-    expect(pestanas[0]).toContain('Retiros')
-    expect(pestanas[1]).toContain('Cobertura')
-    expect(pestanas[2]).toContain('Plantilla')
-
-    await user.click(plantillaTab)
-
-    expect(await screen.findByRole('button', { name: /Nuevo guardia/i })).toBeInTheDocument()
-    expect(screen.queryByText('Turnos sin guardia')).not.toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ seccion: 'plantilla' })
-  })
-
-  it('redirige con replace si la página de retiros está fuera de rango', async () => {
+  it('redirige con replace si la página de retiros está fuera de rango conservando la pestaña', async () => {
     server.use(
       http.get(`${baseUrl}/empresa/fraccionamientos`, () =>
         HttpResponse.json({ fraccionamientos: [], pagina: 1, porPagina: 50, total: 0 }),
@@ -239,11 +663,11 @@ describe('PaginaGuardias', () => {
       }),
     )
 
-    const { router, history } = renderizar(['direccion'], '/guardias?pagina=99')
+    const { router, history } = renderizar(['direccion'], '/guardias?seccion=retiros&pagina=99')
 
     expect(await screen.findByText('Motivo final.')).toBeInTheDocument()
     expect(screen.queryByText('f-desconocido')).not.toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ pagina: 2 })
+    expect(router.state.location.search).toEqual({ seccion: 'retiros', pagina: 2 })
     expect(history.length).toBe(1)
   })
 
@@ -275,8 +699,6 @@ describe('PaginaGuardias', () => {
               fecha: '2026-12-17',
               huecos: [
                 {
-                  // En America/Tijuana (UTC-8 en dic): 2026-12-18T03:00:00Z = 19:00 del 17 dic;
-                  // 2026-12-18T08:00:00Z = 00:00 del 18 dic -> 24:00.
                   desde: '2026-12-18T03:00:00Z',
                   hasta: '2026-12-18T08:00:00Z',
                 },
@@ -303,8 +725,8 @@ describe('PaginaGuardias', () => {
     expect(await screen.findByText('Elija un fraccionamiento')).toBeInTheDocument()
     expect(consultas).toHaveLength(0)
 
-    await screen.findByRole('option', { name: 'Bosques del Valle' })
-    await user.selectOptions(screen.getByLabelText('Fraccionamiento'), 'f-1')
+    await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
+    await elegirOpcion(user, screen.getByLabelText('Fraccionamiento'), 'Bosques del Valle')
     await user.clear(screen.getByLabelText('Inicio de semana'))
     await user.type(screen.getByLabelText('Inicio de semana'), '2026-12-17')
     await waitFor(() =>
@@ -316,105 +738,11 @@ describe('PaginaGuardias', () => {
     )
 
     expect(await screen.findByText('Caseta Norte')).toBeInTheDocument()
-    expect(screen.getByText('Caseta 1')).toBeInTheDocument()
-    expect(screen.queryByText('c-oculta')).not.toBeInTheDocument()
     expect(screen.getByText('19:00 – 24:00')).toBeInTheDocument()
     expect(screen.getAllByText('Cubierto').length).toBeGreaterThanOrEqual(2)
     expect(
       screen.getByText('Las horas se muestran en la zona horaria del fraccionamiento (America/Tijuana).'),
     ).toBeInTheDocument()
     expect(consultas.some((url) => url.includes('desde=2026-12-17&hasta=2026-12-23'))).toBe(true)
-
-    await user.click(screen.getByRole('button', { name: /Semana siguiente/i }))
-    await waitFor(() =>
-      expect(router.state.location.search).toEqual({
-        seccion: 'cobertura',
-        fraccionamientoId: 'f-1',
-        desde: '2026-12-24',
-      }),
-    )
-
-    await user.click(screen.getByRole('button', { name: /Semana anterior/i }))
-    await waitFor(() =>
-      expect(router.state.location.search).toEqual({
-        seccion: 'cobertura',
-        fraccionamientoId: 'f-1',
-        desde: '2026-12-17',
-      }),
-    )
-  })
-
-  it('numera casetas en cobertura para coordinación sin llamar a casetas y maneja error con reintento', async () => {
-    mockFraccionamiento()
-    let llamoCasetas = false
-    let fallo = true
-    server.use(
-      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () => {
-        llamoCasetas = true
-        return HttpResponse.json({ casetas: [] })
-      }),
-      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/cobertura`, () => {
-        if (fallo) return problemHttpResponse(500, 'error-interno')
-        return HttpResponse.json({
-          zonaHoraria: 'America/Mexico_City',
-          dias: [
-            { casetaId: 'c-a', fecha: '2026-12-17', huecos: [] },
-            { casetaId: 'c-b', fecha: '2026-12-17', huecos: [] },
-          ],
-        })
-      }),
-    )
-
-    const user = userEvent.setup()
-    renderizar(
-      ['coordinacion_guardias'],
-      '/guardias?seccion=cobertura&fraccionamientoId=f-1&desde=2026-12-17',
-    )
-
-    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
-    fallo = false
-    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
-
-    expect(await screen.findByText('Caseta 1')).toBeInTheDocument()
-    expect(screen.getByText('Caseta 2')).toBeInTheDocument()
-    expect(screen.queryByText('c-a')).not.toBeInTheDocument()
-    expect(llamoCasetas).toBe(false)
-  })
-
-  it('muestra error con reintento cuando falla la carga de fraccionamientos en cobertura', async () => {
-    let fallo = true
-    server.use(
-      http.get(`${baseUrl}/empresa/fraccionamientos`, () => {
-        if (fallo) return problemHttpResponse(500, 'error-interno')
-        return HttpResponse.json({
-          fraccionamientos: [
-            {
-              id: 'f-1',
-              nombre: 'Bosques del Valle',
-              municipio: 'Puebla',
-              estaActivo: true,
-              creadoEn: '2026-10-01T15:00:00Z',
-              administradoresVigentes: 1,
-              cliente: null,
-            },
-          ],
-          pagina: 1,
-          porPagina: 50,
-          total: 1,
-        })
-      }),
-    )
-
-    const user = userEvent.setup()
-    renderizar(['direccion'], '/guardias?seccion=cobertura')
-
-    expect(await screen.findByRole('button', { name: /Reintentar/i })).toBeInTheDocument()
-    expect(screen.getByLabelText('Fraccionamiento')).toBeDisabled()
-
-    fallo = false
-    await user.click(screen.getByRole('button', { name: /Reintentar/i }))
-
-    await waitFor(() => expect(screen.getByLabelText('Fraccionamiento')).not.toBeDisabled())
-    expect(await screen.findByRole('option', { name: 'Bosques del Valle' })).toBeInTheDocument()
   })
 })

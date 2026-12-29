@@ -19,7 +19,7 @@ export function AlertDialogContent({
       <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-capa-sale data-[state=open]:animate-capa-entra" />
       <AlertDialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-2xl border border-borde bg-superficie-elevada p-6 shadow-elevada data-[state=closed]:animate-dialogo-sale data-[state=open]:animate-dialogo-entra',
+          'fixed top-1/2 left-1/2 z-50 grid grid-cols-1 w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 overscroll-contain rounded-2xl border border-borde bg-superficie-elevada p-6 shadow-elevada data-[state=closed]:animate-dialogo-sale data-[state=open]:animate-dialogo-entra',
           className,
         )}
         {...props}

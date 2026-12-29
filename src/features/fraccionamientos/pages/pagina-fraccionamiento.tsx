@@ -30,6 +30,7 @@ function obtenerPermisosFraccionamiento(papeles: readonly Papel[]) {
     puedeReenviarEnlace:
       papeles.includes('direccion') || papeles.includes('operacion') || papeles.includes('soporte'),
     puedeCambiarContrato: papeles.includes('direccion') || papeles.includes('operacion'),
+    puedeGestionarGuardiasPropios: papeles.includes('direccion') || papeles.includes('operacion'),
     puedeVerInstalacion: papeles.includes('tecnico') || papeles.includes('direccion'),
     puedeVerGuardias:
       papeles.includes('coordinacion_guardias') ||
@@ -105,6 +106,7 @@ export function PaginaFraccionamiento() {
             puedeGestionarAdministradores={permisos.puedeGestionarAdministradores}
             puedeReenviarEnlace={permisos.puedeReenviarEnlace}
             puedeCambiarContrato={permisos.puedeCambiarContrato}
+            puedeGestionarGuardiasPropios={permisos.puedeGestionarGuardiasPropios}
             esDireccion={permisos.esDireccion}
           />
         </TabsContent>

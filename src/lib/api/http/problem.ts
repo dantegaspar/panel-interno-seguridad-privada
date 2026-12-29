@@ -4,7 +4,7 @@ import { z } from 'zod'
 export const PROBLEM_TYPE_PREFIX = 'urn:seguridad-privada:problema:'
 
 /**
- * Los 167 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
+ * Los 166 `type` que documenta el contrato del API, en los ejemplos de sus respuestas o en su descripción
  * («(`type`: `…`)»). Van por área para que sea fácil ver qué agregó cada especificación del API.
  */
 export const DOCUMENTED_PROBLEM_SLUGS = [
@@ -39,7 +39,6 @@ export const DOCUMENTED_PROBLEM_SLUGS = [
   'nombre-verificado',
   'estado-no-permite',
   'comprobante-solo-propietario',
-  'invitacion-vivienda-dada-de-baja',
   'ultimo-administrador',
   'baja-propia',
   'administra-otros-fraccionamientos',

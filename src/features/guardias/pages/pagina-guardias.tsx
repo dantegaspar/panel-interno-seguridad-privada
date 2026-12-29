@@ -1,6 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { useOpcionesFraccionamientos } from '@/entities/fraccionamiento-empresa/hooks/use-fraccionamientos-empresa'
 import { useListaRetirosGuardia } from '@/entities/guardia-empresa/hooks/use-guardia-empresa'
@@ -8,7 +8,6 @@ import { useSesion } from '@/entities/sesion/hooks/use-sesion'
 import { puedeVerSeccion } from '@/entities/sesion/secciones'
 import { isPermissionDenied } from '@/lib/api/client'
 import { useTranslation } from '@/lib/i18n'
-import { GUARDIAS, type EstadoGuardia, type GuardiaMaqueta } from '@/mocks/pantallas/guardias'
 import { formatDateTime } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import {
@@ -21,8 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ChipEstado, type TonoEstado } from '@/components/patterns/chip-estado'
-import { IconoDatosDePrueba, MarcaDatosDePrueba } from '@/components/patterns/datos-de-prueba'
+import { ChipEstado } from '@/components/patterns/chip-estado'
 import { EncabezadoPagina } from '@/components/patterns/encabezado-pagina'
 import {
   BarraProgreso,
@@ -33,20 +31,13 @@ import {
   type ColumnaEsqueleto,
 } from '@/components/patterns/estados'
 import { Lienzo, LienzoSeccion } from '@/components/patterns/lienzo'
-import { CeldaDoble, ListadoMaqueta, type ColumnaMaqueta } from '@/components/patterns/listado-maqueta'
 import { calcularTotalPaginas, Paginacion } from '@/components/patterns/paginacion'
 
 import { DialogoFichaGuardia } from '../components/dialogo-ficha-guardia'
-import { MenuGuardia } from '../components/menu-guardia'
 import { SeccionCobertura } from '../components/seccion-cobertura'
+import { SeccionPlantilla, type FiltrosUrlPlantilla } from '../components/seccion-plantilla'
 
 const ruta = getRouteApi('/_privado/guardias')
-
-const TONO_ESTADO: Record<EstadoGuardia, TonoEstado> = {
-  asignado: 'exito',
-  'sin-asignar': 'aviso',
-  baja: 'neutro',
-}
 
 const COLUMNAS_ESQUELETO_RETIROS: ColumnaEsqueleto[] = [
   { forma: 'texto', nivel: 'principal' },
@@ -56,33 +47,82 @@ const COLUMNAS_ESQUELETO_RETIROS: ColumnaEsqueleto[] = [
   { forma: 'accion', nivel: 'accion' },
 ]
 
-/** Guardias: retiros reales, cobertura semanal real por caseta y plantilla (datos de prueba). */
+/** Guardias: plantilla de la empresa, retiros y cobertura semanal por caseta. */
 export function PaginaGuardias() {
   const { t } = useTranslation(['guardias', 'navegacion'])
-  const { seccion: seccionUrl, fraccionamientoId, desde, pagina: paginaUrl } = ruta.useSearch()
-  const seccion = seccionUrl ?? 'retiros'
+  const {
+    seccion: seccionUrl,
+    estado,
+    fraccionamientoId,
+    numeroEmpleado,
+    desde,
+    pagina: paginaUrl,
+  } = ruta.useSearch()
+  const seccion = seccionUrl ?? 'plantilla'
   const pagina = paginaUrl ?? 1
   const navigate = useNavigate()
+  const [altaAbierta, setAltaAbierta] = useState(false)
   const { data: sesion } = useSesion()
   const papeles = sesion?.papeles ?? []
   const puedeVer = puedeVerSeccion(papeles, 'guardias')
 
+  const filtrosPlantilla = useMemo<FiltrosUrlPlantilla>(
+    () => ({ estado, fraccionamientoId, numeroEmpleado }),
+    [estado, fraccionamientoId, numeroEmpleado],
+  )
+
   function cambiarSeccion(valor: string) {
-    if (valor === 'cobertura') {
-      void navigate({ to: '/guardias', search: { seccion: 'cobertura' } })
+    if (valor === 'retiros') {
+      void navigate({ to: '/guardias', search: { seccion: 'retiros' } })
       return
     }
-    if (valor === 'plantilla') {
-      void navigate({ to: '/guardias', search: { seccion: 'plantilla' } })
+    if (valor === 'cobertura') {
+      void navigate({ to: '/guardias', search: { seccion: 'cobertura' } })
       return
     }
     void navigate({ to: '/guardias', search: {} })
   }
 
-  function cambiarPaginaRetiros(nuevaPagina: number) {
+  const cambiarFiltrosPlantilla = useCallback(
+    (cambios: Partial<FiltrosUrlPlantilla>) => {
+      const siguiente: FiltrosUrlPlantilla = { ...filtrosPlantilla, ...cambios }
+      void navigate({
+        to: '/guardias',
+        search: {
+          ...(siguiente.estado ? { estado: siguiente.estado } : {}),
+          ...(siguiente.fraccionamientoId ? { fraccionamientoId: siguiente.fraccionamientoId } : {}),
+          ...(siguiente.numeroEmpleado ? { numeroEmpleado: siguiente.numeroEmpleado } : {}),
+        },
+        replace: true,
+      })
+    },
+    [filtrosPlantilla, navigate],
+  )
+
+  const limpiarFiltrosPlantilla = useCallback(() => {
+    void navigate({ to: '/guardias', search: {}, replace: true })
+  }, [navigate])
+
+  function cambiarPaginaPlantilla(nuevaPagina: number, replace = false) {
     void navigate({
       to: '/guardias',
-      search: nuevaPagina > 1 ? { pagina: nuevaPagina } : {},
+      search: {
+        ...(filtrosPlantilla.estado ? { estado: filtrosPlantilla.estado } : {}),
+        ...(filtrosPlantilla.fraccionamientoId
+          ? { fraccionamientoId: filtrosPlantilla.fraccionamientoId }
+          : {}),
+        ...(filtrosPlantilla.numeroEmpleado ? { numeroEmpleado: filtrosPlantilla.numeroEmpleado } : {}),
+        ...(nuevaPagina > 1 ? { pagina: nuevaPagina } : {}),
+      },
+      replace,
+    })
+  }
+
+  function cambiarPaginaRetiros(nuevaPagina: number, replace = false) {
+    void navigate({
+      to: '/guardias',
+      search: nuevaPagina > 1 ? { seccion: 'retiros', pagina: nuevaPagina } : { seccion: 'retiros' },
+      replace,
     })
   }
 
@@ -92,7 +132,7 @@ export function PaginaGuardias() {
         titulo={t('navegacion:secciones.guardias')}
         acciones={
           puedeVer && seccion === 'plantilla' ? (
-            <Button>
+            <Button onClick={() => setAltaAbierta(true)}>
               <Plus aria-hidden />
               {t('nuevo')}
             </Button>
@@ -105,26 +145,31 @@ export function PaginaGuardias() {
       ) : (
         <Tabs value={seccion} onValueChange={cambiarSeccion} className="flex flex-col gap-6">
           <TabsList>
+            <TabsTrigger value="plantilla">{t('pestanas.plantilla')}</TabsTrigger>
             <TabsTrigger value="retiros">{t('pestanas.retiros')}</TabsTrigger>
             <TabsTrigger value="cobertura">{t('pestanas.cobertura')}</TabsTrigger>
-            <TabsTrigger value="plantilla">
-              {t('pestanas.plantilla')}
-              <IconoDatosDePrueba />
-            </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="plantilla" className="mt-0">
+            <SeccionPlantilla
+              pagina={pagina}
+              filtros={filtrosPlantilla}
+              activa={seccion === 'plantilla'}
+              altaAbierta={altaAbierta}
+              alCerrarAlta={() => setAltaAbierta(false)}
+              alCambiarFiltros={cambiarFiltrosPlantilla}
+              alLimpiarFiltros={limpiarFiltrosPlantilla}
+              alCambiarPagina={(nuevaPagina) => cambiarPaginaPlantilla(nuevaPagina)}
+              alCorregirPagina={(ultima) => cambiarPaginaPlantilla(ultima, true)}
+            />
+          </TabsContent>
 
           <TabsContent value="retiros" className="mt-0">
             <SeccionRetiros
               pagina={pagina}
               activa={seccion === 'retiros'}
-              alCambiarPagina={cambiarPaginaRetiros}
-              alCorregirPagina={(ultima) =>
-                void navigate({
-                  to: '/guardias',
-                  search: ultima > 1 ? { pagina: ultima } : {},
-                  replace: true,
-                })
-              }
+              alCambiarPagina={(nuevaPagina) => cambiarPaginaRetiros(nuevaPagina)}
+              alCorregirPagina={(ultima) => cambiarPaginaRetiros(ultima, true)}
             />
           </TabsContent>
 
@@ -145,10 +190,6 @@ export function PaginaGuardias() {
                 })
               }
             />
-          </TabsContent>
-
-          <TabsContent value="plantilla" className="mt-0">
-            <SeccionPlantilla />
           </TabsContent>
         </Tabs>
       )}
@@ -177,8 +218,8 @@ function SeccionRetiros({
 
   const nombresFraccionamientos = useMemo(() => {
     const mapa = new Map<string, string>()
-    for (const item of opcionesFraccionamientos.data ?? []) {
-      mapa.set(item.id, item.nombre)
+    for (const fraccionamiento of opcionesFraccionamientos.data ?? []) {
+      mapa.set(fraccionamiento.id, fraccionamiento.nombre)
     }
     return mapa
   }, [opcionesFraccionamientos.data])
@@ -280,70 +321,6 @@ function SeccionRetiros({
         {renderContenido()}
       </LienzoSeccion>
       <DialogoFichaGuardia guardia={guardiaFicha} alCerrar={() => setGuardiaFicha(null)} />
-    </Lienzo>
-  )
-}
-
-function SeccionPlantilla() {
-  const { t } = useTranslation('guardias')
-  const asignados = GUARDIAS.filter((guardia) => guardia.estado === 'asignado').length
-  const sinAsignar = GUARDIAS.filter((guardia) => guardia.estado === 'sin-asignar').length
-
-  const columnas: ColumnaMaqueta<GuardiaMaqueta>[] = [
-    {
-      clave: 'guardia',
-      encabezado: t('columnas.guardia'),
-      nivel: 'principal',
-      celda: (guardia) => <CeldaDoble principal={guardia.nombre} secundario={guardia.numeroEmpleado} />,
-    },
-    {
-      clave: 'fraccionamientos',
-      encabezado: t('columnas.fraccionamientos'),
-      celda: (guardia) =>
-        guardia.retiro ? (
-          <span className="text-alert-texto">
-            {t('retiro', { fraccionamiento: guardia.retiro.fraccionamiento, motivo: guardia.retiro.motivo })}
-          </span>
-        ) : (
-          guardia.fraccionamientos.join(', ') || t('sinFraccionamiento')
-        ),
-    },
-    {
-      clave: 'turno',
-      encabezado: t('columnas.turnoHoy'),
-      nivel: 'secundaria',
-      celda: (guardia) => guardia.turnoHoy ?? t('sinTurno'),
-    },
-    {
-      clave: 'estado',
-      encabezado: t('columnas.estado'),
-      celda: (guardia) => (
-        <ChipEstado tono={TONO_ESTADO[guardia.estado]}>{t(`estado.${guardia.estado}`)}</ChipEstado>
-      ),
-    },
-  ]
-
-  return (
-    <Lienzo>
-      <LienzoSeccion
-        titulo={
-          <span className="inline-flex items-center gap-2">
-            {t('lista')}
-            <MarcaDatosDePrueba />
-          </span>
-        }
-        descripcion={`${t('resumen.asignados', { count: asignados })} · ${t('resumen.sinAsignar', { count: sinAsignar })}`}
-      >
-        <ListadoMaqueta
-          columnas={columnas}
-          filas={GUARDIAS}
-          obtenerId={(guardia) => guardia.id}
-          textoBusqueda={(guardia) =>
-            `${guardia.nombre} ${guardia.numeroEmpleado} ${guardia.fraccionamientos.join(' ')}`
-          }
-          accionesFila={(guardia) => <MenuGuardia guardia={guardia} />}
-        />
-      </LienzoSeccion>
     </Lienzo>
   )
 }

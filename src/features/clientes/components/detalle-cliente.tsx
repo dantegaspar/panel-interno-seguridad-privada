@@ -150,6 +150,7 @@ export function DetalleCliente({ clienteId, papeles, alCerrar }: DetalleClienteP
           <DialogoAltaFraccionamiento
             clienteId={fichaConsulta.data.id}
             contratoId={contratoFraccionamientoId}
+            contactoCliente={fichaConsulta.data.contacto}
             alCerrar={() => setContratoFraccionamientoId(null)}
           />
         </>

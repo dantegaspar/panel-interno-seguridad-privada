@@ -21,7 +21,17 @@ import { formatDayMonth } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input, NativeSelect } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  VALOR_SELECT_VACIO,
+  valorDesdeSelect,
+  valorParaSelect,
+} from '@/components/ui/select'
 import {
   Table,
   TableBody,
@@ -148,24 +158,28 @@ export function SeccionCobertura({
           />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end">
             <Campo id={ids.fraccionamiento} etiqueta={t('cobertura.fraccionamiento')}>
-              <NativeSelect
-                id={ids.fraccionamiento}
+              <Select
                 disabled={opcionesFraccionamientos.isPending || opcionesFraccionamientos.isError}
-                value={fraccionamientoActivo}
-                onChange={(evento) =>
+                value={valorParaSelect(fraccionamientoActivo)}
+                onValueChange={(valor) =>
                   alCambiarFiltros({
-                    fraccionamientoId: evento.target.value || undefined,
+                    fraccionamientoId: valorDesdeSelect(valor) || undefined,
                     desde,
                   })
                 }
               >
-                <option value="">{t('cobertura.elegirFraccionamiento')}</option>
-                {(opcionesFraccionamientos.data ?? []).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.nombre}
-                  </option>
-                ))}
-              </NativeSelect>
+                <SelectTrigger id={ids.fraccionamiento}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={VALOR_SELECT_VACIO}>{t('cobertura.elegirFraccionamiento')}</SelectItem>
+                  {(opcionesFraccionamientos.data ?? []).map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Campo>
 
             <Campo id={ids.desde} etiqueta={t('cobertura.desde')}>

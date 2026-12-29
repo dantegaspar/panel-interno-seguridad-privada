@@ -15,6 +15,7 @@ import {
   listarMovimientosEquipo,
   listarReportesEquipo,
   listarTodoElEstadoEquipo,
+  listarTodosLosEquiposCentinela,
   listarTodosLosReportesEquipo,
   obtenerEquipo,
   POR_PAGINA_ATENCION,
@@ -238,5 +239,14 @@ export function useTodosLosReportesEquipo({ enabled = true } = {}) {
     queryKey: equipoKeys.reportesTodos(),
     queryFn: ({ signal }) => listarTodosLosReportesEquipo(signal),
     enabled,
+  })
+}
+
+/** Todos los equipos de tipo Centinela asignados al fraccionamiento, incluidos los vendidos. */
+export function useEquiposCentinelaFraccionamiento(fraccionamientoId: string, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: equipoKeys.centinelasFraccionamiento(fraccionamientoId),
+    queryFn: ({ signal }) => listarTodosLosEquiposCentinela(fraccionamientoId, signal),
+    enabled: Boolean(fraccionamientoId) && enabled,
   })
 }

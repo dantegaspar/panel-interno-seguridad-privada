@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { i18n } from '@/lib/i18n'
+import type { components } from '@/types/api'
 import { REGEXP_CODIGO_AUTENTICADOR } from '@/components/patterns/campo-codigo-autenticador'
 
 export const TIPOS_RED_CASETA = ['ethernet', 'wifi', '4g'] as const
@@ -232,11 +233,16 @@ export const esquemaCodigoVinculacionControlador = z.object({
 })
 export type DatosCodigoVinculacionControlador = z.infer<typeof esquemaCodigoVinculacionControlador>
 
+/** Longitud hexadecimal exacta que exige la confirmación de vinculación del controlador. */
+export const LONGITUD_HUELLA_CONTROLADOR = 16
+
+const REGEXP_HUELLA_CONTROLADOR = new RegExp(`^[0-9a-fA-F]{${LONGITUD_HUELLA_CONTROLADOR}}$`)
+
 export const esquemaConfirmarVinculacion = z.object({
   huella: z
     .string()
     .trim()
-    .refine((valor) => /^[0-9a-fA-F]{16}$/.test(valor.replace(/\s+/g, '')), {
+    .refine((valor) => REGEXP_HUELLA_CONTROLADOR.test(valor.replace(/\s+/g, '')), {
       error: () => i18n.t('instalacion:validacion.huella'),
     }),
   codigo: campoCodigo,
@@ -249,3 +255,72 @@ export const esquemaRetirarCertificado = z.object({
   codigo: campoCodigo,
 })
 export type DatosRetirarCertificado = z.infer<typeof esquemaRetirarCertificado>
+
+type EquipoCentinelaApi = components['schemas']['EquipoDeCentinelaRespuestaDto']
+type CentinelaApi = components['schemas']['CentinelaDeEmpresaRespuestaDto']
+type ListaCentinelasApi = components['schemas']['PaginaDeCentinelasDeEmpresaRespuestaDto']
+type CentinelaDadoDeAltaApi = components['schemas']['CentinelaDadoDeAltaRespuestaDto']
+
+export const ESTADOS_CENTINELA = [
+  'fuera_de_servicio',
+  'disponible',
+  'en_rondin',
+  'en_revision',
+  'cargando',
+] as const satisfies readonly CentinelaApi['estado'][]
+export type EstadoCentinela = CentinelaApi['estado']
+
+/** Controles bidireccionales prohibidos en el nombre del Centinela por el contrato. */
+const REGEXP_CONTROLES_BIDI = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/
+
+export const esquemaEquipoCentinela = z.object({
+  id: z.string(),
+  modelo: z.string(),
+  numeroSerie: z.string(),
+}) satisfies z.ZodType<EquipoCentinelaApi>
+export type EquipoCentinela = z.infer<typeof esquemaEquipoCentinela>
+
+export const esquemaCentinela = z.object({
+  id: z.string(),
+  nombre: z.string(),
+  estado: z.enum(ESTADOS_CENTINELA),
+  estadoCambiadoEn: z.string(),
+  equipo: esquemaEquipoCentinela.nullable(),
+}) satisfies z.ZodType<CentinelaApi>
+export type CentinelaInstalado = z.infer<typeof esquemaCentinela>
+
+export const esquemaListaCentinelas = z.object({
+  centinelas: z.array(esquemaCentinela),
+  pagina: z.number().int(),
+  porPagina: z.number().int(),
+  total: z.number().int(),
+}) satisfies z.ZodType<ListaCentinelasApi>
+export type ListaCentinelas = z.infer<typeof esquemaListaCentinelas>
+
+export const esquemaCentinelaDadoDeAlta = z.object({
+  id: z.string(),
+  nombre: z.string(),
+  estado: z.literal('fuera_de_servicio'),
+  estadoCambiadoEn: z.string(),
+  equipo: esquemaEquipoCentinela,
+}) satisfies z.ZodType<CentinelaDadoDeAltaApi>
+export type CentinelaDadoDeAlta = z.infer<typeof esquemaCentinelaDadoDeAlta>
+
+export const esquemaAltaCentinela = z.object({
+  equipoId: z.string().min(1, { error: () => i18n.t('instalacion:validacion.equipoRequerido') }),
+  nombre: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('instalacion:validacion.nombreRequerido') })
+    .max(60)
+    .refine((valor) => !REGEXP_CONTROLES_BIDI.test(valor), {
+      error: () => i18n.t('instalacion:centinelas.validacion.nombreCaracteres'),
+    }),
+  codigo: campoCodigo,
+})
+export type DatosAltaCentinela = z.infer<typeof esquemaAltaCentinela>
+
+export const esquemaBajaCentinela = z.object({
+  codigo: campoCodigo,
+})
+export type DatosBajaCentinela = z.infer<typeof esquemaBajaCentinela>
