@@ -72,7 +72,14 @@ function FormularioBajaCentinela({
   return (
     <FormularioDialogo
       titulo={t('centinelas.baja.titulo', { nombre: centinela.nombre })}
-      descripcion={t('centinelas.baja.descripcion')}
+      descripcion={
+        centinela.equipo
+          ? t('centinelas.baja.descripcion', {
+              modelo: centinela.equipo.modelo,
+              serie: centinela.equipo.numeroSerie,
+            })
+          : t('centinelas.baja.descripcionSinEquipo')
+      }
       error={errorGeneral}
       alCancelar={alCerrar}
       etiquetaEnviar={t('centinelas.baja.enviar')}

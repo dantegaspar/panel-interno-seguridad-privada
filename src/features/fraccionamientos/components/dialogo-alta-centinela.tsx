@@ -11,9 +11,15 @@ import { esquemaAltaCentinela, type DatosAltaCentinela } from '@/entities/instal
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
-import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -82,24 +88,29 @@ export function DialogoAltaCentinela({
   )
 }
 
-function AvisoSinEquiposCentinela({ alCerrar }: { alCerrar: () => void }) {
-  const { t } = useTranslation('instalacion')
+/** Sin equipos libres no hay nada que capturar: en vez del formulario se ofrece ir a asignar uno. */
+function SinEquiposCentinela({ alCerrar }: { alCerrar: () => void }) {
+  const { t } = useTranslation(['instalacion', 'comun'])
 
   return (
-    <Alert tone="info">
-      <div className="flex flex-col gap-3">
-        <p>{t('centinelas.alta.sinEquipos')}</p>
-        <div>
-          <Button variant="secondary" size="sm" asChild>
-            {/* Sin filtrar por fraccionamiento: los que se pueden asignar todavía no tienen uno. */}
-            <Link to="/inventario" search={{ tipo: 'centinela' }} onClick={alCerrar}>
-              {t('centinelas.alta.irAInventario')}
-              <ArrowRight aria-hidden />
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </Alert>
+    <div className="flex flex-col gap-4">
+      <DialogHeader>
+        <DialogTitle className="pr-8 leading-snug">{t('centinelas.alta.titulo')}</DialogTitle>
+        <DialogDescription>{t('centinelas.alta.sinEquipos')}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button variant="secondary" onClick={alCerrar}>
+          {t('comun:acciones.cancelar')}
+        </Button>
+        <Button asChild>
+          {/* Sin filtrar por fraccionamiento: los que se pueden asignar todavía no tienen uno. */}
+          <Link to="/inventario" search={{ tipo: 'centinela' }} onClick={alCerrar}>
+            {t('centinelas.alta.irAInventario')}
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+      </DialogFooter>
+    </div>
   )
 }
 
@@ -145,11 +156,12 @@ function FormularioAltaCentinela({
     })
   }
 
+  if (sinEquiposLibres) return <SinEquiposCentinela alCerrar={alCerrar} />
+
   return (
     <FormularioDialogo
       titulo={t('centinelas.alta.titulo')}
       descripcion={t('centinelas.alta.descripcion')}
-      aviso={sinEquiposLibres ? <AvisoSinEquiposCentinela alCerrar={alCerrar} /> : null}
       error={errorGeneral}
       alCancelar={alCerrar}
       etiquetaEnviar={t('centinelas.alta.enviar')}
@@ -180,7 +192,7 @@ function FormularioAltaCentinela({
             <Select
               name={field.name}
               value={valorParaSelect(field.value)}
-              disabled={!opcionesListas || disponibles.length === 0}
+              disabled={!opcionesListas}
               onValueChange={(valor) => field.onChange(valorDesdeSelect(valor))}
             >
               <SelectTrigger id="alta-centinela-equipo" ref={field.ref} onBlur={field.onBlur}>

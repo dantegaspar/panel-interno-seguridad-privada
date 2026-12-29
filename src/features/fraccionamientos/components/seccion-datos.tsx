@@ -200,7 +200,7 @@ function ListaAdministradores({
       <ul className="divide-y divide-borde">
         {administradores.map((administrador) => (
           <li key={administrador.id} className="flex flex-col gap-2 p-4 text-sm">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex min-w-0 flex-col">
                 <span className="font-medium text-texto">{administrador.nombre ?? t('sinNombre')}</span>
                 <span className="truncate text-xs text-texto-suave">
@@ -208,7 +208,7 @@ function ListaAdministradores({
                 </span>
               </div>
               {puedeReenviarEnlace || puedeGestionarAdministradores ? (
-                <div className="flex flex-wrap justify-end gap-2">
+                <div className="flex flex-wrap gap-2 sm:justify-end">
                   {puedeReenviarEnlace ? (
                     <Button variant="secondary" size="sm" onClick={() => alReenviarEnlace(administrador)}>
                       {t('detalle.reenviarEnlaceAdministrador')}

@@ -229,7 +229,9 @@ export const instalacion = {
     baja: {
       titulo: 'Dar de baja {{nombre}}',
       descripcion:
-        'El Centinela quedará fuera de servicio y su equipo del inventario se desenlazará. Si tiene servicios sin terminar, no se completará la baja.',
+        'Los guardias ya no lo verán en la tablet. Su equipo ({{modelo}} · Serie {{serie}}) quedará libre para enlazarlo a otro Centinela o devolverlo. Si tiene servicios sin terminar, no se completará la baja.',
+      descripcionSinEquipo:
+        'Los guardias ya no lo verán en la tablet. Si tiene servicios sin terminar, no se completará la baja.',
       enviar: 'Dar de baja',
       toastTitulo: 'Centinela dado de baja: {{nombre}}',
     },

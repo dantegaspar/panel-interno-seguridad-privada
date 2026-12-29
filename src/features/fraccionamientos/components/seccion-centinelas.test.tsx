@@ -167,13 +167,18 @@ describe('SeccionCentinelas', () => {
     renderSeccion({ fraccionamientoActivo: false })
 
     expect(await screen.findByText('Centinela Norte')).toBeInTheDocument()
-    expect(screen.getByText('Fuera de servicio')).toBeInTheDocument()
-    expect(screen.getByText('Disponible')).toBeInTheDocument()
-    expect(screen.getByText('En rondín')).toBeInTheDocument()
-    expect(screen.getByText('En revisión')).toBeInTheDocument()
-    expect(screen.getByText('Cargando')).toBeInTheDocument()
-    expect(screen.getByText('Sin equipo enlazado')).toBeInTheDocument()
-    expect(screen.getByText('Ranger X1 · Serie CEN-001')).toBeInTheDocument()
+    // En el teléfono, el estado y el equipo van debajo del nombre; en el escritorio tienen su columna.
+    for (const texto of [
+      'Fuera de servicio',
+      'Disponible',
+      'En rondín',
+      'En revisión',
+      'Cargando',
+      'Sin equipo enlazado',
+      'Ranger X1 · Serie CEN-001',
+    ]) {
+      expect(screen.getAllByText(texto)).toHaveLength(2)
+    }
     expect(screen.queryByRole('button', { name: /Agregar Centinela/i })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Dar de baja/i })).toHaveLength(5)
   })
@@ -230,7 +235,9 @@ describe('SeccionCentinelas', () => {
         /No hay equipos de tipo Centinela asignados a este fraccionamiento y libres para enlazar/i,
       ),
     ).toBeInTheDocument()
-    expect(within(dialogo).getByLabelText(/Equipo del inventario/i)).toBeDisabled()
+    // Sin equipos no hay nada que capturar: ni campos ni código, solo el camino para asignar uno.
+    expect(within(dialogo).queryByLabelText(/Nombre del Centinela/i)).not.toBeInTheDocument()
+    expect(within(dialogo).queryByRole('button', { name: 'Agregar Centinela' })).not.toBeInTheDocument()
 
     await user.click(within(dialogo).getByRole('link', { name: /Ir a Inventario/i }))
     expect(await screen.findByText('Pantalla de Inventario')).toBeInTheDocument()

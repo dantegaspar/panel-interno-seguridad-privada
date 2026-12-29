@@ -195,7 +195,7 @@ function ContenidoCentinelas({
           <TableHeader>
             <TableRow>
               <TableHead>{t('centinelas.columnas.nombre')}</TableHead>
-              <TableHead>{t('centinelas.columnas.estado')}</TableHead>
+              <TableHead className="hidden @[36rem]:table-cell">{t('centinelas.columnas.estado')}</TableHead>
               <TableHead className="hidden @[40rem]:table-cell">{t('centinelas.columnas.desde')}</TableHead>
               <TableHead className="hidden @[52rem]:table-cell">{t('centinelas.columnas.equipo')}</TableHead>
               <TableHead className="text-right">
@@ -211,14 +211,21 @@ function ContenidoCentinelas({
                     serie: centinela.equipo.numeroSerie,
                   })
                 : t('centinelas.sinEquipo')
+              const estado = (
+                <ChipEstado tono={TONO_POR_ESTADO[centinela.estado]}>
+                  {t(`centinelas.estado.${centinela.estado}`)}
+                </ChipEstado>
+              )
               return (
                 <TableRow key={centinela.id}>
-                  <TableCell className="font-medium text-texto">{centinela.nombre}</TableCell>
-                  <TableCell>
-                    <ChipEstado tono={TONO_POR_ESTADO[centinela.estado]}>
-                      {t(`centinelas.estado.${centinela.estado}`)}
-                    </ChipEstado>
+                  <TableCell className="min-w-36 font-medium text-texto">
+                    {centinela.nombre}
+                    <span className="cifras block text-xs font-normal text-texto-suave @[52rem]:hidden">
+                      {textoEquipo}
+                    </span>
+                    <span className="mt-1.5 block @[36rem]:hidden">{estado}</span>
                   </TableCell>
+                  <TableCell className="hidden @[36rem]:table-cell">{estado}</TableCell>
                   <TableCell className="hidden @[40rem]:table-cell">
                     {formatDateTime(centinela.estadoCambiadoEn)}
                   </TableCell>

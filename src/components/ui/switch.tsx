@@ -29,13 +29,13 @@ export function Switch({ checked, onCheckedChange, disabled, className, ...props
         aria-hidden
         className={cn(
           'relative inline-flex h-6 w-11 items-center rounded-full border p-0.5 transition-[background-color,border-color] duration-(--mov-rapido) ease-out motion-reduce:transition-none',
-          checked ? 'border-marca bg-marca' : 'border-borde-fuerte bg-fondo',
+          checked ? 'border-marca bg-marca' : 'border-texto-tenue bg-fondo',
         )}
       >
         <span
           className={cn(
-            'size-4.5 rounded-full bg-superficie shadow-xs transition-transform duration-(--mov-rapido) ease-out motion-reduce:transition-none',
-            checked ? 'translate-x-5' : 'translate-x-0',
+            'size-4.5 rounded-full transition-[background-color,transform] duration-(--mov-rapido) ease-out motion-reduce:transition-none',
+            checked ? 'translate-x-5 bg-sobre-marca' : 'translate-x-0 bg-texto-tenue',
           )}
         />
       </span>
