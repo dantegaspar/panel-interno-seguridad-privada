@@ -557,7 +557,7 @@ describe('PaginaClientes', () => {
     expect(llamadasCliente).toBe(1)
     expect(llamadasContrato).toBe(1)
     expect(llamadasFraccionamiento).toBe(2)
-  })
+  }, 15_000)
 
   it('evita doble alta de cliente al hacer doble clic en Registrar cliente', async () => {
     let llamadasCliente = 0

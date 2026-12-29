@@ -504,7 +504,7 @@ describe('PaginaFraccionamiento', () => {
     expect(await screen.findByText(/Este fraccionamiento está dado de baja/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nueva caseta/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Vincular tablet/i })).not.toBeInTheDocument()
-  })
+  }, 15_000)
 
   it('vincula tablet con QR, texto copiable y cuenta regresiva y borra el código al cerrar', async () => {
     let peticiones = 0

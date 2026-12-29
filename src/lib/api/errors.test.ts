@@ -56,7 +56,6 @@ const CON_DETAIL_DEL_API: ProblemSlug[] = [
   'nombre-verificado',
   'estado-no-permite',
   'comprobante-solo-propietario',
-  'invitacion-vivienda-dada-de-baja',
   'ultimo-administrador',
   'baja-propia',
   'evento-lleno',
@@ -340,11 +339,11 @@ describe('getErrorMessage: un texto por cada type del API', () => {
     },
   )
 
-  it('las tres tablas cubren exactamente los 170 type del API', () => {
+  it('las tres tablas cubren exactamente los 169 type del API', () => {
     const clasificados = [...CON_TEXTO_PROPIO.map(([slug]) => slug), ...CON_DETAIL_DEL_API, ...CON_ESPERA]
 
-    expect(clasificados).toHaveLength(170)
-    expect(new Set(clasificados).size).toBe(170)
+    expect(clasificados).toHaveLength(169)
+    expect(new Set(clasificados).size).toBe(169)
     expect(clasificados.toSorted()).toEqual(
       [...DOCUMENTED_PROBLEM_SLUGS, ...RUNTIME_PROBLEM_SLUGS].toSorted(),
     )
