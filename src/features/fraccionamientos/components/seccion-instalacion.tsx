@@ -30,6 +30,7 @@ import { DialogoConfirmarVinculacion } from './dialogo-confirmar-vinculacion'
 import { DialogoRetirarCertificado } from './dialogo-retirar-certificado'
 import { DialogoVinculacionControlador } from './dialogo-vinculacion-controlador'
 import { DialogoVinculacionTablet } from './dialogo-vinculacion-tablet'
+import { SeccionCentinelas } from './seccion-centinelas'
 import { SeccionLevantamientos } from './seccion-levantamientos'
 
 interface SeccionInstalacionProps {
@@ -291,6 +292,12 @@ export function SeccionInstalacion({
       >
         {renderContenido()}
       </LienzoSeccion>
+
+      <SeccionCentinelas
+        fraccionamientoId={fraccionamientoId}
+        fraccionamientoActivo={fraccionamientoActivo}
+        puedeVer={puedeVer}
+      />
 
       <SeccionLevantamientos
         fraccionamientoId={fraccionamientoId}

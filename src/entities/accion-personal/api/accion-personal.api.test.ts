@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 
 import { createMswServer } from '@/lib/testing/msw-server'
+import { bitacora } from '@/lib/i18n/es-MX/bitacora'
 
 import { listarAccionesPersonal } from './accion-personal.api'
 
@@ -94,5 +95,53 @@ describe('accion-personal.api', () => {
     )
 
     await expect(listarAccionesPersonal({ pagina: 1 })).rejects.toThrow()
+  })
+
+  it('acepta y etiqueta las acciones nuevas de Centinela y guardias propios', async () => {
+    const nuevas = [
+      'alta_centinela',
+      'baja_centinela',
+      'activacion_guardias_propios',
+      'desactivacion_guardias_propios',
+    ] as const
+
+    server.use(
+      http.get(`${baseUrl}/empresa/acciones`, () =>
+        HttpResponse.json({
+          acciones: nuevas.map((accion, indice) => ({
+            id: `acc-${indice + 1}`,
+            ocurridaEn: '2026-12-29T12:00:00Z',
+            personalId: 'p-1',
+            papel: 'tecnico',
+            accion,
+            clienteId: null,
+            fraccionamientoId: 'f-1',
+            afectado:
+              accion === 'alta_centinela' || accion === 'baja_centinela'
+                ? { tabla: 'centinela.centinelas', id: 'cen-1' }
+                : null,
+            cambioDePapeles: null,
+            motivo: null,
+          })),
+          pagina: 1,
+          porPagina: 20,
+          total: 4,
+          desde: '2026-12-23',
+          hasta: '2026-12-29',
+        }),
+      ),
+    )
+
+    const resultado = await listarAccionesPersonal({ pagina: 1, accion: 'alta_centinela' })
+
+    expect(resultado.acciones.map((registro) => registro.accion)).toEqual(nuevas)
+    expect(bitacora.acciones.alta_centinela).toBe('Alta de un Centinela')
+    expect(bitacora.acciones.baja_centinela).toBe('Baja de un Centinela')
+    expect(bitacora.acciones.activacion_guardias_propios).toBe(
+      'Permiso para que el fraccionamiento tenga guardias propios',
+    )
+    expect(bitacora.acciones.desactivacion_guardias_propios).toBe(
+      'Retiro del permiso para que el fraccionamiento tenga guardias propios',
+    )
   })
 })

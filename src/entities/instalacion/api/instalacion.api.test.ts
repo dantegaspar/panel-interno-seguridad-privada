@@ -7,14 +7,19 @@ import {
   confirmarVinculacionControlador,
   darDeAltaCarril,
   darDeAltaCaseta,
+  darDeAltaCentinela,
   darDeAltaControlador,
   darDeAltaLector,
+  darDeBajaCentinela,
+  listarCentinelas,
   listarOrdenesParaRetiro,
+  listarTodosLosCentinelas,
   obtenerCasetasInstalacion,
   pedirCodigoVinculacionControlador,
   pedirCodigoVinculacionTablet,
   retirarCertificadoControlador,
 } from './instalacion.api'
+import { esquemaAltaCentinela } from '../types'
 
 const baseUrl = `${window.location.origin}/api/v1`
 const server = createMswServer()
@@ -309,5 +314,107 @@ describe('instalacion.api', () => {
       { codigo: '123456', ordenServicioId: 'ord-2' },
       { codigo: '654321', ordenServicioId: 'ord-3', equipoNuevoId: 'eq-2' },
     ])
+  })
+
+  it('lista Centinelas paginados y recorre todas las páginas incluyendo equipo nulo', async () => {
+    const urls: string[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/centinelas`, ({ request }) => {
+        urls.push(request.url)
+        const query = new URL(request.url).searchParams
+        const pagina = Number(query.get('pagina') ?? '1')
+        const porPagina = Number(query.get('porPagina') ?? '20')
+        if (porPagina === 50 && pagina === 1) {
+          return HttpResponse.json({
+            centinelas: Array.from({ length: 50 }, (_, indice) => ({
+              id: `cen-${indice + 1}`,
+              nombre: `Centinela ${indice + 1}`,
+              estado: 'disponible',
+              estadoCambiadoEn: '2026-12-20T12:00:00Z',
+              equipo: null,
+            })),
+            pagina: 1,
+            porPagina: 50,
+            total: 51,
+          })
+        }
+        return HttpResponse.json({
+          centinelas: [
+            {
+              id: 'cen-51',
+              nombre: 'Centinela 51',
+              estado: 'en_rondin',
+              estadoCambiadoEn: '2026-12-21T12:00:00Z',
+              equipo: { id: 'eq-51', modelo: 'Ranger X2', numeroSerie: 'CEN-051' },
+            },
+          ],
+          pagina,
+          porPagina,
+          total: 51,
+        })
+      }),
+    )
+
+    const paginaUno = await listarCentinelas('f-1', { pagina: 2, porPagina: 20 })
+    const todos = await listarTodosLosCentinelas('f-1')
+
+    expect(paginaUno.centinelas[0]?.estado).toBe('en_rondin')
+    expect(paginaUno.centinelas[0]?.equipo?.numeroSerie).toBe('CEN-051')
+    expect(todos).toHaveLength(51)
+    expect(todos[0]?.equipo).toBeNull()
+    expect(urls).toEqual([
+      `${baseUrl}/empresa/fraccionamientos/f-1/centinelas?pagina=2&porPagina=20`,
+      `${baseUrl}/empresa/fraccionamientos/f-1/centinelas?pagina=1&porPagina=50`,
+      `${baseUrl}/empresa/fraccionamientos/f-1/centinelas?pagina=2&porPagina=50`,
+    ])
+  })
+
+  it('da de alta y da de baja un Centinela y rechaza caracteres bidireccionales en el nombre', async () => {
+    let cuerpoAlta: unknown
+    let cuerpoBaja: unknown
+
+    server.use(
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/centinelas`, async ({ request }) => {
+        cuerpoAlta = await request.json()
+        return HttpResponse.json(
+          {
+            id: 'cen-1',
+            nombre: 'Alfa 1',
+            estado: 'fuera_de_servicio',
+            estadoCambiadoEn: '2026-12-29T12:00:00Z',
+            equipo: { id: 'eq-1', modelo: 'Ranger X2', numeroSerie: 'CEN-001' },
+          },
+          { status: 201 },
+        )
+      }),
+      http.post(`${baseUrl}/empresa/fraccionamientos/f-1/centinelas/cen-1/baja`, async ({ request }) => {
+        cuerpoBaja = await request.json()
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    const creado = await darDeAltaCentinela('f-1', {
+      equipoId: 'eq-1',
+      nombre: '  Alfa 1  ',
+      codigo: '123456',
+    })
+    await darDeBajaCentinela('f-1', 'cen-1', { codigo: '654321' })
+
+    expect(cuerpoAlta).toEqual({ equipoId: 'eq-1', nombre: 'Alfa 1', codigo: '123456' })
+    expect(cuerpoBaja).toEqual({ codigo: '654321' })
+    expect(creado.estado).toBe('fuera_de_servicio')
+
+    const conBidi = esquemaAltaCentinela.safeParse({
+      equipoId: 'eq-1',
+      nombre: 'Alfa\u202E1',
+      codigo: '123456',
+    })
+    expect(conBidi.success).toBe(false)
+    const largo = esquemaAltaCentinela.safeParse({
+      equipoId: 'eq-1',
+      nombre: 'A'.repeat(61),
+      codigo: '123456',
+    })
+    expect(largo.success).toBe(false)
   })
 })

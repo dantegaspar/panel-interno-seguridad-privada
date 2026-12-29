@@ -157,11 +157,16 @@ describe('PaginaFraccionamiento', () => {
 
   it('oculta pestañas según papel y no pide casetas si soporte abre ?seccion=instalacion', async () => {
     let llamadasCasetas = 0
+    let llamadasCentinelas = 0
     server.use(
       http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () => HttpResponse.json(crearFicha())),
       http.get(`${baseUrl}/empresa/fraccionamientos/f-1/casetas`, () => {
         llamadasCasetas += 1
         return HttpResponse.json({ casetas: [] })
+      }),
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1/centinelas`, () => {
+        llamadasCentinelas += 1
+        return HttpResponse.json({ centinelas: [], pagina: 1, porPagina: 20, total: 0 })
       }),
     )
 
@@ -171,6 +176,7 @@ describe('PaginaFraccionamiento', () => {
     expect(screen.queryByRole('tab', { name: 'Instalación' })).not.toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Guardias' })).toBeInTheDocument()
     expect(llamadasCasetas).toBe(0)
+    expect(llamadasCentinelas).toBe(0)
   })
 
   it('oculta Guardias y baja del fraccionamiento a técnico y acciones de administrador a soporte', async () => {

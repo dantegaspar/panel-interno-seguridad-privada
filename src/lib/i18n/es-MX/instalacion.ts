@@ -184,4 +184,56 @@ export const instalacion = {
     equipoNuevoRequerido: 'Seleccione el controlador nuevo de la orden.',
     codigo: 'Ingrese los 6 dígitos de su aplicación de autenticación.',
   },
+  centinelas: {
+    titulo: 'Centinelas',
+    resumen_one: '{{count}} Centinela vigente',
+    resumen_other: '{{count}} Centinelas vigentes',
+    vacioTitulo: 'Sin Centinelas registrados',
+    vacioDescripcion:
+      'Agregue el primer Centinela a partir de un equipo de tipo Centinela asignado a este fraccionamiento.',
+    agregar: 'Agregar Centinela',
+    darDeBaja: 'Dar de baja',
+    darDeBajaEtiqueta: 'Dar de baja {{nombre}}',
+    sinEquipo: 'Sin equipo enlazado',
+    equipoDetalle: '{{modelo}} · Serie {{serie}}',
+    columnas: {
+      nombre: 'Nombre',
+      estado: 'Estado',
+      desde: 'Desde cuándo',
+      equipo: 'Equipo',
+      acciones: 'Acciones',
+    },
+    estado: {
+      fuera_de_servicio: 'Fuera de servicio',
+      disponible: 'Disponible',
+      en_rondin: 'En rondín',
+      en_revision: 'En revisión',
+      cargando: 'Cargando',
+    },
+    avisoAltaExitosa: 'Quedará fuera de servicio hasta que un guardia lo ponga disponible desde la tablet.',
+    alta: {
+      titulo: 'Agregar Centinela',
+      descripcion: 'Seleccione el equipo asignado a este fraccionamiento y asigne un nombre al Centinela.',
+      equipo: 'Equipo del inventario',
+      equipoPlaceholder: 'Seleccione un equipo',
+      opcionEquipo: '{{modelo}} · Serie {{serie}}',
+      sinEquipos:
+        'No hay equipos de tipo Centinela asignados a este fraccionamiento y libres para enlazar. Asigne uno en Inventario antes de continuar.',
+      irAInventario: 'Ir a Inventario',
+      nombre: 'Nombre del Centinela',
+      nombreAyuda: 'Hasta 60 caracteres. Debe ser único entre los Centinelas vigentes del fraccionamiento.',
+      enviar: 'Agregar Centinela',
+      toastTitulo: 'Centinela agregado: {{nombre}}',
+    },
+    baja: {
+      titulo: 'Dar de baja {{nombre}}',
+      descripcion:
+        'El Centinela quedará fuera de servicio y su equipo del inventario se desenlazará. Si tiene servicios sin terminar, no se completará la baja.',
+      enviar: 'Dar de baja',
+      toastTitulo: 'Centinela dado de baja: {{nombre}}',
+    },
+    validacion: {
+      nombreCaracteres: 'El nombre no debe contener caracteres de control invisibles.',
+    },
+  },
 } as const

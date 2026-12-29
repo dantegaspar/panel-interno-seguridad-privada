@@ -78,6 +78,9 @@ describe('SeccionLevantamientos', () => {
       http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/casetas`, () =>
         HttpResponse.json({ casetas: [] }),
       ),
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/centinelas`, () =>
+        HttpResponse.json({ centinelas: [], pagina: 1, porPagina: 20, total: 0 }),
+      ),
       http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/levantamientos`, () =>
         HttpResponse.json({ levantamientos: [], pagina: 1, porPagina: 20, total: 0 }),
       ),

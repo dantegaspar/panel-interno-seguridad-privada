@@ -1,10 +1,43 @@
 import { apiClient } from '@/lib/api/client'
+import type { ApiClient } from '@/lib/api/http/api-client'
 
 import {
   esquemaListaAccionesPersonal,
   type FiltrosAccionesPersonal,
   type ListaAccionesPersonal,
 } from '../types'
+
+/**
+ * Contrato local temporal para aceptar las acciones nuevas de bitácora mientras se
+ * actualizan contracts/api/openapi.json y src/types/api.d.ts.
+ */
+interface RutasAccionesPendientes {
+  '/empresa/acciones': {
+    get: {
+      parameters: {
+        query?: {
+          pagina?: number
+          porPagina?: number
+          desde?: string
+          hasta?: string
+          clienteId?: string
+          fraccionamientoId?: string
+          personalId?: string
+          accion?: FiltrosAccionesPersonal['accion']
+        }
+      }
+      responses: {
+        200: {
+          content: {
+            'application/json': unknown
+          }
+        }
+      }
+    }
+  }
+}
+
+const clienteAccionesPendiente = apiClient as unknown as ApiClient<RutasAccionesPendientes>
 
 export const POR_PAGINA_ACCIONES = 20
 
@@ -33,7 +66,7 @@ export async function listarAccionesPersonal(
   if (filtros.personalId) query.personalId = filtros.personalId
   if (filtros.accion) query.accion = filtros.accion
 
-  const respuesta = await apiClient.GET('/empresa/acciones', {
+  const respuesta = await clienteAccionesPendiente.GET('/empresa/acciones', {
     params: { query },
     signal,
   })

@@ -305,3 +305,28 @@ export async function listarTodosLosReportesEquipo(signal?: AbortSignal): Promis
     if (respuesta.reportes.length === 0 || todos.length >= respuesta.total) return todos
   }
 }
+
+/**
+ * Recorre todos los equipos de tipo Centinela asignados al fraccionamiento (incluidos los vendidos,
+ * que el listado por fraccionamiento omite pero el alta de Centinela sí admite).
+ */
+export async function listarTodosLosEquiposCentinela(
+  fraccionamientoId: string,
+  signal?: AbortSignal,
+): Promise<Equipo[]> {
+  const todos: Equipo[] = []
+  for (let pagina = 1; ; pagina += 1) {
+    const respuesta = await listarEquipos(
+      {
+        pagina,
+        porPagina: 50,
+        tipo: 'centinela',
+        fraccionamientoId,
+        incluirVendidos: true,
+      },
+      signal,
+    )
+    todos.push(...respuesta.equipos)
+    if (respuesta.equipos.length === 0 || todos.length >= respuesta.total) return todos
+  }
+}
