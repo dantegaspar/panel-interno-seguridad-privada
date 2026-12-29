@@ -206,8 +206,8 @@ function TablaEquipos({
       <Table className="text-tabla">
         <TableHeader>
           <TableRow>
-            <TableHead className="min-w-48">{t('columnas.equipo')}</TableHead>
-            <TableHead>{t('columnas.serie')}</TableHead>
+            <TableHead className="min-w-36 @[36rem]:min-w-48">{t('columnas.equipo')}</TableHead>
+            <TableHead className="hidden @[36rem]:table-cell">{t('columnas.serie')}</TableHead>
             <TableHead>{t('columnas.estado')}</TableHead>
             <TableHead className="hidden @[52rem]:table-cell">{t('columnas.modalidad')}</TableHead>
             <TableHead className="hidden @[52rem]:table-cell">{t('columnas.ubicacion')}</TableHead>
@@ -260,16 +260,20 @@ function FilaEquipo({
 
   return (
     <TableRow data-interactiva="" className="relative cursor-pointer">
-      <TableCell className="min-w-48">
+      <TableCell className="min-w-36 @[36rem]:min-w-48">
         <button
           type="button"
           onClick={() => alSeleccionar(equipo.id)}
           className="block w-full min-w-0 text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-marca"
         >
           <CeldaDoble principal={t(`tipo.${equipo.tipo}`)} secundario={equipo.modelo} />
+          {/* En el teléfono la serie va aquí: así el estado y «Asignar» se ven sin recorrer la tabla. */}
+          <span className="block font-mono text-xs text-texto-tenue @[36rem]:hidden">
+            {equipo.numeroSerie}
+          </span>
         </button>
       </TableCell>
-      <TableCell>
+      <TableCell className="hidden @[36rem]:table-cell">
         <span className="font-mono text-xs">{equipo.numeroSerie}</span>
       </TableCell>
       <TableCell>

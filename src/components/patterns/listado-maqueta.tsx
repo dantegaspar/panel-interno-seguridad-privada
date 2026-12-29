@@ -203,13 +203,24 @@ function FilaListado<Fila>({
 
 /**
  * Dos líneas en una celda: el dato principal y, debajo, uno que lo distingue. Un nombre largo baja de renglón en
- * vez de ensanchar la columna (y obligar a la tabla a desplazarse a lo ancho) o de cortarse.
+ * vez de ensanchar la columna (y obligar a la tabla a desplazarse a lo ancho) o de cortarse. Con `completa`, la
+ * segunda línea tampoco se corta: aprovecha el ancho de una tabla grande y, si no cabe, también baja de renglón.
  */
-export function CeldaDoble({ principal, secundario }: { principal: ReactNode; secundario?: ReactNode }) {
+export function CeldaDoble({
+  principal,
+  secundario,
+  completa = false,
+}: {
+  principal: ReactNode
+  secundario?: ReactNode
+  completa?: boolean
+}) {
   return (
-    <div className="flex max-w-60 min-w-0 flex-col">
+    <div className={cn('flex max-w-60 min-w-0 flex-col', completa && '@[52rem]:max-w-md')}>
       <span className="font-medium text-texto">{principal}</span>
-      {secundario ? <span className="truncate text-xs text-texto-tenue">{secundario}</span> : null}
+      {secundario ? (
+        <span className={cn('text-xs text-texto-tenue', !completa && 'truncate')}>{secundario}</span>
+      ) : null}
     </div>
   )
 }

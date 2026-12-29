@@ -103,7 +103,9 @@ export function PaginaFraccionamientos() {
             <TableHeader>
               <TableRow>
                 <TableHead className="min-w-48">{t('columnas.fraccionamiento')}</TableHead>
-                <TableHead className="text-right">{t('columnas.administradores')}</TableHead>
+                <TableHead className="hidden text-right @[36rem]:table-cell">
+                  {t('columnas.administradores')}
+                </TableHead>
                 <TableHead className="hidden @[52rem]:table-cell">{t('columnas.fechaAlta')}</TableHead>
                 <TableHead>{t('columnas.estado')}</TableHead>
               </TableRow>
@@ -124,10 +126,11 @@ export function PaginaFraccionamientos() {
                         <CeldaDoble
                           principal={fraccionamiento.nombre}
                           secundario={`${cliente} · ${fraccionamiento.municipio}`}
+                          completa
                         />
                       </Link>
                     </TableCell>
-                    <TableCell className="cifras text-right">
+                    <TableCell className="cifras hidden text-right @[36rem]:table-cell">
                       {fraccionamiento.administradoresVigentes === 0 ? (
                         <ChipEstado tono="aviso">0</ChipEstado>
                       ) : (

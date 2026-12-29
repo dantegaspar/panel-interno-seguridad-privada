@@ -193,7 +193,7 @@ export const fraccionamientos = {
     sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
     planDesconocido: 'Plan del catálogo',
     vigenciaRango: 'Del {{desde}} al {{hasta}}',
-    vigenciaDesde: 'Desde {{desde}} · sin fecha de fin',
+    vigenciaDesde: 'Desde {{desde}}',
     enviarAsignar: 'Asignar contrato',
     enviarCambiar: 'Cambiar de contrato',
     toastAsignar: 'Contrato asignado a {{nombre}}',
@@ -226,7 +226,7 @@ export const fraccionamientos = {
     sinContratosVigentes: 'Este cliente no tiene contratos vigentes.',
     planDesconocido: 'Plan del catálogo',
     vigenciaRango: 'Del {{desde}} al {{hasta}}',
-    vigenciaDesde: 'Desde {{desde}} · sin fecha de fin',
+    vigenciaDesde: 'Desde {{desde}}',
     enviar: 'Agregar fraccionamiento',
   },
   validacion: {

@@ -220,7 +220,7 @@ describe('PaginaInventario', () => {
     expect(params.get('estado')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
-    expect(await screen.findByText('TB-100')).toBeInTheDocument()
+    expect((await screen.findAllByText('TB-100'))[0]).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getByText('Bosques del Sur')).toBeInTheDocument()
   })
 
@@ -725,7 +725,7 @@ describe('PaginaInventario', () => {
 
     for (const papel of ['tecnico', 'direccion'] as const) {
       const vista = renderizar([papel])
-      expect(await screen.findByText('SER-ALM')).toBeInTheDocument()
+      expect((await screen.findAllByText('SER-ALM'))[0]).toBeInTheDocument()
       const tabla = screen.getByRole('table')
       const botonesAsignar = within(tabla).getAllByRole('button', { name: /^Asignar / })
       expect(botonesAsignar).toHaveLength(2)
@@ -736,7 +736,7 @@ describe('PaginaInventario', () => {
 
     for (const papel of ['operacion', 'soporte'] as const) {
       const vista = renderizar([papel])
-      expect(await screen.findByText('SER-ALM')).toBeInTheDocument()
+      expect((await screen.findAllByText('SER-ALM'))[0]).toBeInTheDocument()
       const tabla = screen.getByRole('table')
       expect(within(tabla).queryByRole('button', { name: /Asignar/i })).not.toBeInTheDocument()
       vista.unmount()
