@@ -1,4 +1,4 @@
-// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 237466f, rama feat/015-nucleo).
+// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en e3f8065, rama fix/correcciones-prueba-28-dic).
 // No se edita a mano: pnpm contrato:api:tipos.
 
 export interface paths {
@@ -11,7 +11,7 @@ export interface paths {
     }
     /**
      * Consultar el estado de la API
-     * @description Devuelve un mensaje indicando el estado básico de la aplicación.
+     * @description No pide sesión: es pública. Devuelve un mensaje indicando el estado básico de la aplicación.
      */
     get: operations['AppController_getStatus']
     put?: never
@@ -31,7 +31,7 @@ export interface paths {
     }
     /**
      * Obtener la cookie CSRF
-     * @description Deja la cookie legible `XSRF-TOKEN`. El panel la copia en el encabezado `X-XSRF-TOKEN` de cada petición que cambia datos. Se llama antes de iniciar sesión. `/sanctum/csrf-cookie` hace lo mismo (compatibilidad con el panel).
+     * @description Deja la cookie legible `XSRF-TOKEN`. El panel la copia en el encabezado `X-XSRF-TOKEN` de cada petición que cambia datos. Se llama antes de iniciar sesión. `/sanctum/csrf-cookie` hace lo mismo (compatibilidad con el panel). No pide sesión.
      */
     get: operations['CsrfController_issueCsrfCookie']
     put?: never
@@ -53,7 +53,7 @@ export interface paths {
     put?: never
     /**
      * Ingresar (paso 1)
-     * @description Verifica correo y contraseña y abre una sesión pendiente de 5 minutos para el paso del código. Tras 5 intentos fallidos con un mismo correo, tenga cuenta o no, responde 429 `cuenta-bloqueada` con `Retry-After` durante 15 minutos, aunque la contraseña sea correcta; en una cuenta también suman los códigos incorrectos. De los intentos que llegan a la vez a una cuenta solo se comprueban 5; los demás reciben ese 429. A una petición válida, ni la sesión pendiente, ni el 401, ni el 429 `cuenta-bloqueada` salen antes de 250 ms.
+     * @description Verifica correo y contraseña y abre una sesión pendiente de 5 minutos para el paso del código. Tras 5 intentos fallidos con un mismo correo, tenga cuenta o no, responde 429 `cuenta-bloqueada` con `Retry-After` durante 15 minutos, aunque la contraseña sea correcta; en una cuenta también suman los códigos incorrectos. De los intentos que llegan a la vez a una cuenta solo se comprueban 5; los demás reciben ese 429. A una petición válida, ni la sesión pendiente, ni el 401, ni el 429 `cuenta-bloqueada` salen antes de 250 ms. No pide sesión.
      */
     post: operations['SesionesController_ingresar']
     delete?: never
@@ -73,7 +73,7 @@ export interface paths {
     put?: never
     /**
      * Verificar código (paso 2)
-     * @description Con la sesión pendiente, acepta el código de 6 dígitos del autenticador o un código de recuperación. Cambia el token de la sesión.
+     * @description Con la sesión pendiente, acepta el código de 6 dígitos del autenticador o un código de recuperación. Cambia el token de la sesión. La usa la administración, en su panel.
      */
     post: operations['SesionesController_verificar']
     delete?: never
@@ -93,7 +93,7 @@ export interface paths {
     put?: never
     /**
      * Alta de doble factor
-     * @description Con la sesión pendiente de una cuenta sin autenticador, genera el secreto y el URI `otpauth://` para el código QR. Pedirla otra vez reemplaza el secreto sin confirmar; nunca uno confirmado.
+     * @description Con la sesión pendiente de una cuenta sin autenticador, genera el secreto y el URI `otpauth://` para el código QR. Pedirla otra vez reemplaza el secreto sin confirmar; nunca uno confirmado. La usa la administración, en su panel.
      */
     post: operations['SesionesController_generarAltaDobleFactor']
     delete?: never
@@ -113,7 +113,7 @@ export interface paths {
     put?: never
     /**
      * Confirmar doble factor
-     * @description Confirma el alta con el primer código del autenticador, completa la sesión y entrega los 10 códigos de recuperación (solo esta vez). Avisa al dueño de la cuenta por correo, sin esperar a que salga (FR-032).
+     * @description Confirma el alta con el primer código del autenticador, completa la sesión y entrega los 10 códigos de recuperación (solo esta vez). Avisa al dueño de la cuenta por correo, sin esperar a que salga (FR-032). La usa la administración, en su panel.
      */
     post: operations['SesionesController_confirmarDobleFactor']
     delete?: never
@@ -133,7 +133,7 @@ export interface paths {
     put?: never
     /**
      * Regenerar códigos de recuperación
-     * @description Con la sesión completa y un código del autenticador, reemplaza los códigos de recuperación.
+     * @description Con la sesión completa y un código del autenticador, reemplaza los códigos de recuperación. La usa la administración, en su panel.
      */
     post: operations['SesionesController_regenerarCodigosRecuperacion']
     delete?: never
@@ -153,7 +153,7 @@ export interface paths {
     put?: never
     /**
      * Olvidé mi contraseña
-     * @description Si el correo tiene cuenta, envía un enlace para definir la contraseña, que deja sin efecto el anterior. A una petición válida responde lo mismo, exista o no el correo, a los 250 ms y sin esperar a que el enlace se guarde ni a que el correo salga: el 202 no confirma ninguna de las dos cosas. Se atiende como mucho un pedido por correo cada 60 s, tenga cuenta o no: los que llegan antes reciben la misma respuesta, pero no crean otro enlace ni mandan otro correo. Insistir no alarga la espera; si el pedido atendido falla, hay que esperar igual esos 60 s.
+     * @description Si el correo tiene cuenta, envía un enlace para definir la contraseña, que deja sin efecto el anterior. A una petición válida responde lo mismo, exista o no el correo, a los 250 ms y sin esperar a que el enlace se guarde ni a que el correo salga: el 202 no confirma ninguna de las dos cosas. Se atiende como mucho un pedido por correo cada 60 s, tenga cuenta o no: los que llegan antes reciben la misma respuesta, pero no crean otro enlace ni mandan otro correo. Insistir no alarga la espera; si el pedido atendido falla, hay que esperar igual esos 60 s. No pide sesión.
      */
     post: operations['SesionesController_solicitarRestablecimiento']
     delete?: never
@@ -173,7 +173,7 @@ export interface paths {
     put?: never
     /**
      * Definir contraseña
-     * @description Con el token del enlace, define o restablece la contraseña y cierra todas las sesiones de la cuenta.
+     * @description Con el token del enlace, define o restablece la contraseña y cierra todas las sesiones de la cuenta. No pide sesión.
      */
     post: operations['SesionesController_definirContrasena']
     delete?: never
@@ -191,14 +191,14 @@ export interface paths {
     }
     /**
      * Ver sesión
-     * @description Con la cookie (panel): la cuenta, los fraccionamientos que administra con sus permisos en cada uno, los permisos del fraccionamiento raíz (`?fraccionamientoId=`) y cuándo vence la sesión; consultarla la extiende sin pasar de 8 horas. Con `Bearer` (apps, spec 002): `SesionDeAppRespuestaDto`, con la cuenta (nombre y teléfono), el dispositivo actual y los papeles de residente y de guardia; consultarla la renueva a 90 días (como mucho una vez al día) y `fraccionamientoId` no se usa.
+     * @description Con la cookie (panel): la cuenta, los fraccionamientos que administra con sus permisos en cada uno, los permisos del fraccionamiento raíz (`?fraccionamientoId=`) y cuándo vence la sesión; consultarla la extiende sin pasar de 8 horas. Con `Bearer` (apps, spec 002): `SesionDeAppRespuestaDto`, con la cuenta (nombre y teléfono), el dispositivo actual y los papeles de residente y de guardia; consultarla la renueva a 90 días (como mucho una vez al día) y `fraccionamientoId` no se usa. La usan la administración, en su panel, y la app.
      */
     get: operations['SesionesController_obtenerSesion']
     put?: never
     post?: never
     /**
      * Cerrar sesión
-     * @description Revoca la sesión de la cookie (panel) o de `Bearer` (apps, spec 002) y borra las cookies. En una app, el dispositivo sigue registrado: para quitarlo está `DELETE /sesion/dispositivos/{dispositivoId}`. Sin sesión, también responde 204.
+     * @description Revoca la sesión de la cookie (panel) o de `Bearer` (apps, spec 002) y borra las cookies. En una app, el dispositivo sigue registrado: para quitarlo está `DELETE /sesion/dispositivos/{dispositivoId}`. Sin sesión pero con el token CSRF, también responde 204; sin el token, 403. La usan la administración, en su panel, y la app.
      */
     delete: operations['SesionesController_cerrarSesion']
     options?: never
@@ -217,7 +217,7 @@ export interface paths {
     put?: never
     /**
      * Refrescar sesión
-     * @description Extiende la sesión por actividad (sin pasar de 8 horas) y la devuelve.
+     * @description Extiende la sesión por actividad (sin pasar de 8 horas) y la devuelve. La usa la administración, en su panel.
      */
     post: operations['SesionesController_refrescarSesion']
     delete?: never
@@ -237,7 +237,7 @@ export interface paths {
     put?: never
     /**
      * Restablecer el doble factor de otro administrador
-     * @description Acción crítica: pide el código del autenticador de quien la hace. Borra el doble factor del otro administrador del mismo fraccionamiento, cierra sus sesiones del panel (las de la app como residente o guardia siguen abiertas) y la registra en la bitácora de administradores (RF-82), con una fila en cada fraccionamiento que esa persona administra. El doble factor es de la cuenta: si la persona administra algún fraccionamiento que quien lo pide no administra, responde 409 `administra-otros-fraccionamientos` y el restablecimiento va por la consola (FR-027 de la 001). En su siguiente inicio de sesión tendrá que dar de alta su autenticador y, al confirmarlo, recibe un aviso por correo (FR-032).
+     * @description Acción crítica: pide el código del autenticador de quien la hace. Borra el doble factor del otro administrador del mismo fraccionamiento, cierra sus sesiones del panel (las de la app como residente o guardia siguen abiertas) y la registra en la bitácora de administradores (RF-82), con una fila en cada fraccionamiento que esa persona administra. El doble factor es de la cuenta: si la persona administra algún fraccionamiento que quien lo pide no administra, responde 409 `administra-otros-fraccionamientos` y el restablecimiento va por la consola (FR-027 de la 001). En su siguiente inicio de sesión tendrá que dar de alta su autenticador y, al confirmarlo, recibe un aviso por correo (FR-032). La usa la administración del fraccionamiento.
      */
     post: operations['RestablecimientoDobleFactorController_restablecerDobleFactor']
     delete?: never
@@ -257,7 +257,7 @@ export interface paths {
     put?: never
     /**
      * Pedir código por SMS
-     * @description Manda un SMS con un código de 6 dígitos que vence a los 5 minutos y deja sin efecto los anteriores del mismo teléfono. Responde lo mismo exista o no la cuenta (FR-001). Límites (FR-003), contados en la base: uno cada 60 s y 5 por hora por teléfono, 20 por hora por IP y un tope global por hora.
+     * @description Manda un SMS con un código de 6 dígitos que vence a los 5 minutos y deja sin efecto los anteriores del mismo teléfono. Responde lo mismo exista o no la cuenta (FR-001). Límites (FR-003), contados en la base: uno cada 60 s y 5 por hora por teléfono, 20 por hora por IP y un tope global por hora. No pide sesión.
      */
     post: operations['TelefonoController_pedirCodigo']
     delete?: never
@@ -277,7 +277,7 @@ export interface paths {
     put?: never
     /**
      * Verificar código y entrar
-     * @description Con el código del SMS, crea la cuenta si el teléfono no tiene (sin papeles, D6), reconoce el dispositivo si ya es de la cuenta (mismo id o misma llave) o lo registra, y abre una sesión de 90 días deslizantes. El token solo sale en esta respuesta. Cada intento se suma antes de comparar: con 5 equivocados el código deja de servir. Con 3 dispositivos vigentes responde 409 con la lista y el código no se gasta: la app reintenta con el mismo código y `reemplazaDispositivoId`.
+     * @description Con el código del SMS, crea la cuenta si el teléfono no tiene (sin papeles, D6), reconoce el dispositivo si ya es de la cuenta (mismo id o misma llave) o lo registra, y abre una sesión de 90 días deslizantes. El token solo sale en esta respuesta. Cada intento se suma antes de comparar: con 5 equivocados el código deja de servir. Con 3 dispositivos vigentes responde 409 con la lista y el código no se gasta: la app reintenta con el mismo código y `reemplazaDispositivoId`. No pide sesión.
      */
     post: operations['TelefonoController_verificar']
     delete?: never
@@ -295,7 +295,7 @@ export interface paths {
     }
     /**
      * Ver mis dispositivos
-     * @description Los dispositivos vigentes de la cuenta (hasta 3, RF-66) con nombre, plataforma y último uso; `esActual` marca el de esta sesión. Nunca trae llaves ni tokens.
+     * @description Los dispositivos vigentes de la cuenta (hasta 3, RF-66) con nombre, plataforma y último uso; `esActual` marca el de esta sesión. Nunca trae llaves ni tokens. La usa la app.
      */
     get: operations['DispositivosController_listar']
     put?: never
@@ -316,7 +316,7 @@ export interface paths {
     get?: never
     /**
      * Cambiar el token de notificaciones
-     * @description Guarda el token de APNs o FCM del dispositivo de esta sesión, o lo quita con `null`. Si otro dispositivo vigente tenía el mismo token, aunque sea de otra cuenta, lo pierde (FR-017).
+     * @description Guarda el token de APNs o FCM del dispositivo de esta sesión, o lo quita con `null`. Si otro dispositivo vigente tenía el mismo token, aunque sea de otra cuenta, lo pierde (FR-017). La usa la app.
      */
     put: operations['DispositivosController_cambiarTokenPush']
     post?: never
@@ -338,7 +338,7 @@ export interface paths {
     post?: never
     /**
      * Quitar un dispositivo
-     * @description Revoca el dispositivo y sus sesiones al instante (RF-65). Pide la firma del teléfono (RF-67); desde un reloj o con la sesión del panel responde 403 `firma-requerida`. Quitar el de esta sesión también la cierra.
+     * @description Revoca el dispositivo y sus sesiones al instante (RF-65). Pide la firma del teléfono (RF-67); desde un reloj o con la sesión del panel responde 403 `firma-requerida`. Quitar el de esta sesión también la cierra. La usa la app.
      */
     delete: operations['DispositivosController_revocar']
     options?: never
@@ -357,7 +357,7 @@ export interface paths {
     put?: never
     /**
      * Vincular un reloj
-     * @description Desde un teléfono con sesión y con la firma del teléfono (RF-67), registra un reloj en la cuenta y entrega su token, que el teléfono le pasa al reloj. El reloj cuenta como dispositivo (hasta 3 por cuenta, RF-66) y no lleva llave. Con el `id` de un reloj ya vinculado, lo reconoce y solo le cambia la sesión. Desde un reloj o con la sesión del panel responde 403 `firma-requerida` (RF-68).
+     * @description Desde un teléfono con sesión y con la firma del teléfono (RF-67), registra un reloj en la cuenta y entrega su token, que el teléfono le pasa al reloj. El reloj cuenta como dispositivo (hasta 3 por cuenta, RF-66) y no lleva llave. Con el `id` de un reloj ya vinculado, lo reconoce y solo le cambia la sesión. Desde un reloj o con la sesión del panel responde 403 `firma-requerida` (RF-68). La usa la app.
      */
     post: operations['RelojesController_vincular']
     delete?: never
@@ -397,7 +397,7 @@ export interface paths {
     put?: never
     /**
      * Pedir código para cambiar el teléfono
-     * @description Manda un SMS con un código de 6 dígitos al número nuevo (vence a los 5 minutos y deja sin efecto los anteriores de ese número). Aplica los mismos límites de FR-003 (1 cada 60 s y 5 por hora por teléfono, 20 por hora por IP y tope global). No dice si el número nuevo ya tiene otra cuenta (FR-001, SC-002): eso solo se responde al confirmar, cuando la persona ya demostró que el número es suyo.
+     * @description Manda un SMS con un código de 6 dígitos al número nuevo (vence a los 5 minutos y deja sin efecto los anteriores de ese número). Aplica los mismos límites de FR-003 (1 cada 60 s y 5 por hora por teléfono, 20 por hora por IP y tope global). No dice si el número nuevo ya tiene otra cuenta (FR-001, SC-002): eso solo se responde al confirmar, cuando la persona ya demostró que el número es suyo. La usa la app.
      */
     post: operations['CuentaController_pedirCodigoDeTelefono']
     delete?: never
@@ -435,13 +435,13 @@ export interface paths {
     }
     /**
      * Listar las viviendas
-     * @description Ordenadas por calle, número exterior, número interior, manzana, lote e id. Por omisión, solo las activas. Acepta `porConfirmarContrato=true` para listar solo las viviendas ocupadas por arrendatario cuya fecha de fin de contrato ya llegó (en la zona horaria del fraccionamiento). Cada vivienda trae además `contratoPorConfirmar`, su titular (id del residente y nombre, sin teléfono; solo si ya está aprobado: con la solicitud pendiente sale sin titular; si todavía no tiene su nombre registrado, el titular sí aparece, con el nombre en `null`), cuántas personas son hoy residentes aprobados y cuántos vehículos tiene sin contar los dados de baja.
+     * @description Ordenadas por calle, número exterior, número interior, manzana, lote e id. Por omisión, solo las activas. Acepta `porConfirmarContrato=true` para listar solo las viviendas ocupadas por arrendatario cuya fecha de fin de contrato ya llegó (en la zona horaria del fraccionamiento). Cada vivienda trae además `contratoPorConfirmar`, su titular (id del residente y nombre, sin teléfono; solo si ya está aprobado: con la solicitud pendiente sale sin titular; si todavía no tiene su nombre registrado, el titular sí aparece, con el nombre en `null`), cuántas personas son hoy residentes aprobados y cuántos vehículos tiene sin contar los dados de baja. La usa la administración del fraccionamiento.
      */
     get: operations['ViviendasController_findAll']
     put?: never
     /**
      * Dar de alta una vivienda
-     * @description Nace activa y sube la versión del paquete offline de todas las casetas. Un lote siempre está deshabitado; la fecha de fin de contrato solo va con un arrendatario.
+     * @description Nace activa y sube la versión del paquete offline de todas las casetas. Un lote siempre está deshabitado; la fecha de fin de contrato solo va con un arrendatario. Solo la administración del fraccionamiento.
      */
     post: operations['ViviendasController_create']
     delete?: never
@@ -459,21 +459,21 @@ export interface paths {
     }
     /**
      * Consultar una vivienda
-     * @description Con la sesión del panel: la vivienda completa, también si está dada de baja. Con el `Bearer` de la app de residentes: un residente vigente de la vivienda (cualquiera de sus papeles) recibe su domicilio, quién la ocupa y cómo recibe la paquetería (`ViviendaDeResidenteRespuestaDto`), sin el estado de pago ni lo demás del padrón.
+     * @description Con la sesión del panel: la vivienda completa, también si está dada de baja. Con el `Bearer` de la app de residentes: un residente vigente de la vivienda (cualquiera de sus papeles) recibe su domicilio, quién la ocupa y cómo recibe la paquetería (`ViviendaDeResidenteRespuestaDto`), sin el estado de pago ni lo demás del padrón. La usan la administración del fraccionamiento, en su panel, y la app de residentes.
      */
     get: operations['ViviendasController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja una vivienda
-     * @description Baja lógica: libera el domicilio y sube la versión del paquete offline. En la misma transacción cancela sus permisos de obra aprobados sin terminar (también los que aún no empiezan), cada uno con su fila en la bitácora. Repetirla responde igual y no agrega otra fila a la bitácora. 409 con residentes (también los que esperan aprobación), vehículos o comercio vigentes.
+     * @description Baja lógica: libera el domicilio y sube la versión del paquete offline. En la misma transacción cancela sus permisos de obra aprobados sin terminar (también los que aún no empiezan), cada uno con su fila en la bitácora. Repetirla responde igual y no agrega otra fila a la bitácora. 409 con residentes (también los que esperan aprobación), vehículos o comercio vigentes. La usa la administración del fraccionamiento.
      */
     delete: operations['ViviendasController_remove']
     options?: never
     head?: never
     /**
      * Cambiar una vivienda
-     * @description Cambio parcial: un campo ausente no cambia y `null` borra un dato opcional. Con las mismas reglas del alta: para pasar a lote, indique también `ocupacion: deshabitada`; al dejar de ser arrendatario se borra la fecha de fin de contrato. Cambiar la calle, el número exterior o interior, la manzana o el lote sube la versión del paquete offline de todas las casetas. Al dejar de ser de propietario (pasar a arrendatario o a deshabitada, también al pasar a lote), cancela en la misma transacción los permisos de obra aprobados sin terminar (también los que aún no empiezan) que pidió el titular y rechaza los suyos pendientes sin terminar, cada uno con su fila en la bitácora; los del propietario no residente no cambian. Cambiar la ocupación, a cualquier otra, revoca en la misma transacción las invitaciones de ayer en adelante y los recurrentes de la vivienda, los haya dado quien los haya dado, y cancela sus Modos Vacaciones sin terminar, con sus revisiones del Centinela sin empezar: cada código y cada periodo, con su fila en la bitácora. Los demás servicios del Centinela siguen. Avisa al panel con `ocupacion-cambiada`; desde ese momento la app de residentes ya no enseña a los demás las invitaciones, los recurrentes ni los permisos de obra de antes; quien los dio o los pidió sigue viendo los suyos, mientras su papel le deje consultarlos. Si nada cambia, responde la vivienda como está y no agrega fila a la bitácora.
+     * @description Cambio parcial: un campo ausente no cambia y `null` borra un dato opcional. Con las mismas reglas del alta: para pasar a lote, indique también `ocupacion: deshabitada`; al dejar de ser arrendatario se borra la fecha de fin de contrato. Cambiar la calle, el número exterior o interior, la manzana o el lote sube la versión del paquete offline de todas las casetas. Al dejar de ser de propietario (pasar a arrendatario o a deshabitada, también al pasar a lote), cancela en la misma transacción los permisos de obra aprobados sin terminar (también los que aún no empiezan) que pidió el titular y rechaza los suyos pendientes sin terminar, cada uno con su fila en la bitácora; los del propietario no residente no cambian. Cambiar la ocupación, a cualquier otra, revoca en la misma transacción las invitaciones de ayer en adelante y los recurrentes de la vivienda, los haya dado quien los haya dado, y cancela sus Modos Vacaciones sin terminar, con sus revisiones del Centinela sin empezar: cada código y cada periodo, con su fila en la bitácora. Los demás servicios del Centinela siguen. Avisa al panel con `ocupacion-cambiada`; desde ese momento la app de residentes ya no enseña a los demás las invitaciones, los recurrentes ni los permisos de obra de antes; quien los dio o los pidió sigue viendo los suyos, mientras su papel le deje consultarlos. Si nada cambia, responde la vivienda como está y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['ViviendasController_update']
     trace?: never
@@ -507,13 +507,13 @@ export interface paths {
     }
     /**
      * Listar las casetas con sus carriles, controladores y lectores
-     * @description Sin paginación, en orden de alta. Cada caseta trae sus carriles activos, cada uno con su lector vigente, y sus controladores vigentes. Por omisión, solo las activas.
+     * @description Sin paginación, en orden de alta. Cada caseta trae sus carriles activos, cada uno con su lector vigente, y sus controladores vigentes. Por omisión, solo las activas. La usa la administración del fraccionamiento.
      */
     get: operations['CasetasController_findAll']
     put?: never
     /**
      * Dar de alta una caseta
-     * @description Nace activa, sin carriles ni controladores y con la versión del paquete offline en "0". No cambia la versión de las demás casetas.
+     * @description Nace activa, sin carriles ni controladores y con la versión del paquete offline en "0". No cambia la versión de las demás casetas. La usa la administración del fraccionamiento.
      */
     post: operations['CasetasController_create']
     delete?: never
@@ -531,21 +531,21 @@ export interface paths {
     }
     /**
      * Consultar una caseta
-     * @description Con sus carriles activos, cada uno con su lector vigente, y sus controladores vigentes. También devuelve una caseta dada de baja.
+     * @description Con sus carriles activos, cada uno con su lector vigente, y sus controladores vigentes. También devuelve una caseta dada de baja. La usa la administración del fraccionamiento.
      */
     get: operations['CasetasController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja una caseta
-     * @description Baja lógica, sin cascada. Repetirla responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica, sin cascada. Repetirla responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     delete: operations['CasetasController_remove']
     options?: never
     head?: never
     /**
      * Cambiar una caseta
-     * @description Cambio parcial del nombre, el tipo de red o la ubicación: un campo ausente no cambia y `ubicacion: null` la borra. No sube la versión del paquete offline: estos datos no viajan a la caseta. Si nada cambia, responde la caseta como está y no agrega fila a la bitácora.
+     * @description Cambio parcial del nombre, el tipo de red o la ubicación: un campo ausente no cambia y `ubicacion: null` la borra. No sube la versión del paquete offline: estos datos no viajan a la caseta. Si nada cambia, responde la caseta como está y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['CasetasController_update']
     trace?: never
@@ -561,7 +561,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un carril en una caseta
-     * @description Nace activo y sube la versión del paquete offline de su caseta (la sube la base). El controlador y el relevador van juntos; las señales de estado exigen controlador. El controlador debe estar vigente y ser de la misma caseta. Un fraccionamiento tiene a lo más 500 carriles activos; los dados de baja no cuentan.
+     * @description Nace activo y sube la versión del paquete offline de su caseta (la sube la base). El controlador y el relevador van juntos; las señales de estado exigen controlador. El controlador debe estar vigente y ser de la misma caseta. Un fraccionamiento tiene a lo más 500 carriles activos; los dados de baja no cuentan. La usa la administración del fraccionamiento.
      */
     post: operations['CarrilesController_create']
     delete?: never
@@ -579,21 +579,21 @@ export interface paths {
     }
     /**
      * Consultar un carril
-     * @description Con la posición de la pluma (de solo lectura) y su lector vigente. También devuelve un carril dado de baja.
+     * @description Con la posición de la pluma (de solo lectura) y su lector vigente. También devuelve un carril dado de baja. La usa la administración del fraccionamiento.
      */
     get: operations['CarrilesController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja un carril
-     * @description Baja lógica, sin cascada; sube la versión del paquete offline de su caseta (la sube la base). Repetirla responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica, sin cascada; sube la versión del paquete offline de su caseta (la sube la base). Repetirla responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     delete: operations['CarrilesController_remove']
     options?: never
     head?: never
     /**
      * Cambiar un carril
-     * @description Cambio parcial con las reglas del alta: el controlador y el relevador van juntos (quitar el controlador exige quitar también el relevador y las señales) y las señales de estado exigen controlador. El carril no cambia de caseta. Si cambia algo, sube la versión del paquete offline de su caseta (la sube la base). Si nada cambia, responde el carril como está y no agrega fila a la bitácora.
+     * @description Cambio parcial con las reglas del alta: el controlador y el relevador van juntos (quitar el controlador exige quitar también el relevador y las señales) y las señales de estado exigen controlador. El carril no cambia de caseta. Si cambia algo, sube la versión del paquete offline de su caseta (la sube la base). Si nada cambia, responde el carril como está y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['CarrilesController_update']
     trace?: never
@@ -609,7 +609,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un controlador en una caseta
-     * @description Nace vigente. El número de serie se guarda sin espacios en los extremos y en mayúsculas, y es único entre los controladores vigentes de toda la plataforma. Un fraccionamiento tiene a lo más 500 controladores vigentes; los revocados no cuentan. No sube la versión del paquete offline. El certificado, la versión sincronizada y el último latido los escribe el controlador, no este endpoint.
+     * @description Nace vigente. El número de serie se guarda sin espacios en los extremos y en mayúsculas, y es único entre los controladores vigentes de toda la plataforma. Un fraccionamiento tiene a lo más 500 controladores vigentes; los revocados no cuentan. No sube la versión del paquete offline. El certificado, la versión sincronizada y el último latido los escribe el controlador, no este endpoint. La usa la administración del fraccionamiento.
      */
     post: operations['ControladoresController_create']
     delete?: never
@@ -627,21 +627,21 @@ export interface paths {
     }
     /**
      * Consultar un controlador
-     * @description También devuelve un controlador revocado.
+     * @description También devuelve un controlador revocado. La usa la administración del fraccionamiento.
      */
     get: operations['ControladoresController_findOne']
     put?: never
     post?: never
     /**
      * Revocar un controlador
-     * @description La revocación es definitiva y sin cascada: se revoca solo si ya no acciona un carril activo. No pide un código del autenticador (basta la sesión con doble factor) ni recibe parámetros de consulta. No sube la versión del paquete.
+     * @description La revocación es definitiva y sin cascada: se revoca solo si ya no acciona un carril activo. No pide un código del autenticador (basta la sesión con doble factor) ni recibe parámetros de consulta. No sube la versión del paquete. La usa la administración del fraccionamiento.
      */
     delete: operations['ControladoresController_remove']
     options?: never
     head?: never
     /**
      * Cambiar un controlador
-     * @description Cambio parcial: solo el modelo y el respaldo 4G. No cambia de caseta ni de número de serie: para eso se revoca y se registra otro. Si nada cambia, responde el controlador como está y no agrega fila a la bitácora. No sube la versión del paquete.
+     * @description Cambio parcial: solo el modelo y el respaldo 4G. No cambia de caseta ni de número de serie: para eso se revoca y se registra otro. Si nada cambia, responde el controlador como está y no agrega fila a la bitácora. No sube la versión del paquete. La usa la administración del fraccionamiento.
      */
     patch: operations['ControladoresController_update']
     trace?: never
@@ -657,7 +657,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un lector de tags en un carril
-     * @description Nace activo. El carril debe ser vehicular, tener controlador y no tener otro lector vigente. El número de serie se guarda sin espacios en los extremos y en mayúsculas, y es único entre los lectores vigentes de toda la plataforma. No sube la versión del paquete offline. El último latido y la última lectura los escribe el controlador, no este endpoint.
+     * @description Nace activo. El carril debe ser vehicular, tener controlador y no tener otro lector vigente. El número de serie se guarda sin espacios en los extremos y en mayúsculas, y es único entre los lectores vigentes de toda la plataforma. No sube la versión del paquete offline. El último latido y la última lectura los escribe el controlador, no este endpoint. La usa la administración del fraccionamiento.
      */
     post: operations['LectoresTagsController_create']
     delete?: never
@@ -675,14 +675,14 @@ export interface paths {
     }
     /**
      * Consultar un lector de tags
-     * @description También devuelve un lector dado de baja.
+     * @description También devuelve un lector dado de baja. La usa la administración del fraccionamiento.
      */
     get: operations['LectoresTagsController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja un lector de tags
-     * @description Baja lógica. No sube la versión del paquete offline. Para sustituir un lector, da de baja el actual y registra el nuevo.
+     * @description Baja lógica. No sube la versión del paquete offline. Para sustituir un lector, da de baja el actual y registra el nuevo. La usa la administración del fraccionamiento.
      */
     delete: operations['LectoresTagsController_remove']
     options?: never
@@ -699,7 +699,7 @@ export interface paths {
     }
     /**
      * Consultar el fraccionamiento
-     * @description Datos generales y domicilio. El perímetro tiene su propia ruta.
+     * @description La usa la administración del fraccionamiento. Datos generales y domicilio. El perímetro tiene su propia ruta.
      */
     get: operations['FraccionamientosController_findOne']
     put?: never
@@ -709,7 +709,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar el fraccionamiento
-     * @description Nombre, domicilio y zona horaria; solo cambia lo que llega. Cambiar la zona horaria sube la versión del paquete offline de todas las casetas. Un cambio que deja todo igual responde con lo guardado y no agrega fila a la bitácora.
+     * @description Nombre, domicilio y zona horaria; solo cambia lo que llega. Cambiar la zona horaria sube la versión del paquete offline de todas las casetas. Un cambio que deja todo igual responde con lo guardado y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['FraccionamientosController_update']
     trace?: never
@@ -723,12 +723,12 @@ export interface paths {
     }
     /**
      * Consultar el perímetro
-     * @description Siempre como GeoJSON `MultiPolygon` (`[longitud, latitud]`); `perimetro` es `null` mientras no se dibuja.
+     * @description La usa la administración del fraccionamiento. Siempre como GeoJSON `MultiPolygon` (`[longitud, latitud]`); `perimetro` es `null` mientras no se dibuja.
      */
     get: operations['FraccionamientosController_buscarPerimetro']
     /**
      * Definir o reemplazar el perímetro
-     * @description Recibe un GeoJSON `Polygon` o `MultiPolygon` con una o varias secciones y lo guarda como `MultiPolygon`. Reemplaza el anterior y responde con el que quedó. Si llega la misma figura que la guardada, aunque empiece en otro vértice, vaya al revés o traiga las secciones en otro orden, responde con lo guardado y no agrega fila a la bitácora; un vértice de más sí cuenta como cambio. No sube la versión del paquete offline.
+     * @description La usa la administración del fraccionamiento. Recibe un GeoJSON `Polygon` o `MultiPolygon` con una o varias secciones y lo guarda como `MultiPolygon`. Reemplaza el anterior y responde con el que quedó. Si llega la misma figura que la guardada, aunque empiece en otro vértice, vaya al revés o traiga las secciones en otro orden, responde con lo guardado y no agrega fila a la bitácora; un vértice de más sí cuenta como cambio. No sube la versión del paquete offline.
      */
     put: operations['FraccionamientosController_definirPerimetro']
     post?: never
@@ -747,7 +747,7 @@ export interface paths {
     }
     /**
      * Consultar los parámetros de operación
-     * @description Todos los parámetros con sus valores vigentes (RF-52). La configuración nace con el fraccionamiento; no se da de alta ni de baja por separado.
+     * @description Todos los parámetros con sus valores vigentes (RF-52). La configuración nace con el fraccionamiento; no se da de alta ni de baja por separado. La usa la administración del fraccionamiento.
      */
     get: operations['ConfiguracionesController_findOne']
     put?: never
@@ -757,7 +757,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar uno o varios parámetros de operación
-     * @description Cambio parcial: solo cambian los parámetros enviados. Si uno está fuera de su rango no cambia ninguno. `puedeAbrirDesdePanel` se cambia con `PUT .../apertura-desde-panel` y `estaIndicadorPagoHabilitado` es de solo lectura. Se registra en la bitácora con la acción `configuracion`, solo si algo cambia: un cuerpo vacío o que deja todo igual responde 200 con la configuración guardada, como el `PATCH` de vivienda. Los parámetros que usan la tablet o el controlador suben la versión del paquete sin conexión de todas las casetas.
+     * @description Cambio parcial: solo cambian los parámetros enviados. Si uno está fuera de su rango no cambia ninguno. `puedeAbrirDesdePanel` se cambia con `PUT .../apertura-desde-panel` y `estaIndicadorPagoHabilitado` es de solo lectura. Se registra en la bitácora con la acción `configuracion`, solo si algo cambia: un cuerpo vacío o que deja todo igual responde 200 con la configuración guardada, como el `PATCH` de vivienda. Los parámetros que usan la tablet o el controlador suben la versión del paquete sin conexión de todas las casetas. La usa la administración del fraccionamiento.
      */
     patch: operations['ConfiguracionesController_update']
     trace?: never
@@ -772,7 +772,7 @@ export interface paths {
     get?: never
     /**
      * Activar o desactivar la apertura desde el panel
-     * @description Acción crítica (RF-24): pide un código del autenticador de quien la hace. Se registra en la bitácora con la acción `configuracion`, solo si cambia. No sube la versión del paquete sin conexión.
+     * @description Acción crítica (RF-24): pide un código del autenticador de quien la hace. Se registra en la bitácora con la acción `configuracion`, solo si cambia. No sube la versión del paquete sin conexión. La usa la administración del fraccionamiento.
      */
     put: operations['ConfiguracionesController_cambiarAperturaDesdePanel']
     post?: never
@@ -791,18 +791,18 @@ export interface paths {
     }
     /**
      * Consultar el comercio vigente de una vivienda
-     * @description Sin la ruta interna del documento; el archivo se descarga aparte.
+     * @description Sin la ruta interna del documento; el archivo se descarga aparte. La usa la administración del fraccionamiento.
      */
     get: operations['ComerciosController_consultar']
     /**
      * Registrar o cambiar el comercio de una vivienda
-     * @description Sin comercio vigente lo registra (201): `multipart/form-data` con los cuatro datos y `documento` (uso de suelo o licencia de funcionamiento; PDF, JPEG o PNG de 10 MB o menos), que es obligatorio. Con comercio vigente reemplaza sus datos (200), sin documento (para cambiarlo, `PUT …/comercio/documento`); si todo queda igual responde lo guardado y no agrega fila a la bitácora. El alta, el cambio y la baja suben la versión del paquete sin conexión de todas las casetas. Cuenta en el límite de subidas (`UPLOAD_REQUESTS_PER_MINUTE`; 10 por minuto es el valor por omisión, de ejemplo), también cuando solo cambia datos en JSON.
+     * @description Sin comercio vigente lo registra (201): `multipart/form-data` con los cuatro datos y `documento` (uso de suelo o licencia de funcionamiento; PDF, JPEG o PNG de 10 MB o menos), que es obligatorio. Con comercio vigente reemplaza sus datos (200), sin documento (para cambiarlo, `PUT …/comercio/documento`); si todo queda igual responde lo guardado y no agrega fila a la bitácora. El alta, el cambio y la baja suben la versión del paquete sin conexión de todas las casetas. Cuenta en el límite de subidas (`UPLOAD_REQUESTS_PER_MINUTE`; 10 por minuto es el valor por omisión, de ejemplo), también cuando solo cambia datos en JSON. La usa la administración del fraccionamiento.
      */
     put: operations['ComerciosController_guardar']
     post?: never
     /**
      * Dar de baja el comercio de una vivienda
-     * @description Baja lógica. Sin comercio vigente responde 204 sin agregar fila a la bitácora. Desde la baja, los clientes siguen el flujo normal de visita.
+     * @description Baja lógica. Sin comercio vigente responde 204 sin agregar fila a la bitácora. Desde la baja, los clientes siguen el flujo normal de visita. La usa la administración del fraccionamiento.
      */
     delete: operations['ComerciosController_darDeBaja']
     options?: never
@@ -819,12 +819,12 @@ export interface paths {
     }
     /**
      * Descargar el documento del comercio
-     * @description El uso de suelo o la licencia del comercio vigente, como archivo adjunto.
+     * @description El uso de suelo o la licencia del comercio vigente, como archivo adjunto. La usa la administración del fraccionamiento.
      */
     get: operations['ComerciosController_descargarDocumento']
     /**
      * Sustituir el documento del comercio
-     * @description Solo el documento; los datos no cambian. El anterior se conserva. No sube la versión del paquete.
+     * @description Solo el documento; los datos no cambian. El anterior se conserva. No sube la versión del paquete. La usa la administración del fraccionamiento.
      */
     put: operations['ComerciosController_sustituirDocumento']
     post?: never
@@ -843,7 +843,7 @@ export interface paths {
     }
     /**
      * Viviendas sin comercio con volumen atípico de visitas
-     * @description Viviendas activas sin comercio vigente cuyas visitas del mes (accesos de tipo `visita`, en la zona horaria del fraccionamiento) rebasan `umbralVisitasAtipicasMes` de la configuración, de más a menos visitas. Con el umbral apagado responde la lista vacía. Solo informa: no sanciona ni avisa al residente (RF-91).
+     * @description Viviendas activas sin comercio vigente cuyas visitas del mes (accesos de tipo `visita`, en la zona horaria del fraccionamiento) rebasan `umbralVisitasAtipicasMes` de la configuración, de más a menos visitas. Con el umbral apagado responde la lista vacía. Solo informa: no sanciona ni avisa al residente (RF-91). La usa la administración del fraccionamiento.
      */
     get: operations['VolumenAtipicoController_buscar']
     put?: never
@@ -863,7 +863,7 @@ export interface paths {
     }
     /**
      * Listar los comercios
-     * @description Los comercios vigentes de todo el fraccionamiento, por nombre, cada uno como lo devuelve su consulta por vivienda más el domicilio de su vivienda. Los dados de baja no salen. Nunca trae la ruta del documento: el archivo se descarga por vivienda (`GET …/viviendas/{viviendaId}/comercio/documento`).
+     * @description Los comercios vigentes de todo el fraccionamiento, por nombre, cada uno como lo devuelve su consulta por vivienda más el domicilio de su vivienda. Los dados de baja no salen. Nunca trae la ruta del documento: el archivo se descarga por vivienda (`GET …/viviendas/{viviendaId}/comercio/documento`). La usa la administración del fraccionamiento.
      */
     get: operations['ListaComerciosController_buscarVigentes']
     put?: never
@@ -883,13 +883,13 @@ export interface paths {
     }
     /**
      * Listar los guardias vigentes
-     * @description Por nombre.
+     * @description La usa la administración del fraccionamiento. Los guardias que siguen vigentes, ordenados por nombre y por páginas. Nunca trae el PIN.
      */
     get: operations['GuardiasController_findAll']
     put?: never
     /**
      * Dar de alta un guardia
-     * @description El API genera su PIN de 6 dígitos y lo responde una sola vez: entrégaselo al guardia. Sube la versión del paquete sin conexión de todas las casetas.
+     * @description Solo si el fraccionamiento tiene encendida la opción `permiteGuardiasPropios`; si no, responde 403 (`guardias-los-asigna-la-empresa`). El API genera su PIN de 6 dígitos y lo responde una sola vez: entrégueselo al guardia. Sube la versión del paquete sin conexión de todas las casetas. La usa la administración del fraccionamiento.
      */
     post: operations['GuardiasController_create']
     delete?: never
@@ -907,7 +907,7 @@ export interface paths {
     }
     /**
      * Consultar un guardia
-     * @description También uno dado de baja. Nunca trae el PIN.
+     * @description También uno dado de baja. Nunca trae el PIN. La usa la administración del fraccionamiento.
      */
     get: operations['GuardiasController_findOne']
     put?: never
@@ -917,7 +917,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar el nombre de un guardia
-     * @description Solo de un guardia sin cuenta. Si queda igual, responde el guardia y no agrega fila a la bitácora.
+     * @description Solo si el fraccionamiento tiene encendida la opción `permiteGuardiasPropios` (si no, responde 403 `guardias-los-asigna-la-empresa`) y solo de un guardia sin cuenta. Si queda igual, responde el guardia y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['GuardiasController_update']
     trace?: never
@@ -933,7 +933,7 @@ export interface paths {
     put?: never
     /**
      * Restablecer el PIN de un guardia
-     * @description Genera un PIN nuevo y lo responde una sola vez; el anterior deja de servir. Sube la versión del paquete sin conexión.
+     * @description Genera un PIN nuevo y lo responde una sola vez; el anterior deja de servir. Sube la versión del paquete sin conexión. La usa la administración del fraccionamiento.
      */
     post: operations['GuardiasController_restablecerPin']
     delete?: never
@@ -953,7 +953,7 @@ export interface paths {
     put?: never
     /**
      * Pedir un código para vincular una tablet
-     * @description El panel lo muestra como QR y la tablet lo manda a `POST /tablet/vinculacion` con su llave pública. Vence a los 10 minutos y sirve una sola vez.
+     * @description El panel lo muestra como QR y la tablet lo manda a `POST /tablet/vinculacion` con su llave pública. Vence a los 10 minutos y sirve una sola vez. Solo la administración del fraccionamiento.
      */
     post: operations['TabletsController_emitirCodigo']
     delete?: never
@@ -971,7 +971,7 @@ export interface paths {
     }
     /**
      * Listar las tablets
-     * @description Vigentes y revocadas, las más nuevas primero. Nunca trae la llave.
+     * @description Vigentes y revocadas, las más nuevas primero. Nunca trae la llave. Solo la administración del fraccionamiento.
      */
     get: operations['TabletsController_findAll']
     put?: never
@@ -991,7 +991,7 @@ export interface paths {
     }
     /**
      * Consultar una tablet
-     * @description También una revocada.
+     * @description Los datos de una tablet del fraccionamiento, sin su llave. También devuelve una revocada. Solo la administración del fraccionamiento.
      */
     get: operations['TabletsController_findOne']
     put?: never
@@ -1013,7 +1013,7 @@ export interface paths {
     put?: never
     /**
      * Activar una tablet
-     * @description Acción crítica: pide un código del autenticador y los primeros 16 caracteres de la huella que muestra la tablet. Sin activar, la tablet no usa ninguna ruta de la caseta (403 `tablet-sin-activar`), tampoco la del paquete sin conexión (ADR 0004). Una tablet ya activada responde 200 sin cambios.
+     * @description Acción crítica: pide un código del autenticador y los primeros 16 caracteres de la huella que muestra la tablet. Sin activar, la tablet no usa ninguna ruta de la caseta (403 `tablet-sin-activar`), tampoco la del paquete sin conexión (ADR 0004). Una tablet ya activada responde 200 sin cambios. Solo la administración del fraccionamiento.
      */
     post: operations['TabletsController_activar']
     delete?: never
@@ -1033,7 +1033,7 @@ export interface paths {
     put?: never
     /**
      * Revocar una tablet
-     * @description Acción crítica: pide un código de su autenticador. La revocación es definitiva; si la tablet tiene un turno abierto, se cierra. Una tablet ya revocada responde 204 sin cambios.
+     * @description Acción crítica: pide un código de su autenticador. La revocación es definitiva; si la tablet tiene un turno abierto, se cierra. Una tablet ya revocada responde 204 sin cambios. Solo la administración del fraccionamiento.
      */
     post: operations['TabletsController_revocar']
     delete?: never
@@ -1053,7 +1053,7 @@ export interface paths {
     put?: never
     /**
      * Vincular una tablet con su código
-     * @description La tablet genera su par Ed25519, lee el QR y manda el código, su llave pública y la firma del código. Desde ese momento firma cada petición (ADR 0006), y hasta que la administración la active todas sus demás rutas responden 403 `tablet-sin-activar`.
+     * @description La tablet genera su par Ed25519, lee el QR y manda el código, su llave pública y la firma del código. Desde ese momento firma cada petición (ADR 0006), y hasta que la administración la active todas sus demás rutas responden 403 `tablet-sin-activar`. No pide sesión.
      */
     post: operations['VinculacionController_vincular']
     delete?: never
@@ -1089,7 +1089,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Consultar el turno abierto de la tablet */
+    /**
+     * Consultar el turno abierto de la tablet
+     * @description El turno que está abierto en esta tablet, con el nombre del guardia y, si está en descanso, desde cuándo. La usa la app de la caseta, con la firma de la tablet.
+     */
     get: operations['TurnosController_consultar']
     put?: never
     post?: never
@@ -1132,7 +1135,7 @@ export interface paths {
     }
     /**
      * Listar los turnos de un guardia
-     * @description Del turno que empezó más recientemente al más antiguo. También de un guardia dado de baja: la historia no se borra. Cada turno trae el id de su tablet y sus horas (`terminadoEn` es `null` si sigue abierto), sin el nombre del guardia ni datos de su cuenta.
+     * @description Del turno que empezó más recientemente al más antiguo. También de un guardia dado de baja: la historia no se borra. Cada turno trae el id de su tablet y sus horas (`terminadoEn` es `null` si sigue abierto), sin el nombre del guardia ni datos de su cuenta. La usa la administración del fraccionamiento.
      */
     get: operations['TurnosRegistradosController_listarDeGuardia']
     put?: never
@@ -1152,7 +1155,7 @@ export interface paths {
     }
     /**
      * Listar los turnos de una tablet
-     * @description Del turno que empezó más recientemente al más antiguo, de todos los guardias que la usaron. También de una tablet revocada. Cada turno trae el id de su guardia y sus horas (`terminadoEn` es `null` si sigue abierto), sin el nombre del guardia ni datos de su cuenta.
+     * @description Del turno que empezó más recientemente al más antiguo, de todos los guardias que la usaron. También de una tablet revocada. Cada turno trae el id de su guardia y sus horas (`terminadoEn` es `null` si sigue abierto), sin el nombre del guardia ni datos de su cuenta. La usa la administración del fraccionamiento.
      */
     get: operations['TurnosRegistradosController_listarDeTablet']
     put?: never
@@ -1172,7 +1175,7 @@ export interface paths {
     }
     /**
      * Consultar la bitácora del turno abierto de la tablet
-     * @description Reúne hasta 500 hechos del turno abierto (cambios de etapa de accesos del turno o hechos por él, aperturas sin tags, excepciones solicitadas y decididas, paquetes recibidos y entregados, y alertas de dentro activadas desde el inicio del turno o confirmadas y cerradas por él), del más reciente al más antiguo. No incluye datos personales de residentes, identificaciones ni sustentos de restricciones.
+     * @description Reúne hasta 500 hechos del turno abierto (cambios de etapa de accesos del turno o hechos por él, todas las aperturas de los carriles de la caseta desde el inicio del turno de cualquier medio —`tag`, `tablet`, `panel` o `boton_fisico`— sin duplicar las que ya salen por un acceso, excepciones solicitadas y decididas, paquetes recibidos y entregados, y alertas de dentro activadas desde el inicio del turno o confirmadas y cerradas por él), del más reciente al más antiguo. Solo incluye datos de esa caseta; una placa purgada aparece como `null` y nunca incluye teléfonos, correos, identificaciones ni sustentos de restricciones.
      */
     get: operations['TabletBitacoraTurnoController_consultar']
     put?: never
@@ -1316,7 +1319,7 @@ export interface paths {
     }
     /**
      * Flujo SSE de los accesos de la caseta
-     * @description Server-Sent Events: `acceso-actualizado` con `{ accesoId }` cuando cambia la etapa de un acceso registrado en esta caseta; `lectura-tag` con `{ aperturaId }` cuando el controlador sube la lectura de un tag en un carril de esta caseta (el detalle, en `GET /tablet/lecturas-tag`); `lectura-sin-abrir` con `{ lecturaId }` cuando un tag no abrió la pluma y ocurrió hace 2 minutos o menos (el detalle, en `sinAbrir` de `GET /tablet/lecturas-tag`); `vehiculo-detectado` con `{ carrilId }` cuando un carril con señales detecta un vehículo hace 2 minutos o menos; `carriles-actualizados` con `{}` (agrupado por caseta cada 1 s) cuando cambia la posición de una pluma o la conexión de un controlador o lector (el detalle, en `GET /tablet/carriles`); `mensaje-recibido` con `{ residenteId, mensajeId }` cuando llega o se responde un mensaje del chat en cualquier caseta del fraccionamiento (el detalle, en `GET /tablet/conversaciones/{residenteId}/mensajes`); del Centinela, también para todas las casetas del fraccionamiento: `cola-centinela-actualizada` con `{ servicioId }` cuando un servicio entra a la cola o cambia (la cola, en `GET /tablet/servicios-centinela`), `centinela-actualizado` con `{ centinelaId }` cuando un Centinela cambia de estado (su estado, en `GET /tablet/centinelas`) y `novedad-centinela` con `{ novedad: "aviso-contestado", servicioId, viviendaId, avisoId, respuesta }` cuando la vivienda contesta un aviso (`respuesta` es `sin_problema` o `es_emergencia`) o con `{ novedad: "riesgo-confirmado", servicioId, viviendaId }` cuando un guardia confirma un riesgo; `paquete-cambiado` con `{ casetaId, version }` al abrir el flujo (la versión vigente) y cada vez que sube la del paquete sin conexión de esta caseta, a lo más uno cada 5 s (si no es la de su paquete, la tablet pide `POST /tablet/paquete`); y `latido` cada 25 s. La petición que abre el flujo se firma como cualquier otra. Al reconectar, la tablet llama a `GET /tablet/accesos`, `GET /tablet/servicios-centinela` y `GET /tablet/centinelas`; los eventos perdidos no se reenvían. Cada tablet tiene un solo flujo: abrir otro cierra el anterior. La app abre UNA sola conexión a este flujo: si abre dos y cada una reconecta sola, se cierran entre sí sin fin, porque el cliente no distingue el reemplazo de una caída. También se cierra al revocar la tablet. Contrato de los eventos: `contracts/asyncapi.yaml`.
+     * @description Server-Sent Events: `acceso-actualizado` con `{ accesoId }` cuando cambia la etapa de un acceso registrado en esta caseta; `lectura-tag` con `{ aperturaId }` cuando el controlador sube la lectura de un tag en un carril de esta caseta (el detalle, en `GET /tablet/lecturas-tag`); `lectura-sin-abrir` con `{ lecturaId }` cuando un tag no abrió la pluma y ocurrió hace 2 minutos o menos (el detalle, en `sinAbrir` de `GET /tablet/lecturas-tag`); `vehiculo-detectado` con `{ carrilId }` cuando un carril con señales detecta un vehículo hace 2 minutos o menos; `carriles-actualizados` con `{}` (agrupado por caseta cada 1 s) cuando cambia la posición de una pluma o la conexión de un controlador o lector (el detalle, en `GET /tablet/carriles`), o se guarda una apertura del panel o con el botón físico (en `GET /tablet/turnos/actual/bitacora`); `mensaje-recibido` con `{ residenteId, mensajeId }` cuando llega o se responde un mensaje del chat en cualquier caseta del fraccionamiento (el detalle, en `GET /tablet/conversaciones/{residenteId}/mensajes`); del Centinela, también para todas las casetas del fraccionamiento: `cola-centinela-actualizada` con `{ servicioId }` cuando un servicio entra a la cola o cambia (la cola, en `GET /tablet/servicios-centinela`), `centinela-actualizado` con `{ centinelaId }` cuando un Centinela cambia de estado (su estado, en `GET /tablet/centinelas`) y `novedad-centinela` con `{ novedad: "aviso-contestado", servicioId, viviendaId, avisoId, respuesta }` cuando la vivienda contesta un aviso (`respuesta` es `sin_problema` o `es_emergencia`) o con `{ novedad: "riesgo-confirmado", servicioId, viviendaId }` cuando un guardia confirma un riesgo; `paquete-cambiado` con `{ casetaId, version }` al abrir el flujo (la versión vigente) y cada vez que sube la del paquete sin conexión de esta caseta, a lo más uno cada 5 s (si no es la de su paquete, la tablet pide `POST /tablet/paquete`); y `latido` cada 25 s. La petición que abre el flujo se firma como cualquier otra. Al reconectar, la tablet llama a `GET /tablet/accesos`, `GET /tablet/servicios-centinela` y `GET /tablet/centinelas`; los eventos perdidos no se reenvían. Cada tablet tiene un solo flujo: abrir otro cierra el anterior. La app abre UNA sola conexión a este flujo: si abre dos y cada una reconecta sola, se cierran entre sí sin fin, porque el cliente no distingue el reemplazo de una caída. También se cierra al revocar la tablet. Contrato de los eventos: `contracts/asyncapi.yaml`.
      */
     get: operations['TabletAccesosController_flujo']
     put?: never
@@ -1336,7 +1339,7 @@ export interface paths {
     }
     /**
      * Buscar accesos que están adentro del fraccionamiento
-     * @description Los accesos que ya entraron y no han salido (`abrio` y `paso`), de cualquier caseta del fraccionamiento, cuya placa (comparada también sin espacios ni guiones), nombre, empresa o domicilio de alguna vivienda destino contiene `busqueda` (sin distinguir mayúsculas). Devuelve hasta 20, del más reciente al más antiguo, y `hayMas` indica si hay más coincidencias.
+     * @description Los accesos que ya entraron y no han salido (`abrio` y `paso`), de cualquier caseta del fraccionamiento, cuya placa (comparada también sin espacios ni guiones), nombre, empresa o domicilio de alguna vivienda destino contiene `busqueda` (sin distinguir mayúsculas). Devuelve hasta 20, del más reciente al más antiguo, y `hayMas` indica si hay más coincidencias. La usa la tablet de la caseta.
      */
     get: operations['TabletAccesosController_buscarAdentro']
     put?: never
@@ -1422,7 +1425,7 @@ export interface paths {
     put?: never
     /**
      * Validar un QR o un PIN
-     * @description Dice qué es el código, a qué vivienda va, quién lo dio, con su nombre (`residenteNombre`), y si deja entrar ahora o por qué no. No gasta un uso: lo gasta el acceso que se registra con él. Con el Mi QR de un residente vigente dice quién es y su vivienda (`tipo` `mi_qr`); la pluma se abre con su `residenteId` en `POST /tablet/aperturas`. Un código revocado, de otro fraccionamiento o desconocido, y el Mi QR de quien no es residente vigente, responden `reconocido: false`, sin más. Pide un turno abierto.
+     * @description Dice qué es el código, a qué vivienda va, quién lo dio, con su nombre (`residenteNombre`), y si deja entrar ahora o por qué no. No gasta un uso: lo gasta el acceso o la apertura que se registra con él. Con el Mi QR de un residente vigente dice quién es y su vivienda (`tipo` `mi_qr`); si el código sigue sin usar devuelve `comprobante` y `venceEn` (30 segundos) para abrir con `residenteId` en `POST /tablet/aperturas`, y si ya abrió la pluma responde `vale: false` con `motivo: codigo-ya-usado` sin comprobante. Un código revocado, de otro fraccionamiento o desconocido, y el Mi QR de quien no es residente vigente, responden `reconocido: false`, sin más. Pide un turno abierto.
      */
     post: operations['TabletCodigosController_validar']
     delete?: never
@@ -1440,7 +1443,7 @@ export interface paths {
     }
     /**
      * Listar los residentes
-     * @description Ordenados por calle, número exterior e interior de la vivienda, nombre e id. Sin filtros, trae a todos, en cualquier estado. Los filtros se combinan con «y». La búsqueda es por nombre (cualquier parte de él), sin distinguir mayúsculas de minúsculas; con 4 a 10 dígitos busca por el final del teléfono y también por el nombre, y basta con que coincida uno de los dos. El teléfono va completo para quien administra; en la precarga pendiente de una cuenta que ya existía, y en quien ya no tiene un vínculo vigente ni pendiente con el fraccionamiento (rechazado, dado de baja o huésped vencido, sin otro vínculo como residente, administrador o guardia), el nombre y el teléfono van en `null`, el renglón sigue en la lista y la búsqueda no lo encuentra por ellos. Nunca trae el correo.
+     * @description Ordenados por calle, número exterior e interior de la vivienda, nombre e id. Sin filtros, trae a todos, en cualquier estado. Los filtros se combinan con «y». La búsqueda es por nombre (cualquier parte de él), sin distinguir mayúsculas de minúsculas; con 4 a 10 dígitos busca por el final del teléfono y también por el nombre, y basta con que coincida uno de los dos. El teléfono va completo para quien administra; en la precarga pendiente de una cuenta que ya existía, y en quien ya no tiene un vínculo vigente ni pendiente con el fraccionamiento (rechazado, dado de baja o huésped vencido, sin otro vínculo como residente, administrador o guardia), el nombre y el teléfono van en `null`, el renglón sigue en la lista y la búsqueda no lo encuentra por ellos. Nunca trae el correo. La usa la administración del fraccionamiento.
      */
     get: operations['ResidentesController_findAll']
     put?: never
@@ -1454,7 +1457,7 @@ export interface paths {
      *     - El propietario no residente no cae con esa baja: se le da de baja aparte, con `DELETE …/residentes/{residenteId}`, antes de precargarlo como titular; si no, sigue el 409 `ya-es-residente`.
      *     - Quién aprueba el alta depende de cómo llegó: la solicitud que la persona hizo desde la aplicación y la precarga de una cuenta nueva las aprueba la administración con `POST …/residentes/{residenteId}/aprobacion` (la precarga de una cuenta nueva también se aprueba sola cuando la persona verifica su teléfono); la precarga de una cuenta que ya existía solo la acepta la persona en la aplicación.
      *     - Si cambian la ocupación o el fin del contrato, use `PATCH …/viviendas/{viviendaId}`.
-     *     - Por último, desbloquee con `POST …/tags/{tagId}/desbloqueo` los tags que sigan en uso: el alta del nuevo titular no los desbloquea.
+     *     - Por último, desbloquee con `POST …/tags/{tagId}/desbloqueo` los tags que sigan en uso: el alta del nuevo titular no los desbloquea. La usa la administración del fraccionamiento.
      */
     post: operations['ResidentesController_create']
     delete?: never
@@ -1472,21 +1475,21 @@ export interface paths {
     }
     /**
      * Consultar un residente
-     * @description También devuelve a un residente rechazado, dado de baja o vencido. Nunca trae el correo, el secreto del Mi QR ni la ruta del comprobante: de este solo dice si está cargado.
+     * @description También devuelve a un residente rechazado, dado de baja o vencido. Nunca trae el correo, el secreto del Mi QR ni la ruta del comprobante: de este solo dice si está cargado. La usa la administración del fraccionamiento.
      */
     get: operations['ResidentesController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja a un residente
-     * @description Baja lógica: el residente deja de actuar en su vivienda desde su siguiente petición, su Mi QR sale del paquete de las casetas en la misma transacción y, si su cuenta se queda sin ningún otro papel vigente (residente, administrador o guardia), se cierran todas sus sesiones. La baja de un titular también da de baja a los integrantes de su vivienda y a los huéspedes que invitó; la de un propietario no residente, a los huéspedes que invitó. En la misma transacción cancela los permisos de obra aprobados sin terminar que pidió (también los que aún no empiezan), cada uno con su fila en la bitácora; revoca los códigos de visita que dieron él y quienes caen con él, y cancela lo que pidieron del Centinela: los servicios sin empezar y los Modos Vacaciones sin terminar, con sus revisiones sin empezar (el apoyo a una alerta de pánico sigue). Cada residente afectado queda en la bitácora de administradores. Solo se da de baja a un residente aprobado o a un huésped cuya estancia ya venció: una solicitud pendiente se rechaza en su lugar. Repetir la baja responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica: el residente deja de actuar en su vivienda desde su siguiente petición, su Mi QR sale del paquete de las casetas en la misma transacción y, si su cuenta se queda sin ningún otro papel vigente (residente, administrador o guardia), se cierran todas sus sesiones. La baja de un titular también da de baja a los integrantes de su vivienda y a los huéspedes que invitó; la de un propietario no residente, a los huéspedes que invitó. En la misma transacción cancela los permisos de obra aprobados sin terminar que pidió (también los que aún no empiezan), cada uno con su fila en la bitácora; revoca los códigos de visita que dieron él y quienes caen con él, y cancela lo que pidieron del Centinela: los servicios sin empezar y los Modos Vacaciones sin terminar, con sus revisiones sin empezar (el apoyo a una alerta de pánico sigue). Cada residente afectado queda en la bitácora de administradores. Solo se da de baja a un residente aprobado o a un huésped cuya estancia ya venció: una solicitud pendiente se rechaza en su lugar. Repetir la baja responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     delete: operations['BajaResidentesController_darDeBaja']
     options?: never
     head?: never
     /**
      * Corregir un residente
-     * @description Cambio parcial, con al menos un campo: uno ausente no cambia y `null` es un error. El nombre solo se corrige mientras la cuenta no haya verificado su teléfono; después lo cambia la persona desde la aplicación. `esMayorDeEdad` solo cambia en un integrante (por ejemplo, al cumplir 18 años). El papel, la vivienda y la cuenta no se cambian: para eso se da de baja y se da de alta de nuevo. Si nada cambia, responde el residente como está y no agrega fila a la bitácora.
+     * @description Cambio parcial, con al menos un campo: uno ausente no cambia y `null` es un error. El nombre solo se corrige mientras la cuenta no haya verificado su teléfono; después lo cambia la persona desde la aplicación. `esMayorDeEdad` solo cambia en un integrante (por ejemplo, al cumplir 18 años). El papel, la vivienda y la cuenta no se cambian: para eso se da de baja y se da de alta de nuevo. Si nada cambia, responde el residente como está y no agrega fila a la bitácora. La usa la administración del fraccionamiento.
      */
     patch: operations['ResidentesController_update']
     trace?: never
@@ -1502,7 +1505,7 @@ export interface paths {
     put?: never
     /**
      * Aprobar una solicitud
-     * @description Aprueba a un residente pendiente: queda vigente en ese momento y se le asigna su Mi QR nuevo, que nunca sale en una respuesta. Sube la versión del paquete de las casetas y queda en la bitácora de administradores. Un titular o un propietario no residente solo se aprueba si la vivienda no tiene ya otro vigente; un propietario no residente, solo con su comprobante de propiedad cargado. La precarga de una persona que ya tenía cuenta no la aprueba la administración: la acepta la propia persona desde su aplicación (`precarga-por-aceptar`), y la administración solo puede rechazarla. Tampoco se aprueba el registro de una cuenta anonimizada (`cuenta-anonimizada`). Sin cuerpo.
+     * @description Aprueba a un residente pendiente: queda vigente en ese momento y se le asigna su Mi QR nuevo, que nunca sale en una respuesta. Sube la versión del paquete de las casetas y queda en la bitácora de administradores. Un titular o un propietario no residente solo se aprueba si la vivienda no tiene ya otro vigente; un propietario no residente, solo con su comprobante de propiedad cargado. La precarga de una persona que ya tenía cuenta no la aprueba la administración: la acepta la propia persona desde su aplicación (`precarga-por-aceptar`), y la administración solo puede rechazarla. Tampoco se aprueba el registro de una cuenta anonimizada (`cuenta-anonimizada`). Sin cuerpo. La usa la administración del fraccionamiento.
      */
     post: operations['DecisionSolicitudesController_aprobar']
     delete?: never
@@ -1522,7 +1525,7 @@ export interface paths {
     put?: never
     /**
      * Rechazar una solicitud
-     * @description Rechaza a un residente pendiente: queda rechazado en ese momento y la persona puede volver a solicitar su alta. Queda en la bitácora de administradores. Sin cuerpo.
+     * @description Rechaza a un residente pendiente: queda rechazado en ese momento y la persona puede volver a solicitar su alta. Queda en la bitácora de administradores. Sin cuerpo. La usa la administración del fraccionamiento.
      */
     post: operations['DecisionSolicitudesController_rechazar']
     delete?: never
@@ -1540,12 +1543,12 @@ export interface paths {
     }
     /**
      * Descargar el comprobante de propiedad
-     * @description El archivo del comprobante vigente, como adjunto y con su tipo de contenido. Sale por el API, después de comprobar que quien lo pide administra el fraccionamiento del residente; no hay enlaces para compartir. Funciona con el residente en cualquier estado.
+     * @description El archivo del comprobante vigente, como adjunto y con su tipo de contenido. Sale por el API, después de comprobar que quien lo pide administra el fraccionamiento del residente; no hay enlaces para compartir. Funciona con el residente en cualquier estado. La usa la administración del fraccionamiento.
      */
     get: operations['ComprobantePropiedadController_descargar']
     /**
      * Cargar o sustituir el comprobante de propiedad
-     * @description Solo para un propietario no residente pendiente, o aprobado y vigente. `multipart/form-data` con el archivo en `comprobante` (PDF, JPEG o PNG de 10 MB o menos): se reconoce por su contenido, no por su nombre. Si ya tenía uno, el anterior se conserva en el almacenamiento. Queda en la bitácora de administradores y no sube la versión del paquete de las casetas. Un propietario pendiente no se aprueba sin su comprobante (`comprobante-requerido` en `POST …/aprobacion`). Responde al residente, que dice `tieneComprobantePropiedad` pero nunca la ruta del archivo.
+     * @description Solo para un propietario no residente pendiente, o aprobado y vigente. `multipart/form-data` con el archivo en `comprobante` (PDF, JPEG o PNG de 10 MB o menos): se reconoce por su contenido, no por su nombre. Si ya tenía uno, el anterior se conserva en el almacenamiento. Queda en la bitácora de administradores y no sube la versión del paquete de las casetas. Un propietario pendiente no se aprueba sin su comprobante (`comprobante-requerido` en `POST …/aprobacion`). Responde al residente, que dice `tieneComprobantePropiedad` pero nunca la ruta del archivo. La usa la administración del fraccionamiento.
      */
     put: operations['ComprobantePropiedadController_cargar']
     post?: never
@@ -1566,7 +1569,7 @@ export interface paths {
     put?: never
     /**
      * Consultar una invitación
-     * @description Antes de canjearla: el fraccionamiento, quién invita, la vivienda (o una página de las viviendas activas para elegir, si la invitación es de todo el fraccionamiento) y los papeles que se pueden pedir. El código va en el cuerpo, no en la dirección.
+     * @description Antes de canjearla: el fraccionamiento, quién invita, la vivienda (o una página de las viviendas activas para elegir, si la invitación es de todo el fraccionamiento) y los papeles que se pueden pedir. El código va en el cuerpo, no en la dirección. La usa la app de residentes.
      */
     post: operations['CanjeInvitacionController_consultar']
     delete?: never
@@ -1586,7 +1589,7 @@ export interface paths {
     put?: never
     /**
      * Canjear una invitación
-     * @description Crea mi solicitud de alta en la vivienda de la invitación, o en la que elegí si es de todo el fraccionamiento. Queda pendiente hasta que la administración la decide. Con la invitación de un titular entro como integrante y quedo aprobado, con mi Mi QR. Cada canje crea una solicitud: la invitación no tiene límite de usos.
+     * @description Crea mi solicitud de alta en la vivienda de la invitación, o en la que elegí si es de todo el fraccionamiento. Si mi cuenta aún no tiene nombre (la creó el código del SMS), `nombre` es obligatorio y se guarda en la cuenta; si ya tiene, se ignora. Queda pendiente hasta que la administración la decide. Con la invitación de un titular entro como integrante y quedo aprobado, con mi Mi QR. Cada canje crea una solicitud: la invitación no tiene límite de usos.
      */
     post: operations['CanjeInvitacionController_canjear']
     delete?: never
@@ -1644,7 +1647,7 @@ export interface paths {
     }
     /**
      * Ver mis precargas por aceptar
-     * @description Las precargas pendientes que la administración hizo con mi cuenta, en cualquier fraccionamiento, de la más antigua a la más reciente. Las de antes de verificar el teléfono se aprueban solas en esa verificación; las demás solo las aprueba la persona aquí (FR-044).
+     * @description Las precargas pendientes que la administración hizo con mi cuenta, en cualquier fraccionamiento, de la más antigua a la más reciente. Las de antes de verificar el teléfono se aprueban solas en esa verificación; las demás solo las aprueba la persona aquí (FR-044). La usa la app de residentes.
      */
     get: operations['PrecargasDeCuentaController_listar']
     put?: never
@@ -1744,7 +1747,7 @@ export interface paths {
     }
     /**
      * Ver mis solicitudes de alta
-     * @description Las solicitudes de alta que la persona hizo con una invitación en cualquier fraccionamiento, de la más reciente a la más antigua (hasta 50): las pendientes y las rechazadas en los últimos 30 días. No incluye las retiradas ni una rechazada si la misma cuenta ya tiene otro registro posterior en la misma vivienda.
+     * @description Las solicitudes de alta que la persona hizo con una invitación en cualquier fraccionamiento, de la más reciente a la más antigua (hasta 50): las pendientes y las rechazadas en los últimos 30 días. No incluye las retiradas ni una rechazada si la misma cuenta ya tiene otro registro posterior en la misma vivienda. La usa la app de residentes.
      */
     get: operations['SolicitudesDeCuentaController_listar']
     put?: never
@@ -1767,7 +1770,7 @@ export interface paths {
     post?: never
     /**
      * Retirar una solicitud pendiente
-     * @description La persona retira una solicitud de alta pendiente que hizo con una invitación (RF-61). Repetirlo sobre una que ella ya retiró responde 204 otra vez. No escribe en la bitácora de administradores.
+     * @description La persona retira una solicitud de alta pendiente que hizo con una invitación (RF-61). Repetirlo sobre una que ella ya retiró responde 204 otra vez. No escribe en la bitácora de administradores. La usa la app de residentes.
      */
     delete: operations['SolicitudesDeCuentaController_retirar']
     options?: never
@@ -1830,7 +1833,7 @@ export interface paths {
     put?: never
     /**
      * Invitar a un huésped
-     * @description El titular o el propietario no residente invita a un huésped con su teléfono y las fechas de su estancia. Pide la firma del teléfono (RF-67). Si el teléfono no tiene cuenta, se crea con el nombre; si ya la tiene, se usa sin cambiarla. Si la cuenta ya verificó su teléfono, el huésped no se vuelve residente hasta aceptar en su aplicación (`porAceptar: true`); si no, queda aprobado con su Mi QR (`porAceptar: false`). Su acceso vence solo al terminar la estancia.
+     * @description El titular o el propietario no residente invita a un huésped con su teléfono y las fechas de su estancia. Pide la firma del teléfono (RF-67). Si el teléfono no tiene cuenta, se crea con el nombre; si ya la tiene, se usa sin cambiarla. Si la cuenta ya verificó su teléfono, el huésped no se vuelve residente hasta aceptar en su aplicación (`porAceptar: true`); si no, queda aprobado con su Mi QR (`porAceptar: false`). Una vivienda tiene como máximo 10 huéspedes sin aceptar todavía, contando solo las estancias que no han terminado, y puede hacer como máximo 20 invitaciones de huésped en 24 horas, contando las canceladas. Su acceso vence solo al terminar la estancia.
      */
     post: operations['InvitacionesFamiliaController_invitarHuesped']
     delete?: never
@@ -1848,13 +1851,13 @@ export interface paths {
     }
     /**
      * Listar las invitaciones de registro
-     * @description Las del fraccionamiento, las de la administración y las que crearon los titulares para su familia, en cualquier estado, de la más reciente a la más antigua. Cada una trae su `estado` (`vigente`, `vencida` o `revocada`) y `venceEn`, pero nunca el código ni el enlace: el código se muestra una sola vez, al crear la invitación.
+     * @description La usa la administración del fraccionamiento. Las del fraccionamiento, las de la administración y las que crearon los titulares para su familia, en cualquier estado, de la más reciente a la más antigua. Cada una trae su `estado` (`vigente`, `vencida` o `revocada`) y `venceEn`, pero nunca el código ni el enlace: el código se muestra una sola vez, al crear la invitación.
      */
     get: operations['InvitacionesRegistroController_findAll']
     put?: never
     /**
      * Crear una invitación de registro
-     * @description Para una vivienda activa o, sin `viviendaId`, para todo el fraccionamiento. La respuesta trae el `codigo` (`XXXXX-XXXXX`) y el `enlace` que lo lleva, **una sola vez**: el código no se guarda y no se puede volver a mostrar, así que para reenviar una invitación se crea otra. Sirve 7 días desde su creación (`venceEn`), salvo que se revoque antes, y no tiene límite de usos: cada uso crea una solicitud de alta que sigue esperando aprobación.
+     * @description La usa la administración del fraccionamiento. Para una vivienda activa o, sin `viviendaId`, para todo el fraccionamiento. La respuesta trae el `codigo` (`XXXXX-XXXXX`) y el `enlace` que lo lleva, **una sola vez**: el código no se guarda y no se puede volver a mostrar, así que para reenviar una invitación se crea otra. Sirve 7 días desde su creación (`venceEn`), salvo que se revoque antes, y no tiene límite de usos: cada uso crea una solicitud de alta que sigue esperando aprobación.
      */
     post: operations['InvitacionesRegistroController_create']
     delete?: never
@@ -1875,7 +1878,7 @@ export interface paths {
     post?: never
     /**
      * Revocar una invitación de registro
-     * @description Revoca la invitación, también una vencida o la que creó un titular: su código deja de servir de inmediato y no se reactiva (para volver a invitar se crea otra). Repetir la revocación responde 204 igual que la primera vez y no agrega otra fila a la bitácora.
+     * @description La usa la administración del fraccionamiento. Revoca la invitación, también una vencida o la que creó un titular: su código deja de servir de inmediato y no se reactiva (para volver a invitar se crea otra). Repetir la revocación responde 204 igual que la primera vez y no agrega otra fila a la bitácora.
      */
     delete: operations['InvitacionesRegistroController_remove']
     options?: never
@@ -1892,7 +1895,7 @@ export interface paths {
     }
     /**
      * Listar los permisos de obra
-     * @description Primero los pendientes y después del más reciente al más antiguo, cada uno con su vivienda, quién lo pidió y su estado hoy. Por omisión, todos; `estado` y `viviendaId` los acotan.
+     * @description Primero los pendientes y después del más reciente al más antiguo, cada uno con su vivienda, quién lo pidió y su estado hoy. Por omisión, todos; `estado` y `viviendaId` los acotan. Solo quien administra el fraccionamiento.
      */
     get: operations['PermisosObraController_findAll']
     put?: never
@@ -1912,7 +1915,7 @@ export interface paths {
     }
     /**
      * Consultar un permiso de obra
-     * @description Con su vivienda, quién lo pidió, su estado hoy, la decisión y cuántas entradas hubo hoy con él (`entradasDeHoy`). También devuelve uno rechazado, cancelado o terminado.
+     * @description Con su vivienda, quién lo pidió, su estado hoy, la decisión y cuántas entradas hubo hoy con él (`entradasDeHoy`). También devuelve uno rechazado, cancelado o terminado. Solo quien administra el fraccionamiento.
      */
     get: operations['PermisosObraController_findOne']
     put?: never
@@ -1934,7 +1937,7 @@ export interface paths {
     put?: never
     /**
      * Aprobar o rechazar un permiso de obra
-     * @description Se decide una sola vez: queda a nombre de quien decide y en la bitácora de administradores, y sube la versión del paquete offline de las casetas. Repetir la misma decisión responde 200 con el permiso como está, sin agregar otra fila a la bitácora. No se aprueba uno cuya fecha de fin ya pasó, el de una vivienda dada de baja ni el de quien ya no es su propietario; rechazarlos sí se puede. El `motivo`, si se escribe, solo queda en la bitácora de administradores.
+     * @description Se decide una sola vez: queda a nombre de quien decide y en la bitácora de administradores, y sube la versión del paquete offline de las casetas. Repetir la misma decisión responde 200 con el permiso como está, sin agregar otra fila a la bitácora. No se aprueba uno cuya fecha de fin ya pasó, el de una vivienda dada de baja ni el de quien ya no es su propietario; rechazarlos sí se puede. El `motivo`, si se escribe, solo queda en la bitácora de administradores. La usa la administración del fraccionamiento.
      */
     post: operations['PermisosObraController_decidir']
     delete?: never
@@ -1954,7 +1957,7 @@ export interface paths {
     put?: never
     /**
      * Cancelar un permiso de obra
-     * @description Solo uno aprobado, también uno terminado. Deja de valer de inmediato, queda en la bitácora de administradores y sube la versión del paquete offline de las casetas. No se reactiva: el propietario pide otro. Repetir la cancelación responde 200 con el permiso como está, sin agregar otra fila a la bitácora. El `motivo`, si se escribe, solo queda en la bitácora de administradores.
+     * @description Solo uno aprobado, también uno terminado. Deja de valer de inmediato, queda en la bitácora de administradores y sube la versión del paquete offline de las casetas. No se reactiva: el propietario pide otro. Repetir la cancelación responde 200 con el permiso como está, sin agregar otra fila a la bitácora. El `motivo`, si se escribe, solo queda en la bitácora de administradores. La usa la administración del fraccionamiento.
      */
     post: operations['PermisosObraController_cancelar']
     delete?: never
@@ -1972,13 +1975,13 @@ export interface paths {
     }
     /**
      * Ver los permisos de obra de mi vivienda
-     * @description Los que se han pedido para la vivienda, cada uno con su estado de hoy: primero los pendientes y después del más reciente al más antiguo. Quien consulta ve siempre los que pidió con cualquiera de sus papeles vigentes en la vivienda; los demás, solo si se pidieron desde que es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda).
+     * @description Los que se han pedido para la vivienda, cada uno con su estado de hoy: primero los pendientes y después del más reciente al más antiguo. Quien consulta ve siempre los que pidió con cualquiera de sus papeles vigentes en la vivienda; los demás, solo si se pidieron desde que es de la casa con la ocupación actual (el mismo corte que la bitácora de la vivienda). La usa el propietario de la vivienda, desde la app.
      */
     get: operations['PermisosObraViviendaController_findAll']
     put?: never
     /**
      * Pedir un permiso de obra
-     * @description Queda `pendiente` hasta que la administración lo apruebe o lo rechace. Con uno aprobado, la caseta registra a los trabajadores dentro de sus fechas y de su horario sin pedir autorización cada vez. Un permiso no se edita: si algo cambia, se pide otro.
+     * @description Queda `pendiente` hasta que la administración lo apruebe o lo rechace. Con uno aprobado, la caseta registra a los trabajadores dentro de sus fechas y de su horario sin pedir autorización cada vez. Un permiso no se edita: si algo cambia, se pide otro. La usa el propietario de la vivienda, desde la app.
      */
     post: operations['PermisosObraViviendaController_create']
     delete?: never
@@ -1996,7 +1999,7 @@ export interface paths {
     }
     /**
      * Ver un permiso de obra de mi vivienda
-     * @description El permiso con su estado de hoy. Sirve para saber si la administración ya lo decidió.
+     * @description El permiso con su estado de hoy. Sirve para saber si la administración ya lo decidió. La usa el propietario de la vivienda, desde la app.
      */
     get: operations['PermisosObraViviendaController_findOne']
     put?: never
@@ -2016,13 +2019,13 @@ export interface paths {
     }
     /**
      * Listar los permisos de servicio
-     * @description De la fecha de inicio más reciente a la más antigua, cada uno con su estado hoy, quién lo dio y el servicio autorizado (tipo, responsable, teléfono y placas). Por omisión, los vigentes; `estado` elige otro y `busqueda` busca en la empresa y en la descripción.
+     * @description De la fecha de inicio más reciente a la más antigua, cada uno con su estado hoy, quién lo dio y el servicio autorizado (tipo, responsable, teléfono y placas). Por omisión, los vigentes; `estado` elige otro y `busqueda` busca en la empresa y en la descripción. Solo quien administra el fraccionamiento.
      */
     get: operations['PermisosServicioController_findAll']
     put?: never
     /**
      * Dar un permiso de servicio
-     * @description Con el tipo de servicio, la persona responsable, su teléfono y, si se tienen, hasta 10 placas. Queda a nombre de quien lo da y en la bitácora de administradores (sin el responsable, su teléfono ni las placas), y sube la versión del paquete offline de las casetas. Las horas van en la zona horaria del fraccionamiento y no cruzan la medianoche. No se da un permiso cuya vigencia ya terminó.
+     * @description Con el tipo de servicio, la persona responsable, su teléfono y, si se tienen, hasta 10 placas. Queda a nombre de quien lo da y en la bitácora de administradores (sin el responsable, su teléfono ni las placas), y sube la versión del paquete offline de las casetas. Las horas van en la zona horaria del fraccionamiento y no cruzan la medianoche. No se da un permiso cuya vigencia ya terminó. La usa la administración del fraccionamiento.
      */
     post: operations['PermisosServicioController_create']
     delete?: never
@@ -2040,7 +2043,7 @@ export interface paths {
     }
     /**
      * Consultar un permiso de servicio
-     * @description Con su estado hoy, quién lo dio y el servicio autorizado. También devuelve uno vencido o revocado; en uno registrado antes de que se pidieran, el tipo, el responsable y el teléfono son `null`.
+     * @description Con su estado hoy, quién lo dio y el servicio autorizado. También devuelve uno vencido o revocado; en uno registrado antes de que se pidieran, el tipo, el responsable y el teléfono son `null`. Solo quien administra el fraccionamiento.
      */
     get: operations['PermisosServicioController_findOne']
     put?: never
@@ -2062,7 +2065,7 @@ export interface paths {
     put?: never
     /**
      * Revocar un permiso de servicio
-     * @description Deja de valer de inmediato, también uno vencido o por iniciar, y sube la versión del paquete offline de las casetas. No se reactiva: para volver a dar acceso se da otro. El `motivo`, si se escribe, solo queda en la bitácora de administradores. Repetir la revocación responde 204 igual que la primera vez y no agrega otra fila a la bitácora.
+     * @description Deja de valer de inmediato, también uno vencido o por iniciar, y sube la versión del paquete offline de las casetas. No se reactiva: para volver a dar acceso se da otro. El `motivo`, si se escribe, solo queda en la bitácora de administradores. Repetir la revocación responde 204 igual que la primera vez y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     post: operations['PermisosServicioController_revocar']
     delete?: never
@@ -2122,7 +2125,7 @@ export interface paths {
     put?: never
     /**
      * Abrir la pluma de un carril
-     * @description A nombre del turno abierto, en un carril de la caseta de la tablet. Con el medio `tablet` (por omisión), exige controlador vigente y la `orden` firmada por la tablet: después de guardar la apertura, si es nueva y la orden no venció, la manda tal cual al controlador del carril por su canal y espera hasta 5 segundos su confirmación para responder `pluma` (`confirmada`, `sin-confirmar`, `sin-conexion` u `orden-vencida`); no guarda órdenes pendientes. Con `boton_fisico` (botón físico o control remoto, RF-27) admite un carril sin controlador pero sin señales de estado (`tieneSenalesEstado`), exige `motivo`, rechaza `orden` y `residenteId`, no manda nada al controlador y responde `pluma: null`. En un carril de entrada, con un acceso, el acceso pasa a `abrio` si puede abrirse; sin acceso (con `tablet`), el motivo es obligatorio salvo que se abra con el Mi QR de un residente vigente (`residenteId`, sin acceso ni motivo). El motivo también es obligatorio con un acceso cuyo código ya no vale. Con un servicio con permiso, el motivo queda `servicio_con_permiso` aunque no se mande (otro es 422); ese motivo no se admite sin un acceso con permiso. En un carril de salida no cambia la etapa del acceso. Al llegar al límite por hora del guardia (`limiteAperturasGuardiaHora`, RF-80) responde 429 `limite-de-aperturas`: cuentan solo las que se piden con `tablet` en un carril de entrada, con un motivo distinto de `emergencia` y sin un acceso registrado; las de un acceso, las de una emergencia, las de salida y las del botón físico, que ya se abrieron, ni cuentan ni se detienen. Reenviar el mismo `id` con los mismos datos (incluido el medio) responde lo guardado (200) sin volver a cambiar la etapa ni reenviar la orden al controlador (`pluma` responde `confirmada` si se recuerda o `sin-confirmar` si no).
+     * @description A nombre del turno abierto, en un carril de la caseta de la tablet. Con el medio `tablet` (por omisión), exige controlador vigente y la `orden` firmada por la tablet. Si la apertura es nueva, manda la orden tal cual al controlador del carril por su canal antes de terminar de guardarla: si la orden ya venció responde 409 `orden-vencida`, y si el controlador no está conectado (o la apertura no tiene controlador u orden) responde 409 `controlador-sin-conexion`; en los dos casos no se guarda nada (ni la apertura, ni el cambio de etapa, ni el aviso, ni cuenta para el límite por hora) y la tablet puede mandar el mismo `id` otra vez. Con la orden enviada espera hasta 5 segundos la confirmación del controlador para responder `pluma` (`confirmada` o `sin-confirmar`); la confirmación que llega después se guarda en `accesos.confirmaciones_apertura`. No guarda órdenes pendientes. Con `boton_fisico` (botón físico o control remoto, RF-27) admite un carril sin controlador pero sin señales de estado (`tieneSenalesEstado`), exige `motivo`, rechaza `orden` y `residenteId`, no manda nada al controlador y responde `pluma: null`. En un carril de entrada, con un acceso, el acceso pasa a `abrio` si puede abrirse; sin acceso (con `tablet`), el motivo es obligatorio salvo que se abra con el Mi QR de un residente vigente (`residenteId`, sin acceso ni motivo). El motivo también es obligatorio con un acceso cuyo código ya no vale. Con un servicio con permiso, el motivo queda `servicio_con_permiso` aunque no se mande (otro es 422); ese motivo no se admite sin un acceso con permiso. En un carril de salida no cambia la etapa del acceso. Al llegar al límite por hora del guardia (`limiteAperturasGuardiaHora`, RF-80) responde 429 `limite-de-aperturas`: cuentan solo las que se piden con `tablet` en un carril de entrada, con un motivo distinto de `emergencia` y sin un acceso registrado; las de un acceso, las de una emergencia, las de salida y las del botón físico, que ya se abrieron, ni cuentan ni se detienen. Reenviar el mismo `id` con los mismos datos (incluido el medio) responde lo guardado (200) sin volver a cambiar la etapa ni reenviar la orden al controlador (`pluma` responde `confirmada` si el controlador ya confirmó la orden o `sin-confirmar` si no).
      */
     post: operations['TabletAperturasController_registrar']
     delete?: never
@@ -2140,7 +2143,7 @@ export interface paths {
     }
     /**
      * Consultar una apertura
-     * @description Cualquier apertura del fraccionamiento, con su acceso como está ahora y el estado de `pluma` (`confirmada` si el API recuerda la confirmación, `sin-confirmar` si no, o `null` con `boton_fisico`). La tablet la pide para confirmar una apertura cuya respuesta no le llegó.
+     * @description Cualquier apertura del fraccionamiento, con su acceso como está ahora y el estado de `pluma` (`confirmada` si el controlador confirmó la orden, `sin-confirmar` si no, o `null` con `boton_fisico`). La tablet la pide para confirmar una apertura cuya respuesta no le llegó.
      */
     get: operations['TabletAperturasController_buscar']
     put?: never
@@ -2160,7 +2163,7 @@ export interface paths {
     }
     /**
      * Listar los motivos de apertura
-     * @description Los motivos con los que se registra por qué se abrió la pluma (RF-22), cada uno con su `codigo` y su `nombre` para mostrarlo, sin paginar. La lista es la misma en todos los fraccionamientos y sale en el orden en que la base la tiene. Sirve para poner nombre al `motivo` de una apertura; que un motivo esté en la lista no quiere decir que sirva para abrir en cualquier caso: las reglas de cada uno las dice la ruta que abre.
+     * @description La usa la administración del fraccionamiento. Los motivos con los que se registra por qué se abrió la pluma (RF-22), cada uno con su `codigo` y su `nombre` para mostrarlo, sin paginar. La lista es la misma en todos los fraccionamientos y sale en el orden en que la base la tiene. Sirve para poner nombre al `motivo` de una apertura; que un motivo esté en la lista no quiere decir que sirva para abrir en cualquier caso: las reglas de cada uno las dice la ruta que abre.
      */
     get: operations['MotivosAperturaController_listar']
     put?: never
@@ -2182,7 +2185,7 @@ export interface paths {
     put?: never
     /**
      * Pedir un código para vincular un controlador
-     * @description Para un controlador vigente, sin certificado o para reemplazar el suyo (FR-014). El instalador se lo pasa al aparato, que lo manda con su certificado a `POST /controlador/vinculacion`. Vence a los 10 minutos y sirve una vez. No cambia nada en el controlador ni en la bitácora.
+     * @description Para un controlador vigente, sin certificado o para reemplazar el suyo (FR-014). El instalador se lo pasa al aparato, que lo manda con su certificado a `POST /controlador/vinculacion`. Vence a los 10 minutos y sirve una vez. No cambia nada en el controlador ni en la bitácora. La usa la administración del fraccionamiento.
      */
     post: operations['ControladoresPanelController_pedirCodigo']
     delete?: never
@@ -2202,7 +2205,7 @@ export interface paths {
     put?: never
     /**
      * Confirmar la vinculación de un controlador
-     * @description Acción crítica (D19, FR-055): pide un código del autenticador de quien la hace y los primeros 16 caracteres de la huella que muestra el controlador, con o sin espacios y en mayúsculas o minúsculas. Si coinciden con la vinculación pendiente, registra el certificado, el anterior deja de valer y queda en la bitácora de administradores a nombre de quien confirma. Confirmar otra vez la que ya quedó registrada responde lo mismo, sin otra fila en la bitácora.
+     * @description Acción crítica (D19, FR-055): pide un código del autenticador de quien la hace y los primeros 16 caracteres de la huella que muestra el controlador, con o sin espacios y en mayúsculas o minúsculas. Si coinciden con la vinculación pendiente, registra el certificado, el anterior deja de valer y queda en la bitácora de administradores a nombre de quien confirma. Confirmar otra vez la que ya quedó registrada responde lo mismo, sin otra fila en la bitácora. La usa la administración del fraccionamiento.
      */
     post: operations['ControladoresPanelController_confirmar']
     delete?: never
@@ -2223,7 +2226,7 @@ export interface paths {
     post?: never
     /**
      * Retirar el certificado de un controlador
-     * @description Acción crítica (FR-052): pide un código del autenticador de quien la hace. Para un controlador perdido o robado: deja de conectarse en ese momento, aunque siga asignado a carriles activos, y queda en la bitácora de administradores. Un controlador vigente que ya no tiene certificado responde 204 sin cambios ni otra fila en la bitácora. Después se vincula el aparato nuevo con otro código o se revoca el controlador en el inventario.
+     * @description Acción crítica (FR-052): pide un código del autenticador de quien la hace. Para un controlador perdido o robado: deja de conectarse en ese momento, aunque siga asignado a carriles activos, y queda en la bitácora de administradores. Un controlador vigente que ya no tiene certificado responde 204 sin cambios ni otra fila en la bitácora. Después se vincula el aparato nuevo con otro código o se revoca el controlador en el inventario. La usa la administración del fraccionamiento.
      */
     delete: operations['ControladoresPanelController_retirarCertificado']
     options?: never
@@ -2282,7 +2285,7 @@ export interface paths {
     put?: never
     /**
      * Vincular un controlador con su código
-     * @description El aparato genera su par P-256, fabrica y firma con él su certificado (D17) y lo manda con el código (formatos-firmados §6). El certificado queda pendiente, sin tocar el controlador: no conecta hasta que alguien confirma los primeros 16 caracteres de `certificadoHuellaSha256` antes de `confirmarAntesDe` (D19): la administración en su panel si ella pidió el código, o Técnico si lo pidió la empresa; mientras, el anterior, si lo había, sigue valiendo. El código no sirve otra vez. Vincular de nuevo el mismo controlador reemplaza la vinculación pendiente.
+     * @description El aparato genera su par P-256, fabrica y firma con él su certificado (D17) y lo manda con el código (formatos-firmados §6). El certificado queda pendiente, sin tocar el controlador: no conecta hasta que alguien confirma los primeros 16 caracteres de `certificadoHuellaSha256` antes de `confirmarAntesDe` (D19): la administración en su panel si ella pidió el código, o Técnico si lo pidió la empresa; mientras, el anterior, si lo había, sigue valiendo. El código no sirve otra vez. Vincular de nuevo el mismo controlador reemplaza la vinculación pendiente. No pide sesión: la llama el propio controlador y basta el código de vinculación.
      */
     post: operations['ControladorDispositivoController_vincular']
     delete?: never
@@ -2360,7 +2363,7 @@ export interface paths {
     }
     /**
      * Listar las excepciones de acceso
-     * @description Por omisión, las pendientes: las que todavía se pueden decidir. Con `estado`, las aprobadas, las rechazadas o las vencidas. De la más reciente a la más antigua, cada una con su acceso (sin la placa), su caseta y hasta cuándo se puede decidir (`venceEn`).
+     * @description Por omisión, las pendientes: las que todavía se pueden decidir. Con `estado`, las aprobadas, las rechazadas o las vencidas. De la más reciente a la más antigua, cada una con su acceso (sin la placa), su caseta y hasta cuándo se puede decidir (`venceEn`). La usa la administración del fraccionamiento.
      */
     get: operations['ExcepcionesController_findAll']
     put?: never
@@ -2380,7 +2383,7 @@ export interface paths {
     }
     /**
      * Consultar una excepción de acceso
-     * @description Con su estado hoy, su acceso (sin la placa), las viviendas a las que va, su caseta y el guardia que la pidió. En una de la lista restringida, el registro que coincidió (`restriccion`) solo lo ve quien tiene el permiso de la lista restringida; los demás ven que es por la lista, con `restriccion` en `null`. También devuelve una ya decidida o vencida.
+     * @description Con su estado hoy, su acceso (sin la placa), las viviendas a las que va, su caseta y el guardia que la pidió. En una de la lista restringida, el registro que coincidió (`restriccion`) solo lo ve quien tiene el permiso de la lista restringida; los demás ven que es por la lista, con `restriccion` en `null`. También devuelve una ya decidida o vencida. La usa la administración del fraccionamiento.
      */
     get: operations['ExcepcionesController_findOne']
     put?: never
@@ -2402,7 +2405,7 @@ export interface paths {
     put?: never
     /**
      * Aprobar o rechazar una excepción de acceso
-     * @description Se decide una sola vez y dentro del plazo (5 minutos desde que llegó, por omisión): queda a nombre de quien decide y en la bitácora de administradores. Al aprobar, la tablet la ve y el guardia puede abrir con motivo «excepción». Al rechazar, el acceso queda cancelado a nombre de quien decide. Repetir la misma decisión responde 200 con la excepción como está, sin agregar otra fila a la bitácora. Decidir una de la lista restringida pide el permiso de la lista restringida, y aprobarla, además, el código del autenticador (`codigo`): es una acción crítica.
+     * @description Se decide una sola vez y dentro del plazo (5 minutos desde que llegó, por omisión): queda a nombre de quien decide y en la bitácora de administradores. Al aprobar, la tablet la ve y el guardia puede abrir con motivo «excepción». Al rechazar, el acceso queda cancelado a nombre de quien decide. Repetir la misma decisión responde 200 con la excepción como está, sin agregar otra fila a la bitácora. Decidir una de la lista restringida pide el permiso de la lista restringida, y aprobarla, además, el código del autenticador (`codigo`): es una acción crítica. La usa la administración del fraccionamiento.
      */
     post: operations['ExcepcionesController_decidir']
     delete?: never
@@ -2440,7 +2443,7 @@ export interface paths {
     }
     /**
      * Listar las coincidencias sospechosas de tags
-     * @description De la más antigua a la más reciente, cada una con el tag, el vehículo, la vivienda y las dos lecturas (caseta, carril y hora). Por omisión, las pendientes; con `estaPendiente=false`, solo las decididas. Una coincidencia no bloquea el tag: decide la administración.
+     * @description De la más antigua a la más reciente, cada una con el tag, el vehículo, la vivienda y las dos lecturas (caseta, carril y hora). Por omisión, las pendientes; con `estaPendiente=false`, solo las decididas. Una coincidencia no bloquea el tag: decide la administración. La usa la administración del fraccionamiento.
      */
     get: operations['CoincidenciasTagController_findAll']
     put?: never
@@ -2462,7 +2465,7 @@ export interface paths {
     put?: never
     /**
      * Decidir una coincidencia de tag
-     * @description La decisión se escribe una sola vez, con quién y cuándo, y queda en la bitácora. Con `legitima` el tag no cambia. Con `bloquear`, un tag activo queda `bloqueado` con motivo `otro` y sube la versión del paquete offline de las casetas (se puede desbloquear); uno ya bloqueado o revocado se queda como está. `bloquear` además veta su número: una vez revocado el tag, por la causa que sea, no se vuelve a registrar en el fraccionamiento (409 `epc-reportado`), salvo que antes se haya desbloqueado. Si el tag decidido ya está revocado, el veto es inmediato, y si su número ya está en otro tag activo, ese queda `bloqueado` con motivo `otro`, con su fila en la bitácora; la respuesta no cambia. Repetir la misma decisión responde como está, sin escribir ni registrar.
+     * @description La decisión se escribe una sola vez, con quién y cuándo, y queda en la bitácora. Con `legitima` el tag no cambia. Con `bloquear`, un tag activo queda `bloqueado` con motivo `otro` y sube la versión del paquete offline de las casetas (se puede desbloquear); uno ya bloqueado o revocado se queda como está. `bloquear` además veta su número: una vez revocado el tag, por la causa que sea, no se vuelve a registrar en el fraccionamiento (409 `epc-reportado`), salvo que antes se haya desbloqueado. Si el tag decidido ya está revocado, el veto es inmediato, y si su número ya está en otro tag activo, ese queda `bloqueado` con motivo `otro`, con su fila en la bitácora; la respuesta no cambia. Repetir la misma decisión responde como está, sin escribir ni registrar. La usa la administración del fraccionamiento.
      */
     post: operations['CoincidenciasTagController_decidir']
     delete?: never
@@ -2486,7 +2489,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un vehículo en una vivienda
-     * @description Nace vigente y sin tag; el tag se registra aparte (`POST …/vehiculos/{vehiculoId}/tags`). La placa se guarda en mayúsculas y sin espacios ni guiones, y es única entre los vehículos vigentes del fraccionamiento. Sube la versión del paquete offline de las casetas. Un lote admite vehículos; una vivienda dada de baja, no.
+     * @description Nace vigente y sin tag; el tag se registra aparte (`POST …/vehiculos/{vehiculoId}/tags`). La placa se guarda en mayúsculas y sin espacios ni guiones, y es única entre los vehículos vigentes del fraccionamiento. Sube la versión del paquete offline de las casetas. Un lote admite vehículos; una vivienda dada de baja, no. La usa la administración del fraccionamiento.
      */
     post: operations['VehiculosDeViviendaController_create']
     delete?: never
@@ -2504,7 +2507,7 @@ export interface paths {
     }
     /**
      * Buscar vehículos por placa o por el número del tag
-     * @description En todo el fraccionamiento, con exactamente uno de `placa` o `epc`. Por `placa` trae los vehículos que la contienen (solo los vigentes, salvo `incluirDadosDeBaja=true`). Por `epc` trae el vehículo de cada tag con ese número exacto, también si el tag está revocado o el vehículo dado de baja. Ordenados por placa e id; cada uno con el domicilio de su vivienda y su historial de tags.
+     * @description En todo el fraccionamiento, con exactamente uno de `placa` o `epc`. Por `placa` trae los vehículos que la contienen (solo los vigentes, salvo `incluirDadosDeBaja=true`). Por `epc` trae el vehículo de cada tag con ese número exacto, también si el tag está revocado o el vehículo dado de baja. Ordenados por placa e id; cada uno con el domicilio de su vivienda y su historial de tags. Solo la administración del fraccionamiento.
      */
     get: operations['VehiculosController_buscar']
     put?: never
@@ -2524,21 +2527,21 @@ export interface paths {
     }
     /**
      * Consultar un vehículo
-     * @description Con su historial de tags, del más nuevo al más antiguo. También devuelve un vehículo dado de baja.
+     * @description Con su historial de tags, del más nuevo al más antiguo. También devuelve un vehículo dado de baja. Solo la administración del fraccionamiento.
      */
     get: operations['VehiculosController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja un vehículo
-     * @description Baja lógica y definitiva: libera la placa, revoca su tag y sube la versión del paquete offline de las casetas. El tag queda con el motivo `baja_vehiculo`, salvo si estaba bloqueado por `robo` o `extravio` (conserva ese motivo) o tiene un reporte pendiente de la app (queda con el motivo del reporte, el más reciente): en esos casos su número no se vuelve a registrar en el fraccionamiento. Tampoco el de un tag que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después, aunque quede con `baja_vehiculo`. Repetirla responde igual y no agrega otra fila a la bitácora.
+     * @description Baja lógica y definitiva: libera la placa, revoca su tag y sube la versión del paquete offline de las casetas. El tag queda con el motivo `baja_vehiculo`, salvo si estaba bloqueado por `robo` o `extravio` (conserva ese motivo) o tiene un reporte pendiente de la app (queda con el motivo del reporte, el más reciente): en esos casos su número no se vuelve a registrar en el fraccionamiento. Tampoco el de un tag que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después, aunque quede con `baja_vehiculo`. Repetirla responde igual y no agrega otra fila a la bitácora. Solo la administración del fraccionamiento.
      */
     delete: operations['VehiculosController_remove']
     options?: never
     head?: never
     /**
      * Corregir un vehículo
-     * @description Cambio parcial de la placa, la marca, el modelo o el color, con las reglas del alta y al menos un campo; un campo ausente no cambia y `null` es un error. Conserva sus tags y no cambia de vivienda. Cambiar la placa sube la versión del paquete offline de las casetas. Si nada cambia, responde el vehículo como está y no agrega fila a la bitácora. Un vehículo dado de baja no se modifica.
+     * @description Cambio parcial de la placa, la marca, el modelo o el color, con las reglas del alta y al menos un campo; un campo ausente no cambia y `null` es un error. Conserva sus tags y no cambia de vivienda. Cambiar la placa sube la versión del paquete offline de las casetas. Si nada cambia, responde el vehículo como está y no agrega fila a la bitácora. Un vehículo dado de baja no se modifica. La usa la administración del fraccionamiento.
      */
     patch: operations['VehiculosController_update']
     trace?: never
@@ -2554,7 +2557,7 @@ export interface paths {
     put?: never
     /**
      * Registrar el tag de un vehículo
-     * @description El tag nace `activo` y sube la versión del paquete offline de las casetas. Un vehículo tiene a lo más un tag que no esté revocado; el número es único entre los tags no revocados del fraccionamiento y no puede ser el de uno revocado por `robo` o `extravio`, ni el de uno revocado que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después, y la vivienda no puede pasar de su máximo de tags (los bloqueados cuentan). En toda su vida, un vehículo admite a lo más 50 tags, contando los revocados.
+     * @description El tag nace `activo` y sube la versión del paquete offline de las casetas. Un vehículo tiene a lo más un tag que no esté revocado; el número es único entre los tags no revocados del fraccionamiento y no puede ser el de uno revocado por `robo` o `extravio`, ni el de uno revocado que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después, y la vivienda no puede pasar de su máximo de tags (los bloqueados cuentan). En toda su vida, un vehículo admite a lo más 50 tags, contando los revocados. La usa la administración del fraccionamiento.
      */
     post: operations['VehiculosController_createTag']
     delete?: never
@@ -2574,7 +2577,7 @@ export interface paths {
     put?: never
     /**
      * Bloquear un tag
-     * @description El tag deja de abrir la pluma y sube la versión del paquete offline de las casetas; se puede desbloquear. Con `robo` o `extravio` también marca un tag ya bloqueado o revocado por otra causa (`otro` o `baja_vehiculo`): cambia el motivo, el estado se queda como está (un revocado sigue `revocado`), agrega su fila a la bitácora y su número ya no se vuelve a registrar una vez revocado. Si el tag revocado se marca y su número ya está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo (con su fila en la bitácora; si ya estaba bloqueado por `robo` o `extravio`, no cambia) y se puede desbloquear; la respuesta es el tag de la ruta. Fuera de eso, si ya está bloqueado responde el tag como está, sin fila en la bitácora, y un tag revocado no se bloquea.
+     * @description El tag deja de abrir la pluma y sube la versión del paquete offline de las casetas; se puede desbloquear. Con `robo` o `extravio` también marca un tag ya bloqueado o revocado por otra causa (`otro` o `baja_vehiculo`): cambia el motivo, el estado se queda como está (un revocado sigue `revocado`), agrega su fila a la bitácora y su número ya no se vuelve a registrar una vez revocado. Si el tag revocado se marca y su número ya está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo (con su fila en la bitácora; si ya estaba bloqueado por `robo` o `extravio`, no cambia) y se puede desbloquear; la respuesta es el tag de la ruta. Fuera de eso, si ya está bloqueado responde el tag como está, sin fila en la bitácora, y un tag revocado no se bloquea. Solo la administración del fraccionamiento.
      */
     post: operations['TagsController_bloquear']
     delete?: never
@@ -2594,7 +2597,7 @@ export interface paths {
     put?: never
     /**
      * Desbloquear un tag
-     * @description El tag vuelve a `activo`, sin motivo (también deja de contar como robado o extraviado, y borra el veto que la decisión `bloquear` de una coincidencia puso sobre su número), y sube la versión del paquete offline de las casetas. Pide la `version` del tag que se mostró: si ya no es la suya (cambió el tag o se dio de baja al titular de su vivienda), no se desbloquea ni se anota nada, para no borrar algo que no se vio. Con la versión actual, si ya está activo responde el tag como está y no agrega fila a la bitácora, y un tag revocado no se desbloquea.
+     * @description El tag vuelve a `activo`, sin motivo (también deja de contar como robado o extraviado, y borra el veto que la decisión `bloquear` de una coincidencia puso sobre su número), y sube la versión del paquete offline de las casetas. Pide la `version` del tag que se mostró: si ya no es la suya (cambió el tag o se dio de baja al titular de su vivienda), no se desbloquea ni se anota nada, para no borrar algo que no se vio. Con la versión actual, si ya está activo responde el tag como está y no agrega fila a la bitácora, y un tag revocado no se desbloquea. La usa la administración del fraccionamiento.
      */
     post: operations['TagsController_desbloquear']
     delete?: never
@@ -2614,7 +2617,7 @@ export interface paths {
     put?: never
     /**
      * Sustituir un tag
-     * @description En una sola operación revoca el tag con el motivo indicado y registra el nuevo, `activo`, en el mismo vehículo y ligado al que sustituye (`sustituyeTagId`); sube la versión del paquete offline de las casetas. Si el tag está bloqueado por `robo` o `extravio` y se indica `otro`, queda revocado con el motivo que tenía; si no tiene esa marca pero sí un reporte pendiente, con el motivo del reporte (el más reciente). Si el nuevo no se puede registrar, el anterior no cambia. El número nuevo debe ser distinto del que reemplaza, no ser el de un tag revocado por `robo` o `extravio` en el fraccionamiento, ni el de uno revocado que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después. Un tag revocado no se sustituye. Tampoco el de un vehículo que ya tuvo 50 tags, contando los revocados. Pide además la `version` del tag que se mostró: si ya no es la suya (cambió el tag o se dio de baja al titular de su vivienda), no se sustituye ni se anota nada, para no dejar un tag activo sin haber visto el cambio. Si aplican varios rechazos, responde el primero en este orden: 422 por el cuerpo, 404, `tag-revocado` (también con una `version` vieja, porque `revocado` es final), `tag-cambiado`, `tope-de-tags-del-vehiculo`, `epc-repetido` por enviar el mismo número, `maximo-de-tags` o `epc-repetido` por el número de otro tag, y `epc-reportado`.
+     * @description En una sola operación revoca el tag con el motivo indicado y registra el nuevo, `activo`, en el mismo vehículo y ligado al que sustituye (`sustituyeTagId`); sube la versión del paquete offline de las casetas. Si el tag está bloqueado por `robo` o `extravio` y se indica `otro`, queda revocado con el motivo que tenía; si no tiene esa marca pero sí un reporte pendiente, con el motivo del reporte (el más reciente). Si el nuevo no se puede registrar, el anterior no cambia. El número nuevo debe ser distinto del que reemplaza, no ser el de un tag revocado por `robo` o `extravio` en el fraccionamiento, ni el de uno revocado que la decisión `bloquear` de una coincidencia señaló y no se desbloqueó después. Un tag revocado no se sustituye. Tampoco el de un vehículo que ya tuvo 50 tags, contando los revocados. Pide además la `version` del tag que se mostró: si ya no es la suya (cambió el tag o se dio de baja al titular de su vivienda), no se sustituye ni se anota nada, para no dejar un tag activo sin haber visto el cambio. Si aplican varios rechazos, responde el primero en este orden: 422 por el cuerpo, 404, `tag-revocado` (también con una `version` vieja, porque `revocado` es final), `tag-cambiado`, `tope-de-tags-del-vehiculo`, `epc-repetido` por enviar el mismo número, `maximo-de-tags` o `epc-repetido` por el número de otro tag, y `epc-reportado`. La usa la administración del fraccionamiento.
      */
     post: operations['TagsController_sustituir']
     delete?: never
@@ -2634,7 +2637,7 @@ export interface paths {
     put?: never
     /**
      * Revocar un tag
-     * @description Definitivo: el tag no vuelve a cambiar de estado y sube la versión del paquete offline de las casetas. Si está bloqueado por `robo` o `extravio` y se pide `otro`, conserva el motivo que tenía; si no tiene esa marca pero sí un reporte pendiente, queda con el motivo del reporte (el más reciente). La respuesta y la bitácora llevan el motivo que quedó guardado. Revocado por `robo` o `extravio`, su número no se vuelve a registrar en el fraccionamiento; por `otro`, queda libre, salvo que la decisión `bloquear` de una coincidencia haya señalado el tag y no se haya desbloqueado después. Pedirla con `robo` o `extravio` sobre un tag revocado por `otro` o `baja_vehiculo` lo marca: cambia solo el motivo y agrega su fila a la bitácora. Si el tag revocado se marca y su número ya está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo (con su fila en la bitácora; si ya estaba bloqueado por `robo` o `extravio`, no cambia) y se puede desbloquear; la respuesta es el tag de la ruta. Cualquier otra repetición responde el tag como está (conserva su motivo) y no agrega fila.
+     * @description Definitivo: el tag no vuelve a cambiar de estado y sube la versión del paquete offline de las casetas. Si está bloqueado por `robo` o `extravio` y se pide `otro`, conserva el motivo que tenía; si no tiene esa marca pero sí un reporte pendiente, queda con el motivo del reporte (el más reciente). La respuesta y la bitácora llevan el motivo que quedó guardado. Revocado por `robo` o `extravio`, su número no se vuelve a registrar en el fraccionamiento; por `otro`, queda libre, salvo que la decisión `bloquear` de una coincidencia haya señalado el tag y no se haya desbloqueado después. Pedirla con `robo` o `extravio` sobre un tag revocado por `otro` o `baja_vehiculo` lo marca: cambia solo el motivo y agrega su fila a la bitácora. Si el tag revocado se marca y su número ya está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo (con su fila en la bitácora; si ya estaba bloqueado por `robo` o `extravio`, no cambia) y se puede desbloquear; la respuesta es el tag de la ruta. Cualquier otra repetición responde el tag como está (conserva su motivo) y no agrega fila. Solo la administración del fraccionamiento.
      */
     post: operations['TagsController_revocar']
     delete?: never
@@ -2716,7 +2719,7 @@ export interface paths {
     }
     /**
      * Listar las alertas de pánico abiertas
-     * @description Las alertas dentro del fraccionamiento que nadie ha cerrado, de la más reciente a la más antigua, con su estado (`abierta` o `confirmada`), la hora en que se escaló, la vivienda, el nombre y el teléfono de quien la activó y su última ubicación (spec 009, T032). El teléfono solo va aquí y solo mientras la alerta esté sin cerrar: la tablet no lo guarda para usarlo sin conexión. Pide turno abierto en la tablet. La tablet la pide al abrir el turno y al reconectar el flujo.
+     * @description Las alertas dentro del fraccionamiento que nadie ha cerrado, de la más reciente a la más antigua, con su estado (`abierta` o `confirmada`), la hora en que se escaló, la vivienda, el nombre y el teléfono de quien la activó y su última ubicación (spec 009, T032). Para el plano (RF-42), cada alerta trae también dónde está la vivienda (`ubicacionVivienda`), el perímetro del fraccionamiento (`perimetro`) y dónde está la caseta de la tablet (`ubicacionCaseta`); cada uno es `null` si no está en el sistema. El teléfono solo va aquí y solo mientras la alerta esté sin cerrar: la tablet no lo guarda para usarlo sin conexión. Pide turno abierto en la tablet. La tablet la pide al abrir el turno y al reconectar el flujo.
      */
     get: operations['AlertasController_listar']
     put?: never
@@ -2758,7 +2761,7 @@ export interface paths {
     put?: never
     /**
      * Confirmar que el guardia atiende una alerta
-     * @description Queda a nombre del turno abierto de la tablet (spec 009, T023). Si ya la confirmó ese turno, responde la alerta sin cambios. Al confirmarla, las tablets del fraccionamiento reciben `alerta-actualizada` con `confirmada` y quien la activó, su notificación.
+     * @description Queda a nombre del turno abierto de la tablet (spec 009, T023). Si ya la confirmó ese turno, responde la alerta sin cambios. Al confirmarla, las tablets del fraccionamiento reciben `alerta-actualizada` con `confirmada` y quien la activó, su notificación. Responde la alerta con lo del plano, como la lista: `ubicacionVivienda`, `perimetro` y `ubicacionCaseta`.
      */
     post: operations['AlertasController_confirmar']
     delete?: never
@@ -2796,7 +2799,7 @@ export interface paths {
     }
     /**
      * Listar las alertas de pánico
-     * @description La administración (panel) ve todas; el guardia con turno abierto (app), las de dentro sin cerrar, con el nombre y el teléfono de quien activó; el residente (app), las que él activó, con su estado y sus horas. Quien es guardia en turno y residente recibe la lista del guardia: su propia alerta sale ahí con la forma del guardia, y las suyas cerradas o de fuera no salen (las ve una por una en `GET …/alertas/{alertaId}`).
+     * @description La administración (panel) ve todas; el guardia con turno abierto (app), las de dentro sin cerrar, con el nombre y el teléfono de quien activó; el residente (app), las que él activó, con su estado y sus horas. Quien es guardia en turno y residente recibe la lista del guardia: su propia alerta sale ahí con la forma del guardia, y las suyas cerradas o de fuera no salen (las ve una por una en `GET …/alertas/{alertaId}`). La usan la administración del fraccionamiento, en su panel, y la app.
      */
     get: operations['AlertasPanicoController_listar']
     put?: never
@@ -2816,7 +2819,7 @@ export interface paths {
     }
     /**
      * Ver una alerta de pánico
-     * @description La forma depende de quién pregunta: la administración (sin coordenadas de las de fuera), el guardia con turno abierto (solo de dentro y sin cerrar, con el teléfono) o quien la activó (estado y horas). Quien es guardia en turno y residente ve la que él activó como quien la activó, aunque en la lista le salga con la forma del guardia.
+     * @description La forma depende de quién pregunta: la administración (sin coordenadas de las de fuera), el guardia con turno abierto (solo de dentro y sin cerrar, con el teléfono) o quien la activó (estado y horas). Quien es guardia en turno y residente ve la que él activó como quien la activó, aunque en la lista le salga con la forma del guardia. La usan la administración del fraccionamiento, en su panel, y la app.
      */
     get: operations['AlertasPanicoController_ver']
     put?: never
@@ -2836,13 +2839,13 @@ export interface paths {
     }
     /**
      * Ver el recorrido de una alerta de pánico
-     * @description Las ubicaciones que mandó el teléfono, para la administración y el guardia con turno abierto. De una alerta de fuera, la administración recibe la lista vacía y el guardia, 404.
+     * @description Las ubicaciones que mandó el teléfono, para la administración y el guardia con turno abierto. De una alerta de fuera, la administración recibe la lista vacía y el guardia, 404. La usan la administración del fraccionamiento, en su panel, y la app del guardia.
      */
     get: operations['AlertasPanicoController_verRecorrido']
     put?: never
     /**
      * Mandar ubicaciones de una alerta
-     * @description El lote que la app manda mientras la alerta sigue sin cerrar. Solo la cuenta que la activó. Las repetidas (mismo `id`) se ignoran y las de precisión imposible se descartan, sin rechazar el lote. Una ubicación dentro del perímetro pasa una alerta de fuera a dentro, una sola vez, y entonces se avisa a la caseta como una alerta nueva.
+     * @description El lote que la app manda mientras la alerta sigue sin cerrar. Lo usa la app del residente o su reloj, con su sesión (`Bearer`), y solo la cuenta que activó la alerta. Las repetidas (mismo `id`) se ignoran y las de precisión imposible se descartan, sin rechazar el lote. Una ubicación dentro del perímetro pasa una alerta de fuera a dentro, una sola vez, y entonces se avisa a la caseta como una alerta nueva.
      */
     post: operations['AlertasResidenteController_registrarUbicaciones']
     delete?: never
@@ -2862,7 +2865,7 @@ export interface paths {
     put?: never
     /**
      * Cerrar una alerta de pánico
-     * @description La cierra la administración en cualquier momento; el guardia, con turno abierto, la que ya se confirmó (no ve las de fuera del fraccionamiento) y puede indicar el `resultado` (`sin-novedad` o `escalada-911`); y quien la activó, que puede marcarla como falsa alarma. Se cierra una sola vez: repetir el mismo cierre responde lo guardado y otro distinto, 409. Al cerrarla se avisa a quien la activó (si la cerró otra persona) y a sus contactos de emergencia, si se les había avisado.
+     * @description La cierra la administración en cualquier momento; el guardia, con turno abierto, la que ya se confirmó (no ve las de fuera del fraccionamiento) y puede indicar el `resultado` (`sin-novedad` o `escalada-911`); y quien la activó, que puede marcarla como falsa alarma. Se cierra una sola vez: repetir el mismo cierre responde lo guardado y otro distinto, 409. Al cerrarla se avisa a quien la activó (si la cerró otra persona) y a sus contactos de emergencia, si se les había avisado. La usan la administración del fraccionamiento, en su panel, y la app.
      */
     post: operations['AlertasPanicoController_cerrar']
     delete?: never
@@ -2920,13 +2923,13 @@ export interface paths {
     }
     /**
      * Listar los administradores
-     * @description Los administradores vigentes del fraccionamiento, del que lleva más tiempo al que lleva menos. De cada uno: nombre, correo, si puede gestionar la lista restringida, si ya configuró su autenticador y desde cuándo administra. El `id` es el que piden el cambio de permiso, la baja y el restablecimiento del doble factor. Nunca trae el teléfono ni nada de su contraseña o su autenticador. Los dados de baja no aparecen.
+     * @description Los administradores vigentes del fraccionamiento, del que lleva más tiempo al que lleva menos. De cada uno: nombre, correo, si puede gestionar la lista restringida, si ya configuró su autenticador y desde cuándo administra. El `id` es el que piden el cambio de permiso, la baja y el restablecimiento del doble factor. Nunca trae el teléfono ni nada de su contraseña o su autenticador. Los dados de baja no aparecen. La usa la administración del fraccionamiento.
      */
     get: operations['AdministradoresController_findAll']
     put?: never
     /**
      * Dar de alta a un administrador
-     * @description Acción crítica: pide un código de su autenticador. Un administrador da de alta a otro en su fraccionamiento, con las mismas reglas del comando de consola: si el correo no tiene cuenta, se crea con este nombre y teléfono y la persona recibe por correo el enlace para definir su contraseña; si ya tiene cuenta, el teléfono debe ser el de esa cuenta, no se le cambia nada y se le avisa por correo. Nace sin el permiso de la lista restringida: se le da después con `PATCH …/administradores/{administradorId}`. La respuesta nunca trae el enlace de la contraseña. El primer administrador de un fraccionamiento solo se da de alta por consola. Queda en la bitácora de administradores.
+     * @description Acción crítica: pide un código de su autenticador. Un administrador da de alta a otro en su fraccionamiento, con las mismas reglas del comando de consola: si el correo no tiene cuenta, se crea con este nombre y teléfono y la persona recibe por correo el enlace para definir su contraseña; si ya tiene cuenta, el teléfono debe ser el de esa cuenta, no se le cambia nada y se le avisa por correo. Nace sin el permiso de la lista restringida: se le da después con `PATCH …/administradores/{administradorId}`. La respuesta nunca trae el enlace de la contraseña. El primer administrador de un fraccionamiento solo se da de alta por consola. Queda en la bitácora de administradores. La usa la administración del fraccionamiento.
      */
     post: operations['AdministradoresController_create']
     delete?: never
@@ -2944,7 +2947,7 @@ export interface paths {
     }
     /**
      * Consultar un administrador
-     * @description Un administrador vigente del fraccionamiento. Uno dado de baja o de otro fraccionamiento responde 404, igual que uno que no existe. Nunca trae el teléfono ni nada de su contraseña o su autenticador.
+     * @description Un administrador vigente del fraccionamiento. Uno dado de baja o de otro fraccionamiento responde 404, igual que uno que no existe. Nunca trae el teléfono ni nada de su contraseña o su autenticador. La usa la administración del fraccionamiento.
      */
     get: operations['AdministradoresController_findOne']
     put?: never
@@ -2954,7 +2957,7 @@ export interface paths {
     head?: never
     /**
      * Dar o quitar el permiso de la lista restringida
-     * @description Acción crítica: pide un código del autenticador de quien la hace, que además ya tiene el permiso de la lista restringida en este fraccionamiento; si no, responde 403. Puede quitárselo a sí mismo. El permiso es de este fraccionamiento: no cambia el que la persona tenga en otro. Con el valor que ya tiene, no cambia nada ni agrega fila a la bitácora; si cambia, queda la acción `permiso` en la bitácora de administradores. Devuelve al administrador como queda.
+     * @description Acción crítica: pide un código del autenticador de quien la hace, que además ya tiene el permiso de la lista restringida en este fraccionamiento; si no, responde 403. Puede quitárselo a sí mismo. El permiso es de este fraccionamiento: no cambia el que la persona tenga en otro. Con el valor que ya tiene, no cambia nada ni agrega fila a la bitácora; si cambia, queda la acción `permiso` en la bitácora de administradores. Devuelve al administrador como queda. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     patch: operations['AdministradoresController_update']
     trace?: never
@@ -2970,7 +2973,7 @@ export interface paths {
     put?: never
     /**
      * Dar de baja a un administrador
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Baja lógica: deja de administrar el fraccionamiento desde su siguiente petición; si con esto ya no administra ningún fraccionamiento, sus sesiones del panel se cierran, y las de la aplicación (como residente o guardia) y sus papeles en otros fraccionamientos no se tocan. Nadie puede darse de baja a sí mismo: otro administrador del fraccionamiento debe hacerlo (409 `baja-propia`); si además es el único vigente, responde 409 `ultimo-administrador`. Así nunca queda un fraccionamiento sin administrador: si los dos únicos administradores se dan de baja uno al otro al mismo tiempo, una se hace y la otra responde 404. Queda en la bitácora de administradores. Repetir la baja responde 204 y no agrega otra fila a la bitácora.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Baja lógica: deja de administrar el fraccionamiento desde su siguiente petición; si con esto ya no administra ningún fraccionamiento, sus sesiones del panel se cierran, y las de la aplicación (como residente o guardia) y sus papeles en otros fraccionamientos no se tocan. Nadie puede darse de baja a sí mismo: otro administrador del fraccionamiento debe hacerlo (409 `baja-propia`); si además es el único vigente, responde 409 `ultimo-administrador`. Así nunca queda un fraccionamiento sin administrador: si los dos únicos administradores se dan de baja uno al otro al mismo tiempo, una se hace y la otra responde 404. Queda en la bitácora de administradores. Repetir la baja responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     post: operations['AdministradoresController_darDeBaja']
     delete?: never
@@ -2988,7 +2991,7 @@ export interface paths {
     }
     /**
      * Listar los paquetes pendientes de entregar
-     * @description Del más antiguo al más reciente; con `viviendaId`, solo los de esa vivienda. Para encontrar el paquete que se entrega (D7).
+     * @description Del más antiguo al más reciente; con `viviendaId`, solo los de esa vivienda. Para encontrar el paquete que se entrega (D7). Se usa desde la tablet de la caseta.
      */
     get: operations['PaquetesController_listarPendientes']
     put?: never
@@ -3010,7 +3013,10 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Consultar un paquete */
+    /**
+     * Consultar un paquete
+     * @description Un paquete del fraccionamiento de la tablet, entregado o no, con quién lo recibió y quién lo entregó. Se usa desde la tablet de la caseta.
+     */
     get: operations['PaquetesController_buscar']
     put?: never
     post?: never
@@ -3089,7 +3095,7 @@ export interface paths {
     }
     /**
      * Listar los reportes de tag extraviado o robado
-     * @description Del más antiguo al más reciente, cada uno con el tag, el vehículo, la vivienda y quién lo reportó. Por omisión, los pendientes; con `estaPendiente=false`, solo los atendidos.
+     * @description Del más antiguo al más reciente, cada uno con el tag, el vehículo, la vivienda y quién lo reportó. Por omisión, los pendientes; con `estaPendiente=false`, solo los atendidos. Solo la administración del fraccionamiento.
      */
     get: operations['ReportesTagController_findAll']
     put?: never
@@ -3111,7 +3117,7 @@ export interface paths {
     put?: never
     /**
      * Atender un reporte de tag
-     * @description Deja el reporte atendido, con quién y cuándo, y el motivo reportado en el tag. Un tag activo queda `bloqueado` con ese motivo y sube la versión del paquete offline de las casetas; se puede desbloquear. Un tag ya bloqueado o revocado por otra causa (`otro` o `baja_vehiculo`) conserva su estado y cambia de motivo; si está revocado y su número está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo. Uno ya marcado como `robo` o `extravio` no cambia. Cada cambio queda en la bitácora. Un reporte ya atendido responde como está, sin escribir ni registrar. Sin cuerpo.
+     * @description Deja el reporte atendido, con quién y cuándo, y el motivo reportado en el tag. Un tag activo queda `bloqueado` con ese motivo y sube la versión del paquete offline de las casetas; se puede desbloquear. Un tag ya bloqueado o revocado por otra causa (`otro` o `baja_vehiculo`) conserva su estado y cambia de motivo; si está revocado y su número está en otro tag activo o bloqueado del fraccionamiento, ese otro queda bloqueado con el mismo motivo. Uno ya marcado como `robo` o `extravio` no cambia. Cada cambio queda en la bitácora. Un reporte ya atendido responde como está, sin escribir ni registrar. Sin cuerpo. Solo la administración del fraccionamiento.
      */
     post: operations['ReportesTagController_atender']
     delete?: never
@@ -3211,7 +3217,7 @@ export interface paths {
     put?: never
     /**
      * Abrir la pluma desde el panel
-     * @description Acción crítica (RF-24): pide un código del autenticador de quien la hace y el motivo por el que abre (RF-28). El API manda al controlador una orden firmada que vence a los 10 s y espera hasta 5 s su confirmación: 201 con la apertura si confirma; 202 `sin-confirmar` si no (si la confirmación llega después, la apertura se guarda). El motivo viaja en la orden firmada y se guarda con la apertura al confirmarse; se consulta en la bitácora. La orden queda en la bitácora de administradores al mandarla, con su motivo. Ningún error manda orden ni deja una pendiente.
+     * @description Acción crítica (RF-24): pide un código del autenticador de quien la hace y el motivo por el que abre (RF-28). El API manda al controlador una orden firmada que vence a los 10 s y espera hasta 5 s su confirmación: 201 con la apertura si confirma; 202 `sin-confirmar` si no (si la confirmación llega después, la apertura se guarda). El motivo viaja en la orden firmada y se guarda con la apertura al confirmarse; se consulta en la bitácora. La orden queda en la bitácora de administradores al mandarla, con su motivo. Ningún error manda orden ni deja una pendiente. La usa la administración del fraccionamiento.
      */
     post: operations['AperturaDesdePanelController_abrir']
     delete?: never
@@ -3229,7 +3235,7 @@ export interface paths {
     }
     /**
      * Consultar la sincronización de una caseta
-     * @description La versión actual del paquete y, por tablet y por controlador, la que tiene, cuándo sincronizó y si está atrasado; de cada controlador, además, si está en línea, sus eventos sin subir, el vencimiento de su certificado y sus lectores. No trae datos personales. Los cambios de conexión se avisan en `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo`.
+     * @description La versión actual del paquete y, por tablet y por controlador, la que tiene, cuándo sincronizó y si está atrasado; de cada controlador, además, si está en línea, sus eventos sin subir, el vencimiento de su certificado y sus lectores. No trae datos personales. Los cambios de conexión se avisan en `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo`. La usa la administración del fraccionamiento.
      */
     get: operations['SincronizacionCasetasController_findOne']
     put?: never
@@ -3249,7 +3255,7 @@ export interface paths {
     }
     /**
      * Listar el estado de los controladores
-     * @description Los controladores vigentes de todas las casetas, sin paginar y en orden de alta; los revocados no salen (se consultan por su id). Cada uno trae su caseta, su número de serie, si está en línea (su último latido llegó dentro de `controladorDesconexionSeg` de la configuración), su último latido, el vencimiento de su certificado y la hora en que ocurrió su apertura más reciente. No trae datos personales. Los cambios de conexión se avisan en `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo`.
+     * @description Los controladores vigentes de todas las casetas, sin paginar y en orden de alta; los revocados no salen (se consultan por su id). Cada uno trae su caseta, su número de serie, si está en línea (su último latido llegó dentro de `controladorDesconexionSeg` de la configuración), su último latido, el vencimiento de su certificado y la hora en que ocurrió su apertura más reciente. No trae datos personales. Los cambios de conexión se avisan en `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo`. La usa la administración del fraccionamiento.
      */
     get: operations['EstadoDelEquipoController_buscarControladores']
     put?: never
@@ -3269,7 +3275,7 @@ export interface paths {
     }
     /**
      * Listar el estado de los lectores de tags
-     * @description Los lectores de tags vigentes de los carriles activos de todas las casetas, sin paginar: agrupados por controlador (los controladores en orden de alta) y, dentro de cada uno, en orden de alta. Cada uno trae su carril, su caseta, su controlador, su número de serie, si está en línea (con su propio último latido y el mismo plazo de `controladorDesconexionSeg`), su último latido y la última vez que leyó un tag. No trae datos personales.
+     * @description Los lectores de tags vigentes de los carriles activos de todas las casetas, sin paginar: agrupados por controlador (los controladores en orden de alta) y, dentro de cada uno, en orden de alta. Cada uno trae su carril, su caseta, su controlador, su número de serie, si está en línea (con su propio último latido y el mismo plazo de `controladorDesconexionSeg`), su último latido y la última vez que leyó un tag. No trae datos personales. La usa la administración del fraccionamiento.
      */
     get: operations['EstadoDelEquipoController_buscarLectoresTags']
     put?: never
@@ -3309,7 +3315,7 @@ export interface paths {
     }
     /**
      * Flujo SSE de avisos del panel
-     * @description Server-Sent Events: `excepcion-actualizada` con `{ excepcionId, accesoId }` cuando se pide, se decide o vence una excepción de un acceso del fraccionamiento; `permiso-obra-actualizado` con `{ permisoObraId }` cuando se pide, se aprueba, se rechaza o se cancela un permiso de obra, también cuando lo cancela el cambio de ocupación de su vivienda (la cancelación por la baja de una vivienda o de un residente no manda este evento: llega `baja-registrada`); `baja-registrada` con `{ tipo: residente, viviendaId, residenteId }` por cada residente que queda dado de baja, desde el panel o desde la app, o con `{ tipo: vivienda, viviendaId }` cuando se da de baja una vivienda (con ella, el panel vuelve a pedir lo que muestre: viviendas, residentes, vehículos y permisos de obra); `ocupacion-cambiada` con `{ viviendaId }` cuando cambia la ocupación de una vivienda, que revoca sus invitaciones y sus recurrentes (con él, el panel vuelve a pedir lo que muestre de esa vivienda; los permisos de obra que cancele llegan además como `permiso-obra-actualizado`); `fin-de-contrato` con `{ viviendaId }` cuando llega la fecha de fin de contrato de un arrendatario (RF-84; a partir de las 08:00 locales, una vez por fecha); `aviso-caseta` con `{ tipo, casetaId }` y los ids del caso cuando hay algo que revisar de una caseta (los tipos, en el contrato de los eventos); `alerta-activada` con `{ alertaId }` (el `id` del evento es el de la alerta) y `alerta-actualizada` con `{ alertaId, cambio }` (`ubicacion`, `confirmada`, `escalada` o `cerrada`, con `resultado` opcional si la cerró un guardia), solo de las alertas de pánico de dentro del fraccionamiento; `emergencia-registrada` con `{ accesoId }` cuando la caseta registra o completa una emergencia; `conflicto-sin-conexion` cuando algo que la tablet registró sin conexión se guardó y queda para revisión, con `motivo` y solo ids y etapas: `etapa-no-permitida` con `{ accesoId, etapa, etapaPedida, aperturaId }`, `obra-fuera-de-horario` con `{ accesoId, permisoObraId }`, `permiso-cancelado` con `{ accesoId, permisoObraId }`, `comercio-fuera-de-horario` con `{ accesoId }`, `cupo-rebasado` con `{ accesoId }`, `usos-agotados` con `{ accesoId }`, `codigo-revocado` con `{ accesoId }`, `guardia-dado-de-baja` con `{ tipo, registroId, turnoId }` y `residente-dado-de-baja` con `{ aperturaId, residenteId, turnoId }` (el detalle de un acceso se pide con `GET F/accesos/{accesoId}/historial`; `GET F/bitacora?porRevisar=true` recupera solo los accesos con `codigo-revocado` y aquellos cuya pluma de entrada se abrió sin conexión cuando no estaban autorizados para abrir en ese momento, aunque después se aprueben, también en la reapertura tras la salida; sin `desde` ni `hasta` cubre solo los últimos 7 días, así que acote las fechas. `obra-fuera-de-horario`, `permiso-cancelado`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `guardia-dado-de-baja`, `residente-dado-de-baja` y una cancelación o salida que ya no cabía quedan guardados para revisión (`accesos.pendientes_revision`), y se piden con `GET F/pendientes-revision`, donde se marcan como revisados; esa consulta de la bitácora no los devuelve, y también llegan como aviso en vivo; el conflicto de una orden de controlador con `registradoSinConexion: false` solo llega por este aviso); `solicitud-restriccion-recibida` con `{ restriccionId }`, solo a quien tiene el permiso de la lista restringida; y `latido` cada 25 s. Al abrirlo o reconectar, el panel vuelve a pedir las listas (viviendas, residentes, vehículos, excepciones, permisos de obra con `GET F/permisos-obra`, alertas abiertas y confirmadas, emergencias, accesos por revisar de la bitácora, lo que quedó para revisión con `GET F/pendientes-revision` y solicitudes pendientes); los eventos perdidos no se reenvían. Se cierra al cerrar o revocar la sesión que lo abrió, al dar de baja al administrador y a los 15 minutos; el navegador lo vuelve a abrir. Contrato de los eventos: `contracts/asyncapi.yaml`.
+     * @description Server-Sent Events: `excepcion-actualizada` con `{ excepcionId, accesoId }` cuando se pide, se decide o vence una excepción de un acceso del fraccionamiento; `permiso-obra-actualizado` con `{ permisoObraId }` cuando se pide, se aprueba, se rechaza o se cancela un permiso de obra, también cuando lo cancela el cambio de ocupación de su vivienda (la cancelación por la baja de una vivienda o de un residente no manda este evento: llega `baja-registrada`); `baja-registrada` con `{ tipo: residente, viviendaId, residenteId }` por cada residente que queda dado de baja, desde el panel o desde la app, o con `{ tipo: vivienda, viviendaId }` cuando se da de baja una vivienda (con ella, el panel vuelve a pedir lo que muestre: viviendas, residentes, vehículos y permisos de obra); `ocupacion-cambiada` con `{ viviendaId }` cuando cambia la ocupación de una vivienda, que revoca sus invitaciones y sus recurrentes (con él, el panel vuelve a pedir lo que muestre de esa vivienda; los permisos de obra que cancele llegan además como `permiso-obra-actualizado`); `fin-de-contrato` con `{ viviendaId }` cuando llega la fecha de fin de contrato de un arrendatario (RF-84; a partir de las 08:00 locales, una vez por fecha); `aviso-caseta` con `{ tipo, casetaId }` y los ids del caso cuando hay algo que revisar de una caseta (los tipos, en el contrato de los eventos); `alerta-activada` con `{ alertaId }` (el `id` del evento es el de la alerta) y `alerta-actualizada` con `{ alertaId, cambio }` (`ubicacion`, `confirmada`, `escalada` o `cerrada`, con `resultado` opcional si la cerró un guardia), solo de las alertas de pánico de dentro del fraccionamiento; `emergencia-registrada` con `{ accesoId }` cuando la caseta registra o completa una emergencia; `conflicto-sin-conexion` cuando algo que la tablet registró sin conexión se guardó y queda para revisión, con `motivo` y solo ids y etapas: `etapa-no-permitida` con `{ accesoId, etapa, etapaPedida, aperturaId }`, `obra-fuera-de-horario` con `{ accesoId, permisoObraId }`, `permiso-cancelado` con `{ accesoId, permisoObraId }`, `comercio-fuera-de-horario` con `{ accesoId }`, `cupo-rebasado` con `{ accesoId }`, `usos-agotados` con `{ accesoId }`, `codigo-revocado` con `{ accesoId }`, `guardia-dado-de-baja` con `{ tipo, registroId, turnoId }` y `residente-dado-de-baja` con `{ aperturaId, residenteId, turnoId }` (el detalle de un acceso se pide con `GET F/accesos/{accesoId}/historial`; `GET F/bitacora?porRevisar=true` recupera solo los accesos con `codigo-revocado` y aquellos cuya pluma de entrada se abrió sin conexión cuando no estaban autorizados para abrir en ese momento, aunque después se aprueben, también en la reapertura tras la salida; sin `desde` ni `hasta` cubre solo los últimos 7 días, así que acote las fechas. `obra-fuera-de-horario`, `permiso-cancelado`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `guardia-dado-de-baja`, `residente-dado-de-baja` y una cancelación o salida que ya no cabía quedan guardados para revisión (`accesos.pendientes_revision`), y se piden con `GET F/pendientes-revision`, donde se marcan como revisados; esa consulta de la bitácora no los devuelve, y también llegan como aviso en vivo; el conflicto de una orden de controlador con `registradoSinConexion: false` solo llega por este aviso); `solicitud-alta-recibida` con `{ residenteId, viviendaId, recibidaEn }` cuando una persona canjea una invitación y su alta queda pendiente de aprobación; `solicitud-restriccion-recibida` con `{ restriccionId }`, solo a quien tiene el permiso de la lista restringida; y `latido` cada 25 s. Al abrirlo o reconectar, el panel vuelve a pedir las listas (viviendas, residentes, vehículos, excepciones, permisos de obra con `GET F/permisos-obra`, alertas abiertas y confirmadas, emergencias, accesos por revisar de la bitácora, lo que quedó para revisión con `GET F/pendientes-revision` y solicitudes pendientes); los eventos perdidos no se reenvían. Se cierra al cerrar o revocar la sesión que lo abrió, al dar de baja al administrador y a los 15 minutos; el navegador lo vuelve a abrir. Contrato de los eventos: `contracts/asyncapi.yaml`. La usa la administración del fraccionamiento.
      */
     get: operations['AvisosAdministracionController_flujo']
     put?: never
@@ -3329,7 +3335,7 @@ export interface paths {
     }
     /**
      * Listar las emergencias abiertas
-     * @description Las emergencias cuyo acceso no ha terminado, de la más antigua a la más reciente, con su caseta y las viviendas indicadas. `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo` avisa con `emergencia-registrada` solo cuando la caseta registra o completa una; no avisa cuando deja de estar abierta (salida, cancelación o cierre del día): vuelva a consultar esta lista.
+     * @description Las emergencias cuyo acceso no ha terminado, de la más antigua a la más reciente, con su caseta y las viviendas indicadas. `GET /fraccionamientos/{fraccionamientoId}/avisos/flujo` avisa con `emergencia-registrada` solo cuando la caseta registra o completa una; no avisa cuando deja de estar abierta (salida, cancelación o cierre del día): vuelva a consultar esta lista. La usa la administración del fraccionamiento.
      */
     get: operations['EmergenciasController_findAll']
     put?: never
@@ -3349,13 +3355,13 @@ export interface paths {
     }
     /**
      * Listar la lista restringida
-     * @description Por omisión, las vigentes hoy. Con `estado`, las solicitudes pendientes de los residentes, las vencidas, las retiradas o las rechazadas. De la más reciente a la más antigua, sin el motivo.
+     * @description Por omisión, las vigentes hoy. Con `estado`, las solicitudes pendientes de los residentes, las vencidas, las retiradas o las rechazadas. De la más reciente a la más antigua, sin el motivo. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     get: operations['RestriccionesController_findAll']
     put?: never
     /**
      * Agregar a alguien a la lista restringida
-     * @description Nombre, motivo y al menos placa o identificación. Queda vigente desde hoy por `vigenciaDias`, las casetas ven que su paquete cambió y queda en la bitácora de administradores, sin los datos de la persona. Pide el código del autenticador.
+     * @description Nombre, motivo y al menos placa o identificación. Queda vigente desde hoy por `vigenciaDias`, las casetas ven que su paquete cambió y queda en la bitácora de administradores, sin los datos de la persona. Pide el código del autenticador. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     post: operations['RestriccionesController_create']
     delete?: never
@@ -3373,7 +3379,7 @@ export interface paths {
     }
     /**
      * Consultar una restricción
-     * @description Con su motivo y su estado hoy. De la identificación solo se muestran los últimos 4 caracteres.
+     * @description Con su motivo y su estado hoy. De la identificación solo se muestran los últimos 4 caracteres. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     get: operations['RestriccionesController_findOne']
     put?: never
@@ -3395,7 +3401,7 @@ export interface paths {
     put?: never
     /**
      * Aprobar una solicitud de un residente
-     * @description La solicitud queda vigente desde hoy por `vigenciaDias`. Aprobar una que ya está en la lista responde 200 con la restricción como está. Para rechazarla se usa el retiro. Pide el código del autenticador.
+     * @description La solicitud queda vigente desde hoy por `vigenciaDias`. Aprobar una que ya está en la lista responde 200 con la restricción como está. Para rechazarla se usa el retiro. Pide el código del autenticador. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     post: operations['RestriccionesController_aprobar']
     delete?: never
@@ -3415,7 +3421,7 @@ export interface paths {
     put?: never
     /**
      * Renovar una restricción
-     * @description Con un motivo nuevo: la vigencia vuelve a contar desde hoy, también si ya había vencido. Pide el código del autenticador.
+     * @description Con un motivo nuevo: la vigencia vuelve a contar desde hoy, también si ya había vencido. Pide el código del autenticador. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     post: operations['RestriccionesController_renovar']
     delete?: never
@@ -3435,7 +3441,7 @@ export interface paths {
     put?: never
     /**
      * Retirar una restricción o rechazar una solicitud
-     * @description Deja de detener. En una solicitud pendiente, es rechazarla. Repetirlo responde 200 con la restricción como está, sin agregar otra fila a la bitácora. Pide el código del autenticador.
+     * @description Deja de detener. En una solicitud pendiente, es rechazarla. Repetirlo responde 200 con la restricción como está, sin agregar otra fila a la bitácora. Pide el código del autenticador. Solo la administración del fraccionamiento con el permiso de la lista restringida.
      */
     post: operations['RestriccionesController_retirar']
     delete?: never
@@ -3475,7 +3481,7 @@ export interface paths {
     put?: never
     /**
      * Rotar la llave de códigos
-     * @description Acción crítica (FR-041): pide un código del autenticador de quien la hace. Para cuando se pierde o roban una tablet, además de revocarla. Sube la versión de la llave, da un PIN nuevo a toda invitación y recurrente vigente (también de fecha futura; los enlaces y los QR siguen valiendo), recalcula las huellas de identificación de la lista restringida, manda un paquete nuevo a todas las casetas y avisa a los residentes con códigos vigentes, sin el PIN. Los PIN nuevos no se guardan ni se devuelven: quien quiera darle un PIN que conozca a su visita renueva su enlace. Todo o nada.
+     * @description Acción crítica (FR-041): pide un código del autenticador de quien la hace. Para cuando se pierde o roban una tablet, además de revocarla. Sube la versión de la llave, da un PIN nuevo a toda invitación y recurrente vigente (también de fecha futura; los enlaces y los QR siguen valiendo), recalcula las huellas de identificación de la lista restringida, manda un paquete nuevo a todas las casetas y avisa a los residentes con códigos vigentes, sin el PIN. Los PIN nuevos no se guardan ni se devuelven: quien quiera darle un PIN que conozca a su visita renueva su enlace. Todo o nada. La usa la administración del fraccionamiento.
      */
     post: operations['LlaveCodigosController_rotar']
     delete?: never
@@ -3561,13 +3567,13 @@ export interface paths {
     }
     /**
      * Ver mis contactos de emergencia
-     * @description Los contactos de la cuenta (hasta 10), por su orden. No lleva página: son pocos.
+     * @description Los contactos de la cuenta (hasta 10), por su orden. No lleva página: son pocos. La usa la app.
      */
     get: operations['ContactosEmergenciaController_findAll']
     put?: never
     /**
      * Agregar un contacto de emergencia
-     * @description Con la firma del teléfono. El número recibe un mensaje que le dice quién lo registró como su contacto de emergencia (009-D14); mientras no haya proveedor de mensajes, no sale.
+     * @description Con la firma del teléfono. El número recibe un mensaje que le dice quién lo registró como su contacto de emergencia (009-D14); mientras no haya proveedor de mensajes, no sale. La usa la app.
      */
     post: operations['ContactosEmergenciaController_create']
     delete?: never
@@ -3588,14 +3594,14 @@ export interface paths {
     post?: never
     /**
      * Quitar un contacto de emergencia
-     * @description Con la firma del teléfono. El contacto se borra: ya no recibe avisos de las alertas de la cuenta.
+     * @description Con la firma del teléfono. El contacto se borra: ya no recibe avisos de las alertas de la cuenta. La usa la app.
      */
     delete: operations['ContactosEmergenciaController_remove']
     options?: never
     head?: never
     /**
      * Cambiar un contacto de emergencia
-     * @description Con la firma del teléfono. Cambia solo lo que llega. Si cambia el número: El número recibe un mensaje que le dice quién lo registró como su contacto de emergencia (009-D14); mientras no haya proveedor de mensajes, no sale.
+     * @description Con la firma del teléfono. Cambia solo lo que llega. Si cambia el número: El número recibe un mensaje que le dice quién lo registró como su contacto de emergencia (009-D14); mientras no haya proveedor de mensajes, no sale. La usa la app.
      */
     patch: operations['ContactosEmergenciaController_update']
     trace?: never
@@ -3635,7 +3641,7 @@ export interface paths {
     put?: never
     /**
      * Invitar a una visita o crear un evento
-     * @description Crea el código de la visita para un día: su QR, un PIN de 6 dígitos y un enlace. El enlace y el PIN solo se entregan en esta respuesta. Si va `envio`, el sistema manda el enlace a ese teléfono después de crear la invitación: si no sale, la invitación queda creada y `codigo.envio` lo dice. Sube la versión del paquete offline de las casetas.
+     * @description Crea el código de la visita para un día: su QR, un PIN de 6 dígitos y un enlace. El enlace y el PIN solo se entregan en esta respuesta. Si va `envio`, el sistema manda el enlace a ese teléfono después de crear la invitación: si no sale, la invitación queda creada y `codigo.envio` lo dice. Una vivienda tiene como máximo 50 códigos vigentes, entre invitaciones y accesos recurrentes. Sube la versión del paquete offline de las casetas. La usa un residente vigente de la vivienda cuyo papel le permite autorizar visitas.
      */
     post: operations['InvitacionesViviendaController_create']
     delete?: never
@@ -3653,7 +3659,7 @@ export interface paths {
     }
     /**
      * Ver una invitación
-     * @description Con las entradas registradas con su código, la lista y el cupo ocupado si es un evento, y las llaves del día de su QR mientras está vigente. El PIN y el enlace no se vuelven a mostrar: si hacen falta, se renuevan.
+     * @description Con las entradas registradas con su código, la lista y el cupo ocupado si es un evento, y las llaves del día de su QR mientras está vigente. El PIN y el enlace no se vuelven a mostrar: si hacen falta, se renuevan. La usa un residente vigente de la vivienda cuyo papel le permite autorizar visitas.
      */
     get: operations['InvitacionesViviendaController_findOne']
     put?: never
@@ -3675,7 +3681,7 @@ export interface paths {
     put?: never
     /**
      * Revocar una invitación
-     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Revocar una ya revocada responde lo mismo.
+     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Revocar una ya revocada responde lo mismo. La usa un residente vigente de la vivienda cuyo papel le permite autorizar visitas.
      */
     post: operations['InvitacionesViviendaController_revocar']
     delete?: never
@@ -3695,7 +3701,7 @@ export interface paths {
     put?: never
     /**
      * Renovar el enlace y el PIN de una invitación
-     * @description Da un enlace y un PIN nuevos, que solo se entregan en esta respuesta, e invalida los anteriores. También cambia el secreto del QR: el QR armado con las llaves anteriores deja de identificar, así que pida otra vez el detalle para tener las `llavesQr` nuevas. Si va `envio`, manda el enlace nuevo a ese teléfono. Sube la versión del paquete offline de las casetas: una tablet sin conexión reconoce lo anterior hasta que baja el paquete nuevo.
+     * @description Da un enlace y un PIN nuevos, que solo se entregan en esta respuesta, e invalida los anteriores. También cambia el secreto del QR: el QR armado con las llaves anteriores deja de identificar, así que pida otra vez el detalle para tener las `llavesQr` nuevas. Si va `envio`, manda el enlace nuevo a ese teléfono. Sube la versión del paquete offline de las casetas: una tablet sin conexión reconoce lo anterior hasta que baja el paquete nuevo. La usa un residente vigente de la vivienda cuyo papel le permite autorizar visitas.
      */
     post: operations['InvitacionesViviendaController_renovarEnlace']
     delete?: never
@@ -3719,7 +3725,7 @@ export interface paths {
     put?: never
     /**
      * Dar un acceso recurrente
-     * @description Crea el código de quien viene seguido: su QR, un PIN de 6 dígitos y un enlace, que valen en sus días y sus horas hasta el vencimiento. Pide la firma del teléfono. El enlace y el PIN solo se entregan en esta respuesta. Si va `envio`, el sistema manda el enlace a ese teléfono después de crear el recurrente: si no sale, el recurrente queda creado y `codigo.envio` lo dice. Sube la versión del paquete offline de las casetas.
+     * @description Crea el código de quien viene seguido: su QR, un PIN de 6 dígitos y un enlace, que valen en sus días y sus horas hasta el vencimiento. Pide la firma del teléfono. El enlace y el PIN solo se entregan en esta respuesta. Si va `envio`, el sistema manda el enlace a ese teléfono después de crear el recurrente: si no sale, el recurrente queda creado y `codigo.envio` lo dice. Una vivienda tiene como máximo 50 códigos vigentes, entre invitaciones y accesos recurrentes. Sube la versión del paquete offline de las casetas. La usa quien puede autorizar visitas en la vivienda, desde la app.
      */
     post: operations['RecurrentesViviendaController_create']
     delete?: never
@@ -3737,7 +3743,7 @@ export interface paths {
     }
     /**
      * Ver un recurrente
-     * @description Con las entradas registradas con su código y las llaves del día de su QR mientras está vigente. El PIN y el enlace no se vuelven a mostrar: si hacen falta, se renuevan.
+     * @description Con las entradas registradas con su código y las llaves del día de su QR mientras está vigente. El PIN y el enlace no se vuelven a mostrar: si hacen falta, se renuevan. La usa quien puede autorizar visitas en la vivienda, desde la app.
      */
     get: operations['RecurrentesViviendaController_findOne']
     put?: never
@@ -3747,7 +3753,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar un recurrente
-     * @description Cambia el tipo, el nombre, los días, las horas o el vencimiento; lo que no llega se queda igual. Pide la firma del teléfono. El QR, el PIN y el enlace siguen siendo los mismos. A uno vencido se le puede poner una fecha nueva y vuelve a valer. Sube la versión del paquete offline de las casetas.
+     * @description Cambia el tipo, el nombre, los días, las horas o el vencimiento; lo que no llega se queda igual. Pide la firma del teléfono. El QR, el PIN y el enlace siguen siendo los mismos. A uno vencido se le puede poner una fecha nueva y vuelve a valer, si la vivienda tiene menos de 50 códigos vigentes. Sube la versión del paquete offline de las casetas. La usa quien puede autorizar visitas en la vivienda, desde la app.
      */
     patch: operations['RecurrentesViviendaController_update']
     trace?: never
@@ -3763,7 +3769,7 @@ export interface paths {
     put?: never
     /**
      * Revocar un recurrente
-     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Revocar uno ya revocado responde lo mismo.
+     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Revocar uno ya revocado responde lo mismo. La usa quien puede autorizar visitas en la vivienda, desde la app.
      */
     post: operations['RecurrentesViviendaController_revocar']
     delete?: never
@@ -3803,7 +3809,7 @@ export interface paths {
     put?: never
     /**
      * Consultar el enlace de una visita
-     * @description Con el token del enlace dice a quién espera el fraccionamiento, cuándo vale su código y con qué se arma su QR. No trae la vivienda, a quien lo invitó ni a otras visitas. Si el enlace no existe, se renovó, su código se revocó o ya terminó, responde `disponible: false` sin decir cuál. Un código que todavía no empieza sí se muestra. El token va en el cuerpo: la operación no recibe parámetros en la dirección.
+     * @description No pide sesión, solo el token CSRF (`GET /sesion/csrf`). Con el token del enlace dice a quién espera el fraccionamiento, cuándo vale su código y con qué se arma su QR. No trae la vivienda, a quien lo invitó ni a otras visitas. Si el enlace no existe, se renovó, su código se revocó o ya terminó, responde `disponible: false` sin decir cuál. Un código que todavía no empieza sí se muestra. El token va en el cuerpo: la operación no recibe parámetros en la dirección.
      */
     post: operations['EnlaceVisitaController_consultar']
     delete?: never
@@ -3823,7 +3829,7 @@ export interface paths {
     put?: never
     /**
      * Registrarse en el evento de un enlace
-     * @description Con el token del enlace de un evento, apunta a quien lo abrió en la lista de invitados con el nombre que escribió. La página genera el identificador del registro: reenviar el mismo identificador con el mismo nombre responde lo mismo, sin apuntar a nadie más, y con otro nombre da 409 en `id`. El cupo cuenta a los registrados en el enlace y a las entradas por la caseta. Además, cada enlace admite un tope de personas nuevas por hora, en ventana móvil (429 `demasiados-registros`); con el cupo ya lleno gana `evento-lleno`, y reenviar un registro que ya quedó no cuenta para ese tope ni lo frena. El registro no hace fila detrás de otro ni de la caseta: si el evento está ocupado más que un instante responde 503 `registros-en-curso`, sin guardar nada, y la página puede reenviar el mismo registro. Si el enlace no existe, se renovó, su código se revocó o no es de un evento, responde `disponible: false` sin decir cuál. El token va en el cuerpo: la operación no recibe parámetros en la dirección.
+     * @description No pide sesión, solo el token CSRF (`GET /sesion/csrf`). Con el token del enlace de un evento, apunta a quien lo abrió en la lista de invitados con el nombre que escribió. La página genera el identificador del registro: reenviar el mismo identificador con el mismo nombre responde lo mismo, sin apuntar a nadie más, y con otro nombre da 409 en `id`. El cupo cuenta a los registrados en el enlace y a las entradas por la caseta. Además, cada enlace admite un tope de personas nuevas por hora, en ventana móvil (429 `demasiados-registros`); con el cupo ya lleno gana `evento-lleno`, y reenviar un registro que ya quedó no cuenta para ese tope ni lo frena. El registro no hace fila detrás de otro ni de la caseta: si el evento está ocupado más que un instante responde 503 `registros-en-curso`, sin guardar nada, y la página puede reenviar el mismo registro. Si el enlace no existe, se renovó, su código se revocó o no es de un evento, responde `disponible: false` sin decir cuál. El token va en el cuerpo: la operación no recibe parámetros en la dirección.
      */
     post: operations['EnlaceVisitaController_registrarInvitado']
     delete?: never
@@ -3841,7 +3847,7 @@ export interface paths {
     }
     /**
      * Consultar la bitácora
-     * @description Accesos (de cualquier tipo, también de paquetería), aperturas que no son de un acceso, alertas de pánico y paquetes recibidos en la caseta, de la hora más reciente a la más antigua. Sin fechas, los últimos 7 días con hoy, en la zona horaria del fraccionamiento; el rango va de 1 a 93 días. Se puede ver hasta el evento 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Los datos purgados por plazo de conservación no se devuelven: queda la marca (`placaPurgada`, `fotoPurgada`). Nunca lleva teléfonos ni identificaciones. Con `porRevisar=true`, solo los accesos que quedaron para revisión después de registrarse sin conexión, por `codigo-revocado` o `etapa-no-permitida`; `obra-fuera-de-horario`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `permiso-cancelado`, `guardia-dado-de-baja` y `residente-dado-de-baja` quedan guardados para revisión (`accesos.pendientes_revision`) y se piden con `GET …/pendientes-revision`, donde se marcan como revisados; esta consulta no los devuelve, y también llegan como aviso en vivo `conflicto-sin-conexion` del flujo del panel. De `etapa-no-permitida` solo salen las aperturas de entrada: un cambio de etapa no permitido que llegó sin apertura también queda guardado para revisión y se pide con `GET …/pendientes-revision`, pero esta consulta no lo devuelve, y una orden que llega por el controlador con `registradoSinConexion=false` y choca con la etapa solo se avisa en vivo. Sin fechas cubre los últimos 7 días según la hora en que ocurrió: para ver lo de un lote que llegó tarde, acote las fechas.
+     * @description Accesos (de cualquier tipo, también de paquetería), aperturas que no son de un acceso, alertas de pánico y paquetes recibidos en la caseta, de la hora más reciente a la más antigua. Sin fechas, los últimos 7 días con hoy, en la zona horaria del fraccionamiento; el rango va de 1 a 93 días. Se puede ver hasta el evento 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Los datos purgados por plazo de conservación no se devuelven: queda la marca (`placaPurgada`, `fotoPurgada`). Nunca lleva teléfonos ni identificaciones. Con `porRevisar=true`, solo los accesos que quedaron para revisión después de registrarse sin conexión, por `codigo-revocado` o `etapa-no-permitida`; `obra-fuera-de-horario`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `permiso-cancelado`, `guardia-dado-de-baja` y `residente-dado-de-baja` quedan guardados para revisión (`accesos.pendientes_revision`) y se piden con `GET …/pendientes-revision`, donde se marcan como revisados; esta consulta no los devuelve, y también llegan como aviso en vivo `conflicto-sin-conexion` del flujo del panel. De `etapa-no-permitida` solo salen las aperturas de entrada: un cambio de etapa no permitido que llegó sin apertura también queda guardado para revisión y se pide con `GET …/pendientes-revision`, pero esta consulta no lo devuelve, y una orden que llega por el controlador con `registradoSinConexion=false` y choca con la etapa solo se avisa en vivo. Sin fechas cubre los últimos 7 días según la hora en que ocurrió: para ver lo de un lote que llegó tarde, acote las fechas. La usa la administración del fraccionamiento.
      */
     get: operations['BitacoraController_consultar']
     put?: never
@@ -3861,7 +3867,7 @@ export interface paths {
     }
     /**
      * Exportar la bitácora a CSV
-     * @description Los mismos eventos y filtros que la consulta, sin página, en un archivo CSV que abre en Excel: UTF-8 con BOM, separado por comas, con encabezados en español y las horas en la zona horaria del fraccionamiento. Hasta 93 días y 50 000 registros. Sin teléfonos, identificaciones ni coordenadas; una placa purgada dice «Eliminada por plazo de conservación». Cada exportación queda en la bitácora de administradores (`exportacion`, con las fechas, los filtros usados y el número de filas); si no se puede registrar, no se exporta. Una exportación rechazada no queda registrada.
+     * @description Los mismos eventos y filtros que la consulta, sin página, en un archivo CSV que abre en Excel: UTF-8 con BOM, separado por comas, con encabezados en español y las horas en la zona horaria del fraccionamiento. Hasta 93 días y 50 000 registros. Sin teléfonos, identificaciones ni coordenadas; una placa purgada dice «Eliminada por plazo de conservación». Cada exportación queda en la bitácora de administradores (`exportacion`, con las fechas, los filtros usados y el número de filas); si no se puede registrar, no se exporta. Una exportación rechazada no queda registrada. La usa la administración del fraccionamiento.
      */
     get: operations['BitacoraController_exportar']
     put?: never
@@ -3881,7 +3887,7 @@ export interface paths {
     }
     /**
      * Consultar el historial de un acceso
-     * @description El acceso como sale en la bitácora y lo que pasó con él: cada cambio de etapa con su hora y quién (guardia, residente, administrador o `sistema`), las viviendas a las que fue con su respuesta, canal y hora, las excepciones con su decisión y las aperturas. La salida dice si la registró el proceso automático. `motivosDeRevision` dice por qué quedó para revisión después de registrarse sin conexión, con la misma regla que el filtro `porRevisar`: `codigo-revocado` o `etapa-no-permitida`; vacío si no quedó. `obra-fuera-de-horario`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `permiso-cancelado`, `guardia-dado-de-baja` y `residente-dado-de-baja` quedan guardados para revisión (`accesos.pendientes_revision`) y se piden con `GET …/pendientes-revision`; esta consulta no los devuelve, y también llegan como aviso en vivo `conflicto-sin-conexion` del flujo del panel. Tampoco sale un cambio de etapa no permitido que llegó sin apertura (también queda guardado para revisión, en `GET …/pendientes-revision`), ni el choque de una orden que llega por el controlador con `registradoSinConexion=false`: ese solo se avisa en vivo.
+     * @description El acceso como sale en la bitácora y lo que pasó con él: cada cambio de etapa con su hora y quién (guardia, residente, administrador o `sistema`), las viviendas a las que fue con su respuesta, canal y hora, las excepciones con su decisión y las aperturas. La salida dice si la registró el proceso automático. `motivosDeRevision` dice por qué quedó para revisión después de registrarse sin conexión, con la misma regla que el filtro `porRevisar`: `codigo-revocado` o `etapa-no-permitida`; vacío si no quedó. `obra-fuera-de-horario`, `comercio-fuera-de-horario`, `cupo-rebasado`, `usos-agotados`, `permiso-cancelado`, `guardia-dado-de-baja` y `residente-dado-de-baja` quedan guardados para revisión (`accesos.pendientes_revision`) y se piden con `GET …/pendientes-revision`; esta consulta no los devuelve, y también llegan como aviso en vivo `conflicto-sin-conexion` del flujo del panel. Tampoco sale un cambio de etapa no permitido que llegó sin apertura (también queda guardado para revisión, en `GET …/pendientes-revision`), ni el choque de una orden que llega por el controlador con `registradoSinConexion=false`: ese solo se avisa en vivo. La usa la administración del fraccionamiento.
      */
     get: operations['BitacoraController_buscarHistorial']
     put?: never
@@ -3901,7 +3907,7 @@ export interface paths {
     }
     /**
      * Consultar una apertura
-     * @description Medio, carril, caseta y controlador, quién abrió, el motivo, el acceso si es de uno, si se registró sin conexión y sus dos horas: cuándo ocurrió y cuándo llegó.
+     * @description Medio, carril, caseta y controlador, quién abrió, el motivo, el acceso si es de uno, si se registró sin conexión y sus dos horas: cuándo ocurrió y cuándo llegó. La usa la administración del fraccionamiento.
      */
     get: operations['BitacoraController_buscarApertura']
     put?: never
@@ -3921,7 +3927,7 @@ export interface paths {
     }
     /**
      * Consultar la bitácora de administradores
-     * @description Quién hizo qué acción, sobre qué registro, cuándo y qué cambió, de la más reciente a la más antigua. Sin fechas, todas. `cambios` nunca lleva secretos ni rutas de documentos.
+     * @description Quién hizo qué acción, sobre qué registro, cuándo y qué cambió, de la más reciente a la más antigua. Sin fechas, todas. `cambios` nunca lleva secretos ni rutas de documentos. La usa la administración del fraccionamiento.
      */
     get: operations['BitacoraController_findAll']
     put?: never
@@ -3961,7 +3967,7 @@ export interface paths {
     }
     /**
      * Listar las aperturas de un controlador
-     * @description Las aperturas de la pluma que hizo el controlador, de la más reciente a la más antigua, también las de un acceso y las que llegaron de una caseta sin conexión (con sus dos horas). También de un controlador revocado. Sin fechas, los últimos 7 días con hoy, en la zona horaria del fraccionamiento; el rango va de 1 a 93 días. Se puede ver hasta la apertura 5 000 (`pagina × porPagina`); para las más antiguas, acote las fechas. No lleva placas ni quién abrió.
+     * @description Las aperturas de la pluma que hizo el controlador, de la más reciente a la más antigua, también las de un acceso y las que llegaron de una caseta sin conexión (con sus dos horas). También de un controlador revocado. Sin fechas, los últimos 7 días con hoy, en la zona horaria del fraccionamiento; el rango va de 1 a 93 días. Se puede ver hasta la apertura 5 000 (`pagina × porPagina`); para las más antiguas, acote las fechas. No lleva placas ni quién abrió. La usa la administración del fraccionamiento.
      */
     get: operations['AperturasDeControladorController_listar']
     put?: never
@@ -3981,7 +3987,7 @@ export interface paths {
     }
     /**
      * Listar lo que quedó para revisión
-     * @description Lo que la tablet registró sin conexión y no cuadra con lo que el sistema habría exigido en línea: un código ya revocado (`codigo-revocado`), una etapa que no admitía el registro (`etapa-no-permitida`), una obra fuera de horario (`obra-fuera-de-horario`), un cliente de comercio fuera de horario o sin comercio vigente (`comercio-fuera-de-horario`), un evento con el cupo lleno (`cupo-rebasado`), un PIN sin usos disponibles ese día (`usos-agotados`), un permiso de obra cancelado que llegó antes de 72 horas (`permiso-cancelado`), algo registrado a nombre de un guardia ya dado de baja (`guardia-dado-de-baja`) o una apertura hecha con el Mi QR de un residente que ya estaba dado de baja (`residente-dado-de-baja`). Incluye lo que `GET …/bitacora?porRevisar=true` no devuelve y lo que el aviso en vivo `conflicto-sin-conexion` anunció, salvo el choque de una orden que llega por el controlador con `registradoSinConexion=false`: ese solo se avisa en vivo y no queda guardado. Por omisión, lo que falta revisar; con `revisados=true`, lo ya revisado. Del que llegó más tarde al más antiguo. Solo identificadores y horas, nunca datos de personas: el detalle está en la consulta que dice `registroId`. Se marca como revisado con `POST …/pendientes-revision/{pendienteId}/revision`.
+     * @description Lo que la tablet registró sin conexión y no cuadra con lo que el sistema habría exigido en línea: un código ya revocado (`codigo-revocado`), una etapa que no admitía el registro (`etapa-no-permitida`), una obra fuera de horario (`obra-fuera-de-horario`), un cliente de comercio fuera de horario o sin comercio vigente (`comercio-fuera-de-horario`), un evento con el cupo lleno (`cupo-rebasado`), un PIN sin usos disponibles ese día (`usos-agotados`), un permiso de obra cancelado que llegó antes de 72 horas (`permiso-cancelado`), algo registrado a nombre de un guardia ya dado de baja (`guardia-dado-de-baja`) o una apertura hecha con el Mi QR de un residente que ya estaba dado de baja (`residente-dado-de-baja`). Incluye lo que `GET …/bitacora?porRevisar=true` no devuelve y lo que el aviso en vivo `conflicto-sin-conexion` anunció, salvo el choque de una orden que llega por el controlador con `registradoSinConexion=false`: ese solo se avisa en vivo y no queda guardado. Por omisión, lo que falta revisar; con `revisados=true`, lo ya revisado. Del que llegó más tarde al más antiguo. Solo identificadores y horas, nunca datos de personas: el detalle está en la consulta que dice `registroId`. Se marca como revisado con `POST …/pendientes-revision/{pendienteId}/revision`. La usa la administración del fraccionamiento.
      */
     get: operations['PendientesRevisionController_listar']
     put?: never
@@ -4003,7 +4009,7 @@ export interface paths {
     put?: never
     /**
      * Marcar como revisado lo que quedó para revisión
-     * @description La administración lo marca una sola vez: queda a nombre del administrador de la sesión (nunca del cuerpo) y con la hora, y la acción queda en la bitácora de administradores (`decision`, sobre `accesos.pendientes_revision`); si la acción no se puede registrar, no se marca. No lleva cuerpo. Marcar uno que ya estaba revisado responde 409 y no cambia quién lo revisó ni cuándo; si dos administradores lo marcan a la vez, el segundo espera al primero: si el primero se confirma, el segundo recibe 409; si su transacción se deshace, el segundo lo marca y recibe 200. Revisarlo no cambia el registro de la tablet: solo deja constancia de que la administración ya lo vio.
+     * @description La administración lo marca una sola vez: queda a nombre del administrador de la sesión (nunca del cuerpo) y con la hora, y la acción queda en la bitácora de administradores (`decision`, sobre `accesos.pendientes_revision`); si la acción no se puede registrar, no se marca. No lleva cuerpo. Marcar uno que ya estaba revisado responde 409 y no cambia quién lo revisó ni cuándo; si dos administradores lo marcan a la vez, el segundo espera al primero: si el primero se confirma, el segundo recibe 409; si su transacción se deshace, el segundo lo marca y recibe 200. Revisarlo no cambia el registro de la tablet: solo deja constancia de que la administración ya lo vio. La usa la administración del fraccionamiento.
      */
     post: operations['PendientesRevisionController_marcarRevisado']
     delete?: never
@@ -4021,7 +4027,7 @@ export interface paths {
     }
     /**
      * Consultar el resumen del fraccionamiento
-     * @description Lo que espera a la administración (excepciones por decidir, solicitudes de residentes por decidir, alertas de pánico abiertas y viviendas con fin de contrato por confirmar) y los accesos registrados hoy, en total y por etapa. Cada cifra de pendientes es igual al total de su lista: `GET …/excepciones` pendientes, `GET …/residentes?estado=pendiente`, `GET …/alertas?estado=abierta` (como la ve la administración) y `GET …/viviendas?porConfirmarContrato=true`. El día de hoy es el de la zona horaria del fraccionamiento. No trae datos personales.
+     * @description Lo que espera a la administración (excepciones por decidir, solicitudes de residentes por decidir, alertas de pánico abiertas y viviendas con fin de contrato por confirmar) y los accesos registrados hoy, en total y por etapa. Cada cifra de pendientes es igual al total de su lista: `GET …/excepciones` pendientes, `GET …/residentes?estado=pendiente`, `GET …/alertas?estado=abierta` (como la ve la administración) y `GET …/viviendas?porConfirmarContrato=true`. El día de hoy es el de la zona horaria del fraccionamiento. No trae datos personales. La usa la administración del fraccionamiento.
      */
     get: operations['ResumenController_consultar']
     put?: never
@@ -4061,7 +4067,7 @@ export interface paths {
     }
     /**
      * Listar los Centinelas
-     * @description Los Centinelas del fraccionamiento que no están dados de baja, por nombre sin distinguir mayúsculas. Cada uno trae su nombre y su estado con la hora desde la que lo tiene. No trae su posición ni el servicio que atiende.
+     * @description Los Centinelas del fraccionamiento que no están dados de baja, por nombre sin distinguir mayúsculas. Cada uno trae su nombre y su estado con la hora desde la que lo tiene. No trae su posición ni el servicio que atiende. La usa la administración del fraccionamiento.
      */
     get: operations['CentinelasController_findAll']
     put?: never
@@ -4081,13 +4087,13 @@ export interface paths {
     }
     /**
      * Listar las zonas vigentes
-     * @description Sin paginación (hay a lo más 100) y por nombre, sin distinguir mayúsculas. Cada una trae cuántos rondines programados vigentes tiene.
+     * @description Sin paginación (hay a lo más 100) y por nombre, sin distinguir mayúsculas. Cada una trae cuántos rondines programados vigentes tiene. La usa la administración del fraccionamiento.
      */
     get: operations['ZonasController_findAll']
     put?: never
     /**
      * Dar de alta una zona
-     * @description Nace vigente y sin rondines programados. Si el fraccionamiento tiene perímetro, el área debe quedar dentro de él.
+     * @description Nace vigente y sin rondines programados. Si el fraccionamiento tiene perímetro, el área debe quedar dentro de él. La usa la administración del fraccionamiento.
      */
     post: operations['ZonasController_create']
     delete?: never
@@ -4105,21 +4111,21 @@ export interface paths {
     }
     /**
      * Consultar una zona
-     * @description También devuelve una zona dada de baja.
+     * @description También devuelve una zona dada de baja. La usa la administración del fraccionamiento.
      */
     get: operations['ZonasController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja una zona
-     * @description Baja lógica. En la misma operación da de baja sus rondines programados vigentes y cancela los rondines de esa zona que aún no empiezan; los que están en curso, en pausa o terminados no cambian. Repetirla responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica. En la misma operación da de baja sus rondines programados vigentes y cancela los rondines de esa zona que aún no empiezan; los que están en curso, en pausa o terminados no cambian. Repetirla responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     delete: operations['ZonasController_remove']
     options?: never
     head?: never
     /**
      * Cambiar una zona
-     * @description Cambio parcial del nombre o del área: un campo ausente no cambia. Si nada cambia, responde la zona como está y no agrega fila a la bitácora; la misma figura empezada en otro vértice cuenta como la misma área.
+     * @description Cambio parcial del nombre o del área: un campo ausente no cambia. Si nada cambia, responde la zona como está y no agrega fila a la bitácora; la misma figura empezada en otro vértice cuenta como la misma área. La usa la administración del fraccionamiento.
      */
     patch: operations['ZonasController_update']
     trace?: never
@@ -4133,13 +4139,13 @@ export interface paths {
     }
     /**
      * Listar los rondines programados vigentes
-     * @description Sin paginación (hay a lo más 300), por nombre de la zona y hora. Con `zonaId`, solo los de esa zona.
+     * @description Sin paginación (hay a lo más 300), por nombre de la zona y hora. Con `zonaId`, solo los de esa zona. La usa la administración del fraccionamiento.
      */
     get: operations['RondinesProgramadosController_findAll']
     put?: never
     /**
      * Programar un rondín
-     * @description Queda vigente a nombre de quien lo programa. La hora es la del fraccionamiento. Los días repetidos o en otro orden se aceptan y se guardan ordenados y sin repetir.
+     * @description Queda vigente a nombre de quien lo programa. La hora es la del fraccionamiento. Los días repetidos o en otro orden se aceptan y se guardan ordenados y sin repetir. La usa la administración del fraccionamiento.
      */
     post: operations['RondinesProgramadosController_create']
     delete?: never
@@ -4157,21 +4163,21 @@ export interface paths {
     }
     /**
      * Consultar un rondín programado
-     * @description Solo si está vigente: uno dado de baja responde 404.
+     * @description Solo si está vigente: uno dado de baja responde 404. La usa la administración del fraccionamiento.
      */
     get: operations['RondinesProgramadosController_findOne']
     put?: never
     post?: never
     /**
      * Dar de baja un rondín programado
-     * @description Baja lógica: deja de crear rondines y cancela los suyos que aún no empiezan; los que están en curso, en pausa o terminados no cambian. Repetirla responde 204 y no agrega otra fila a la bitácora.
+     * @description Baja lógica: deja de crear rondines y cancela los suyos que aún no empiezan; los que están en curso, en pausa o terminados no cambian. Repetirla responde 204 y no agrega otra fila a la bitácora. La usa la administración del fraccionamiento.
      */
     delete: operations['RondinesProgramadosController_remove']
     options?: never
     head?: never
     /**
      * Cambiar un rondín programado
-     * @description Cambio parcial de los días o la hora: un campo ausente no cambia. El horario nuevo rige desde la siguiente vez que toque después del cambio; el rondín que ya está en la cola no cambia. Si nada cambia, responde el rondín como está y no agrega fila a la bitácora. La zona no se puede cambiar.
+     * @description Cambio parcial de los días o la hora: un campo ausente no cambia. El horario nuevo rige desde la siguiente vez que toque después del cambio; el rondín que ya está en la cola no cambia. Si nada cambia, responde el rondín como está y no agrega fila a la bitácora. La zona no se puede cambiar. La usa la administración del fraccionamiento.
      */
     patch: operations['RondinesProgramadosController_update']
     trace?: never
@@ -4185,7 +4191,7 @@ export interface paths {
     }
     /**
      * Listar los servicios del Centinela
-     * @description Los servicios del fraccionamiento (rondines, revisiones, Llegada Segura, vigilancias temporales y alertas de pánico), también los pendientes y los cancelados, del más reciente al más antiguo por hora de solicitud. Con `tipo=rondin` es la bitácora de rondines. El rango de fechas se aplica a la hora de solicitud, en la zona horaria del fraccionamiento: sin fechas, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. Se puede ver hasta el servicio 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Un rondín de una zona dada de baja sigue saliendo con el nombre de la zona. El nombre de quien lo pidió y el del guardia salen solo si siguen vinculados al fraccionamiento.
+     * @description Los servicios del fraccionamiento (rondines, revisiones, Llegada Segura, vigilancias temporales y alertas de pánico), también los pendientes y los cancelados, del más reciente al más antiguo por hora de solicitud. Con `tipo=rondin` es la bitácora de rondines. El rango de fechas se aplica a la hora de solicitud, en la zona horaria del fraccionamiento: sin fechas, los últimos 7 días con hoy; solo con `desde`, 7 días que empiezan en él; solo con `hasta`, 7 días que terminan en él. El rango va de 1 a 93 días. Se puede ver hasta el servicio 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Un rondín de una zona dada de baja sigue saliendo con el nombre de la zona. El nombre de quien lo pidió y el del guardia salen solo si siguen vinculados al fraccionamiento. La usa la administración del fraccionamiento.
      */
     get: operations['ServiciosCentinelaController_findAll']
     put?: never
@@ -4205,7 +4211,7 @@ export interface paths {
     }
     /**
      * Consultar un servicio del Centinela
-     * @description El servicio con lo de la lista, su dictamen (`null` si no lo lleva o aún no se dictamina) y sus evidencias por hora de captura, sin la ruta de los archivos.
+     * @description El servicio con lo de la lista, su dictamen (`null` si no lo lleva o aún no se dictamina) y sus evidencias por hora de captura, sin la ruta de los archivos. La usa la administración del fraccionamiento.
      */
     get: operations['ServiciosCentinelaController_findOne']
     put?: never
@@ -4225,7 +4231,7 @@ export interface paths {
     }
     /**
      * Ver una foto o un video de un servicio del Centinela
-     * @description El archivo tal como lo subió la caseta, para la administración del fraccionamiento. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`. Una evidencia cuyo archivo se borró al vencer su plazo sigue en el detalle del servicio, con `purgadaEn`, y aquí responde 410. Cada descarga queda en la bitácora de administradores (`exportacion`, con la evidencia y su servicio); si no se puede registrar, no se envía. Un 404 o un 410 no quedan registrados.
+     * @description El archivo tal como lo subió la caseta, para la administración del fraccionamiento. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`. Una evidencia cuyo archivo se borró al vencer su plazo sigue en el detalle del servicio, con `purgadaEn`, y aquí responde 410. Cada descarga queda en la bitácora de administradores (`exportacion`, con la evidencia y su servicio); si no se puede registrar, no se envía. Un 404 o un 410 no quedan registrados. La usa la administración del fraccionamiento.
      */
     get: operations['ServiciosCentinelaController_verArchivo']
     put?: never
@@ -4247,7 +4253,7 @@ export interface paths {
     put?: never
     /**
      * Ingresar al sistema interno (paso 1)
-     * @description Verifica correo y contraseña de una persona vigente del personal y abre una sesión pendiente de 5 minutos para el paso del código. Una cuenta que no es personal vigente recibe la misma respuesta que una contraseña equivocada, con los mismos efectos (FR-003). Tras 5 intentos fallidos con un mismo correo, tenga cuenta o no, responde 429 `cuenta-bloqueada` con `Retry-After` durante 15 minutos; en una cuenta también suman los códigos incorrectos. A una petición válida, ni la sesión pendiente, ni el 401, ni el 429 `cuenta-bloqueada` salen antes de 250 ms.
+     * @description Verifica correo y contraseña de una persona vigente del personal y abre una sesión pendiente de 5 minutos para el paso del código. Una cuenta que no es personal vigente recibe la misma respuesta que una contraseña equivocada, con los mismos efectos (FR-003). Tras 5 intentos fallidos con un mismo correo, tenga cuenta o no, responde 429 `cuenta-bloqueada` con `Retry-After` durante 15 minutos; en una cuenta también suman los códigos incorrectos. A una petición válida, ni la sesión pendiente, ni el 401, ni el 429 `cuenta-bloqueada` salen antes de 250 ms. No pide sesión.
      */
     post: operations['SesionPersonalController_ingresar']
     delete?: never
@@ -4267,7 +4273,7 @@ export interface paths {
     put?: never
     /**
      * Verificar código (paso 2)
-     * @description Con la sesión pendiente del sistema interno, acepta el código de 6 dígitos del autenticador o un código de recuperación. Cambia el token de la sesión y devuelve quién es la persona (su id, nombre y correo), sus papeles y la caducidad.
+     * @description Con la sesión pendiente del sistema interno, acepta el código de 6 dígitos del autenticador o un código de recuperación. Cambia el token de la sesión y devuelve quién es la persona (su id, nombre y correo), sus papeles y la caducidad. La usa todo el personal de la empresa.
      */
     post: operations['SesionPersonalController_verificar']
     delete?: never
@@ -4287,7 +4293,7 @@ export interface paths {
     put?: never
     /**
      * Alta del autenticador
-     * @description Con la sesión pendiente del sistema interno de una cuenta sin autenticador, genera el secreto y el URI `otpauth://` para el código QR (FR-006). Pedirla otra vez reemplaza el secreto sin confirmar; nunca uno confirmado.
+     * @description Con la sesión pendiente del sistema interno de una cuenta sin autenticador, genera el secreto y el URI `otpauth://` para el código QR (FR-006). Pedirla otra vez reemplaza el secreto sin confirmar; nunca uno confirmado. La usa todo el personal de la empresa.
      */
     post: operations['SesionPersonalController_generarAltaDobleFactor']
     delete?: never
@@ -4307,7 +4313,7 @@ export interface paths {
     put?: never
     /**
      * Confirmar el autenticador
-     * @description Confirma el alta con el primer código del autenticador, completa la sesión y entrega los 10 códigos de recuperación (solo esta vez) con la sesión. Avisa al dueño de la cuenta por correo, sin esperar a que salga.
+     * @description Confirma el alta con el primer código del autenticador, completa la sesión y entrega los 10 códigos de recuperación (solo esta vez) con la sesión. Avisa al dueño de la cuenta por correo, sin esperar a que salga. La usa todo el personal de la empresa.
      */
     post: operations['SesionPersonalController_confirmarDobleFactor']
     delete?: never
@@ -4325,14 +4331,14 @@ export interface paths {
     }
     /**
      * Ver la sesión del sistema interno
-     * @description Quién es la persona (su id del personal, nombre y correo), sus papeles vigentes (leídos en esta petición) y cuándo vence la sesión (FR-010). Consultarla la extiende 15 minutos, sin pasar de 2 horas desde el ingreso.
+     * @description Quién es la persona (su id del personal, nombre y correo), sus papeles vigentes (leídos en esta petición) y cuándo vence la sesión (FR-010). Consultarla la extiende 15 minutos, sin pasar de 2 horas desde el ingreso. La usa todo el personal de la empresa.
      */
     get: operations['SesionPersonalController_obtenerSesion']
     put?: never
     post?: never
     /**
      * Cerrar la sesión del sistema interno
-     * @description Como `DELETE /sesion` del panel: revoca la sesión de la cookie `sesion_empresa` si viene y sigue vigente, y siempre borra las cookies del sistema interno y responde 204, también sin sesión, con una pendiente o vencida, o de quien ya no es personal. Solo lee la cookie del sistema interno: no toca la sesión del panel ni la de una app.
+     * @description Como `DELETE /sesion` del panel: revoca la sesión de la cookie `sesion_empresa` si viene y sigue vigente, y siempre borra las cookies del sistema interno y responde 204, también sin sesión, con una pendiente o vencida, o de quien ya no es personal. Sin el token CSRF responde 403, haya o no sesión. Solo lee la cookie del sistema interno: no toca la sesión del panel ni la de una app. No pide sesión.
      */
     delete: operations['SesionPersonalController_cerrarSesion']
     options?: never
@@ -4349,7 +4355,7 @@ export interface paths {
     }
     /**
      * Obtener la cookie CSRF del sistema interno
-     * @description Deja la cookie legible `XSRF-TOKEN-EMPRESA`. El sistema interno la copia en el encabezado `X-XSRF-TOKEN` de cada petición que cambia datos. Se llama antes de iniciar sesión; al ingresar y al completar la sesión el API la cambia, así que se lee de la cookie en cada petición. No toca la cookie `XSRF-TOKEN` del panel.
+     * @description Deja la cookie legible `XSRF-TOKEN-EMPRESA`. El sistema interno la copia en el encabezado `X-XSRF-TOKEN` de cada petición que cambia datos. Se llama antes de iniciar sesión; al ingresar y al completar la sesión el API la cambia, así que se lee de la cookie en cada petición. No toca la cookie `XSRF-TOKEN` del panel. No pide sesión.
      */
     get: operations['SesionPersonalController_emitirCsrf']
     put?: never
@@ -4371,7 +4377,7 @@ export interface paths {
     put?: never
     /**
      * Olvidé mi contraseña (sistema interno)
-     * @description Si el correo es de una persona vigente del personal, envía un enlace a la dirección del sistema interno para definir la contraseña, que deja sin efecto el anterior (FR-009); a cualquier otro correo no le llega nada. Las mismas reglas que la del panel: a una petición válida responde lo mismo, exista o no el correo, a los 250 ms y sin esperar a que el enlace se guarde ni a que el correo salga; se atiende como mucho un pedido por correo cada 60 s, sumando los del panel.
+     * @description Si el correo es de una persona vigente del personal, envía un enlace a la dirección del sistema interno para definir la contraseña, que deja sin efecto el anterior (FR-009); a cualquier otro correo no le llega nada. Las mismas reglas que la del panel: a una petición válida responde lo mismo, exista o no el correo, a los 250 ms y sin esperar a que el enlace se guarde ni a que el correo salga; se atiende como mucho un pedido por correo cada 60 s, sumando los del panel. No pide sesión.
      */
     post: operations['SesionPersonalController_solicitarRestablecimiento']
     delete?: never
@@ -4391,7 +4397,7 @@ export interface paths {
     put?: never
     /**
      * Definir contraseña (sistema interno)
-     * @description Con el token del enlace, define o restablece la contraseña y cierra todas las sesiones de la cuenta, también las del sistema interno (FR-007). Las mismas reglas que la del panel.
+     * @description Con el token del enlace, define o restablece la contraseña y cierra todas las sesiones de la cuenta, también las del sistema interno (FR-007). Las mismas reglas que la del panel. No pide sesión.
      */
     post: operations['SesionPersonalController_definirContrasena']
     delete?: never
@@ -4409,13 +4415,13 @@ export interface paths {
     }
     /**
      * Listar al personal
-     * @description Las personas vigentes del personal de la empresa con sus papeles, de la más nueva a la más antigua. Hasta 50 por página. Las dadas de baja no aparecen.
+     * @description Las personas vigentes del personal de la empresa con sus papeles, de la más nueva a la más antigua. Hasta 50 por página. Las dadas de baja no aparecen. Solo la usa Dirección.
      */
     get: operations['PersonalController_listar']
     put?: never
     /**
      * Dar de alta a una persona del personal
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Da de alta a la persona con sus papeles. Si el correo no tiene cuenta, la crea; si ya tiene, la usa tal como está. A una cuenta sin contraseña le manda un enlace de 24 horas al sistema interno para definirla (el enlace nunca viaja en la respuesta); a una que ya tiene contraseña (`yaTieneContrasena`) le manda un aviso de que entra con ella, con la dirección del sistema interno. `correoEnviado` dice si salió ese correo; si no salió, el alta queda igual. Para que un correo mal escrito no dé el acceso a otra persona, el teléfono debe ser el de la cuenta de ese correo. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Da de alta a la persona con sus papeles. Si el correo no tiene cuenta, la crea; si ya tiene, la usa tal como está. A una cuenta sin contraseña le manda un enlace de 24 horas al sistema interno para definirla (el enlace nunca viaja en la respuesta); a una que ya tiene contraseña (`yaTieneContrasena`) le manda un aviso de que entra con ella, con la dirección del sistema interno. `correoEnviado` dice si salió ese correo; si no salió, el alta queda igual. Para que un correo mal escrito no dé el acceso a otra persona, el teléfono debe ser el de la cuenta de ese correo. El alta queda en la bitácora de acciones del personal. Solo la usa Dirección.
      */
     post: operations['PersonalController_darDeAlta']
     delete?: never
@@ -4434,7 +4440,7 @@ export interface paths {
     get?: never
     /**
      * Cambiar los papeles de una persona
-     * @description Acción crítica: pide un código del autenticador de quien la hace. La lista que llega reemplaza a la de antes, y el cambio vale desde la siguiente petición de esa persona. Quitar el papel de Dirección a la última persona que lo tiene se rechaza. La bitácora de acciones del personal guarda los papeles de antes y de después.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. La lista que llega reemplaza a la de antes, y el cambio vale desde la siguiente petición de esa persona. Quitar el papel de Dirección a la última persona que lo tiene se rechaza. La bitácora de acciones del personal guarda los papeles de antes y de después. Solo la usa Dirección.
      */
     put: operations['PersonalController_cambiarPapeles']
     post?: never
@@ -4455,7 +4461,7 @@ export interface paths {
     put?: never
     /**
      * Dar de baja a una persona del personal
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra en ese momento todas las sesiones de la persona en el sistema interno; sus sesiones del panel y de las apps, y sus papeles en fraccionamientos, siguen como estaban. Pedir otra vez la baja de una persona ya dada de baja responde 204 sin cambios. Nadie puede darse de baja a sí mismo ni dar de baja a la última persona de Dirección.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra en ese momento todas las sesiones de la persona en el sistema interno; sus sesiones del panel y de las apps, y sus papeles en fraccionamientos, siguen como estaban. Pedir otra vez la baja de una persona ya dada de baja responde 204 sin cambios. Nadie puede darse de baja a sí mismo ni dar de baja a la última persona de Dirección. Solo la usa Dirección.
      */
     post: operations['PersonalController_darDeBaja']
     delete?: never
@@ -4473,7 +4479,7 @@ export interface paths {
     }
     /**
      * Consultar la bitácora completa del personal
-     * @description Todas las acciones del personal de la empresa, de la más reciente a la más antigua, también las que tienen fraccionamiento: quién la hizo (su id, no su nombre) y con qué papel, la acción, el cliente, el fraccionamiento, el registro afectado y el motivo. Una acción de un comando de consola sale sin persona ni papel. El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Se puede acotar por fechas, cliente, fraccionamiento, persona del personal y acción. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas.
+     * @description Todas las acciones del personal de la empresa, de la más reciente a la más antigua, también las que tienen fraccionamiento: quién la hizo (su id, no su nombre) y con qué papel, la acción, el cliente, el fraccionamiento, el registro afectado y el motivo. Una acción de un comando de consola sale sin persona ni papel. El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Se puede acotar por fechas, cliente, fraccionamiento, persona del personal y acción. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. Solo la usa Dirección.
      */
     get: operations['AccionesPersonalController_consultar']
     put?: never
@@ -4493,7 +4499,7 @@ export interface paths {
     }
     /**
      * Consultar lo que la empresa hizo en el fraccionamiento
-     * @description Las acciones del personal de la empresa en este fraccionamiento y ninguna otra, de la más reciente a la más antigua: la acción, la fecha, el motivo y el papel de quien la hizo, sin su nombre. No salen las del registro de jornada (correcciones de marcaciones y aclaraciones). El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas.
+     * @description Las acciones del personal de la empresa en este fraccionamiento y ninguna otra, de la más reciente a la más antigua: la acción, la fecha, el motivo y el papel de quien la hizo, sin su nombre. No salen las del registro de jornada (correcciones de marcaciones y aclaraciones). El texto del motivo sale mientras se conserve; después, «Detalle retirado por el plazo de conservación.», y «Sin detalle.» si no se escribió. Sin fechas, los últimos 7 días con hoy; el rango va de 1 a 93 días. Hasta 50 por página. Se puede ver hasta el resultado 5 000 (`pagina × porPagina`); para los más antiguos, acote las fechas. La usa la administración del fraccionamiento.
      */
     get: operations['AccionesEmpresaController_consultar']
     put?: never
@@ -4513,13 +4519,13 @@ export interface paths {
     }
     /**
      * Listar los clientes
-     * @description Los clientes de la empresa, de cualquier estado, por razón social. Hasta 50 por página.
+     * @description Los clientes de la empresa, de cualquier estado, por razón social. Hasta 50 por página. La usa todo el personal de la empresa.
      */
     get: operations['ClientesController_listar']
     put?: never
     /**
      * Dar de alta un cliente
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo cliente nace activo. El RFC es obligatorio y único para todo cliente, de cualquier tipo. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo cliente nace activo. El RFC es obligatorio y único para todo cliente, de cualquier tipo. El alta queda en la bitácora de acciones del personal. La usan Operación y Dirección.
      */
     post: operations['ClientesController_alta']
     delete?: never
@@ -4537,7 +4543,7 @@ export interface paths {
     }
     /**
      * Ver la ficha de un cliente
-     * @description El cliente y a cuántos fraccionamientos llega hoy. Con todos sus contratos y precios pactados solo para Operación, Cobranza y Dirección: a los demás papeles el campo `contratos` no les llega.
+     * @description El cliente y a cuántos fraccionamientos llega hoy. Con todos sus contratos y precios pactados solo para Operación, Cobranza y Dirección: a los demás papeles el campo `contratos` no les llega. La usa todo el personal de la empresa.
      */
     get: operations['ClientesController_consultarFicha']
     put?: never
@@ -4547,7 +4553,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar los datos de un cliente
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan; el estado del cliente no se cambia aquí. Sin cambios reales, devuelve el cliente tal como está. Los cambios quedan en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan; el estado del cliente no se cambia aquí. Sin cambios reales, devuelve el cliente tal como está. Los cambios quedan en la bitácora de acciones del personal. La usan Operación y Dirección.
      */
     patch: operations['ClientesController_cambiar']
     trace?: never
@@ -4561,13 +4567,13 @@ export interface paths {
     }
     /**
      * Listar los contratos de un cliente
-     * @description Todos los contratos del cliente, vigentes o no, del más reciente al más antiguo, con el precio que pactó de cada cosa.
+     * @description Todos los contratos del cliente, vigentes o no, del más reciente al más antiguo, con el precio que pactó de cada cosa. La usan Operación, Cobranza y Dirección.
      */
     get: operations['ContratosController_listar']
     put?: never
     /**
      * Dar de alta un contrato
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un cliente activo, y sus fechas no pueden encimarse con las de otro contrato del cliente (empezar el día siguiente al fin del anterior sí se puede; el mismo día, no). El precio del plan y de cada paquete es el del catálogo de hoy, y no cambia cuando el catálogo cambia. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un cliente activo, y sus fechas no pueden encimarse con las de otro contrato del cliente (empezar el día siguiente al fin del anterior sí se puede; el mismo día, no). El precio del plan y de cada paquete es el del catálogo de hoy, y no cambia cuando el catálogo cambia. El alta queda en la bitácora de acciones del personal. La usan Operación, Cobranza y Dirección.
      */
     post: operations['ContratosController_alta']
     delete?: never
@@ -4591,7 +4597,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar un contrato
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo lo que llega; las fechas nuevas no pueden encimarse con las de otro contrato del cliente. El plan y las fechas de un contrato vigente solo los cambia Cobranza: el plan nuevo no puede cubrir menos fraccionamientos de los que el contrato ya tiene activos, su máximo rige desde hoy y su precio se cobra desde el periodo siguiente. Los paquetes que ya tenía conservan su precio pactado. De un cliente dado de baja no se cambia nada, y de uno suspendido, ni el plan ni los paquetes. Un contrato anulado no se cambia. Sin cambios reales, devuelve el contrato tal como está. Los cambios quedan en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo lo que llega; las fechas nuevas no pueden encimarse con las de otro contrato del cliente. El plan y las fechas de un contrato vigente solo los cambia Cobranza: el plan nuevo no puede cubrir menos fraccionamientos de los que el contrato ya tiene activos, su máximo rige desde hoy y su precio se cobra desde el periodo siguiente. Los paquetes que ya tenía conservan su precio pactado. De un cliente dado de baja no se cambia nada, y de uno suspendido, ni el plan ni los paquetes. Un contrato anulado no se cambia. Sin cambios reales, devuelve el contrato tal como está. Los cambios quedan en la bitácora de acciones del personal. La usan Operación, Cobranza y Dirección.
      */
     patch: operations['ContratosController_cambiar']
     trace?: never
@@ -4605,13 +4611,13 @@ export interface paths {
     }
     /**
      * Listar los planes
-     * @description Los planes del catálogo con el precio que vale hoy y los fraccionamientos activos que cubre, del más chico al más grande.
+     * @description Los planes del catálogo con el precio que vale hoy y los fraccionamientos activos que cubre, del más chico al más grande. La usan Cobranza, Operación y Dirección.
      */
     get: operations['CatalogoController_listarPlanes']
     put?: never
     /**
      * Dar de alta un plan
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. Los nombres y los límites son datos del catálogo, no reglas. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. Los nombres y los límites son datos del catálogo, no reglas. El alta queda en la bitácora de acciones del personal. La usan Cobranza y Dirección.
      */
     post: operations['CatalogoController_altaDePlan']
     delete?: never
@@ -4635,7 +4641,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar el precio de un plan
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal. La usan Cobranza y Dirección.
      */
     patch: operations['CatalogoController_cambiarPrecioDelPlan']
     trace?: never
@@ -4649,13 +4655,13 @@ export interface paths {
     }
     /**
      * Listar los paquetes
-     * @description Los paquetes del catálogo (guardias, Centinela, renta de tablets) con el precio que vale hoy, por nombre.
+     * @description Los paquetes del catálogo (guardias, Centinela, renta de tablets) con el precio que vale hoy, por nombre. La usan Cobranza, Operación y Dirección.
      */
     get: operations['CatalogoController_listarPaquetes']
     put?: never
     /**
      * Dar de alta un paquete
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El precio vale desde hoy. El alta queda en la bitácora de acciones del personal. La usan Cobranza y Dirección.
      */
     post: operations['CatalogoController_altaDePaquete']
     delete?: never
@@ -4679,7 +4685,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar el precio de un paquete
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cierra el precio vigente y abre uno nuevo desde hoy; los contratos firmados conservan su precio pactado. Queda en la bitácora de acciones del personal. La usan Cobranza y Dirección.
      */
     patch: operations['CatalogoController_cambiarPrecioDelPaquete']
     trace?: never
@@ -4695,7 +4701,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta a un administrador
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo en un fraccionamiento sin administradores vigentes: si ya tiene alguno, responde 409 y los demás los invita su administración desde el panel. Si el correo no tiene cuenta, se crea sin contraseña con este nombre y teléfono. Si la cuenta no tiene contraseña, recibe por correo el enlace de 24 horas para definirla; si ya la tiene, solo un aviso. Con una cuenta que ya existe, el teléfono debe ser el de esa cuenta. Una cuenta del personal de la empresa no puede ser administradora. Sin decir lo contrario, nace con el permiso de la lista restringida. El contacto del cliente recibe un aviso. La respuesta nunca trae el enlace y dice si el correo salió. Queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo en un fraccionamiento sin administradores vigentes: si ya tiene alguno, responde 409 y los demás los invita su administración desde el panel. Si el correo no tiene cuenta, se crea sin contraseña con este nombre y teléfono. Si la cuenta no tiene contraseña, recibe por correo el enlace de 24 horas para definirla; si ya la tiene, solo un aviso. Con una cuenta que ya existe, el teléfono debe ser el de esa cuenta. Una cuenta del personal de la empresa no puede ser administradora. Sin decir lo contrario, nace con el permiso de la lista restringida. El contacto del cliente recibe un aviso. La respuesta nunca trae el enlace y dice si el correo salió. Queda en la bitácora de acciones del personal. La usan Operación y Dirección.
      */
     post: operations['AdministradoresEmpresaController_darDeAlta']
     delete?: never
@@ -4715,7 +4721,7 @@ export interface paths {
     put?: never
     /**
      * Dar de baja a un administrador
-     * @description Acción crítica: pide un código del autenticador de quien la hace y el motivo de la baja. Se puede dar de baja a cualquier administrador vigente, también al último: el fraccionamiento sigue funcionando para sus residentes y su caseta, y nadie entra a su panel hasta que Operación dé de alta a otro. Deja de administrar desde su siguiente petición; si ya no administra ningún fraccionamiento, sus sesiones del panel se cierran, y las de la aplicación y sus papeles en otros fraccionamientos no se tocan. Si quedan otros administradores, no reciben correo: lo ven en las acciones de la empresa de su panel; si era el último, el contacto del cliente recibe un aviso por correo. Queda en la bitácora de acciones del personal. Repetir la baja responde 204 y no agrega otra fila.
+     * @description Acción crítica: pide un código del autenticador de quien la hace y el motivo de la baja. Se puede dar de baja a cualquier administrador vigente, también al último: el fraccionamiento sigue funcionando para sus residentes y su caseta, y nadie entra a su panel hasta que Operación dé de alta a otro. Deja de administrar desde su siguiente petición; si ya no administra ningún fraccionamiento, sus sesiones del panel se cierran, y las de la aplicación y sus papeles en otros fraccionamientos no se tocan. Si quedan otros administradores, no reciben correo: lo ven en las acciones de la empresa de su panel; si era el último, el contacto del cliente recibe un aviso por correo. Queda en la bitácora de acciones del personal. Repetir la baja responde 204 y no agrega otra fila. La usan Operación y Dirección.
      */
     post: operations['AdministradoresEmpresaController_darDeBaja']
     delete?: never
@@ -4813,7 +4819,7 @@ export interface paths {
     }
     /**
      * Listar los fraccionamientos
-     * @description Todos los fraccionamientos, también los dados de baja, del más antiguo al más nuevo: nombre, cliente, municipio, si está activo, cuántos administradores vigentes tiene y desde cuándo existe. Hasta 50 por página. Un fraccionamiento sin cliente sale con el cliente vacío.
+     * @description Todos los fraccionamientos, también los dados de baja, del más antiguo al más nuevo: nombre, cliente, municipio, si está activo, cuántos administradores vigentes tiene y desde cuándo existe. Hasta 50 por página. Un fraccionamiento sin cliente sale con el cliente vacío. La usa todo el personal de la empresa.
      */
     get: operations['FraccionamientosEmpresaController_listar']
     put?: never
@@ -4833,7 +4839,7 @@ export interface paths {
     }
     /**
      * Ver la ficha de un fraccionamiento
-     * @description Los datos generales del fraccionamiento, su cliente y sus administradores vigentes (nombre, correo, si configuraron el doble factor y desde cuándo administran). Nada de residentes, viviendas ni accesos.
+     * @description Los datos generales del fraccionamiento, su cliente y sus administradores vigentes (nombre, correo, si configuraron el doble factor y desde cuándo administran). Nada de residentes, viviendas ni accesos. La usa todo el personal de la empresa.
      */
     get: operations['FraccionamientosEmpresaController_consultarFicha']
     put?: never
@@ -4841,7 +4847,11 @@ export interface paths {
     delete?: never
     options?: never
     head?: never
-    patch?: never
+    /**
+     * Permitir o impedir guardias propios del fraccionamiento
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Enciende o apaga si el fraccionamiento puede dar de alta y cambiar el nombre de guardias propios desde su panel sin asignación de la empresa. Si ya tenía ese valor, responde la ficha sin cambios y no agrega fila a la bitácora del personal. El cambio queda en la bitácora de acciones del personal (registrado como `cambio_contrato_fraccionamiento`, la acción existente para cambios de un fraccionamiento). La usan Operación y Dirección.
+     */
+    patch: operations['FraccionamientosEmpresaController_cambiarGuardiasPropios']
     trace?: never
   }
   '/empresa/contratos/{contratoId}/fraccionamientos': {
@@ -4855,7 +4865,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un fraccionamiento con su primer administrador
-     * @description Acción crítica: pide un código del autenticador de quien la hace. En una sola operación se crean el fraccionamiento, su enlace con el contrato, la cuenta del administrador (sin contraseña, si no existía) y su papel; si algo falla, no queda nada. Si la cuenta no tiene contraseña, recibe por correo el enlace de 24 horas para definirla; si ya la tiene, solo un aviso. El contacto del cliente recibe un aviso. El primer administrador nace con el permiso de la lista restringida si no se indica otra cosa. La respuesta nunca trae el enlace y dice si el correo salió. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. En una sola operación se crean el fraccionamiento, su enlace con el contrato, la cuenta del administrador (sin contraseña, si no existía) y su papel; si algo falla, no queda nada. Si la cuenta no tiene contraseña, recibe por correo el enlace de 24 horas para definirla; si ya la tiene, solo un aviso. El contacto del cliente recibe un aviso. El primer administrador nace con el permiso de la lista restringida si no se indica otra cosa. La respuesta nunca trae el enlace y dice si el correo salió. El alta queda en la bitácora de acciones del personal. La usan Operación y Dirección.
      */
     post: operations['FraccionamientosEmpresaController_darDeAlta']
     delete?: never
@@ -4875,7 +4885,7 @@ export interface paths {
     put?: never
     /**
      * Pasar un fraccionamiento a otro contrato
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El enlace con el contrato anterior termina el día anterior (o el último día de ese contrato, si ya había terminado) y el del contrato nuevo, de ese cliente o de otro, empieza hoy. Un fraccionamiento que empezó hoy en su contrato actual no se puede cambiar hasta mañana. El contrato nuevo debe estar vigente, ser de un cliente activo y tener lugar en su plan. Un fraccionamiento que todavía no tiene cliente recibe su primer contrato. Si ya está en ese contrato, no cambia nada. Si el contrato anterior queda con menos fraccionamientos activos que el mínimo de su plan, Cobranza recibe un aviso por correo. El cambio queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El enlace con el contrato anterior termina el día anterior (o el último día de ese contrato, si ya había terminado) y el del contrato nuevo, de ese cliente o de otro, empieza hoy. Un fraccionamiento que empezó hoy en su contrato actual no se puede cambiar hasta mañana. El contrato nuevo debe estar vigente, ser de un cliente activo y tener lugar en su plan. Un fraccionamiento que todavía no tiene cliente recibe su primer contrato. Si ya está en ese contrato, no cambia nada. Si el contrato anterior queda con menos fraccionamientos activos que el mínimo de su plan, Cobranza recibe un aviso por correo. El cambio queda en la bitácora de acciones del personal. La usan Operación y Dirección.
      */
     post: operations['FraccionamientosEmpresaController_cambiarDeContrato']
     delete?: never
@@ -4915,7 +4925,7 @@ export interface paths {
     put?: never
     /**
      * Reenviar el enlace de contraseña de un administrador
-     * @description Soporte u Operación (y Dirección). Acción crítica: pide el código del autenticador de quien la hace. Manda al administrador, por correo, un enlace nuevo a la dirección del panel (vale 24 horas si aún no tiene contraseña y 1 hora si ya la tiene); el enlace anterior deja de servir. Solo se atiende un pedido por minuto para cada persona. La respuesta nunca lleva el enlace: solo dice si el correo salió. Un administrador dado de baja, de otro fraccionamiento o inexistente responde 404, igual en los tres casos.
+     * @description Acción crítica: pide el código del autenticador de quien la hace. Manda al administrador, por correo, un enlace nuevo a la dirección del panel (vale 24 horas si aún no tiene contraseña y 1 hora si ya la tiene); el enlace anterior deja de servir. Solo se atiende un pedido por minuto para cada persona. La respuesta nunca lleva el enlace: solo dice si el correo salió. Un administrador dado de baja, de otro fraccionamiento o inexistente responde 404, igual en los tres casos. La usan Soporte, Operación y Dirección.
      */
     post: operations['SoporteAdministradoresController_reenviarEnlaceDeContrasena']
     delete?: never
@@ -4973,7 +4983,7 @@ export interface paths {
     }
     /**
      * Ver el estado del equipo de todos los fraccionamientos
-     * @description Por cada fraccionamiento de la página (hasta 50 por página), los controladores sin latido, los certificados por vencer, los lectores con problemas y las tablets sin sincronizar. Solo salen los fraccionamientos que tienen algo por atender, con ids, nombres del fraccionamiento y de sus casetas y fechas; ni huellas, llaves ni certificados. La página es de fraccionamientos revisados y se filtra después: una página puede venir vacía y `total` cuenta los fraccionamientos revisados, no los que tienen problemas; hay que recorrer todas las páginas. Cada página revisa hasta 50 fraccionamientos: es una consulta pesada, y la respuesta tarda más con una página llena.
+     * @description Por cada fraccionamiento de la página (hasta 50 por página), los controladores sin latido, los certificados por vencer, los lectores con problemas y las tablets sin sincronizar. Solo salen los fraccionamientos que tienen algo por atender, con ids, nombres del fraccionamiento y de sus casetas y fechas; ni huellas, llaves ni certificados. La página es de fraccionamientos revisados y se filtra después: una página puede venir vacía y `total` cuenta los fraccionamientos revisados, no los que tienen problemas; hay que recorrer todas las páginas. Cada página revisa hasta 50 fraccionamientos: es una consulta pesada, y la respuesta tarda más con una página llena. La usan Soporte, Técnico y Dirección.
      */
     get: operations['EstadoEquipoEmpresaController_listar']
     put?: never
@@ -4993,7 +5003,7 @@ export interface paths {
     }
     /**
      * Ver el equipo de la empresa en el fraccionamiento
-     * @description Los aparatos de la empresa asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa va a recoger.
+     * @description La usa la administración del fraccionamiento. Los aparatos de la empresa asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa va a recoger.
      */
     get: operations['EquipoMiServicioController_listar']
     put?: never
@@ -5013,7 +5023,7 @@ export interface paths {
     }
     /**
      * Ver el equipo de la empresa en un fraccionamiento
-     * @description Los aparatos asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa debe recoger.
+     * @description Los aparatos asignados al fraccionamiento, con hasta 50 por página: tipo, modelo, número de serie, modalidad, estado y fecha de entrega, sin el costo. Los vendidos ya no son de la empresa y no salen. Si su cliente está dado de baja, `estaPorRecuperar` marca lo que la empresa debe recoger. La usa todo el personal de la empresa.
      */
     get: operations['EquipoFraccionamientoEmpresaController_listar']
     put?: never
@@ -5033,13 +5043,13 @@ export interface paths {
     }
     /**
      * Listar el inventario
-     * @description Los aparatos de toda la empresa, del más reciente al más antiguo y con hasta 50 por página, con su costo. Los vendidos salen del inventario activo: solo aparecen con `incluirVendidos=true`. Se puede filtrar por tipo, estado y fraccionamiento.
+     * @description Los aparatos de toda la empresa, del más reciente al más antiguo y con hasta 50 por página, con su costo. Los vendidos salen del inventario activo: solo aparecen con `incluirVendidos=true`. Se puede filtrar por tipo, estado y fraccionamiento. La usa todo el personal de la empresa.
      */
     get: operations['EquiposController_listar']
     put?: never
     /**
      * Dar de alta un equipo
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo equipo nace en el almacén. El número de serie va sin espacios, se guarda como se escribe y es único entre los equipos del mismo tipo, sin distinguir mayúsculas. El alta queda en el historial del equipo y en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Todo equipo nace en el almacén. El número de serie va sin espacios, se guarda como se escribe y es único entre los equipos del mismo tipo, sin distinguir mayúsculas. El alta queda en el historial del equipo y en la bitácora de acciones del personal. La usan Técnico y Dirección.
      */
     post: operations['EquiposController_alta']
     delete?: never
@@ -5057,7 +5067,7 @@ export interface paths {
     }
     /**
      * Ver la ficha de un equipo
-     * @description El equipo con su costo, su estado y a quién está asignado.
+     * @description El equipo con su costo, su estado y a quién está asignado. La usa todo el personal de la empresa.
      */
     get: operations['EquiposController_consultarFicha']
     put?: never
@@ -5067,7 +5077,7 @@ export interface paths {
     head?: never
     /**
      * Cambiar los datos de un equipo
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan: modelo, número de serie, costo y fin de la garantía. Ni el tipo ni el estado se cambian aquí, y el número de serie de un equipo instalado, o que sigue registrado en una caseta, tampoco (corregir solo sus mayúsculas sí se puede). Sin cambios reales, devuelve el equipo tal como está.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cambia solo los datos que llegan: modelo, número de serie, costo y fin de la garantía. Ni el tipo ni el estado se cambian aquí, y el número de serie de un equipo instalado, o que sigue registrado en una caseta, tampoco (corregir solo sus mayúsculas sí se puede). Sin cambios reales, devuelve el equipo tal como está. La usan Técnico y Dirección.
      */
     patch: operations['EquiposController_cambiar']
     trace?: never
@@ -5081,7 +5091,7 @@ export interface paths {
     }
     /**
      * Ver el historial de un equipo
-     * @description Todo lo que le ha pasado al equipo, del más reciente al más antiguo y con hasta 50 por página: quién, cuándo, de qué estado a cuál y por qué. El historial es permanente.
+     * @description Todo lo que le ha pasado al equipo, del más reciente al más antiguo y con hasta 50 por página: quién, cuándo, de qué estado a cuál y por qué. El historial es permanente. La usa todo el personal de la empresa.
      */
     get: operations['EquiposController_listarMovimientos']
     put?: never
@@ -5103,7 +5113,7 @@ export interface paths {
     put?: never
     /**
      * Asignar un equipo a un fraccionamiento
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo pasa a asignado, con su modalidad, la fecha y la referencia del acta de entrega. Cada tipo de equipo se asigna en una de las modalidades que fija para él el contrato del cliente (venta, renta o las dos); si el contrato no fija ninguna, o no hay cliente, en renta o préstamo y nunca en venta. Con modalidad venta el equipo queda vendido, sale del inventario activo y conserva su historial y su garantía.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo pasa a asignado, con su modalidad, la fecha y la referencia del acta de entrega. Cada tipo de equipo se asigna en una de las modalidades que fija para él el contrato del cliente (venta, renta o las dos); si el contrato no fija ninguna, o no hay cliente, en renta o préstamo y nunca en venta. Con modalidad venta el equipo queda vendido, sale del inventario activo y conserva su historial y su garantía. La usan Técnico y Dirección.
      */
     post: operations['MovimientosEquipoController_asignar']
     delete?: never
@@ -5123,7 +5133,7 @@ export interface paths {
     put?: never
     /**
      * Registrar la devolución de un equipo
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado, instalado o en reparación, pasa a devuelto y queda sin fraccionamiento. No se devuelve un controlador ni un lector que sigue conectado en la caseta: primero lo desconecta la administración en su panel o, si es un controlador, Técnico, al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento activo, una tablet se devuelve aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, el equipo no se devuelve mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se devuelve y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Para sustituir un controlador, use una orden de reemplazo antes de devolver el que sale: si no, el de la caseta se queda sin equipo y Técnico ya no puede ponerle otro.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado, instalado o en reparación, pasa a devuelto y queda sin fraccionamiento. No se devuelve un controlador ni un lector que sigue conectado en la caseta: primero lo desconecta la administración en su panel o, si es un controlador, Técnico, al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento activo, una tablet se devuelve aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, el equipo no se devuelve mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se devuelve y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Para sustituir un controlador, use una orden de reemplazo antes de devolver el que sale: si no, el de la caseta se queda sin equipo y Técnico ya no puede ponerle otro. La usan Técnico y Dirección.
      */
     post: operations['MovimientosEquipoController_devolver']
     delete?: never
@@ -5143,7 +5153,7 @@ export interface paths {
     put?: never
     /**
      * Mandar un equipo a reparación
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado o instalado, pasa a en reparación y sigue siendo del fraccionamiento al que se entregó.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El equipo, asignado o instalado, pasa a en reparación y sigue siendo del fraccionamiento al que se entregó. La usan Técnico y Dirección.
      */
     post: operations['MovimientosEquipoController_mandarAReparar']
     delete?: never
@@ -5163,7 +5173,7 @@ export interface paths {
     put?: never
     /**
      * Registrar un equipo perdido o robado
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Cualquier equipo que siga con la empresa, salvo el que ya está perdido, pasa a perdido; el motivo dice si se perdió o se lo robaron. Un controlador, un lector o una tablet que sigue conectado en la caseta no se registra como perdido: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Cualquier equipo que siga con la empresa, salvo el que ya está perdido, pasa a perdido; el motivo dice si se perdió o se lo robaron. Un controlador, un lector o una tablet que sigue conectado en la caseta no se registra como perdido: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden. La usan Técnico y Dirección.
      */
     post: operations['MovimientosEquipoController_darPorPerdido']
     delete?: never
@@ -5183,7 +5193,7 @@ export interface paths {
     put?: never
     /**
      * Dar de baja un equipo
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Un equipo que siga con la empresa pasa a dado de baja y ya no se mueve. Uno vendido no se da de baja. Un controlador, un lector o una tablet que sigue conectado en la caseta tampoco: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Un equipo que siga con la empresa pasa a dado de baja y ya no se mueve. Uno vendido no se da de baja. Un controlador, un lector o una tablet que sigue conectado en la caseta tampoco: primero lo desconecta la administración en su panel (al lector lo da de baja y a la tablet la revoca) o, si es un controlador, Técnico al retirar su certificado dentro de una orden de servicio de reparación o reemplazo. En un fraccionamiento dado de baja lo desconecta Técnico, sin orden. La usan Técnico y Dirección.
      */
     post: operations['MovimientosEquipoController_darDeBaja']
     delete?: never
@@ -5201,13 +5211,13 @@ export interface paths {
     }
     /**
      * Listar los lotes de tags
-     * @description Los lotes de la empresa, del más reciente al más antiguo y con hasta 50 por página, con cuántos tags se han entregado y cuántos quedan.
+     * @description Los lotes de la empresa, del más reciente al más antiguo y con hasta 50 por página, con cuántos tags se han entregado y cuántos quedan. La usan Técnico y Dirección.
      */
     get: operations['LotesTagsController_listar']
     put?: never
     /**
      * Dar de alta un lote de tags
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Registra lo que llegó de un proveedor: el tipo de tag y la cantidad. El alta queda en la bitácora de acciones del personal.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Registra lo que llegó de un proveedor: el tipo de tag y la cantidad. El alta queda en la bitácora de acciones del personal. La usan Técnico y Dirección.
      */
     post: operations['LotesTagsController_alta']
     delete?: never
@@ -5225,15 +5235,59 @@ export interface paths {
     }
     /**
      * Listar las entregas de un lote de tags
-     * @description A qué fraccionamientos se entregaron los tags del lote, cuántos y cuándo, de la entrega más reciente a la más antigua y con hasta 50 por página. Del fraccionamiento va solo su id.
+     * @description A qué fraccionamientos se entregaron los tags del lote, cuántos y cuándo, de la entrega más reciente a la más antigua y con hasta 50 por página. Del fraccionamiento va solo su id. La usan Técnico y Dirección.
      */
     get: operations['LotesTagsController_listarEntregas']
     put?: never
     /**
      * Entregar tags de un lote a un fraccionamiento
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Entrega una cantidad de tags del lote al fraccionamiento. No se entregan más de los que quedan: dos entregas a la vez no pasan la cantidad del lote.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Entrega una cantidad de tags del lote al fraccionamiento. No se entregan más de los que quedan: dos entregas a la vez no pasan la cantidad del lote. La usan Técnico y Dirección.
      */
     post: operations['LotesTagsController_entregar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/centinelas': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar los Centinelas de un fraccionamiento
+     * @description Los Centinelas vigentes del fraccionamiento, por nombre sin distinguir mayúsculas, con su estado, desde cuándo lo tienen y el aparato del inventario enlazado (modelo y número de serie). No incluye la posición ni el costo. La usan Técnico y Dirección.
+     */
+    get: operations['CentinelasEmpresaController_listar']
+    put?: never
+    /**
+     * Dar de alta un Centinela desde el inventario
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Enlaza un aparato de tipo centinela asignado a este fraccionamiento y sin enlazar. El Centinela nace fuera de servicio y sin posición. La usan Técnico y Dirección.
+     */
+    post: operations['CentinelasEmpresaController_darDeAlta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}/baja': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de baja un Centinela
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Baja lógica que deja el Centinela fuera de servicio y su equipo del inventario libre, para enlazarlo a otro o devolverlo. No permite la baja si tiene servicios sin terminar. También se puede en un fraccionamiento dado de baja. Repetirla sobre uno ya dado de baja responde 204 sin error y sin otra fila en la bitácora. La usan Técnico y Dirección.
+     */
+    post: operations['CentinelasEmpresaController_darDeBaja']
     delete?: never
     options?: never
     head?: never
@@ -5249,13 +5303,13 @@ export interface paths {
     }
     /**
      * Ver el equipo instalado de un fraccionamiento
-     * @description Las casetas activas con sus carriles y lectores activos, sus controladores vigentes y sus tablets vigentes (a lo más 200 tablets en total, las más nuevas primero); cada tablet dice si está registrada con un equipo del inventario (`estaRegistrada`). También responde en un fraccionamiento dado de baja, donde sirve para elegir qué tablet desconectar. No trae huellas, llaves, certificados, ubicaciones ni datos de personas.
+     * @description Las casetas activas con sus carriles y lectores activos, sus controladores vigentes y sus tablets vigentes (a lo más 200 tablets en total, las más nuevas primero); cada tablet dice si está registrada con un equipo del inventario (`estaRegistrada`). También responde en un fraccionamiento dado de baja, donde sirve para elegir qué tablet desconectar. No trae huellas, llaves, certificados, ubicaciones ni datos de personas. La usan Técnico y Dirección.
      */
     get: operations['InstalacionController_consultar']
     put?: never
     /**
      * Dar de alta una caseta
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo el nombre y el tipo de red: la ubicación la pone la administración en su panel.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo el nombre y el tipo de red: la ubicación la pone la administración en su panel. La usan Técnico y Dirección.
      */
     post: operations['InstalacionController_darDeAltaCaseta']
     delete?: never
@@ -5275,7 +5329,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un controlador desde el inventario
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El controlador se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. Nace sin certificado: para conectarlo se pide después su código de vinculación.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El controlador se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. Nace sin certificado: para conectarlo se pide después su código de vinculación. La usan Técnico y Dirección.
      */
     post: operations['InstalacionController_darDeAltaControlador']
     delete?: never
@@ -5295,7 +5349,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un carril
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Con o sin controlador; si lleva uno, debe ser vigente y de la misma caseta. Sube la versión de lo que la caseta guarda para operar sin internet.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Con o sin controlador; si lleva uno, debe ser vigente y de la misma caseta. Sube la versión de lo que la caseta guarda para operar sin internet. La usan Técnico y Dirección.
      */
     post: operations['InstalacionController_darDeAltaCarril']
     delete?: never
@@ -5315,7 +5369,7 @@ export interface paths {
     put?: never
     /**
      * Dar de alta un lector de tags desde el inventario
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El lector se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. El carril debe ser vehicular, tener controlador y no tener otro lector activo; para sustituir uno, la administración lo da de baja antes en su panel.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El lector se elige del equipo asignado a este fraccionamiento: su número de serie se toma de ahí y queda enlazado a ese equipo. El carril debe ser vehicular, tener controlador y no tener otro lector activo; para sustituir uno, la administración lo da de baja antes en su panel. La usan Técnico y Dirección.
      */
     post: operations['InstalacionController_darDeAltaLector']
     delete?: never
@@ -5335,7 +5389,7 @@ export interface paths {
     put?: never
     /**
      * Pedir un código para vincular una tablet
-     * @description Acción crítica: pide un código del autenticador de quien la hace. El código de vinculación se muestra como QR para que la tablet lo lea; sirve una vez y vence a los 10 minutos. La tablet queda pendiente de activar: la activa la administración en su panel.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. El código de vinculación se muestra como QR para que la tablet lo lea; sirve una vez y vence a los 10 minutos. La tablet queda pendiente de activar: la activa la administración en su panel. La usan Técnico y Dirección.
      */
     post: operations['VinculacionEmpresaController_pedirCodigoDeTablet']
     delete?: never
@@ -5355,7 +5409,7 @@ export interface paths {
     put?: never
     /**
      * Pedir un código para vincular un controlador
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un controlador vigente, sin certificado y registrado con un equipo asignado a este fraccionamiento. El aparato manda el código de vinculación con su certificado; sirve una vez y vence a los 10 minutos.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo para un controlador vigente, sin certificado y registrado con un equipo asignado a este fraccionamiento. El aparato manda el código de vinculación con su certificado; sirve una vez y vence a los 10 minutos. La usan Técnico y Dirección.
      */
     post: operations['VinculacionEmpresaController_pedirCodigoDeControlador']
     delete?: never
@@ -5375,7 +5429,7 @@ export interface paths {
     put?: never
     /**
      * Confirmar la vinculación de un controlador
-     * @description Acción crítica: pide un código del autenticador de quien la hace y los primeros 16 caracteres de la huella que muestra el controlador. Solo confirma una vinculación hecha con un código que pidió el personal; la de un código del panel la confirma la administración. El controlador opera desde ese momento. Confirmar otra vez la que ya quedó registrada responde lo mismo, sin otra fila en la bitácora ni otro aviso.
+     * @description Acción crítica: pide un código del autenticador de quien la hace y los primeros 16 caracteres de la huella que muestra el controlador. Solo confirma una vinculación hecha con un código que pidió el personal; la de un código del panel la confirma la administración. El controlador opera desde ese momento. Confirmar otra vez la que ya quedó registrada responde lo mismo, sin otra fila en la bitácora ni otro aviso. La usan Técnico y Dirección.
      */
     post: operations['VinculacionEmpresaController_confirmar']
     delete?: never
@@ -5395,7 +5449,7 @@ export interface paths {
     put?: never
     /**
      * Retirar el certificado de un controlador dentro de una orden
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Para reparar o cambiar un controlador: deja de conectarse en ese momento. En una orden de reemplazo, el controlador de la caseta queda registrado con el controlador nuevo que guarda la orden (uno de sus `equiposNuevos`) y toma su número de serie; después se pide otro código para vincularlo. Si la orden tiene varios controladores nuevos, `equipoNuevoId` dice cuál. Repetirlo antes de vincularlo responde 204 sin cambios. Para sustituir el equipo use una orden de reemplazo, no una de reparación, y devuelva después el que sale. Un controlador perdido o robado lo revoca la administración en su panel.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Para reparar o cambiar un controlador: deja de conectarse en ese momento. En una orden de reemplazo, el controlador de la caseta queda registrado con el controlador nuevo que guarda la orden (uno de sus `equiposNuevos`) y toma su número de serie; después se pide otro código para vincularlo. Si la orden tiene varios controladores nuevos, `equipoNuevoId` dice cuál. Repetirlo antes de vincularlo responde 204 sin cambios. Para sustituir el equipo use una orden de reemplazo, no una de reparación, y devuelva después el que sale. Un controlador perdido o robado lo revoca la administración en su panel. La usan Técnico y Dirección.
      */
     post: operations['VinculacionEmpresaController_retirar']
     delete?: never
@@ -5415,7 +5469,7 @@ export interface paths {
     put?: never
     /**
      * Desconectar un equipo de un fraccionamiento dado de baja
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo en un fraccionamiento dado de baja, para poder devolver su equipo: a un controlador le retira el certificado, a un lector lo da de baja y a una tablet la revoca, y dejan de funcionar en ese momento. Si desconecta un controlador o una tablet, también una que se eligió, se le avisa por correo a la administración, aunque ya no entre a su panel. El equipo no cambia de estado ni de fraccionamiento: su devolución se registra después. Ahí un equipo no se devuelve mientras siga conectado el controlador, el lector o la tablet que tiene registrado. Si un controlador o un lector no tiene nada conectado, o el equipo ya se desconectó, responde 204 sin cambios. Si el equipo es una tablet que nunca se registró con la suya de la caseta, responde 409 hasta que `tabletId` diga cuál es: el sistema no la adivina, aunque quede una sola, porque puede ser del cliente. Lo mismo si la suya ya se desconectó y queda otra vigente sin registrar con ningún equipo, que puede ser la misma, vuelta a vincular. Elegirla la desconecta, pero no la registra con el equipo; repetirlo con la misma responde 204. Una tablet sin registrar no impide devolver el equipo, así que desconéctela antes: después de devolverlo, conserva su acceso y solo se le puede quitar reactivando el fraccionamiento. Uno vendido no se desconecta: ya es del cliente. En un fraccionamiento activo lo desconecta la administración en su panel o, si es un controlador, Técnico dentro de una orden de servicio.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Solo en un fraccionamiento dado de baja, para poder devolver su equipo: a un controlador le retira el certificado, a un lector lo da de baja y a una tablet la revoca, y dejan de funcionar en ese momento. Si desconecta un controlador o una tablet, también una que se eligió, se le avisa por correo a la administración, aunque ya no entre a su panel. El equipo no cambia de estado ni de fraccionamiento: su devolución se registra después. Ahí un equipo no se devuelve mientras siga conectado el controlador, el lector o la tablet que tiene registrado. Si un controlador o un lector no tiene nada conectado, o el equipo ya se desconectó, responde 204 sin cambios. Si el equipo es una tablet que nunca se registró con la suya de la caseta, responde 409 hasta que `tabletId` diga cuál es: el sistema no la adivina, aunque quede una sola, porque puede ser del cliente. Lo mismo si la suya ya se desconectó y queda otra vigente sin registrar con ningún equipo, que puede ser la misma, vuelta a vincular. Elegirla la desconecta, pero no la registra con el equipo; repetirlo con la misma responde 204. Una tablet sin registrar no impide devolver el equipo, así que desconéctela antes: después de devolverlo, conserva su acceso y solo se le puede quitar reactivando el fraccionamiento. Uno vendido no se desconecta: ya es del cliente. En un fraccionamiento activo lo desconecta la administración en su panel o, si es un controlador, Técnico dentro de una orden de servicio. La usan Técnico y Dirección.
      */
     post: operations['VinculacionEmpresaController_desconectar']
     delete?: never
@@ -5433,13 +5487,13 @@ export interface paths {
     }
     /**
      * Ver los levantamientos de un fraccionamiento
-     * @description Del más reciente al más antiguo, con hasta 50 por página.
+     * @description Del más reciente al más antiguo, con hasta 50 por página. La usan Técnico y Dirección.
      */
     get: operations['LevantamientosController_listar']
     put?: never
     /**
      * Registrar un levantamiento
-     * @description Anota la pluma, la red, la electricidad y la distancia de lectura de un acceso. La caseta es opcional: puede hacerse antes de darla de alta. No cambia nada del equipo ni hace falta para abrir una orden de servicio.
+     * @description Anota la pluma, la red, la electricidad y la distancia de lectura de un acceso. La caseta es opcional: puede hacerse antes de darla de alta. No cambia nada del equipo ni hace falta para abrir una orden de servicio. La usan Técnico y Dirección.
      */
     post: operations['LevantamientosController_registrar']
     delete?: never
@@ -5457,13 +5511,13 @@ export interface paths {
     }
     /**
      * Listar las órdenes de servicio
-     * @description Las de todos los fraccionamientos, de la más reciente a la más antigua y con hasta 50 por página. Se filtran por fraccionamiento, por tipo y por estado (abierta, cerrada o cancelada).
+     * @description Las de todos los fraccionamientos, de la más reciente a la más antigua y con hasta 50 por página. Se filtran por fraccionamiento, por tipo y por estado (abierta, cerrada o cancelada). La usan Técnico y Dirección.
      */
     get: operations['OrdenesServicioController_listar']
     put?: never
     /**
      * Abrir una orden de servicio
-     * @description La orden queda a nombre de quien la abre. Lleva el equipo del inventario que mueve, asignado a ese fraccionamiento, y en un reemplazo dice cuáles son los nuevos (`equiposNuevos`). Puede señalar el reporte de falla que atiende. Abrirla no cambia nada del equipo.
+     * @description La orden queda a nombre de quien la abre. Lleva el equipo del inventario que mueve, asignado a ese fraccionamiento, y en un reemplazo dice cuáles son los nuevos (`equiposNuevos`). Puede señalar el reporte de falla que atiende. Abrirla no cambia nada del equipo. Un aparato no puede ir en dos órdenes abiertas que lo mueven (instalación, reparación, reemplazo o recuperación): primero se cierra o se cancela la otra. Un mantenimiento convive con cualquiera. La usan Técnico y Dirección.
      */
     post: operations['OrdenesServicioController_abrir']
     delete?: never
@@ -5483,7 +5537,7 @@ export interface paths {
     put?: never
     /**
      * Cerrar una orden de servicio
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Se cierra una sola vez y todo se guarda junto o no se guarda nada. En una instalación el equipo queda instalado, y cada controlador, lector y tablet del inventario debe estar conectado en la caseta; en una reparación queda instalado lo que seguía solo asignado; en un reemplazo, solo los equipos nuevos de la orden, y el que sale se mueve aparte en el inventario; en una recuperación se devuelve, y un mantenimiento no cambia nada. En un fraccionamiento activo, una tablet se recupera aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, un equipo no se recupera mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se recupera y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Un equipo vendido sigue vendido. Una instalación con un equipo que se devolvió, pasó a otro fraccionamiento, se perdió o se dio de baja no se cierra: se cancela. El reporte que señala queda atendido.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Se cierra una sola vez y todo se guarda junto o no se guarda nada. En una instalación el equipo queda instalado, y cada controlador, lector y tablet del inventario debe estar conectado en la caseta; en una reparación queda instalado lo que seguía solo asignado; en un reemplazo, solo los equipos nuevos de la orden, y el que sale se mueve aparte en el inventario; en una recuperación se devuelve, y en un mantenimiento queda instalado solo el equipo en reparación que se indique en `equiposEnServicio`; lo demás no cambia. Una tablet o un controlador solo vuelven a servicio si están conectados en la caseta; un controlador, en el momento del cierre. A un lector no se le exige. En un fraccionamiento activo, una tablet se recupera aunque siga conectada: deja de estar registrada con el equipo, pero conserva su acceso hasta que la administración la revoque en su panel. En uno dado de baja, un equipo no se recupera mientras siga conectada la tablet que tiene registrada: primero la desconecta Técnico. Una tablet sin registrar no se detecta: Técnico la elige y la desconecta antes (`POST /empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion`); si no, el equipo se recupera y ella conserva su acceso hasta que se reactive el fraccionamiento y la administración la revoque. Un equipo vendido sigue vendido. Una instalación con un equipo que se devolvió, pasó a otro fraccionamiento, se perdió o se dio de baja no se cierra: se cancela. El reporte que señala queda atendido. La usan Técnico y Dirección.
      */
     post: operations['OrdenesServicioController_cerrar']
     delete?: never
@@ -5503,7 +5557,7 @@ export interface paths {
     put?: never
     /**
      * Cancelar una orden de servicio
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Es para la orden que no se va a terminar, como una instalación cuyo equipo se devolvió o se perdió. Se cancela una sola vez, con su motivo, y ya no se cierra. Con el motivo `otro` se pide además una explicación, que se guarda aparte y no viene en la respuesta. No mueve ni desconecta ningún equipo, y el reporte de falla que señala sigue abierto.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Es para la orden que no se va a terminar, como una instalación cuyo equipo se devolvió o se perdió. Se cancela una sola vez, con su motivo, y ya no se cierra. Con el motivo `otro` se pide además una explicación, que se guarda aparte y no viene en la respuesta. No mueve ni desconecta ningún equipo, y el reporte de falla que señala sigue abierto. La usan Técnico y Dirección.
      */
     post: operations['OrdenesServicioController_cancelar']
     delete?: never
@@ -5521,13 +5575,13 @@ export interface paths {
     }
     /**
      * Ver los reportes de falla del fraccionamiento
-     * @description Del más reciente al más antiguo, con hasta 50 por página: qué se reportó, el motivo, si sigue abierto y las fechas, sin el nombre de quien lo atendió.
+     * @description Del más reciente al más antiguo, con hasta 50 por página: qué se reportó, el motivo, si sigue abierto y las fechas, sin el nombre de quien lo atendió. Solo la administración del fraccionamiento.
      */
     get: operations['ReportesEquipoController_listar']
     put?: never
     /**
      * Reportar una falla del equipo o de una caseta
-     * @description Se manda el equipo de la empresa o, si lo que falla no es del inventario, la caseta. El reporte queda abierto y lo ve la empresa. No cambia nada del equipo ni de la caseta. Un equipo vendido ya no es de la empresa: responde 404 y la falla se reporta sobre su caseta. Una caseta dada de baja también responde 404. Un equipo tiene a lo más un reporte abierto: mientras la empresa no lo atienda, responde 409.
+     * @description Se manda el equipo de la empresa o, si lo que falla no es del inventario, la caseta. El reporte queda abierto y lo ve la empresa. No cambia nada del equipo ni de la caseta. Un equipo vendido ya no es de la empresa: responde 404 y la falla se reporta sobre su caseta. Una caseta dada de baja también responde 404. Un equipo tiene a lo más un reporte abierto: mientras la empresa no lo atienda, responde 409. Solo la administración del fraccionamiento.
      */
     post: operations['ReportesEquipoController_reportar']
     delete?: never
@@ -5545,7 +5599,7 @@ export interface paths {
     }
     /**
      * Listar los reportes de falla abiertos
-     * @description Los de todos los fraccionamientos, del más reciente al más antiguo y con hasta 50 por página, con lo que escribió la administración mientras se conserve.
+     * @description Los de todos los fraccionamientos, del más reciente al más antiguo y con hasta 50 por página, con lo que escribió la administración mientras se conserve. La usan Soporte, Técnico y Dirección.
      */
     get: operations['ReportesEquipoEmpresaController_listar']
     put?: never
@@ -5567,7 +5621,7 @@ export interface paths {
     put?: never
     /**
      * Asignar un guardia a un fraccionamiento
-     * @description Acción crítica. Si empieza hoy, crea su guardia en el fraccionamiento y responde su PIN una sola vez; si empieza después, se crea ese día. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar.
+     * @description Acción crítica. Si empieza hoy, crea su guardia en el fraccionamiento y responde su PIN una sola vez; si empieza después, se crea ese día. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar. La usan Coordinación y Dirección.
      */
     post: operations['AsignacionesGuardiaController_asignar']
     delete?: never
@@ -5587,7 +5641,7 @@ export interface paths {
     put?: never
     /**
      * Terminar una asignación ahora
-     * @description Acción crítica. Da de baja el guardia de ese fraccionamiento (su PIN deja de servir y se cierra su turno abierto) y quita sus turnos programados ahí que no han empezado y que ya no cubre otra asignación. Repetida, responde 204 sin cambios.
+     * @description Acción crítica. Da de baja el guardia de ese fraccionamiento (su PIN deja de servir y se cierra su turno abierto) y quita sus turnos programados ahí que no han empezado y que ya no cubre otra asignación. Repetida, responde 204 sin cambios. La usan Coordinación y Dirección.
      */
     post: operations['AsignacionesGuardiaController_terminar']
     delete?: never
@@ -5607,7 +5661,7 @@ export interface paths {
     put?: never
     /**
      * Enlazar un guardia que ya existe en un fraccionamiento
-     * @description Acción crítica. Crea una asignación desde hoy que apunta a ese guardia, sin cambiar su PIN. Si ninguno de los dos tiene cuenta, el nombre de la plantilla pasa al guardia. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar.
+     * @description Acción crítica. Crea una asignación desde hoy que apunta a ese guardia, sin cambiar su PIN. Si ninguno de los dos tiene cuenta, el nombre de la plantilla pasa al guardia. Si esa administración lo retiró antes, la respuesta lo avisa sin rechazar. La usan Coordinación y Dirección.
      */
     post: operations['AsignacionesGuardiaController_enlazar']
     delete?: never
@@ -5625,7 +5679,7 @@ export interface paths {
     }
     /**
      * Listar los retiros de guardias
-     * @description Los más recientes primero, con el motivo y lo que escribió la administración mientras exista. Hasta 50 por página.
+     * @description Los más recientes primero, con el motivo y lo que escribió la administración mientras exista. Hasta 50 por página. La usan Coordinación y Dirección.
      */
     get: operations['ConsultaRetirosController_listar']
     put?: never
@@ -5645,7 +5699,7 @@ export interface paths {
     }
     /**
      * Listar los guardias vigentes de un fraccionamiento
-     * @description Por nombre, con si están en la plantilla. Hasta 50 por página.
+     * @description Por nombre, con si están en la plantilla. Hasta 50 por página. La usan Coordinación, Soporte y Dirección.
      */
     get: operations['GuardiasDelFraccionamientoController_listar']
     put?: never
@@ -5665,7 +5719,7 @@ export interface paths {
     }
     /**
      * Ver un guardia de un fraccionamiento
-     * @description También uno dado de baja, para identificar al guardia de un retiro, salvo para Soporte. Nunca trae el PIN.
+     * @description También uno dado de baja, para identificar al guardia de un retiro, salvo para Soporte. Nunca trae el PIN. La usan Coordinación, Soporte y Dirección.
      */
     get: operations['GuardiasDelFraccionamientoController_consultar']
     put?: never
@@ -5687,9 +5741,97 @@ export interface paths {
     put?: never
     /**
      * Restablecer el PIN de un guardia
-     * @description Acción crítica. Genera un PIN nuevo y lo responde una sola vez; el anterior deja de servir. Queda en la bitácora del personal, sin el PIN.
+     * @description Acción crítica. Genera un PIN nuevo y lo responde una sola vez; el anterior deja de servir. Queda en la bitácora del personal, sin el PIN. La usan Coordinación, Soporte y Dirección.
      */
     post: operations['GuardiasDelFraccionamientoController_restablecerPin']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar la plantilla de guardias
+     * @description Cada guardia con su estado y cuántas asignaciones vigentes tiene, sin su teléfono, su CURP ni su puesto. Hasta 50 por página. La usan Coordinación y Dirección.
+     */
+    get: operations['PlantillaGuardiasController_listar']
+    put?: never
+    /**
+     * Dar de alta un guardia en la plantilla
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Queda en la bitácora de acciones del personal. No crea ningún PIN: eso ocurre al asignarlo. La CURP se guarda cifrada, nunca va en la bitácora y la respuesta la lleva oculta. La usan Coordinación y Dirección.
+     */
+    post: operations['PlantillaGuardiasController_darDeAlta']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la ficha de un guardia de la plantilla
+     * @description Con su teléfono, su CURP oculta, su puesto, el día en que aceptó el registro de jornada y sus asignaciones: vigentes, futuras y terminadas, con cómo terminaron. Si la CURP guardada no se puede leer, la ficha responde sin ella y `avisoCurp` lo dice. Solo Coordinación y Dirección.
+     */
+    get: operations['PlantillaGuardiasController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /**
+     * Cambiar los datos de un guardia de la plantilla
+     * @description Acción crítica. Cambia solo lo que llega. El nombre pasa a sus guardias vigentes en los fraccionamientos; si falta alguno, la respuesta lo dice y repetir la petición lo termina. Con cuenta, el nombre y el teléfono se cambian en la cuenta. La bitácora dice que cambió la CURP, el puesto o la aceptación del registro de jornada, nunca su valor. Con `telefonoCuenta` y `motivo`, y sin otros cambios, enlaza la cuenta del guardia y la pone en sus guardias vigentes: solo se enlaza una vez, y repetirlo con la misma cuenta completa los fraccionamientos que falten. La usan Coordinación y Dirección.
+     */
+    patch: operations['PlantillaGuardiasController_cambiar']
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/curp': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Ver la CURP completa de un guardia
+     * @description Acción crítica: pide un código del autenticador de quien la ve. Queda en la bitácora de acciones del personal quién la vio, de qué guardia y cuándo, nunca la CURP; si no se puede registrar, no se muestra. Si la CURP guardada no se puede leer, responde sin ella, `avisoCurp` lo dice y no queda registro. En la ficha va siempre oculta. Solo Coordinación y Dirección.
+     */
+    post: operations['PlantillaGuardiasController_verCurp']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/baja': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Dar de baja a un guardia en la empresa
+     * @description Acción crítica. Termina todas sus asignaciones y, en cada fraccionamiento, da de baja su guardia y quita sus turnos programados que no han empezado y que ya no cubre otra asignación, de uno en uno: si falta alguno, la respuesta lo dice y repetir la petición termina solo esos. La usan Coordinación y Dirección.
+     */
+    post: operations['PlantillaGuardiasController_darDeBaja']
     delete?: never
     options?: never
     head?: never
@@ -5707,7 +5849,7 @@ export interface paths {
     put?: never
     /**
      * Retirar a un guardia
-     * @description Inmediato: su PIN deja de servir, su turno abierto se cierra, se quitan sus turnos programados de este fraccionamiento que no han empezado y que ya no cubre otra asignación, y la empresa recibe el motivo. Repetido sobre un guardia ya dado de baja, responde 204 sin cambios.
+     * @description Inmediato: su PIN deja de servir, su turno abierto se cierra, se quitan sus turnos programados de este fraccionamiento que no han empezado y que ya no cubre otra asignación, y la empresa recibe el motivo. Repetido sobre un guardia ya dado de baja, responde 204 sin cambios. La usa la administración del fraccionamiento.
      */
     post: operations['RetiroGuardiaController_retirar']
     delete?: never
@@ -5725,7 +5867,7 @@ export interface paths {
     }
     /**
      * Ver la asistencia
-     * @description Retardos, faltas, horas trabajadas y cubiertas, y turnos sin programar, por fraccionamiento o por guardia de la plantilla. La falta de un día con vacaciones, incapacidad u hoja de papel del guardia sale `justificada`, como en su registro de jornada. Lo que toca un turno real de más de 24 horas sale con `debeRevisarse`. Por el inicio de cada turno, hasta 50 por página.
+     * @description Retardos, faltas, horas trabajadas y cubiertas, y turnos sin programar, por fraccionamiento o por guardia de la plantilla. La falta de un día con vacaciones, incapacidad u hoja de papel del guardia sale `justificada`, como en su registro de jornada. Lo que toca un turno real de más de 24 horas sale con `debeRevisarse`. Por el inicio de cada turno, hasta 50 por página. La usan Coordinación y Dirección.
      */
     get: operations['AsistenciaController_consultar']
     put?: never
@@ -5743,11 +5885,14 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** Ver los límites de jornada de un año */
+    /**
+     * Ver los límites de jornada de un año
+     * @description La jornada máxima y el tope de horas extra de la semana que se capturaron para ese año, y cuándo. Solo personal de la empresa con el papel de Dirección.
+     */
     get: operations['LimitesJornadaController_consultar']
     /**
      * Capturar los límites de jornada de un año
-     * @description Crea o reemplaza la jornada máxima y el tope de horas extra de la semana. Queda en la bitácora de acciones del personal.
+     * @description Crea o reemplaza la jornada máxima y el tope de horas extra de la semana. Queda en la bitácora de acciones del personal. Solo la usa Dirección.
      */
     put: operations['LimitesJornadaController_capturar']
     post?: never
@@ -5766,13 +5911,13 @@ export interface paths {
     }
     /**
      * Listar los turnos programados
-     * @description Los que caen en el rango, por su inicio, hasta 50 por página. Los días se cuentan en la zona del fraccionamiento.
+     * @description Los que caen en el rango, por su inicio, hasta 50 por página. Los días se cuentan en la zona del fraccionamiento. La usan Coordinación y Dirección.
      */
     get: operations['TurnosProgramadosController_listar']
     put?: never
     /**
      * Programar un turno
-     * @description También un turno de sustitución para el tramo pendiente de uno en curso. Los límites de jornada solo avisan: se revisa la semana, de lunes a domingo, y un turno que cruza de domingo a lunes reparte sus horas entre las dos. Queda en la bitácora del personal.
+     * @description También un turno de sustitución para el tramo pendiente de uno en curso. Los límites de jornada solo avisan: se revisa la semana, de lunes a domingo, y un turno que cruza de domingo a lunes reparte sus horas entre las dos. Queda en la bitácora del personal. La usan Coordinación y Dirección.
      */
     post: operations['TurnosProgramadosController_programar']
     delete?: never
@@ -5793,14 +5938,14 @@ export interface paths {
     post?: never
     /**
      * Quitar un turno programado
-     * @description Solo mientras no haya empezado. Queda en la bitácora del personal.
+     * @description Solo mientras no haya empezado. Queda en la bitácora del personal. La usan Coordinación y Dirección.
      */
     delete: operations['TurnosProgramadosController_quitar']
     options?: never
     head?: never
     /**
      * Cambiar un turno programado
-     * @description El guardia, el inicio o el fin, mientras no haya empezado y sin mover el inicio a una hora que ya pasó (eso se cubre con un turno de sustitución). Queda en la bitácora del personal; si no mueve nada, no cambia ni registra.
+     * @description El guardia, el inicio o el fin, mientras no haya empezado y sin mover el inicio a una hora que ya pasó (eso se cubre con un turno de sustitución). Queda en la bitácora del personal; si no mueve nada, no cambia ni registra. La usan Coordinación y Dirección.
      */
     patch: operations['TurnosProgramadosController_cambiar']
     trace?: never
@@ -5814,7 +5959,7 @@ export interface paths {
     }
     /**
      * Ver la cobertura de las casetas
-     * @description Las horas sin guardia de cada caseta y día, en la zona del fraccionamiento. Cuenta los turnos programados y, donde un retiro o un fin de asignación dejó un tramo, los turnos reales de otro guardia: cada uno cubre a lo más sus primeras 24 horas, siga abierto o ya esté cerrado.
+     * @description Las horas sin guardia de cada caseta y día, en la zona del fraccionamiento. Cuenta los turnos programados y, donde un retiro o un fin de asignación dejó un tramo, los turnos reales de otro guardia: cada uno cubre a lo más sus primeras 24 horas, siga abierto o ya esté cerrado. La usan Coordinación y Dirección.
      */
     get: operations['TurnosProgramadosController_consultarCobertura']
     put?: never
@@ -5834,9 +5979,149 @@ export interface paths {
     }
     /**
      * Listar los turnos programados del fraccionamiento
-     * @description La caseta, el horario y el guardia de cada turno del rango, por su inicio, hasta 50 por página.
+     * @description La caseta, el horario y el guardia de cada turno del rango, por su inicio, hasta 50 por página. La usa la administración del fraccionamiento.
      */
     get: operations['TurnosProgramadosPanelController_listar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/aclaraciones-jornada': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Listar las aclaraciones pendientes
+     * @description Las de todos los fraccionamientos, las más antiguas primero. Hasta 50 por página. La usan Coordinación y Dirección.
+     */
+    get: operations['AclaracionesJornadaController_listarPendientes']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/aclaraciones-jornada/{aclaracionId}/resolucion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Resolver una aclaración
+     * @description Una sola vez, con la respuesta para el guardia y, si procede, una corrección. Con corrección es una acción crítica y pide el código; se corrige la hora más reciente del registro. Si ya se había corregido señalando esta aclaración, se resuelve sin otra corrección y queda ligada a esa. Quien resuelve no puede ser el guardia de la aclaración, tampoco sin corrección. La usan Coordinación y Dirección.
+     */
+    post: operations['AclaracionesJornadaController_resolver']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/aclaraciones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registrar una aclaración a petición de un guardia
+     * @description Para un guardia que la pide por otro medio, por ejemplo porque ya no entra con su PIN. Dentro de los 15 días siguientes a la marcación, y a lo más una pendiente por registro. Alguien de Coordinación puede registrar la suya: no cambia sus horas y la resuelve otra persona. La usan Coordinación y Dirección.
+     */
+    post: operations['AclaracionesJornadaController_registrar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/incidencias': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registrar una incidencia o anular una
+     * @description Con su fecha y sus horas originales. La hoja de papel suma horas, sin contar dos veces lo que se encime con un turno u otra hoja, y un guardia tiene a lo más 10 vigentes por fecha; las vacaciones, la incapacidad y la hoja de papel justifican la falta de su día. Quien captura no puede ser el mismo guardia. Una incidencia no se cambia ni se borra: con `anulaIncidenciaId` se agrega otra que la anula. La usan Coordinación y Dirección.
+     */
+    post: operations['IncidenciasController_registrar']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/guardias/{guardiaEmpresaId}/marcaciones': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver el registro de jornada de un guardia
+     * @description Sus marcaciones con sus correcciones, y las horas por día y por semana, sumando todos sus fraccionamientos. Sin los límites del año capturados, da las trabajadas y dice que faltan. La usan Coordinación y Dirección.
+     */
+    get: operations['MarcacionesController_consultar']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/marcaciones/{marcacionId}/correccion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Corregir la hora de una marcación
+     * @description Acción crítica. Agrega otra marcación con la hora buena y el mismo tipo; la original no cambia. Para las horas cuenta la corrección más reciente. Quien corrige no puede ser el guardia de la marcación. La usan Coordinación y Dirección.
+     */
+    post: operations['MarcacionesController_corregir']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/empresa/marcaciones/{marcacionId}/foto': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Ver la foto de una marcación
+     * @description La imagen que el guardia aceptó tomarse al marcar en la tablet; es opcional y la marcación vale sin ella. Solo la ven Coordinación y Dirección: nunca la administración ni la tablet, y no va en la exportación del registro. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia.
+     */
+    get: operations['MarcacionesController_verFoto']
     put?: never
     post?: never
     delete?: never
@@ -5854,7 +6139,7 @@ export interface paths {
     }
     /**
      * Ver los servicios del Centinela que faltan por atender
-     * @description Los servicios `pendiente`, `asignado`, `en_curso` y `pausado` del fraccionamiento, a lo más 100, en el orden en que toca atenderlos: revisión inmediata y apoyo a una alerta de pánico; Llegada Segura; revisión a pedido y de Modo Vacaciones; rondín; vigilancia temporal. Dentro de cada grupo, primero el que se pidió antes. Cada vivienda va por su domicilio, sin nombre ni teléfono. Pide turno abierto en la tablet. La tablet la pide al abrir el turno, al entrar a esa pantalla, al reconectar el flujo y con cada `cola-centinela-actualizada` (`contracts/asyncapi.yaml`); el cierre de otro turno, que deja libre lo que tenía, no manda ese evento.
+     * @description Los servicios `pendiente`, `asignado`, `en_curso` y `pausado` del fraccionamiento, en el orden en que toca atenderlos: revisión inmediata y apoyo a una alerta de pánico; Llegada Segura; revisión a pedido y de Modo Vacaciones; rondín; vigilancia temporal. Dentro de cada grupo, primero el que se pidió antes. Los `pendiente` son a lo más 100, los primeros en ese orden; los que ya tomó un turno vienen siempre. Cada vivienda va por su domicilio, sin nombre ni teléfono. Pide turno abierto en la tablet. La tablet la pide al abrir el turno, al entrar a esa pantalla, al reconectar el flujo y con cada `cola-centinela-actualizada` (`contracts/asyncapi.yaml`); el cierre de otro turno, que deja libre lo que tenía, no manda ese evento.
      */
     get: operations['TabletServiciosCentinelaController_listar']
     put?: never
@@ -6078,7 +6363,7 @@ export interface paths {
     }
     /**
      * Ver una foto o un video de mi servicio
-     * @description El archivo tal como lo subió la caseta. Solo para quien pidió el servicio o activó el Modo Vacaciones, mientras lo vea en su lista. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`.
+     * @description El archivo tal como lo subió la caseta. Solo para quien pidió el servicio o activó el Modo Vacaciones, mientras lo vea en su lista. Sale por el API, nunca con un enlace, y no debe guardarse en ninguna memoria intermedia. Un video se descarga completo: no admite `Range`. La usa la app de residentes.
      */
     get: operations['RevisionesResidenteController_verArchivo']
     put?: never
@@ -6202,13 +6487,13 @@ export interface paths {
     }
     /**
      * Ver a las personas autorizadas de mi Modo Vacaciones
-     * @description Las que no se han quitado, por nombre, sin el PIN ni el enlace. También se pueden ver las de un periodo que ya terminó o se canceló.
+     * @description Las que no se han quitado, por nombre, sin el PIN ni el enlace. También se pueden ver las de un periodo que ya terminó o se canceló. La usa el residente vigente de la vivienda que activó el Modo Vacaciones.
      */
     get: operations['PersonasAutorizadasController_findAll']
     put?: never
     /**
      * Autorizar a una persona a entrar durante mi Modo Vacaciones
-     * @description Crea su acceso recurrente, sin días, horario ni vencimiento propios: su QR, un PIN de 6 dígitos y un enlace, que valen del primer al último día del periodo y dejan de valer si se cancela. Se puede autorizar antes de que empiece. Pide la firma del teléfono. El enlace y el PIN solo se entregan en esta respuesta; el QR se obtiene al abrir el enlace. Si va `envio`, el sistema manda el enlace a ese teléfono: si no sale, la persona queda autorizada y `codigo.envio` lo dice. Sube la versión del paquete offline de las casetas.
+     * @description Crea su acceso recurrente, sin días, horario ni vencimiento propios: su QR, un PIN de 6 dígitos y un enlace, que valen del primer al último día del periodo y dejan de valer si se cancela. Se puede autorizar antes de que empiece. Pide la firma del teléfono. El enlace y el PIN solo se entregan en esta respuesta; el QR se obtiene al abrir el enlace. Si va `envio`, el sistema manda el enlace a ese teléfono: si no sale, la persona queda autorizada y `codigo.envio` lo dice. Sube la versión del paquete offline de las casetas. La usa el residente vigente de la vivienda que activó el Modo Vacaciones.
      */
     post: operations['PersonasAutorizadasController_create']
     delete?: never
@@ -6229,7 +6514,7 @@ export interface paths {
     post?: never
     /**
      * Quitar a una persona autorizada de mi Modo Vacaciones
-     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Quitar a una que ya se quitó responde lo mismo.
+     * @description Desde ese momento su QR, su PIN y su enlace dejan de valer, y sube la versión del paquete offline de las casetas. No se deshace. Quitar a una que ya se quitó responde lo mismo. La usa el residente vigente de la vivienda que activó el Modo Vacaciones.
      */
     delete: operations['PersonasAutorizadasController_remove']
     options?: never
@@ -6248,7 +6533,7 @@ export interface paths {
     put?: never
     /**
      * Avisar a una vivienda de lo que vio el Centinela
-     * @description Un portón o una cochera abiertos, o un paquete a la vista, durante un servicio del turno abierto que ya empezó, también si ya terminó. En un rondín hay que decir la vivienda (`viviendaId`); en un servicio que ya es de una vivienda se toma la suya. No se admite en una Llegada Segura. Le llega un aviso a la vivienda, que contesta desde la app si hay un problema. Idempotente por `id`: reenviarlo igual responde 200 sin duplicarlo ni volver a avisar; con otros datos, 409 `aviso-con-otros-datos`.
+     * @description Un portón o una cochera abiertos, o un paquete a la vista, durante un servicio que ya empezó, y hasta 2 horas después de que terminó. Lo registra el turno que lo tiene a cargo o, si ese turno ya se cerró, cualquier otro turno abierto, como las evidencias y el dictamen; el servicio no cambia de turno por eso. En un rondín hay que decir la vivienda (`viviendaId`); en un servicio que ya es de una vivienda se toma la suya. No se admite en una Llegada Segura. Le llega un aviso a la vivienda, que contesta desde la app si hay un problema. Idempotente por `id`: reenviarlo igual responde 200 sin duplicarlo ni volver a avisar, también después de esas 2 horas; con otros datos, 409 `aviso-con-otros-datos`.
      */
     post: operations['TabletAvisosCentinelaController_registrar']
     delete?: never
@@ -6266,7 +6551,7 @@ export interface paths {
     }
     /**
      * Ver lo que el Centinela vio en mi vivienda
-     * @description Los avisos de un portón o una cochera abiertos, o de un paquete a la vista, contestados o no, del más reciente al más antiguo: sirve para verlos aunque la notificación no haya llegado. Solo los registrados desde que la cuenta es de la casa y desde el último cambio de ocupación de la vivienda, como en su bitácora; los anteriores no aparecen ni cuentan en el total.
+     * @description Los avisos de un portón o una cochera abiertos, o de un paquete a la vista, contestados o no, del más reciente al más antiguo: sirve para verlos aunque la notificación no haya llegado. Solo los registrados desde que la cuenta es de la casa y desde el último cambio de ocupación de la vivienda, como en su bitácora; los anteriores no aparecen ni cuentan en el total. La usa un residente vigente de la vivienda cuyo papel le permite autorizar visitas.
      */
     get: operations['AvisosCentinelaViviendaController_findAll']
     put?: never
@@ -6306,7 +6591,7 @@ export interface paths {
     }
     /**
      * Ver las casetas para pedir una Llegada Segura
-     * @description Las casetas activas del fraccionamiento, por nombre: solo su id y su nombre. No va paginada; trae todas las del fraccionamiento, que tiene un máximo.
+     * @description Las casetas activas del fraccionamiento, por nombre: solo su id y su nombre. No va paginada; trae todas las del fraccionamiento, que tiene un máximo. La usa un residente vigente de la vivienda.
      */
     get: operations['CasetasParaLlegadaController_findAll']
     put?: never
@@ -6342,37 +6627,56 @@ export type webhooks = Record<string, never>
 export interface components {
   schemas: {
     UsuarioSesionDto: {
+      /** @description Id de la cuenta. */
       id: string
+      /** @description Nombre de la persona. */
       nombre: string
+      /** @description Correo con el que entra. */
       correo: string
+      /** @description `administrador`, o `null` si no hay un fraccionamiento que administre. */
       rol: string | null
     }
     FraccionamientoSesionDto: {
+      /** @description Id del fraccionamiento. */
       id: string
+      /** @description Nombre del fraccionamiento. */
       nombre: string
       /** @description El municipio del fraccionamiento. */
       municipio: string
+      /** @description Su papel en el fraccionamiento. */
       rol: string
+      /** @description Lo que puede hacer en ese fraccionamiento. */
       permisos: string[]
     }
     SesionRespuestaDto: {
+      /** @description La persona que tiene la sesión. */
       usuario: components['schemas']['UsuarioSesionDto']
       /** @description Permisos en el fraccionamiento raíz (`?fraccionamientoId=` o el primero por nombre). */
       permisos: string[]
+      /** @description Los fraccionamientos que administra. */
       fraccionamientos: components['schemas']['FraccionamientoSesionDto'][]
+      /** @description Si la sesión ya pasó el doble factor. */
       dobleFactorVerificado: boolean
+      /** @description Cuándo vence la sesión. */
       expiraEn: string
     }
     CuentaDeAppDto: {
+      /** @description Id de la cuenta. */
       id: string
       /** @description Nulo en una cuenta recién creada con el teléfono (D6). */
       nombre: string | null
+      /** @description Teléfono con el que entra la cuenta. */
       telefono: string
     }
     DispositivoDto: {
+      /** @description Id del dispositivo. */
       id: string
+      /** @description Nombre que se le puso al entrar o al vincularlo. */
       nombre: string
-      /** @enum {string} */
+      /**
+       * @description Sistema del dispositivo.
+       * @enum {string}
+       */
       plataforma: 'ios' | 'android' | 'watchos' | 'wear_os'
       /** @description Cuándo se usó por última vez su sesión (se renueva como mucho una vez al día). Nulo si cerró sesión en ese dispositivo. */
       ultimoUsoEn: string | null
@@ -6380,17 +6684,25 @@ export interface components {
       esActual: boolean
     }
     PapelDeCuentaDto: {
-      /** @enum {string} */
+      /**
+       * @description Si el papel es de residente o de guardia.
+       * @enum {string}
+       */
       tipo: 'residente' | 'guardia'
       /** @description El id del residente o del guardia. */
       id: string
+      /** @description Id del fraccionamiento del papel. */
       fraccionamientoId: string
+      /** @description Nombre del fraccionamiento del papel. */
       fraccionamientoNombre: string
       /** @description Zona horaria IANA del fraccionamiento. La app la usa para mostrar las fechas y horas de invitaciones y recurrentes, que se expresan en esa zona. */
       zonaHoraria: string
       /** @description Solo en el de residente: titular, integrante, propietario_no_residente o huesped_temporal. */
       rol: string | null
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Vivienda del residente; `null` en un guardia.
+       */
       viviendaId: string | null
       /** @description Un residente puede estar esperando la aprobación de la administración; un guardia siempre está aprobado. */
       estaAprobado: boolean
@@ -6408,7 +6720,9 @@ export interface components {
       fechaSalida: string | null
     }
     SesionDeAppRespuestaDto: {
+      /** @description La cuenta que tiene la sesión. */
       cuenta: components['schemas']['CuentaDeAppDto']
+      /** @description El dispositivo de esta sesión. */
       dispositivo: components['schemas']['DispositivoDto']
       /** @description Sus papeles vigentes. Vacío en una cuenta nueva: la solicitud de alta es de la 004. */
       papeles: components['schemas']['PapelDeCuentaDto'][]
@@ -6416,7 +6730,9 @@ export interface components {
       expiraEn: string
     }
     IngresarDto: {
+      /** @description Correo de la cuenta. */
       correo: string
+      /** @description Contraseña de la cuenta. */
       contrasena: string
     }
     IngresarRespuestaDto: {
@@ -6436,11 +6752,13 @@ export interface components {
       secreto: string
     }
     CodigoAutenticadorDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     ConfirmacionDobleFactorRespuestaDto: {
       /** @description Se muestran una sola vez: la base solo guarda su huella. */
       codigosRecuperacion: string[]
+      /** @description La sesión ya completa, con el doble factor confirmado. */
       sesion: components['schemas']['SesionRespuestaDto']
     }
     CodigosRecuperacionRespuestaDto: {
@@ -6448,6 +6766,7 @@ export interface components {
       codigosRecuperacion: string[]
     }
     SolicitarRestablecimientoDto: {
+      /** @description Correo de la cuenta que pide definir su contraseña. */
       correo: string
     }
     MensajeRespuestaDto: {
@@ -6457,9 +6776,11 @@ export interface components {
     DefinirContrasenaDto: {
       /** @description El `token` del enlace del correo. */
       token: string
+      /** @description Correo de la cuenta a la que llegó el enlace. */
       correo: string
       /** @description Al menos 12 caracteres, sin reglas de composición, que no sea una contraseña común ni el correo de la cuenta (FR-013). */
       contrasena: string
+      /** @description La misma contraseña, escrita otra vez. */
       contrasenaConfirmacion: string
     }
     PedirCodigoDto: {
@@ -6467,6 +6788,7 @@ export interface components {
       telefono: string
     }
     CodigoEnviadoRespuestaDto: {
+      /** @description El texto para mostrar a la persona. */
       mensaje: string
     }
     DispositivoQueEntraDto: {
@@ -6475,8 +6797,12 @@ export interface components {
        * @description El id que la app guardó la última vez que entró con este dispositivo. Si es un dispositivo vigente de la cuenta, se reconoce y no cuenta como uno nuevo.
        */
       id?: string
-      /** @enum {string} */
+      /**
+       * @description Sistema del teléfono.
+       * @enum {string}
+       */
       plataforma: 'ios' | 'android'
+      /** @description Nombre con el que aparece en la lista de dispositivos. */
       nombre: string
       /**
        * Format: byte
@@ -6485,8 +6811,11 @@ export interface components {
       llavePublica?: string | null
     }
     VerificarCodigoDto: {
+      /** @description El teléfono al que llegó el código. */
       telefono: string
+      /** @description El código de 6 dígitos del SMS. */
       codigo: string
+      /** @description El teléfono desde el que se entra. */
       dispositivo: components['schemas']['DispositivoQueEntraDto']
       /**
        * Format: uuid
@@ -6497,6 +6826,7 @@ export interface components {
     VerificacionRespuestaDto: {
       /** @description Token de la sesión (32 bytes en base64url). Solo sale en esta respuesta: guárdelo en el Keychain o el Keystore y mándelo como `Authorization: Bearer <token>`. */
       token: string
+      /** @description La sesión recién abierta. */
       sesion: components['schemas']['SesionDeAppRespuestaDto']
     }
     TokenPushDto: {
@@ -6509,8 +6839,12 @@ export interface components {
        * @description El id que la app guardó la última vez que vinculó este reloj. Si es un reloj vigente de la cuenta, se reconoce: conserva su registro, su sesión anterior se cierra y recibe un token nuevo.
        */
       id?: string
-      /** @enum {string} */
+      /**
+       * @description Sistema del reloj.
+       * @enum {string}
+       */
       plataforma: 'watchos' | 'wear_os'
+      /** @description Nombre con el que aparece en la lista de dispositivos. */
       nombre: string
       /**
        * Format: uuid
@@ -6724,11 +7058,15 @@ export interface components {
        * @enum {string}
        */
       tipoInmueble?: 'casa' | 'lote'
+      /** @description Calle del domicilio. */
       calle: string
       /** @description Admite letras, por ejemplo 12-B o S/N. */
       numeroExterior: string
+      /** @description Número interior, si lo tiene. */
       numeroInterior?: string | null
+      /** @description Manzana, si el fraccionamiento la usa. */
       manzana?: string | null
+      /** @description Lote, si el fraccionamiento lo usa. */
       lote?: string | null
       /**
        * @description Por omisión, `propietario` en una casa y `deshabitada` en un lote.
@@ -6750,11 +7088,15 @@ export interface components {
        * @enum {string}
        */
       tipoInmueble?: 'casa' | 'lote'
+      /** @description Calle del domicilio. */
       calle?: string
       /** @description Admite letras, por ejemplo 12-B o S/N. */
       numeroExterior?: string
+      /** @description Número interior, si lo tiene. */
       numeroInterior?: string | null
+      /** @description Manzana, si el fraccionamiento la usa. */
       manzana?: string | null
+      /** @description Lote, si el fraccionamiento lo usa. */
       lote?: string | null
       /**
        * @description Al dejar de ser `arrendatario` se borra la fecha de fin de contrato.
@@ -6952,16 +7294,24 @@ export interface components {
       casetas: components['schemas']['CasetaRespuestaDto'][]
     }
     CreateCasetaDto: {
+      /** @description Nombre de la caseta, único entre las activas del fraccionamiento sin distinguir mayúsculas. */
       nombre: string
-      /** @enum {string} */
+      /**
+       * @description Cómo se conecta la caseta a internet.
+       * @enum {string}
+       */
       tipoRed: 'ethernet' | 'wifi' | '4g'
       /** @description Punto del acceso donde el Centinela espera al residente (RF-104). Dentro del perímetro, si el fraccionamiento ya lo tiene. */
       ubicacion?: components['schemas']['PuntoGeoJsonDto'] | null
     }
     /** @description Cambio parcial de una caseta. Un campo ausente no cambia; `ubicacion: null` la borra. */
     UpdateCasetaDto: {
+      /** @description Nombre de la caseta, único entre las activas del fraccionamiento sin distinguir mayúsculas. */
       nombre?: string
-      /** @enum {string} */
+      /**
+       * @description Cómo se conecta la caseta a internet.
+       * @enum {string}
+       */
       tipoRed?: 'ethernet' | 'wifi' | '4g'
       /** @description Punto del acceso donde el Centinela espera al residente (RF-104). Dentro del perímetro, si el fraccionamiento ya lo tiene. */
       ubicacion?: components['schemas']['PuntoGeoJsonDto'] | null
@@ -6969,9 +7319,15 @@ export interface components {
     CreateCarrilDto: {
       /** @description Como lo ve el guardia en el botón de la tablet (RF-21). */
       nombre: string
-      /** @enum {string} */
+      /**
+       * @description Si el carril es para vehículos o para peatones.
+       * @enum {string}
+       */
       tipo: 'vehicular' | 'peatonal'
-      /** @enum {string} */
+      /**
+       * @description Si el carril es de entrada o de salida.
+       * @enum {string}
+       */
       sentido: 'entrada' | 'salida'
       /**
        * @description Con `null` o sin él, el carril es compartido.
@@ -6996,9 +7352,15 @@ export interface components {
     UpdateCarrilDto: {
       /** @description Como lo ve el guardia en el botón de la tablet (RF-21). */
       nombre?: string
-      /** @enum {string} */
+      /**
+       * @description Si el carril es para vehículos o para peatones.
+       * @enum {string}
+       */
       tipo?: 'vehicular' | 'peatonal'
-      /** @enum {string} */
+      /**
+       * @description Si el carril es de entrada o de salida.
+       * @enum {string}
+       */
       sentido?: 'entrada' | 'salida'
       /**
        * Format: uuid
@@ -7018,6 +7380,7 @@ export interface components {
     CreateControladorDto: {
       /** @description Único entre los controladores vigentes de toda la plataforma. Se guarda sin espacios en los extremos y en mayúsculas: `ctrl-1` y `CTRL-1` son el mismo. */
       numeroSerie: string
+      /** @description Modelo del equipo del controlador. */
       modelo: string
       /**
        * @description Con `null` o sin él, sin respaldo 4G.
@@ -7027,6 +7390,7 @@ export interface components {
     }
     /** @description Cambio parcial de un controlador: solo el modelo y el respaldo 4G. No cambia de caseta ni de número de serie: para eso se revoca y se registra otro. */
     UpdateControladorDto: {
+      /** @description Modelo del equipo del controlador. */
       modelo?: string
       /** @description Si el controlador tiene respaldo 4G. */
       tieneRespaldo4g?: boolean
@@ -7034,6 +7398,7 @@ export interface components {
     CreateLectorTagDto: {
       /** @description Único entre los lectores vigentes de toda la plataforma. Se guarda sin espacios en los extremos y en mayúsculas: `uhf-1` y `UHF-1` son el mismo. */
       numeroSerie: string
+      /** @description Modelo del equipo lector. */
       modelo: string
       /** @description Puerto del controlador del carril; no se repite entre los lectores vigentes de ese controlador. */
       numeroPuerto: number
@@ -7066,7 +7431,7 @@ export interface components {
       domicilio: components['schemas']['DomicilioRespuestaDto']
       /** @description Zona horaria IANA. Con ella la caseta calcula el cierre de accesos. */
       zonaHoraria: string
-      /** @description En la 003 siempre es verdadero: no hay baja. */
+      /** @description Si el fraccionamiento está activo; `false` si se dio de baja. */
       estaActivo: boolean
       /**
        * Format: date-time
@@ -7080,6 +7445,8 @@ export interface components {
       actualizadoEn: string
       /** @description Si ya tiene perímetro. El perímetro se consulta en su propia ruta. */
       tienePerimetro: boolean
+      /** @description Si el fraccionamiento puede dar de alta y cambiar el nombre de guardias propios desde su panel, sin asignación de la empresa. */
+      permiteGuardiasPropios: boolean
     }
     MultiPoligonoGeoJsonDto: {
       /**
@@ -7095,26 +7462,36 @@ export interface components {
       perimetro: components['schemas']['MultiPoligonoGeoJsonDto'] | null
     }
     PerimetroGeoJsonDto: {
-      /** @enum {string} */
+      /**
+       * @description `Polygon` para una sola sección o `MultiPolygon` para varias.
+       * @enum {string}
+       */
       type: 'Polygon' | 'MultiPolygon'
       /** @description Con `Polygon`, sus contornos; con `MultiPolygon`, una lista de secciones, cada una con sus contornos. Cada contorno tiene 4 o más puntos y termina en el mismo punto en que empieza. Hasta 2000 puntos en total. */
       coordinates: number[][][] | number[][][][]
     }
     DefinirPerimetroDto: {
+      /** @description El contorno del fraccionamiento en el mapa; reemplaza por completo al anterior. */
       perimetro: components['schemas']['PerimetroGeoJsonDto']
     }
     UpdateDomicilioDto: {
+      /** @description Calle del domicilio del fraccionamiento. */
       calle?: string
+      /** @description Número exterior del domicilio. */
       numeroExterior?: string
       /** @description `null` lo borra. */
       numeroInterior?: string | null
+      /** @description Colonia del domicilio. */
       colonia?: string
+      /** @description Código postal de 5 dígitos. */
       codigoPostal?: string
+      /** @description Municipio del domicilio. */
       municipio?: string
       /** @description Clave INEGI de la entidad federativa, de 01 a 32. */
       entidadFederativaClave?: string
     }
     UpdateFraccionamientoDto: {
+      /** @description Nombre del fraccionamiento: único en su municipio y entidad, sin distinguir mayúsculas. */
       nombre?: string
       /** @description Solo los campos del domicilio que cambian. */
       domicilio?: components['schemas']['UpdateDomicilioDto']
@@ -7168,7 +7545,7 @@ export interface components {
       retencionUbicacionesDias: number
       /** @description Retención de las fotos y el video del Centinela (RF-111, RNF-06). */
       retencionEvidenciasCentinelaDias: number
-      /** @description Indicador de estado de pago (RF-81); nunca restringe el acceso. Solo lectura en la 003. */
+      /** @description Indicador de estado de pago (RF-81); nunca restringe el acceso. Es de solo lectura. */
       readonly estaIndicadorPagoHabilitado: boolean
       /** @description `null`: el aviso de visitas atípicas está apagado. */
       umbralVisitasAtipicasMes: number | null
@@ -7232,6 +7609,7 @@ export interface components {
       umbralVisitasAtipicasMes?: number | null
     }
     CambiarAperturaDesdePanelDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Si se puede abrir la pluma desde el panel (RF-24). */
       puedeAbrirDesdePanel: boolean
@@ -7363,8 +7741,8 @@ export interface components {
        * @description Identificador del guardia en el fraccionamiento.
        */
       id: string
-      /** @description Nombre del guardia. */
-      nombre: string
+      /** @description Nombre del guardia. `null` solo en uno dado de baja cuyo nombre ya no se guarda o, en el panel, es el de una cuenta que ya no tiene vínculo con el fraccionamiento. */
+      nombre: string | null
       /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
       tieneCuenta: boolean
       /** @description Falso si está dado de baja. */
@@ -7376,12 +7754,17 @@ export interface components {
       creadoEn: string
     }
     GuardiasPaginaRespuestaDto: {
+      /** @description Los guardias de esta página. */
       guardias: components['schemas']['GuardiaRespuestaDto'][]
+      /** @description Número de esta página. */
       pagina: number
+      /** @description Cuántos caben en una página. */
       porPagina: number
+      /** @description Cuántos guardias cumplen el filtro, en todas las páginas. */
       total: number
     }
     CreateGuardiaDto: {
+      /** @description Nombre del guardia. */
       nombre: string
     }
     GuardiaConPinRespuestaDto: {
@@ -7390,8 +7773,8 @@ export interface components {
        * @description Identificador del guardia en el fraccionamiento.
        */
       id: string
-      /** @description Nombre del guardia. */
-      nombre: string
+      /** @description Nombre del guardia. `null` solo en uno dado de baja cuyo nombre ya no se guarda o, en el panel, es el de una cuenta que ya no tiene vínculo con el fraccionamiento. */
+      nombre: string | null
       /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
       tieneCuenta: boolean
       /** @description Falso si está dado de baja. */
@@ -7401,15 +7784,20 @@ export interface components {
        * @description Cuándo se dio de alta en el fraccionamiento.
        */
       creadoEn: string
-      /** @description El PIN de 6 dígitos. No se vuelve a mostrar: entrégaselo al guardia. */
+      /** @description El PIN de 6 dígitos. No se vuelve a mostrar: entrégueselo al guardia. */
       pin: string
     }
     UpdateGuardiaDto: {
+      /** @description Nombre del guardia. */
       nombre: string
     }
     CodigoVinculacionDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Caseta donde se instalará la tablet. Debe estar activa.
+       */
       casetaId: string
+      /** @description Nombre con el que se identificará la tablet. */
       nombre: string
     }
     CodigoVinculacionRespuestaDto: {
@@ -7422,35 +7810,59 @@ export interface components {
       expiraEn: string
     }
     TabletRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de la tablet.
+       */
       id: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Caseta donde está la tablet.
+       */
       casetaId: string
+      /** @description Nombre que se le puso al pedir su código de vinculación. */
       nombre: string
       /** @description Falso si se revocó (es definitivo). */
       estaVigente: boolean
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo recibió por última vez el paquete sin conexión; `null` si nunca.
+       */
       ultimaSincronizacionEn: string | null
       /** @description Solo una tablet activada usa las rutas de la caseta y recibe el paquete sin conexión (ADR 0004). */
       estaActivada: boolean
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se activó; `null` si no está activada.
+       */
       activadaEn: string | null
-      /** @enum {string|null} */
+      /**
+       * @description Cómo se activó; `null` si no está activada. Hoy siempre es `administrador`; `atestacion` queda para cuando el propio equipo pruebe su llave (ADR 0004).
+       * @enum {string|null}
+       */
       activadaPor: 'administrador' | 'atestacion' | null
       /** @description SHA-256 de la llave pública, en hexadecimal (64 caracteres). Es `null` mientras la tablet no esté activada: para activarla se teclean los primeros 16 caracteres de la huella que se lee en la pantalla de la tablet. */
       huella: string | null
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se vinculó.
+       */
       creadoEn: string
     }
     TabletsPaginaRespuestaDto: {
+      /** @description Las tablets de esta página, las más nuevas primero. */
       tablets: components['schemas']['TabletRespuestaDto'][]
+      /** @description Número de esta página. */
       pagina: number
+      /** @description Cuántas caben en una página. */
       porPagina: number
+      /** @description Cuántas tablets hay, en todas las páginas. */
       total: number
     }
     ActivarTabletDto: {
       /** @description Los primeros 16 caracteres hexadecimales de la huella (SHA-256 de la llave pública) que muestra la tablet; se aceptan espacios y mayúsculas. */
       huella: string
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     VincularTabletDto: {
@@ -7462,12 +7874,22 @@ export interface components {
       firma: string
     }
     TabletVinculadaRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de la tablet; va en el encabezado `X-Caseta-Tablet`.
+       */
       tabletId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de su fraccionamiento; va en el encabezado `X-Caseta-Fraccionamiento`.
+       */
       fraccionamientoId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de la caseta donde quedó.
+       */
       casetaId: string
+      /** @description Nombre de la tablet. */
       nombre: string
     }
     IniciarTurnoDto: {
@@ -7485,14 +7907,27 @@ export interface components {
       iniciadoEn?: string
     }
     TurnoRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del turno, el que generó la tablet.
+       */
       id: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del guardia del turno.
+       */
       guardiaId: string
+      /** @description Nombre del guardia, para mostrarlo en la tablet. */
       nombreGuardia: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo empezó el turno.
+       */
       iniciadoEn: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo terminó; `null` si sigue abierto.
+       */
       terminadoEn: string | null
       /**
        * Format: date-time
@@ -7567,10 +8002,12 @@ export interface components {
        */
       ocurridoEn: string
       /**
-       * @description Quién realizó la acción. En `excepcion_solicitada`, `sistema` si la creó el propio sistema por la lista restringida y `guardia` si la pidió él.
+       * @description Quién realizó la acción. En `apertura`: `residente` (`tag` o Mi QR), `administracion` (`panel`), `guardia` (`tablet` o `boton_fisico` atribuido a un turno) o `sin_identificar` (`boton_fisico` sin turno). En `excepcion_solicitada`, `sistema` si la creó el propio sistema por la lista restringida y `guardia` si la pidió él.
        * @enum {string}
        */
-      hechoPor: 'guardia' | 'residente' | 'administracion' | 'sistema'
+      hechoPor: 'guardia' | 'residente' | 'administracion' | 'sistema' | 'sin_identificar'
+      /** @description Solo en `apertura`: nombre de quien realizó la apertura cuando se conoce y mantiene vínculo vigente o pendiente en el fraccionamiento (`residente` con Mi QR, `guardia` o `administracion`). Es `null` en `tag`, `boton_fisico` sin turno, cuentas dadas de baja y demás hechos. */
+      hechoPorNombre: string | null
       /**
        * @description Solo en `cambio_de_acceso`: etapa a la que pasó el acceso.
        * @enum {string|null}
@@ -7596,20 +8033,22 @@ export interface components {
       nombre: string | null
       /** @description Empresa del servicio o institución de la emergencia; `null` si no aplica. */
       empresa: string | null
-      /** @description Placa del vehículo del acceso; `null` si no hay o si ya se purgó. */
+      /** @description Placa del vehículo del acceso o de la lectura de tag; `null` si no hay o si ya se purgó. */
       placa: string | null
-      /** @description Domicilios de las viviendas relacionadas con el hecho; lista vacía si no hay. */
+      /** @description Domicilios de las viviendas relacionadas con el hecho (en `apertura`, las del acceso, la del residente de Mi QR o la del vehículo del tag); lista vacía si no hay. */
       domicilios: string[]
       /**
        * Format: uuid
        * @description Solo en `apertura`: id del carril que se abrió.
        */
       carrilId: string | null
+      /** @description Solo en `apertura`: nombre del carril que se abrió. */
+      carrilNombre: string | null
       /**
-       * @description En `apertura`: `tablet` o `boton_fisico`. En `alerta_activada`: `boton` o `caida`. En los demás, `null`.
+       * @description En `apertura`: `tag`, `tablet`, `panel` o `boton_fisico`. En `alerta_activada`: `boton` o `caida`. En los demás, `null`.
        * @enum {string|null}
        */
-      medio: 'tablet' | 'boton_fisico' | 'boton' | 'caida' | null
+      medio: 'tag' | 'tablet' | 'panel' | 'boton_fisico' | 'boton' | 'caida' | null
       /**
        * @description En `apertura`: el motivo de la apertura manual. En `excepcion_solicitada`: por qué se pidió (`sin_respuesta`, `lista_restringida` u `otro`). En `excepcion_decidida`: la decisión (`aprobada` o `rechazada`). En los demás, `null`.
        * @enum {string|null}
@@ -7798,7 +8237,7 @@ export interface components {
        * @description Id del registro que el guardia quiere aclarar: el de la última corrección o, si no tiene, el de la marcación original. El plazo de 15 días se cuenta desde la hora de ese registro.
        */
       marcacionId: string
-      /** @description Qué solicita aclarar, en una línea de 10 a 200 caracteres. */
+      /** @description Qué solicita aclarar, en una línea de 10 a 200 caracteres. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       texto: string
     }
     AclaracionRespuestaDto: {
@@ -7842,7 +8281,10 @@ export interface components {
        * @description UUID v7 que genera la tablet: reenviar el mismo acceso con lo mismo no lo duplica (200).
        */
       id: string
-      /** @enum {string} */
+      /**
+       * @description Quién llega: `visita`, `servicio`, `emergencia`, `cliente_comercio` o `trabajador_obra`.
+       * @enum {string}
+       */
       tipo: 'visita' | 'servicio' | 'emergencia' | 'cliente_comercio' | 'trabajador_obra'
       /**
        * @description Solo en servicio: es un repartidor de paquetería.
@@ -8102,6 +8544,7 @@ export interface components {
       nombre?: string
       /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
+      /** @description La placa del vehículo que llegó; se guarda sin espacios ni guiones y en mayúsculas. */
       placa?: string
       /** @description Viviendas que se agregan y reciben aviso. Las que ya eran destino se ignoran; en total, hasta 50. */
       viviendaIds?: string[]
@@ -8119,7 +8562,7 @@ export interface components {
       ocurridoEn?: string
     }
     ValidarCodigoDto: {
-      /** @description El texto del QR tal como se escaneó: `v1.<tipo>.<id>.<código>`, con tipo `inv` o `rec` (el `mi` llega con la T043). Un texto con otro formato responde que no se reconoce, no un 422. */
+      /** @description El texto del QR tal como se escaneó: `v1.<tipo>.<id>.<código>`, con tipo `inv` (invitación), `rec` (recurrente) o `mi` (Mi QR de un residente). Un texto con otro formato responde que no se reconoce, no un 422. */
       qr?: string
       /** @description El PIN de 6 dígitos de la invitación o del recurrente. */
       pin?: string
@@ -8196,10 +8639,17 @@ export interface components {
       /** @description Si deja entrar ahora. */
       vale: boolean
       /**
-       * @description Por qué no deja entrar ahora; `null` si vale. `cupo_lleno`: no cabe nadie más fuera de la lista y todos los de la lista ya entraron.
+       * @description Por qué no deja entrar ahora; `null` si vale. `cupo_lleno`: no cabe nadie más fuera de la lista y todos los de la lista ya entraron. `codigo-ya-usado`: ese Mi QR ya abrió la pluma.
        * @enum {string|null}
        */
-      motivo: 'fuera_de_fecha' | 'fuera_de_horario' | 'vencido' | 'usos_agotados' | 'cupo_lleno' | null
+      motivo:
+        | 'fuera_de_fecha'
+        | 'fuera_de_horario'
+        | 'vencido'
+        | 'usos_agotados'
+        | 'cupo_lleno'
+        | 'codigo-ya-usado'
+        | null
       /**
        * Format: date
        * @description El día de la invitación; `null` en un recurrente.
@@ -8222,6 +8672,13 @@ export interface components {
       cupoDelEvento: components['schemas']['CupoDelEventoDto'] | null
       /** @description Solo si se validó con el PIN: el QR no tiene tope. */
       usosDelPin: components['schemas']['UsosDelPinDto'] | null
+      /** @description Solo en un Mi QR válido: comprobante opaco que la tablet debe enviar en `POST /tablet/aperturas` junto con `residenteId`. `null` en los demás casos. */
+      comprobante: string | null
+      /**
+       * Format: date-time
+       * @description Solo en un Mi QR válido: fecha ISO en la que vence el comprobante (hora de la validación más 30 segundos). `null` en los demás casos.
+       */
+      venceEn: string | null
     }
     ValidacionCodigoRespuestaDto: {
       /** @description `false` si el código no existe, está revocado o es de otro lugar: no se dice cuál ni de quién es. */
@@ -8249,7 +8706,7 @@ export interface components {
        * @enum {string}
        */
       estado: 'pendiente' | 'aprobado' | 'rechazado' | 'dado_de_baja' | 'vencido'
-      /** @description Nombre de la persona. `null` en la precarga pendiente de una cuenta que ya existía, hasta que la persona la acepta en la aplicación, y cuando la persona ya no tiene un vínculo vigente ni pendiente con el fraccionamiento (rechazada, dada de baja o huésped con la estancia vencida, sin otro vínculo). */
+      /** @description Nombre de la persona. `null` en la precarga pendiente de una cuenta que ya existía, hasta que la persona la acepta en la aplicación; en un huésped cuya cuenta ya existía, hasta que confirma su teléfono; y cuando la persona ya no tiene un vínculo vigente ni pendiente con el fraccionamiento (rechazada, dada de baja o huésped con la estancia vencida, sin otro vínculo). */
       nombre: string | null
       /** @description Teléfono de la persona, completo, con el prefijo del país. `null` en los mismos casos que `nombre`. */
       telefono: string | null
@@ -8327,7 +8784,7 @@ export interface components {
       esMayorDeEdad: boolean
     }
     UpdateResidenteDto: {
-      /** @description Solo mientras la cuenta no haya verificado su teléfono; después, el nombre lo cambia la persona. */
+      /** @description Solo mientras la cuenta no haya verificado su teléfono; después, el nombre lo cambia la persona. Tampoco se puede si `nombre` llega en `null`, como en un huésped cuya cuenta ya existía. */
       nombre?: string
       /** @description Solo se puede cambiar en un integrante (por ejemplo, al cumplir 18 años); un titular o un propietario no residente siempre es mayor de edad. */
       esMayorDeEdad?: boolean
@@ -8399,6 +8856,8 @@ export interface components {
       rol: 'titular' | 'integrante' | 'propietario_no_residente'
       /** @description Si es mayor de edad. Solo un integrante puede no serlo. */
       esMayorDeEdad: boolean
+      /** @description Nombre completo de la persona, sin espacios a los lados (mismas reglas que el de la precarga del panel). Obligatorio si la cuenta aún no tiene nombre (la creó el código del SMS, `nombre` nulo en `GET /sesion`); se guarda en la cuenta. Si ya tiene, se ignora: se cambia con `PATCH /sesion/cuenta`. */
+      nombre?: string
     }
     SolicitudCreadaRespuestaDto: {
       /**
@@ -8433,7 +8892,7 @@ export interface components {
        * @description Id del residente.
        */
       id: string
-      /** @description Nombre de la persona. `null` en la precarga pendiente de una cuenta que ya existía y en el huésped por aceptar de una cuenta ya verificada, hasta que la persona acepta. */
+      /** @description Nombre de la persona. `null` en la precarga pendiente de una cuenta que ya existía y en el huésped por aceptar de una cuenta ya verificada, hasta que la persona acepta; y en un huésped cuya cuenta ya existía sin confirmar su teléfono, hasta que lo confirma. */
       nombre: string | null
       /**
        * @description Su papel en la vivienda.
@@ -8471,10 +8930,14 @@ export interface components {
        * @description Id del residente precargado: el que se acepta.
        */
       residenteId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento que hizo la precarga.
+       */
       fraccionamientoId: string
       /** @description Nombre del fraccionamiento. */
       fraccionamientoNombre: string
+      /** @description Domicilio de la vivienda donde se le precargó. */
       vivienda: components['schemas']['DomicilioDeViviendaRespuestaDto']
       /**
        * @description El papel con que la administración la precargó.
@@ -8488,13 +8951,25 @@ export interface components {
       precargadaEn: string
     }
     PrecargaAceptadaRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de su registro de residente.
+       */
       residenteId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento.
+       */
       fraccionamientoId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de su vivienda.
+       */
       viviendaId: string
-      /** @enum {string} */
+      /**
+       * @description El papel con que quedó en la vivienda.
+       * @enum {string}
+       */
       rol: 'titular' | 'integrante' | 'propietario_no_residente' | 'huesped_temporal'
       /**
        * Format: date-time
@@ -8508,10 +8983,14 @@ export interface components {
        * @description Id de la invitación de huésped (el registro de residente).
        */
       residenteId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento que recibe al huésped.
+       */
       fraccionamientoId: string
       /** @description Nombre del fraccionamiento. */
       fraccionamientoNombre: string
+      /** @description Domicilio donde se quedará como huésped. */
       vivienda: components['schemas']['DomicilioDeViviendaRespuestaDto']
       /**
        * Format: date
@@ -8530,13 +9009,25 @@ export interface components {
       invitadaEn: string
     }
     EstanciaAceptadaRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de su registro de huésped.
+       */
       residenteId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del fraccionamiento.
+       */
       fraccionamientoId: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id de la vivienda donde es huésped.
+       */
       viviendaId: string
-      /** @enum {string} */
+      /**
+       * @description Su papel en la vivienda; en una estancia, huésped temporal.
+       * @enum {string}
+       */
       rol: 'titular' | 'integrante' | 'propietario_no_residente' | 'huesped_temporal'
       /**
        * Format: date-time
@@ -9166,6 +9657,8 @@ export interface components {
        * @description El residente cuyo Mi QR validó la tablet en `POST /tablet/codigos/validacion`: la apertura queda ligada a él. Debe ser residente vigente. No se manda junto con `accesoId` ni con `motivo`. Sin conexión se manda igual, en las aperturas de `POST /tablet/eventos`.
        */
       residenteId?: string | null
+      /** @description El comprobante opaco que devolvió `POST /tablet/codigos/validacion` al leer el Mi QR. Obligatorio cuando se manda `residenteId`. Vence 30 segundos después de la lectura (con 5 segundos de tolerancia) y cada código abre una sola vez. */
+      comprobante?: string | null
     }
     AperturaRespuestaDto: {
       /**
@@ -9214,7 +9707,7 @@ export interface components {
        * @description Cómo quedó la orden de abrir la pluma: `confirmada` si el controlador ya ejecutó la orden (deje pasar); `sin-confirmar` si la orden salió y no confirmó en 5 segundos o en un reenvío del que no se sabe más (verifique si la pluma abrió o mande la orden por la red local o use el botón); `sin-conexion` si el controlador no está conectado (mande la orden por la red local o use el botón); `orden-vencida` si la orden ya había vencido al llegar (firme otra si hace falta); `null` si no hubo orden (botón o control remoto).
        * @enum {string|null}
        */
-      pluma: 'confirmada' | 'sin-confirmar' | 'sin-conexion' | 'orden-vencida' | null
+      pluma: 'confirmada' | 'sin-confirmar' | null
     }
     MotivoAperturaRespuestaDto: {
       /**
@@ -9239,6 +9732,7 @@ export interface components {
       venceEn: string
     }
     ConfirmarCertificadoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Los primeros 16 caracteres hexadecimales de la huella del certificado (SHA-256) que muestra el controlador; se aceptan espacios y mayúsculas. */
       huella: string
@@ -9302,7 +9796,10 @@ export interface components {
        * @description UUID v7 que genera el controlador; en las aperturas por orden, el de la orden.
        */
       id: string
-      /** @enum {string} */
+      /**
+       * @description Qué pasó: la pluma abrió por un tag, por una orden de la tablet o del panel o por el botón; se leyó un tag sin abrir; se detectó un vehículo o su paso; se reporta la posición de la pluma, o se rechazó una orden.
+       * @enum {string}
+       */
       tipo:
         | 'apertura-tag'
         | 'lectura-sin-abrir'
@@ -9358,6 +9855,7 @@ export interface components {
        * @description El reloj del controlador al enviar el lote (FR-034).
        */
       relojAlEnviar: string
+      /** @description Los eventos de la cola del controlador, que se aplican en orden. */
       eventos: components['schemas']['EventoControladorDto'][]
     }
     ResultadoEventoControladorDto: {
@@ -9371,7 +9869,7 @@ export interface components {
        * @enum {string}
        */
       resultado: 'aplicado' | 'yaExistia' | 'rechazado' | 'reintentar'
-      /** @description Solo con `rechazado`: `carril-ajeno`, `tag-desconocido`, `apertura-con-otros-datos`, `orden-no-valida`, `orden-reutilizada`, `evento-sin-completar` (a los 7 días sigue sin su turno, su acceso o su apertura), `carril-sin-senales`, `evento-no-valido` (falta un campo de su tipo o la posición no es válida) o la regla de la base (`SS-P05E`). */
+      /** @description Solo con `rechazado`: `carril-ajeno`, `tag-desconocido`, `apertura-con-otros-datos`, `orden-no-valida`, `orden-reutilizada`, `evento-sin-completar` (a los 7 días sigue sin su turno, su acceso o su apertura; un paso sin su apertura y con una hora imposible, de inmediato), `carril-sin-senales`, `evento-no-valido` (falta un campo de su tipo o la posición no es válida) o la regla de la base (`SS-P05B`, `SS-P05C`, `SS-P05D` o `SS-P05E`). */
       motivo: string | null
     }
     LoteEventosControladorRespuestaDto: {
@@ -9900,8 +10398,11 @@ export interface components {
     CreateVehiculoDto: {
       /** @description De 4 a 10 letras (sin eñe ni acentos) y números. Se guarda en mayúsculas y sin espacios ni guiones: `abc-12 34` queda `ABC1234`. */
       placa: string
+      /** @description Marca del vehículo. */
       marca: string
+      /** @description Modelo del vehículo. */
       modelo: string
+      /** @description Color del vehículo. */
       color: string
     }
     VehiculoRespuestaDto: {
@@ -9982,8 +10483,11 @@ export interface components {
     }
     /** @description Cambio parcial de un vehículo, con las reglas del alta y al menos un campo. Un campo ausente no cambia; `null` es un error. El vehículo no cambia de vivienda. */
     UpdateVehiculoDto: {
+      /** @description Marca del vehículo. */
       marca?: string
+      /** @description Modelo del vehículo. */
       modelo?: string
+      /** @description Color del vehículo. */
       color?: string
       /** @description De 4 a 10 letras (sin eñe ni acentos) y números. Se guarda en mayúsculas y sin espacios ni guiones. */
       placa?: string
@@ -10247,6 +10751,12 @@ export interface components {
       confirmadaPorTurnoId: string | null
       /** @description La última ubicación que mandó el teléfono; `null` si no ha mandado ninguna. */
       ultimaUbicacion: components['schemas']['UbicacionDeAlertaDto'] | null
+      /** @description Dónde está la vivienda en el mapa, como GeoJSON `Point` (`[longitud, latitud]`), para ubicar la casa; `null` si la administración no le ha puesto ubicación. */
+      ubicacionVivienda: components['schemas']['PuntoGeoJsonDto'] | null
+      /** @description El perímetro del fraccionamiento, siempre como GeoJSON `MultiPolygon` (`[longitud, latitud]`), para dibujar el plano; `null` mientras no se dibuja. */
+      perimetro: components['schemas']['MultiPoligonoGeoJsonDto'] | null
+      /** @description Dónde está la caseta de la tablet que pide, como GeoJSON `Point` (`[longitud, latitud]`); `null` si no tiene ubicación. */
+      ubicacionCaseta: components['schemas']['PuntoGeoJsonDto'] | null
       /**
        * @description `abierta` mientras nadie la confirma; `confirmada` cuando un guardia ya la atiende.
        * @enum {string}
@@ -10266,9 +10776,10 @@ export interface components {
       telefonoResidente: string | null
     }
     AlertasRespuestaDto: {
+      /** @description Las alertas de pánico abiertas o confirmadas, sin las ya cerradas. */
       alertas: components['schemas']['AlertaDeLaListaRespuestaDto'][]
     }
-    AlertaRespuestaDto: {
+    AlertaEnLaCasetaRespuestaDto: {
       /**
        * Format: uuid
        * @description Id de la alerta.
@@ -10305,6 +10816,12 @@ export interface components {
       confirmadaPorTurnoId: string | null
       /** @description La última ubicación que mandó el teléfono; `null` si no ha mandado ninguna. */
       ultimaUbicacion: components['schemas']['UbicacionDeAlertaDto'] | null
+      /** @description Dónde está la vivienda en el mapa, como GeoJSON `Point` (`[longitud, latitud]`), para ubicar la casa; `null` si la administración no le ha puesto ubicación. */
+      ubicacionVivienda: components['schemas']['PuntoGeoJsonDto'] | null
+      /** @description El perímetro del fraccionamiento, siempre como GeoJSON `MultiPolygon` (`[longitud, latitud]`), para dibujar el plano; `null` mientras no se dibuja. */
+      perimetro: components['schemas']['MultiPoligonoGeoJsonDto'] | null
+      /** @description Dónde está la caseta de la tablet que pide, como GeoJSON `Point` (`[longitud, latitud]`); `null` si no tiene ubicación. */
+      ubicacionCaseta: components['schemas']['PuntoGeoJsonDto'] | null
     }
     CerrarAlertaDto: {
       /** @description Si fue una falsa alarma. Solo lo puede marcar quien activó la alerta; si lo manda otra persona, 422. Sin él, no lo fue. */
@@ -10546,6 +11063,48 @@ export interface components {
       /** @description Cuántas hay en todas las páginas. */
       total: number
     }
+    AlertaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la alerta.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description La vivienda de quien la activó.
+       */
+      viviendaId: string
+      /** @description Calle y número de esa vivienda. */
+      domicilio: string
+      /** @description El nombre de quien la activó; `null` si su cuenta no lo tiene. */
+      nombreResidente: string | null
+      /**
+       * @description Cómo se activó: con el botón o por una caída que detectó el reloj.
+       * @enum {string}
+       */
+      origen: 'boton' | 'caida'
+      /**
+       * Format: date-time
+       * @description Cuándo se activó, con el reloj del teléfono.
+       */
+      activadaEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo la confirmó un guardia; `null` si nadie la ha confirmado.
+       */
+      confirmadaEn: string | null
+      /**
+       * Format: uuid
+       * @description El turno que la atiende; `null` si nadie la ha confirmado.
+       */
+      confirmadaPorTurnoId: string | null
+      /** @description La última ubicación que mandó el teléfono; `null` si no ha mandado ninguna. */
+      ultimaUbicacion: components['schemas']['UbicacionDeAlertaDto'] | null
+      /** @description Dónde está la vivienda en el mapa, como GeoJSON `Point` (`[longitud, latitud]`), para ubicar la casa; `null` si la administración no le ha puesto ubicación. */
+      ubicacionVivienda: components['schemas']['PuntoGeoJsonDto'] | null
+      /** @description El perímetro del fraccionamiento, siempre como GeoJSON `MultiPolygon` (`[longitud, latitud]`), para dibujar el plano; `null` mientras no se dibuja. */
+      perimetro: components['schemas']['MultiPoligonoGeoJsonDto'] | null
+    }
     UbicacionInicialDto: {
       /**
        * Format: uuid
@@ -10705,6 +11264,7 @@ export interface components {
       administradores: components['schemas']['AdministradorRespuestaDto'][]
     }
     CreateAdministradorDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Correo con el que entrará al panel. Si ya tiene cuenta, el teléfono debe ser el de esa cuenta. */
       correo: string
@@ -10713,7 +11273,30 @@ export interface components {
       /** @description Nombre de la persona, sin espacios a los lados. Se usa solo si el correo no tiene cuenta todavía: a una cuenta que ya existe no se le cambia. */
       nombre: string
     }
+    AltaAdministradorRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del administrador en este fraccionamiento. Es el que piden la baja, el cambio de permiso y el restablecimiento del doble factor.
+       */
+      id: string
+      /** @description Nombre de la persona. `null` solo si su cuenta se anonimizó. */
+      nombre: string | null
+      /** @description Correo con el que entra al panel. `null` solo si su cuenta se anonimizó. */
+      correo: string | null
+      /** @description Si puede gestionar la lista restringida (RF-77). El permiso es de este fraccionamiento: en otro puede ser distinto. */
+      puedeGestionarListaRestringida: boolean
+      /** @description Si ya configuró el autenticador (doble factor). Sin él, en su primer inicio de sesión tendrá que configurarlo. */
+      tieneDobleFactor: boolean
+      /**
+       * Format: date-time
+       * @description Desde cuándo administra este fraccionamiento (UTC).
+       */
+      desde: string
+      /** @description Si el correo a la persona salió: el aviso si ya tenía cuenta, o el enlace para definir su contraseña si no. Con `false` el alta quedó igual, pero algún correo no salió y hay que avisarle: si no recibió el enlace, lo puede pedir con «olvidé mi contraseña» en el panel. */
+      correoEnviado: boolean
+    }
     UpdateAdministradorDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Si el administrador puede gestionar la lista restringida (RF-77) en este fraccionamiento. Con el valor que ya tiene, no cambia nada. */
       puedeGestionarListaRestringida: boolean
@@ -10724,7 +11307,10 @@ export interface components {
        * @description UUID v7 que genera la tablet: reenviar el mismo paquete no lo duplica.
        */
       id: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description La vivienda para la que llegó.
+       */
       viviendaId: string
       /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       paqueteria?: string
@@ -10737,15 +11323,26 @@ export interface components {
       recibidoEn?: string
     }
     PaqueteRespuestaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del paquete.
+       */
       id: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description La vivienda para la que llegó.
+       */
       viviendaId: string
+      /** @description Domicilio de la vivienda. */
       domicilio: string
+      /** @description La paquetería que lo trajo; `null` si la caseta no la anotó. */
       paqueteria: string | null
       /** @description Cómo es el paquete, para reconocerlo; `null` si la caseta no lo anotó. */
       descripcion: string | null
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo llegó a la caseta (UTC).
+       */
       recibidoEn: string
       /**
        * Format: uuid
@@ -10757,8 +11354,12 @@ export interface components {
        * @description El guardia del turno que lo recibió.
        */
       recibidoPorGuardiaId: string
+      /** @description Quién lo recogió, como lo anotó el guardia; `null` si sigue en la caseta. */
       recogidoPor: string | null
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se entregó (UTC); `null` si sigue en la caseta.
+       */
       entregadoEn: string | null
       /**
        * Format: uuid
@@ -10772,9 +11373,13 @@ export interface components {
       entregadoPorGuardiaId: string | null
     }
     PaquetesPaginaRespuestaDto: {
+      /** @description Los paquetes pendientes de esta página, del más antiguo al más reciente. */
       paquetes: components['schemas']['PaqueteRespuestaDto'][]
+      /** @description Número de esta página. */
       pagina: number
+      /** @description Cuántos paquetes trae cada página. */
       porPagina: number
+      /** @description Cuántos paquetes pendientes cumplen el filtro, en todas las páginas. */
       total: number
     }
     EntregarPaqueteDto: {
@@ -10981,8 +11586,12 @@ export interface components {
       atendidoEn: string | null
     }
     CarrilDeLecturaDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Id del carril.
+       */
       id: string
+      /** @description Nombre del carril. */
       nombre: string
     }
     LecturaTagRespuestaDto: {
@@ -10991,8 +11600,12 @@ export interface components {
        * @description La apertura, la misma del aviso `lectura-tag`.
        */
       aperturaId: string
+      /** @description El carril donde se leyó el tag. */
       carril: components['schemas']['CarrilDeLecturaDto']
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se leyó el tag (UTC).
+       */
       ocurridoEn: string
       /** @description La placa del vehículo del tag; `null` si ya se borró. */
       placa: string | null
@@ -11005,8 +11618,12 @@ export interface components {
        * @description La lectura, la misma del aviso `lectura-sin-abrir`.
        */
       id: string
+      /** @description El carril donde se leyó el tag. */
       carril: components['schemas']['CarrilDeLecturaDto']
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo se leyó el tag (UTC).
+       */
       ocurridoEn: string
       /**
        * @description Por qué no abrió la pluma según la base en ese momento: `bloqueado`, `revocado`, `desconocido` o `lista-atrasada`.
@@ -11080,7 +11697,10 @@ export interface components {
        * @description UUID v7 que genera la tablet: reenviar el mismo acceso con lo mismo no lo duplica (200).
        */
       id: string
-      /** @enum {string} */
+      /**
+       * @description Quién llega: `visita`, `servicio`, `emergencia`, `cliente_comercio` o `trabajador_obra`.
+       * @enum {string}
+       */
       tipo: 'visita' | 'servicio' | 'emergencia' | 'cliente_comercio' | 'trabajador_obra'
       /**
        * @description Solo en servicio: es un repartidor de paquetería.
@@ -11182,6 +11802,8 @@ export interface components {
        * @description El residente cuyo Mi QR validó la tablet sin conexión, con las llaves del día de su paquete: la apertura queda ligada a él. Mismas reglas que en `POST /tablet/aperturas`: debe ser residente vigente del fraccionamiento cuando llega el lote y no se manda junto con `accesoId` ni con `motivo`; si no, solo esa apertura sale `rechazado` con `validacion`. Si el residente ya está dado de baja del fraccionamiento, la apertura se guarda (la pluma ya se abrió), sale `conflicto` y queda para revisión con el motivo `residente-dado-de-baja` (`GET …/pendientes-revision`); uno de otro fraccionamiento, inexistente o que no fue aprobado sigue saliendo `rechazado`. Una apertura ya guardada sigue saliendo `ya-existia` aunque después se dé de baja al residente. Con `orden`, la orden debe nombrar al mismo residente.
        */
       residenteId?: string | null
+      /** @description Paso de 30 segundos del Mi QR leído sin conexión (`floor(epoch/30)`). El servidor lo marca como usado si es mayor al último de ese residente; nunca rechaza la apertura por estar usado o vencido. */
+      pasoCodigo?: number | null
       /**
        * Format: uuid
        * @description El turno en que ocurrió, abierto en esta tablet. Puede venir en este mismo lote o ya estar cerrado.
@@ -11225,6 +11847,7 @@ export interface components {
       nombre?: string
       /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       empresa?: string
+      /** @description La placa del vehículo que llegó; se guarda sin espacios ni guiones y en mayúsculas. */
       placa?: string
       /** @description Viviendas que se agregan y reciben aviso. Las que ya eran destino se ignoran; en total, hasta 50. */
       viviendaIds?: string[]
@@ -11245,7 +11868,10 @@ export interface components {
       ocurridoEn: string
     }
     EtapaSinConexionDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description El acceso que se canceló o que registró su salida.
+       */
       accesoId: string
       /**
        * @description `cancelado` (se canceló) o `salio` (registró su salida).
@@ -11269,7 +11895,10 @@ export interface components {
        * @description UUID v7 que genera la tablet: reenviar el mismo paquete no lo duplica.
        */
       id: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description La vivienda para la que llegó.
+       */
       viviendaId: string
       /** @description Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       paqueteria?: string
@@ -11364,20 +11993,34 @@ export interface components {
       cerradoConPin?: boolean
     }
     SubirEventosDto: {
+      /** @description Turnos que la tablet abrió sin conexión. */
       turnos?: components['schemas']['TurnoSinConexionDto'][]
+      /** @description Accesos registrados sin conexión. */
       accesos?: components['schemas']['AccesoSinConexionDto'][]
+      /** @description Aperturas de la pluma hechas sin conexión. */
       aperturas?: components['schemas']['AperturaSinConexionDto'][]
+      /** @description Excepciones que el guardia pidió sin conexión para un acceso. */
       excepciones?: components['schemas']['ExcepcionSinConexionDto'][]
+      /** @description Datos con los que el guardia completó emergencias sin conexión. */
       datosDeEmergencia?: components['schemas']['DatosDeEmergenciaSinConexionDto'][]
+      /** @description Cancelaciones y salidas registradas sin conexión. */
       etapas?: components['schemas']['EtapaSinConexionDto'][]
+      /** @description Paquetes recibidos en la caseta sin conexión. */
       paquetes?: components['schemas']['PaqueteSinConexionDto'][]
+      /** @description Entregas de paquetes hechas sin conexión. */
       entregasDePaquete?: components['schemas']['EntregaDePaqueteSinConexionDto'][]
+      /** @description Alertas de pánico que el guardia confirmó sin conexión. */
       confirmacionesDeAlerta?: components['schemas']['ConfirmacionDeAlertaSinConexionDto'][]
+      /** @description Inicios y fines de descanso marcados sin conexión. */
       descansos?: components['schemas']['DescansoSinConexionDto'][]
+      /** @description Turnos que la tablet cerró sin conexión. */
       cierresDeTurno?: components['schemas']['CierreDeTurnoSinConexionDto'][]
     }
     ResultadoDeEventoDto: {
-      /** @enum {string} */
+      /**
+       * @description De qué lista del lote viene el registro, en singular; `etapa` son las cancelaciones y salidas.
+       * @enum {string}
+       */
       tipo:
         | 'turno'
         | 'acceso'
@@ -11400,7 +12043,7 @@ export interface components {
        * @enum {string}
        */
       resultado: 'aplicado' | 'ya-existia' | 'conflicto' | 'rechazado' | 'reintentar'
-      /** @description Solo con `rechazado` o `reintentar`: el `slug` del problema, el mismo que respondería la ruta en línea (`turno-desconocido`, `fuera-del-turno`, `sin-descanso-abierto`, `descanso-repetido`, `validacion`…). Dos son de la hora y solo salen en un acceso con código: `hora-demasiado-antigua` (`registradoEn` es de hace más de 72 horas cuando llega; no tiene equivalente en línea) y `hora-antes-del-codigo` (`registradoEn` es anterior en más de 5 minutos a la creación del código, igual que en línea). */
+      /** @description Solo con `rechazado` o `reintentar`: el `slug` del problema, el mismo que respondería la ruta en línea (`turno-desconocido`, `fuera-del-turno`, `sin-descanso-abierto`, `descanso-repetido`, `validacion`…). El motivo `conflicto` no es el resultado `conflicto`: es la entrega de un paquete que ya se había entregado con otros datos (otra persona u otra hora), y no se guardó. Dos son de la hora y solo salen en un acceso con código: `hora-demasiado-antigua` (`registradoEn` es de hace más de 72 horas cuando llega; no tiene equivalente en línea) y `hora-antes-del-codigo` (`registradoEn` es anterior en más de 5 minutos a la creación del código, igual que en línea). */
       motivo: string | null
       /** @description Solo en un acceso guardado (`aplicado`, `conflicto` o `ya-existia`): si la lista restringida lo tiene detenido y sigue abierto. En lo demás, `null`. */
       estaDetenido: boolean | null
@@ -11408,6 +12051,7 @@ export interface components {
       posibleCoincidencia: components['schemas']['PosibleCoincidenciaRespuestaDto'] | null
     }
     EventosTabletRespuestaDto: {
+      /** @description Cómo quedó cada registro del lote. */
       resultados: components['schemas']['ResultadoDeEventoDto'][]
     }
     AperturaSinConfirmarRespuestaDto: {
@@ -11425,6 +12069,7 @@ export interface components {
       mensaje: string
     }
     AbrirDesdePanelDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * @description Por qué se abre la pluma. Son los motivos de `GET /fraccionamientos/{fraccionamientoId}/motivos-apertura` sin `excepcion`, que es del acceso que registró un guardia.
@@ -11950,7 +12595,7 @@ export interface components {
        * @description UUID v7 que genera el dispositivo. Reenviar el mismo mensaje con el mismo `id`, residente, autor y texto responde 200 sin duplicarlo.
        */
       id: string
-      /** @description Texto del mensaje (de 1 a 1000 caracteres). Se recortan los espacios de los extremos; se permiten saltos de línea (`\n`; los de Windows, `\r\n`, se guardan como `\n`) y ningún otro carácter de control, y tiene que llevar algo que se vea. */
+      /** @description Texto del mensaje (de 1 a 1000 caracteres). Se recortan los espacios de los extremos; se permiten saltos de línea (`\n`; los de Windows, `\r\n`, se guardan como `\n`) y ningún otro carácter de control, y tiene que llevar algo que se vea. Se le quitan los controles que cambian la dirección del texto, como los de un nombre pegado de un chat; un separador U+2028 o U+2029 queda como un espacio. */
       texto: string
       /**
        * Format: date-time
@@ -12673,6 +13318,8 @@ export interface components {
       salida: components['schemas']['SalidaRespuestaDto'] | null
       /** @description La paquetería, en un acceso de reparto o un paquete; si no, `null`. */
       paqueteria: string | null
+      /** @description Si el controlador abrió de verdad la pluma. En una apertura, la suya: `true` si el controlador confirmó la orden de la tablet o si es del panel o de un tag; `false` si se mandó la orden desde la tablet y no la ha confirmado (revise si la pluma abrió); `null` con el botón físico o el control remoto. En un acceso, la de sus aperturas en un carril de entrada: `true` si alguna se confirmó, `false` si ninguna, `null` si no tiene. En una alerta o un paquete, `null`. */
+      plumaConfirmada: boolean | null
     }
     BitacoraPaginaRespuestaDto: {
       /** @description Los eventos de esta página, del más reciente al más antiguo. */
@@ -12780,6 +13427,8 @@ export interface components {
       quien: components['schemas']['QuienIntervinoRespuestaDto']
       /** @description El motivo que se anotó; `null` si no hay. */
       motivo: string | null
+      /** @description Si el controlador abrió de verdad la pluma: `true` si el controlador confirmó la orden (con `tablet`) o si la apertura es del panel o de un tag, que solo se guardan ya confirmadas; `false` si se mandó la orden desde la tablet y el controlador no la ha confirmado (revise si la pluma abrió); `null` con el botón físico o el control remoto, que no llevan orden. */
+      plumaConfirmada: boolean | null
     }
     HistorialAccesoRespuestaDto: {
       /** @description El acceso, como en la bitácora. */
@@ -12852,6 +13501,8 @@ export interface components {
       placa: string | null
       /** @description Si tenía placa y se eliminó al vencer su plazo de conservación (RNF-07). */
       placaPurgada: boolean
+      /** @description Si el controlador abrió de verdad la pluma: `true` si el controlador confirmó la orden (con `tablet`) o si la apertura es del panel o de un tag, que solo se guardan ya confirmadas; `false` si se mandó la orden desde la tablet y el controlador no la ha confirmado (revise si la pluma abrió); `null` con el botón físico o el control remoto, que no llevan orden. */
+      plumaConfirmada: boolean | null
     }
     AdministradorDeAccionRespuestaDto: {
       /**
@@ -12941,6 +13592,8 @@ export interface components {
        * @description Cuándo llegó al sistema (UTC); distinta de `ocurridoEn` si fue sin conexión.
        */
       recibidoEn: string
+      /** @description Si el controlador abrió de verdad la pluma: `true` si el controlador confirmó la orden (con `tablet`) o si la apertura es del panel o de un tag, que solo se guardan ya confirmadas; `false` si se mandó la orden desde la tablet y el controlador no la ha confirmado (revise si la pluma abrió); `null` con el botón físico o el control remoto, que no llevan orden. */
+      plumaConfirmada: boolean | null
     }
     AperturasDeControladorPaginaRespuestaDto: {
       /** @description Las aperturas de la página, de la más reciente a la más antigua. */
@@ -13497,6 +14150,7 @@ export interface components {
       total: number
     }
     AltaDePersonalDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Nombre de la persona. */
       nombre: string
@@ -13521,6 +14175,7 @@ export interface components {
       correoEnviado: boolean
     }
     CambioDePapelesDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Los papeles que tendrá la persona: al menos uno, sin repetir. Dirección puede todo lo de los demás. */
       papeles: ('direccion' | 'operacion' | 'tecnico' | 'coordinacion_guardias' | 'soporte' | 'cobranza')[]
@@ -13685,6 +14340,12 @@ export interface components {
         | 'vinculacion_tablet'
         | 'confirmacion_certificado_controlador'
         | 'retiro_certificado_controlador'
+        | 'baja_lector_tags'
+        | 'desconexion_tablet'
+        | 'alta_centinela'
+        | 'baja_centinela'
+        | 'activacion_guardias_propios'
+        | 'desactivacion_guardias_propios'
         | 'alta_guardia_empresa'
         | 'cambio_guardia_empresa'
         | 'baja_guardia_empresa'
@@ -13699,6 +14360,7 @@ export interface components {
         | 'quitar_turno_programado'
         | 'captura_limites_jornada'
         | 'cambio_expediente_guardia'
+        | 'consulta_curp_guardia'
         | 'correccion_marcacion'
         | 'resolucion_aclaracion'
         | 'aclaracion_a_peticion'
@@ -13707,7 +14369,7 @@ export interface components {
         | 'exportacion_jornada'
       /**
        * Format: uuid
-       * @description El cliente sobre el que se hizo, si aplica.
+       * @description El cliente sobre el que se hizo o el que tenía entonces el fraccionamiento. `null` si no hay cliente.
        */
       clienteId: string | null
       /**
@@ -13810,6 +14472,12 @@ export interface components {
         | 'vinculacion_tablet'
         | 'confirmacion_certificado_controlador'
         | 'retiro_certificado_controlador'
+        | 'baja_lector_tags'
+        | 'desconexion_tablet'
+        | 'alta_centinela'
+        | 'baja_centinela'
+        | 'activacion_guardias_propios'
+        | 'desactivacion_guardias_propios'
         | 'alta_guardia_empresa'
         | 'cambio_guardia_empresa'
         | 'baja_guardia_empresa'
@@ -13824,6 +14492,7 @@ export interface components {
         | 'quitar_turno_programado'
         | 'captura_limites_jornada'
         | 'cambio_expediente_guardia'
+        | 'consulta_curp_guardia'
         | 'correccion_marcacion'
         | 'resolucion_aclaracion'
         | 'aclaracion_a_peticion'
@@ -13918,12 +14587,16 @@ export interface components {
       telefono: string
     }
     CreateClienteDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Razón social del cliente. */
       razonSocial: string
       /** @description RFC: 12 caracteres si es una empresa o 13 si es una persona física. Obligatorio para todo cliente, de cualquier tipo. No puede repetirse entre clientes ni ser uno de los RFC genéricos. */
       rfc: string
-      /** @enum {string} */
+      /**
+       * @description Qué tipo de cliente es: una empresa administradora o una junta vecinal.
+       * @enum {string}
+       */
       tipo: 'empresa_administradora' | 'junta_vecinal'
       /** @description Persona de contacto: nombre, correo y teléfono. */
       contacto: components['schemas']['ContactoDeClienteDto']
@@ -14033,12 +14706,16 @@ export interface components {
       telefono?: string
     }
     UpdateClienteDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Razón social del cliente. */
       razonSocial?: string
       /** @description RFC del cliente; si no llega, se conserva. No puede quedar vacío ni ser null. */
       rfc?: string
-      /** @enum {string} */
+      /**
+       * @description Qué tipo de cliente es: una empresa administradora o una junta vecinal.
+       * @enum {string}
+       */
       tipo?: 'empresa_administradora' | 'junta_vecinal'
       /** @description Domicilio fiscal del cliente. */
       domicilioFiscal?: string
@@ -14046,6 +14723,7 @@ export interface components {
       contacto?: components['schemas']['CambioDeContactoDto']
     }
     AltaDeContratoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
@@ -14071,6 +14749,7 @@ export interface components {
       modalidadDeTablets: 'venta' | 'renta' | 'prestamo'
     }
     CambioDeContratoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
@@ -14127,7 +14806,9 @@ export interface components {
       precioVigente: components['schemas']['VigenciaDePrecioRespuestaDto']
     }
     AltaDePlanDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
+      /** @description Nombre del plan en el catálogo. */
       nombre: string
       /** @description Mínimo de fraccionamientos activos que cubre el plan. */
       minimoFraccionamientos: number
@@ -14139,6 +14820,7 @@ export interface components {
       incluyeGuardias: boolean
     }
     CambioDePrecioDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Precio nuevo, en centavos de peso. Distinto del vigente; vale desde hoy. No se puede cambiar el mismo día en que empezó el vigente, tampoco el del alta. */
       precioEnCentavos: number
@@ -14155,12 +14837,15 @@ export interface components {
       precioVigente: components['schemas']['VigenciaDePrecioRespuestaDto']
     }
     AltaDePaqueteDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
+      /** @description Nombre del paquete en el catálogo. */
       nombre: string
       /** @description Precio del paquete, en centavos de peso. */
       precioEnCentavos: number
     }
     AltaDeAdministradorDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Correo con el que entrará al panel. Si ya tiene cuenta, el teléfono debe ser el de esa cuenta. */
       correo: string
@@ -14190,10 +14875,13 @@ export interface components {
       texto: string
     }
     BajaDeAdministradorDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
+      /** @description Por qué se da de baja al administrador: la clave de la lista y el texto escrito a mano. */
       motivo: components['schemas']['MotivoDeBajaDto']
     }
     BajaDeClienteDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * @description Por qué se da de baja al cliente. Es lo único del motivo que queda en la bitácora permanente.
@@ -14274,12 +14962,17 @@ export interface components {
       administradores: components['schemas']['AdministradorRespuestaDto'][]
     }
     DomicilioDelFraccionamientoNuevoDto: {
+      /** @description Calle del domicilio del fraccionamiento. */
       calle: string
+      /** @description Número exterior del domicilio. */
       numeroExterior: string
       /** @description Sin número interior o `null`, el fraccionamiento no tiene. */
       numeroInterior?: string | null
+      /** @description Colonia del domicilio. */
       colonia: string
+      /** @description Código postal de 5 dígitos. */
       codigoPostal: string
+      /** @description Municipio del domicilio. */
       municipio: string
       /** @description Clave INEGI de la entidad federativa, de 01 a 32. */
       entidadFederativaClave: string
@@ -14293,12 +14986,15 @@ export interface components {
       nombre: string
     }
     AltaDeFraccionamientoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Nombre del fraccionamiento: único en su municipio y entidad, sin distinguir mayúsculas. */
       nombre: string
+      /** @description Domicilio del fraccionamiento nuevo. */
       domicilio: components['schemas']['DomicilioDelFraccionamientoNuevoDto']
       /** @description Zona horaria IANA que reconozca la base. Sin ella, es la de la Ciudad de México. */
       zonaHoraria?: string
+      /** @description La primera persona que administrará el fraccionamiento. */
       administrador: components['schemas']['PrimerAdministradorDto']
       /** @description Si el primer administrador puede manejar la lista restringida. Sin decirlo, nace con ese permiso. */
       puedeGestionarListaRestringida?: boolean
@@ -14314,12 +15010,19 @@ export interface components {
       correoEnviado: boolean
     }
     CambioDeContratoDelFraccionamientoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
        * @description Contrato al que pasa el fraccionamiento.
        */
       contratoId: string
+    }
+    CambioDeFraccionamientoEmpresaDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
+      codigo: string
+      /** @description Si el fraccionamiento puede dar de alta y cambiar el nombre de guardias propios desde su panel, sin asignación de la empresa. */
+      permiteGuardiasPropios: boolean
     }
     ReenvioDeEnlaceRespuestaDto: {
       /** @description `true` si el correo con el enlace salió. Si es `false`, el enlace anterior ya no sirve y se puede pedir otro pasado un minuto. */
@@ -14337,6 +15040,7 @@ export interface components {
     BusquedaResidenteDto: {
       /** @description Teléfono de la cuenta que se busca, en formato internacional (E.164): «+» y de 8 a 15 dígitos en total, sin espacios. No se guarda en ninguna bitácora. */
       telefono: string
+      /** @description Por qué se hace: la clave de la lista y la explicación. */
       motivo: components['schemas']['MotivoDeSoporteDto']
     }
     EstadoCuentaResidenteRespuestaDto: {
@@ -14362,7 +15066,9 @@ export interface components {
       dispositivoVinculadoDesde: string | null
     }
     CierreSesionesResidenteDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
+      /** @description Por qué se hace: la clave de la lista y la explicación. */
       motivo: components['schemas']['MotivoDeSoporteDto']
     }
     ControladorSinLatidoRespuestaDto: {
@@ -14601,9 +15307,14 @@ export interface components {
       total: number
     }
     AltaDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
-      /** @enum {string} */
+      /**
+       * @description Qué aparato es: controlador, lector de tags, tablet o Centinela.
+       * @enum {string}
+       */
       tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
+      /** @description Modelo del equipo. */
       modelo: string
       /** @description Sin espacios ni caracteres invisibles. Único entre los equipos del mismo tipo, sin distinguir mayúsculas. */
       numeroSerie: string
@@ -14616,7 +15327,9 @@ export interface components {
       finGarantia?: string | null
     }
     CambioDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
+      /** @description Modelo corregido del equipo. */
       modelo?: string
       /** @description Sin espacios ni caracteres invisibles. Única entre los equipos del mismo tipo, sin distinguir mayúsculas. */
       numeroSerie?: string
@@ -14728,10 +15441,17 @@ export interface components {
       total: number
     }
     AsignacionDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description El fraccionamiento al que se entrega el equipo.
+       */
       fraccionamientoId: string
-      /** @enum {string} */
+      /**
+       * @description Cómo se entrega: venta, renta o préstamo; debe permitirla el contrato del cliente.
+       * @enum {string}
+       */
       modalidad: 'venta' | 'renta' | 'prestamo'
       /**
        * Format: date
@@ -14742,31 +15462,47 @@ export interface components {
       referenciaActa: string
     }
     DevolucionDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Acta u orden de servicio que lo respalda. */
       referencia?: string | null
-      /** @enum {string} */
+      /**
+       * @description Por qué se devuelve el equipo, de la lista.
+       * @enum {string}
+       */
       motivo: 'fin_del_contrato' | 'a_pedido_del_cliente' | 'cambio_de_equipo' | 'otro'
     }
     ReparacionDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Acta u orden de servicio que lo respalda. */
       referencia?: string | null
-      /** @enum {string} */
+      /**
+       * @description Por qué se manda a reparar, de la lista.
+       * @enum {string}
+       */
       motivo: 'falla' | 'garantia' | 'mantenimiento' | 'otro'
     }
     PerdidaDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Acta u orden de servicio que lo respalda. */
       referencia?: string | null
-      /** @enum {string} */
+      /**
+       * @description Si el equipo se perdió o se lo robaron, de la lista.
+       * @enum {string}
+       */
       motivo: 'extravio' | 'robo' | 'otro'
     }
     BajaDeAparatoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Acta u orden de servicio que lo respalda. */
       referencia?: string | null
-      /** @enum {string} */
+      /**
+       * @description Por qué se da de baja el equipo, de la lista.
+       * @enum {string}
+       */
       motivo: 'obsoleto' | 'danado_sin_reparacion' | 'otro'
     }
     LoteDeTagsRespuestaDto: {
@@ -14805,6 +15541,7 @@ export interface components {
       total: number
     }
     AltaDeLoteDeTagsDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description A quién se le compró el lote. */
       proveedor: string
@@ -14846,6 +15583,7 @@ export interface components {
       total: number
     }
     EntregaDeTagsDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
@@ -14880,6 +15618,80 @@ export interface components {
       entregadaEn: string
       /** @description Cuántos tags quedan por entregar en el lote tras esta entrega. */
       disponiblesDelLote: number
+    }
+    EquipoDeCentinelaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del aparato en el inventario.
+       */
+      id: string
+      /** @description Modelo del aparato. */
+      modelo: string
+      /** @description Número de serie del aparato. */
+      numeroSerie: string
+    }
+    CentinelaDeEmpresaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del Centinela.
+       */
+      id: string
+      /** @description Nombre del Centinela. */
+      nombre: string
+      /**
+       * @description Estado actual del Centinela.
+       * @enum {string}
+       */
+      estado: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio'
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en ese estado (UTC).
+       */
+      estadoCambiadoEn: string
+      /** @description Aparato del inventario enlazado; `null` si se dio de alta por consola sin enlazar. */
+      equipo: components['schemas']['EquipoDeCentinelaRespuestaDto'] | null
+    }
+    PaginaDeCentinelasDeEmpresaRespuestaDto: {
+      /** @description Los Centinelas de esta página, por nombre sin distinguir mayúsculas. */
+      centinelas: components['schemas']['CentinelaDeEmpresaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /** @description Cuántos Centinelas trae cada página. */
+      porPagina: number
+      /** @description Cuántos Centinelas vigentes tiene el fraccionamiento, en todas las páginas. */
+      total: number
+    }
+    AltaDeCentinelaPorTecnicoDto: {
+      /**
+       * Format: uuid
+       * @description Aparato del inventario de tipo centinela asignado a este fraccionamiento y sin enlazar.
+       */
+      equipoId: string
+      /** @description Nombre del Centinela, único entre los vigentes del fraccionamiento sin distinguir mayúsculas. */
+      nombre: string
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
+      codigo: string
+    }
+    CentinelaDadoDeAltaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del Centinela.
+       */
+      id: string
+      /** @description Nombre del Centinela. */
+      nombre: string
+      /**
+       * @description Estado actual del Centinela.
+       * @enum {string}
+       */
+      estado: 'disponible' | 'en_rondin' | 'en_revision' | 'cargando' | 'fuera_de_servicio'
+      /**
+       * Format: date-time
+       * @description Desde cuándo está en ese estado (UTC).
+       */
+      estadoCambiadoEn: string
+      /** @description Aparato del inventario que quedó enlazado al Centinela. */
+      equipo: components['schemas']['EquipoDeCentinelaRespuestaDto']
     }
     LectorInstaladoRespuestaDto: {
       /**
@@ -14981,9 +15793,14 @@ export interface components {
       casetas: components['schemas']['CasetaInstaladaRespuestaDto'][]
     }
     AltaDeCasetaPorTecnicoDto: {
+      /** @description Nombre de la caseta, único entre las activas del fraccionamiento sin distinguir mayúsculas. */
       nombre: string
-      /** @enum {string} */
+      /**
+       * @description Cómo se conecta la caseta a internet.
+       * @enum {string}
+       */
       tipoRed: 'ethernet' | 'wifi' | '4g'
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     CasetaDeInstalacionRespuestaDto: {
@@ -15006,20 +15823,28 @@ export interface components {
        * @description Equipo del inventario asignado a este fraccionamiento. Su número de serie se toma de ahí y no se escribe a mano.
        */
       equipoId: string
+      /** @description Modelo del equipo del controlador. */
       modelo: string
       /**
        * @description Con `null` o sin él, sin respaldo 4G.
        * @default false
        */
       tieneRespaldo4g: boolean | null
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     AltaDeCarrilPorTecnicoDto: {
       /** @description Como lo ve el guardia en el botón de la tablet (RF-21). */
       nombre: string
-      /** @enum {string} */
+      /**
+       * @description Si el carril es para vehículos o para peatones.
+       * @enum {string}
+       */
       tipo: 'vehicular' | 'peatonal'
-      /** @enum {string} */
+      /**
+       * @description Si el carril es de entrada o de salida.
+       * @enum {string}
+       */
       sentido: 'entrada' | 'salida'
       /**
        * @description Con `null` o sin él, el carril es compartido.
@@ -15039,6 +15864,7 @@ export interface components {
        * @default false
        */
       tieneSenalesEstado: boolean | null
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     AltaDeLectorPorTecnicoDto: {
@@ -15047,9 +15873,11 @@ export interface components {
        * @description Equipo del inventario asignado a este fraccionamiento. Su número de serie se toma de ahí y no se escribe a mano.
        */
       equipoId: string
+      /** @description Modelo del equipo lector. */
       modelo: string
       /** @description Puerto del controlador del carril; no se repite entre los lectores vigentes de ese controlador. */
       numeroPuerto: number
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     PedirCodigoDeTabletDto: {
@@ -15058,7 +15886,9 @@ export interface components {
        * @description La caseta de la tablet.
        */
       casetaId: string
+      /** @description Nombre con el que se identificará la tablet. */
       nombre: string
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
     }
     ControladorConectadoRespuestaDto: {
@@ -15079,6 +15909,7 @@ export interface components {
       certificadoVenceEn: string | null
     }
     RetirarCertificadoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
@@ -15092,6 +15923,7 @@ export interface components {
       equipoNuevoId?: string | null
     }
     DesconectarEquipoDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /**
        * Format: uuid
@@ -15155,10 +15987,15 @@ export interface components {
        * Format: uuid
        * @description La caseta, si ya existe.
        */
-      casetaId?: string
+      casetaId?: string | null
+      /** @description Marca de la pluma instalada en el acceso. */
       marcaPluma: string
-      /** @enum {string} */
+      /**
+       * @description El tipo de red disponible en el lugar.
+       * @enum {string}
+       */
       tipoRed: 'ethernet' | 'wifi' | '4g'
+      /** @description Cómo es la electricidad del lugar. */
       electricidad: string
       /** @description A qué distancia se leerían los tags, en metros y con un decimal como máximo. */
       distanciaLecturaMetros: number
@@ -15239,24 +16076,30 @@ export interface components {
       total: number
     }
     AperturaDeOrdenDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde se trabaja.
+       */
       fraccionamientoId: string
-      /** @enum {string} */
+      /**
+       * @description Qué trabajo es la orden; en un `reemplazo` se indican además los equipos nuevos.
+       * @enum {string}
+       */
       tipo: 'instalacion' | 'reparacion' | 'reemplazo' | 'mantenimiento' | 'recuperacion'
       /**
        * Format: uuid
        * @description La caseta del trabajo, si aplica.
        */
-      casetaId?: string
+      casetaId?: string | null
       /** @description El equipo del inventario que mueve la orden, asignado a ese fraccionamiento. Puede ir vacía: el equipo del cliente no está en el inventario. */
       equipos: string[]
-      /** @description Cuáles de `equipos` son los nuevos: al cerrar la orden, solo ellos quedan instalados. Obligatoria en un reemplazo, y puede ir vacía si lo nuevo es del cliente; no se admite en los demás tipos. */
-      equiposNuevos?: string[]
+      /** @description Cuáles de `equipos` son los nuevos: al cerrar la orden, solo ellos quedan instalados. Obligatoria en un reemplazo, y puede ir vacía si lo nuevo es del cliente; no se admite en los demás tipos. `null` vale lo mismo que no mandarla: en un reemplazo responde 422. */
+      equiposNuevos?: string[] | null
       /**
        * Format: uuid
        * @description El reporte de falla que atiende, si nació de uno; queda atendido al cerrar la orden.
        */
-      reporteEquipoId?: string
+      reporteEquipoId?: string | null
     }
     TabletPorEnlazarDto: {
       /**
@@ -15271,9 +16114,12 @@ export interface components {
       tabletId: string
     }
     CierreDeOrdenDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Las tablets del inventario de la orden que falta enlazar con su tablet de la caseta. Las del cliente no van aquí. */
       tablets?: components['schemas']['TabletPorEnlazarDto'][]
+      /** @description Solo en un mantenimiento: cuáles de los `equipos` de la orden que estaban en reparación volvieron a servicio. Solo ellos quedan instalados; los demás siguen en reparación. Sin la lista, con `null` o vacía, ninguno cambia. Una tablet debe estar conectada en la caseta; si falta registrarla, va también en `tablets`. Un controlador debe estar conectado en el momento del cierre. A un lector no se le exige. */
+      equiposEnServicio?: string[] | null
     }
     MotivoDeCancelacionDto: {
       /**
@@ -15285,6 +16131,7 @@ export interface components {
       texto?: string | null
     }
     CancelacionDeOrdenDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
       /** @description Por qué no se va a terminar la orden. */
       motivo: components['schemas']['MotivoDeCancelacionDto']
@@ -15428,8 +16275,12 @@ export interface components {
       total: number
     }
     CreateAsignacionGuardiaDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description El fraccionamiento al que se asigna al guardia.
+       */
       fraccionamientoId: string
       /**
        * Format: date
@@ -15494,8 +16345,12 @@ export interface components {
       pin?: string
     }
     EnlaceDeGuardiaDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
       codigo: string
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description El fraccionamiento del guardia que se enlaza.
+       */
       fraccionamientoId: string
       /**
        * Format: uuid
@@ -15591,8 +16446,8 @@ export interface components {
        * @description Identificador del guardia en el fraccionamiento.
        */
       id: string
-      /** @description Nombre del guardia. */
-      nombre: string
+      /** @description Nombre del guardia. `null` solo en uno dado de baja cuyo nombre ya no se guarda o, en el panel, es el de una cuenta que ya no tiene vínculo con el fraccionamiento. */
+      nombre: string | null
       /** @description Tiene cuenta (teléfono o reloj); su nombre se cambia en ella. */
       tieneCuenta: boolean
       /** @description Falso si está dado de baja. */
@@ -15617,6 +16472,238 @@ export interface components {
       porPagina: number
       /** @description Los guardias vigentes del fraccionamiento. */
       total: number
+    }
+    GuardiaEmpresaEnListaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del guardia en la plantilla de la empresa.
+       */
+      id: string
+      /** @description El número de empleado; no se repite en la empresa. */
+      numeroEmpleado: string
+      /** @description Puede salir vacío si la cuenta enlazada se dio de baja y se borraron sus datos. */
+      nombre: string
+      /** @description Tiene cuenta: su nombre y teléfono se cambian en ella. */
+      tieneCuenta: boolean
+      /**
+       * @description `baja_incompleta`: se dio de baja, pero falta terminar alguna asignación.
+       * @enum {string}
+       */
+      estado: 'asignado' | 'sin_asignar' | 'dado_de_baja' | 'baja_incompleta'
+      /**
+       * Format: date
+       * @description El día en que entró a la empresa.
+       */
+      fechaAltaLaboral: string
+      /**
+       * Format: date
+       * @description El día de su baja en la empresa; nulo si sigue en ella.
+       */
+      fechaBajaLaboral: string | null
+      /** @description En cuántos fraccionamientos está asignado hoy. */
+      asignacionesVigentes: number
+    }
+    GuardiasEmpresaPaginaRespuestaDto: {
+      /** @description Los guardias de esta página. */
+      guardias: components['schemas']['GuardiaEmpresaEnListaRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántos guardias trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Los guardias que cumplen los filtros. */
+      total: number
+    }
+    CreateGuardiaEmpresaDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
+      codigo: string
+      /** @description El número de empleado; no se repite en la empresa. */
+      numeroEmpleado: string
+      /** @description El nombre del guardia. */
+      nombre: string
+      /** @description Teléfono de contacto del guardia. */
+      telefono: string
+      /**
+       * Format: date
+       * @description El día en que entró a la empresa (`AAAA-MM-DD`).
+       */
+      fechaAltaLaboral: string
+      /** @description La CURP del guardia, con su formato oficial. Se guarda cifrada. La ficha la lleva oculta; completa, solo se pide en `POST /empresa/guardias/{guardiaEmpresaId}/curp`. */
+      curp: string
+      /** @description El puesto con el que aparece en el registro de jornada. */
+      puesto: string
+      /**
+       * Format: date
+       * @description El día en que aceptó el registro electrónico de jornada, con el aviso de la foto (`AAAA-MM-DD`). No puede ser posterior a hoy; si todavía no lo firma, se captura después.
+       */
+      fechaAceptacionRegistro?: string
+    }
+    AsignacionRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la asignación.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde está asignado.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento que usa la tablet; nulo mientras la asignación no empieza.
+       */
+      guardiaId: string | null
+      /**
+       * Format: date
+       * @description Primer día, incluido.
+       */
+      inicio: string
+      /**
+       * Format: date
+       * @description Último día, incluido; nulo si no vence.
+       */
+      fin: string | null
+      /**
+       * Format: date-time
+       * @description Cuándo terminó; nulo si no ha terminado.
+       */
+      terminadaEn: string | null
+      /**
+       * @description Por qué terminó; nulo si no ha terminado.
+       * @enum {string|null}
+       */
+      comoTermino:
+        'vencimiento' | 'fin_por_coordinacion' | 'baja_en_la_empresa' | 'retiro_por_la_administracion' | null
+    }
+    FichaDeGuardiaEmpresaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del guardia en la plantilla de la empresa.
+       */
+      id: string
+      /** @description El número de empleado; no se repite en la empresa. */
+      numeroEmpleado: string
+      /** @description Puede salir vacío si la cuenta enlazada se dio de baja y se borraron sus datos. */
+      nombre: string
+      /** @description Tiene cuenta: su nombre y teléfono se cambian en ella. */
+      tieneCuenta: boolean
+      /**
+       * @description `baja_incompleta`: se dio de baja, pero falta terminar alguna asignación.
+       * @enum {string}
+       */
+      estado: 'asignado' | 'sin_asignar' | 'dado_de_baja' | 'baja_incompleta'
+      /**
+       * Format: date
+       * @description El día en que entró a la empresa.
+       */
+      fechaAltaLaboral: string
+      /**
+       * Format: date
+       * @description El día de su baja en la empresa; nulo si sigue en ella.
+       */
+      fechaBajaLaboral: string | null
+      /** @description Teléfono de contacto; nulo si tiene cuenta, porque entonces es el de ella. */
+      telefono: string | null
+      /** @description Siempre oculta: solo las cuatro primeras letras y los dos últimos caracteres. La completa se pide en `POST /empresa/guardias/{guardiaEmpresaId}/curp`. No sirve para un cambio: se rechaza con 422. `null` si la guardada no se puede descifrar; entonces `avisoCurp` lo dice. */
+      curp: string | null
+      /** @description Texto para mostrar cuando `curp` es `null`: «Capture de nuevo la CURP de este guardia para completar su ficha.» Se repone con un cambio que lleve la CURP. `null` si la CURP se puede leer. */
+      avisoCurp: string | null
+      /** @description El puesto con el que aparece en el registro de jornada. */
+      puesto: string
+      /**
+       * Format: date
+       * @description El día en que aceptó el registro electrónico de jornada; `null` si todavía no se captura.
+       */
+      fechaAceptacionRegistro: string | null
+      /** @description Vigentes, futuras y terminadas, con cómo terminaron. */
+      asignaciones: components['schemas']['AsignacionRespuestaDto'][]
+    }
+    MotivoDeLaCuentaDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      clave: 'alta_del_guardia' | 'enlace_de_su_cuenta' | 'otro'
+    }
+    UpdateGuardiaEmpresaDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
+      codigo: string
+      /** @description El nombre del guardia. */
+      nombre?: string
+      /** @description Teléfono de contacto del guardia. */
+      telefono?: string
+      /**
+       * Format: date
+       * @description El día en que entró a la empresa (`AAAA-MM-DD`).
+       */
+      fechaAltaLaboral?: string
+      /** @description La CURP completa, si cambia; si no llega, se conserva. La oculta que trae la ficha (`GAPJ••••••••••••09`) se rechaza con 422: para cambiar otros datos, no la mande. */
+      curp?: string
+      /** @description El puesto con el que aparece en el registro de jornada. */
+      puesto?: string
+      /**
+       * Format: date
+       * @description El día en que aceptó el registro electrónico de jornada, con el aviso de la foto (`AAAA-MM-DD`). No puede ser posterior a hoy; si todavía no lo firma, se captura después.
+       */
+      fechaAceptacionRegistro?: string
+      /** @description El teléfono de la cuenta que se enlaza al guardia; va con `motivo` y sin otros cambios. Si el guardia aún no tiene cuenta, debe ser su teléfono de contacto. No se guarda en ninguna bitácora. */
+      telefonoCuenta?: string
+      /** @description Por qué se busca la cuenta; va con `telefonoCuenta`. */
+      motivo?: components['schemas']['MotivoDeLaCuentaDto']
+    }
+    GuardiaEmpresaCambiadoRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id del guardia en la plantilla de la empresa.
+       */
+      id: string
+      /** @description El número de empleado; no se repite en la empresa. */
+      numeroEmpleado: string
+      /** @description Puede salir vacío si la cuenta enlazada se dio de baja y se borraron sus datos. */
+      nombre: string
+      /** @description Tiene cuenta: su nombre y teléfono se cambian en ella. */
+      tieneCuenta: boolean
+      /**
+       * @description `baja_incompleta`: se dio de baja, pero falta terminar alguna asignación.
+       * @enum {string}
+       */
+      estado: 'asignado' | 'sin_asignar' | 'dado_de_baja' | 'baja_incompleta'
+      /**
+       * Format: date
+       * @description El día en que entró a la empresa.
+       */
+      fechaAltaLaboral: string
+      /**
+       * Format: date
+       * @description El día de su baja en la empresa; nulo si sigue en ella.
+       */
+      fechaBajaLaboral: string | null
+      /** @description Teléfono de contacto; nulo si tiene cuenta, porque entonces es el de ella. */
+      telefono: string | null
+      /** @description Siempre oculta: solo las cuatro primeras letras y los dos últimos caracteres. La completa se pide en `POST /empresa/guardias/{guardiaEmpresaId}/curp`. No sirve para un cambio: se rechaza con 422. `null` si la guardada no se puede descifrar; entonces `avisoCurp` lo dice. */
+      curp: string | null
+      /** @description Texto para mostrar cuando `curp` es `null`: «Capture de nuevo la CURP de este guardia para completar su ficha.» Se repone con un cambio que lleve la CURP. `null` si la CURP se puede leer. */
+      avisoCurp: string | null
+      /** @description El puesto con el que aparece en el registro de jornada. */
+      puesto: string
+      /**
+       * Format: date
+       * @description El día en que aceptó el registro electrónico de jornada; `null` si todavía no se captura.
+       */
+      fechaAceptacionRegistro: string | null
+      /** @description Vigentes, futuras y terminadas, con cómo terminaron. */
+      asignaciones: components['schemas']['AsignacionRespuestaDto'][]
+      /** @description Fraccionamientos donde todavía falta aplicarlo; vacío si ya está en todos. Repita la operación para terminarlos. */
+      fraccionamientosPendientes: string[]
+    }
+    CurpDeGuardiaEmpresaRespuestaDto: {
+      /** @description Completa. `null` si la guardada no se puede descifrar; entonces `avisoCurp` lo dice. */
+      curp: string | null
+      /** @description Texto para mostrar cuando `curp` es `null`: «Capture de nuevo la CURP de este guardia para completar su ficha.» `null` si la CURP se puede leer. */
+      avisoCurp: string | null
     }
     RetiroGuardiaDto: {
       /**
@@ -15809,14 +16896,20 @@ export interface components {
       total: number
     }
     CreateTurnoProgramadoDto: {
-      /** Format: uuid */
+      /**
+       * Format: uuid
+       * @description Caseta donde se cubre el turno.
+       */
       casetaId: string
       /**
        * Format: uuid
        * @description El guardia en la plantilla de la empresa.
        */
       guardiaEmpresaId: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Cuándo empieza, con su zona horaria.
+       */
       inicio: string
       /**
        * Format: date-time
@@ -15888,7 +16981,10 @@ export interface components {
        * @description No puede ser una hora que ya pasó: lo que falta se cubre con un turno de sustitución.
        */
       inicio?: string
-      /** Format: date-time */
+      /**
+       * Format: date-time
+       * @description Después del inicio, a lo más 24 horas después, y todavía sin pasar.
+       */
       fin?: string
     }
     HuecoDeCoberturaRespuestaDto: {
@@ -15948,7 +17044,7 @@ export interface components {
        * @description Cuándo termina.
        */
       fin: string
-      /** @description Nulo si ese guardia no tiene asignación en el fraccionamiento cuando empieza el turno, si todavía no tiene su guardia ahí o si la administración lo retiró. */
+      /** @description El que estaba asignado al empezar el turno, aunque después lo hayan retirado. Nulo si no había ninguno, si todavía no tiene su guardia en el fraccionamiento o si su nombre es el de una cuenta que ya no tiene vínculo con él. */
       guardia: components['schemas']['GuardiaDelTurnoDelPanelRespuestaDto'] | null
     }
     TurnosDelPanelPaginaRespuestaDto: {
@@ -15973,6 +17069,433 @@ export interface components {
       porPagina: number
       /** @description Los turnos del rango con esos filtros. */
       total: number
+    }
+    AclaracionPendienteRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la aclaración, con el que se resuelve.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento de la marcación que se aclara.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description La marcación que se aclara.
+       */
+      marcacionId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento.
+       */
+      guardiaId: string
+      /** @description Lo que pide aclarar el guardia. */
+      texto: string
+      /**
+       * Format: date-time
+       * @description Cuándo se registró.
+       */
+      registradaEn: string
+      /**
+       * Format: uuid
+       * @description La persona del personal que la registró a petición del guardia; nulo si él la pidió en la tablet.
+       */
+      registradaPorId: string | null
+      /**
+       * Format: uuid
+       * @description El guardia en la plantilla de la empresa; nulo si no está en ella.
+       */
+      guardiaEmpresaId: string | null
+      /**
+       * @description De la marcación que se aclara.
+       * @enum {string}
+       */
+      tipo: 'entrada' | 'salida' | 'inicio_descanso' | 'fin_descanso'
+      /**
+       * Format: date-time
+       * @description La hora de la marcación que se aclara.
+       */
+      ocurridaEn: string
+    }
+    AclaracionesPaginaRespuestaDto: {
+      /** @description Las más antiguas primero. */
+      aclaraciones: components['schemas']['AclaracionPendienteRespuestaDto'][]
+      /** @description Número de esta página. */
+      pagina: number
+      /**
+       * @description Cuántas aclaraciones trae cada página.
+       * @default 20
+       */
+      porPagina: number
+      /** @description Las aclaraciones pendientes de todos los fraccionamientos. */
+      total: number
+    }
+    MotivoDeCorreccionDto: {
+      /**
+       * @description El motivo de la lista.
+       * @enum {string}
+       */
+      clave: 'error_al_marcar' | 'falla_de_la_tablet' | 'salida_sin_pin' | 'aclaracion_del_guardia' | 'otro'
+      /** @description Lo ocurrido, en una línea. */
+      texto: string
+    }
+    CorreccionDeLaAclaracionDto: {
+      /**
+       * Format: date-time
+       * @description La hora buena, con su zona horaria; no puede ser posterior a la actual y debe quedar a 31 días o menos de la hora original o de la hora en que se recibió.
+       */
+      ocurridaEn: string
+      /** @description Por qué se corrige: el motivo de la lista y lo ocurrido. */
+      motivo: components['schemas']['MotivoDeCorreccionDto']
+    }
+    ResolucionDeAclaracionDto: {
+      /** @description La respuesta que ve el guardia, en una línea. */
+      respuesta: string
+      /** @description Solo si procede corregir el registro. */
+      correccion?: components['schemas']['CorreccionDeLaAclaracionDto']
+      /** @description El código del autenticador de quien resuelve. Obligatorio si hay `correccion`; sin ella no se comprueba. */
+      codigo?: string
+    }
+    ResolucionDeAclaracionRespuestaDto: {
+      /** @description La respuesta que ve el guardia. */
+      respuesta: string
+      /**
+       * Format: uuid
+       * @description La persona del personal de la empresa que la resolvió.
+       */
+      resueltaPorId: string
+      /**
+       * Format: date-time
+       * @description Cuándo se resolvió.
+       */
+      resueltaEn: string
+      /**
+       * Format: uuid
+       * @description La corrección que salió de la aclaración, si la hubo: la que se hizo al resolverla o la que ya se había hecho señalándola.
+       */
+      correccionId: string | null
+    }
+    AclaracionDeJornadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la aclaración, con el que se resuelve.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento de la marcación que se aclara.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description La marcación que se aclara.
+       */
+      marcacionId: string
+      /**
+       * Format: uuid
+       * @description El guardia del fraccionamiento.
+       */
+      guardiaId: string
+      /** @description Lo que pide aclarar el guardia. */
+      texto: string
+      /**
+       * Format: date-time
+       * @description Cuándo se registró.
+       */
+      registradaEn: string
+      /**
+       * Format: uuid
+       * @description La persona del personal que la registró a petición del guardia; nulo si él la pidió en la tablet.
+       */
+      registradaPorId: string | null
+      /** @description Nula mientras está pendiente. */
+      resolucion: components['schemas']['ResolucionDeAclaracionRespuestaDto'] | null
+    }
+    CreateAclaracionDto: {
+      /**
+       * Format: uuid
+       * @description La marcación que se aclara, de este guardia y de hace a lo más 15 días.
+       */
+      marcacionId: string
+      /** @description Lo que pide aclarar el guardia, en una línea. */
+      texto: string
+    }
+    CreateIncidenciaDto: {
+      /**
+       * @description Obligatorio, salvo al anular.
+       * @enum {string}
+       */
+      tipo?:
+        'incapacidad' | 'vacaciones' | 'comision' | 'falla_tecnica' | 'omision_de_marcacion' | 'hoja_de_papel'
+      /**
+       * Format: date
+       * @description El día de la incidencia, entre 2000 y 2100. Obligatorio, salvo al anular. El de una hoja de papel no puede ser posterior a hoy, en la hora de la Ciudad de México; las demás admiten uno futuro.
+       */
+      fecha?: string
+      /** @description Va junto con `horaFin`; las dos son obligatorias en la hoja de papel. */
+      horaInicio?: string
+      /** @description Si es anterior a `horaInicio`, la incidencia termina al día siguiente. En la hoja de papel no puede ser la misma ni ser posterior a la actual, en la hora de la Ciudad de México. */
+      horaFin?: string
+      /**
+       * Format: uuid
+       * @description La incidencia de este guardia que se anula. Va sola, sin los demás campos.
+       */
+      anulaIncidenciaId?: string
+    }
+    IncidenciaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la incidencia.
+       */
+      id: string
+      /**
+       * @description Qué incidencia es.
+       * @enum {string}
+       */
+      tipo:
+        'incapacidad' | 'vacaciones' | 'comision' | 'falla_tecnica' | 'omision_de_marcacion' | 'hoja_de_papel'
+      /**
+       * Format: date
+       * @description El día de la incidencia.
+       */
+      fecha: string
+      /** @description Nula en una de día completo. */
+      horaInicio: string | null
+      /** @description Nula en una de día completo. Si es anterior a `horaInicio`, la incidencia termina al día siguiente. */
+      horaFin: string | null
+      /**
+       * Format: uuid
+       * @description La persona del personal de la empresa que la registró.
+       */
+      registradaPorId: string
+      /**
+       * Format: date-time
+       * @description Cuándo se capturó.
+       */
+      registradaEn: string
+      /**
+       * Format: uuid
+       * @description La incidencia que anula, si es una anulación.
+       */
+      anulaIncidenciaId: string | null
+    }
+    CorreccionRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la corrección, que es otra marcación: para corregir de nuevo se usa este, el de la más reciente.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description La marcación que corrige: la original u otra corrección.
+       */
+      corrigeMarcacionId: string
+      /**
+       * Format: date-time
+       * @description La hora corregida.
+       */
+      ocurridaEn: string
+      /**
+       * Format: date-time
+       * @description Cuándo se corrigió.
+       */
+      recibidaEn: string
+      /** @description La clave del motivo. */
+      motivo: string
+      /** @description Lo que escribió quien corrigió. Se conserva con la marcación. */
+      detalle: string
+      /**
+       * Format: uuid
+       * @description La persona del personal de la empresa que corrigió.
+       */
+      corregidaPorId: string
+      /**
+       * Format: uuid
+       * @description La aclaración de la que viene, si viene de una.
+       */
+      aclaracionId: string | null
+    }
+    MarcacionDeJornadaRespuestaDto: {
+      /**
+       * Format: uuid
+       * @description Id de la marcación original. Si tiene correcciones, para corregir de nuevo se usa el id de la última.
+       */
+      id: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento donde se marcó.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El turno del que nace.
+       */
+      turnoId: string | null
+      /**
+       * @description Qué se marcó. Las correcciones lo conservan.
+       * @enum {string}
+       */
+      tipo: 'entrada' | 'salida' | 'inicio_descanso' | 'fin_descanso'
+      /**
+       * Format: date-time
+       * @description La hora original, según la tablet.
+       */
+      ocurridaEn: string
+      /**
+       * Format: date-time
+       * @description La hora en que llegó al sistema.
+       */
+      recibidaEn: string
+      /**
+       * @description Cómo se hizo; conviene revisar las que no llevan el PIN del guardia.
+       * @enum {string|null}
+       */
+      comoSeHizo: 'pin' | 'cierre_sin_pin' | 'relevo' | 'baja' | 'retiro' | 'fin_asignacion' | null
+      /** @description De la primera a la más reciente, la que cuenta. */
+      correcciones: components['schemas']['CorreccionRespuestaDto'][]
+    }
+    FaltaORetardoRespuestaDto: {
+      /**
+       * @description `falta`: no estuvo en ningún momento de un turno programado que ya terminó. `retardo`: llegó después de la hora de inicio.
+       * @enum {string}
+       */
+      tipo: 'falta' | 'retardo'
+      /**
+       * Format: date
+       * @description El día en que empezaba el turno programado.
+       */
+      fecha: string
+      /**
+       * Format: uuid
+       * @description El fraccionamiento del turno programado.
+       */
+      fraccionamientoId: string
+      /**
+       * Format: uuid
+       * @description El turno programado de la falta o el retardo.
+       */
+      turnoProgramadoId: string
+      /** @description Nulo en una falta. */
+      retardoMinutos: number | null
+      /** @description La misma marca de la asistencia: un turno real de más de 24 horas, abierto o cerrado, toca ese turno programado. Conviene confirmar la falta o el retardo; no los cambia. */
+      debeRevisarse: boolean
+    }
+    MarcacionPorRevisarRespuestaDto: {
+      /**
+       * @description Por qué no se pueden contar bien las horas de ese turno.
+       * @enum {string}
+       */
+      motivo:
+        | 'sin_turno'
+        | 'sin_entrada'
+        | 'sin_salida'
+        | 'salida_antes_de_entrada'
+        | 'descanso_sin_fin'
+        | 'fin_de_descanso_sin_inicio'
+        | 'descanso_fuera_del_turno'
+      /**
+       * Format: uuid
+       * @description El registro que cuenta: la marcación o, si se corrigió, su corrección más reciente. Puede ser de un turno que empezó antes del rango pedido.
+       */
+      marcacionId: string
+    }
+    AvisoDelDiaRespuestaDto: {
+      /**
+       * @description `turnos_encimados`: dos turnos de fraccionamientos distintos comparten tiempo ese día, y suman los dos. `hoja_de_papel_encimada`: una hoja de papel comparte al menos un minuto con un turno marcado o con otra hoja, y ese tiempo cuenta una sola vez; va un aviso por cada grupo de registros que se enciman, no por cada par.
+       * @enum {string}
+       */
+      motivo: 'turnos_encimados' | 'hoja_de_papel_encimada'
+      /** @description Las entradas de los turnos implicados, con el registro que cuenta: la marcación o, si se corrigió, su corrección más reciente. Pueden ser de antes o de después del rango pedido. Vacía si solo se enciman hojas de papel. */
+      marcacionIds: string[]
+      /** @description Todas las hojas de papel del grupo, que pueden ser de antes o de después del rango pedido. Vacía en `turnos_encimados`. */
+      incidenciaIds: string[]
+    }
+    DiaDeJornadaRespuestaDto: {
+      /**
+       * Format: date
+       * @description El día, en la zona de cada fraccionamiento.
+       */
+      fecha: string
+      /** @description Los minutos que caen en ese día, sin los descansos y con los de la hoja de papel. */
+      minutosTrabajados: number
+      /** @description De los trabajados, los que aporta una hoja de papel, sin lo que ya cuenta un turno u otra hoja. */
+      minutosDePapel: number
+      /** @description Las vigentes con fecha de ese día: sin las anuladas ni las anulaciones. */
+      incidencias: components['schemas']['IncidenciaRespuestaDto'][]
+      /** @description Las que da la asistencia de sus turnos programados. Sin la falta de un día con vacaciones, incapacidad u hoja de papel: esa incidencia la justifica. El retardo sale igual. */
+      faltasYRetardos: components['schemas']['FaltaORetardoRespuestaDto'][]
+      /** @description Un turno de más de 24 horas toca ese día, según sus marcaciones (de la entrada a la salida, sin restar los descansos) o según la asistencia, que también ve los que siguen abiertos. Puede estar tapando una falta o un retardo, así que sale también en un día sin ellos o sin nada más. Solo avisa: las horas no cambian. No es lo mismo que `porRevisar`, que dice qué marcaciones impiden contar bien las horas. */
+      tieneTurnoDeMasDe24Horas: boolean
+      /** @description Lo que impide contar bien las horas, en el día de la entrada del turno. Un turno en curso sale como `sin_salida`. */
+      porRevisar: components['schemas']['MarcacionPorRevisarRespuestaDto'][]
+      /** @description Lo que conviene saber y no es un error. */
+      avisos: components['schemas']['AvisoDelDiaRespuestaDto'][]
+    }
+    SemanaDeJornadaRespuestaDto: {
+      /**
+       * Format: date
+       * @description El lunes en que empieza la semana.
+       */
+      lunes: string
+      /**
+       * Format: date
+       * @description El domingo en que termina la semana.
+       */
+      domingo: string
+      /** @description De la semana completa, también de sus días fuera del rango pedido. */
+      minutosTrabajados: number
+      /** @description De los trabajados, los que aporta una hoja de papel, sin lo que ya cuenta un turno u otra hoja. */
+      minutosDePapel: number
+      /** @description Hasta la jornada máxima del año del lunes. Nulos, como los extra, si faltan sus límites. */
+      minutosOrdinarios: number | null
+      /** @description Los trabajados que pasan de la jornada máxima. Nulo si faltan los límites del año. */
+      minutosExtra: number | null
+      /** @description El año sin límites de jornada capturados; nulo si los tiene. */
+      faltanLimitesDe: number | null
+      /** @description De la semana completa, también las de sus días fuera del rango pedido. */
+      incidencias: components['schemas']['IncidenciaRespuestaDto'][]
+      /** @description Solo los de los días del rango pedido, aunque la semana sume completa, y sin las faltas justificadas. */
+      faltasYRetardos: components['schemas']['FaltaORetardoRespuestaDto'][]
+      /** @description De la semana completa, también lo de sus días fuera del rango pedido: con algo por revisar, a la semana le pueden faltar horas. */
+      porRevisar: components['schemas']['MarcacionPorRevisarRespuestaDto'][]
+      /** @description De la semana completa, también los de sus días fuera del rango pedido. Uno por cada par de turnos o grupo con hojas de papel, aunque compartan varios días. */
+      avisos: components['schemas']['AvisoDelDiaRespuestaDto'][]
+    }
+    RegistroDeJornadaRespuestaDto: {
+      /**
+       * Format: date
+       * @description El primer día del rango pedido.
+       */
+      desde: string
+      /**
+       * Format: date
+       * @description El último día del rango pedido, incluido.
+       */
+      hasta: string
+      /** @description Las que tienen la hora original o alguna corregida en el rango, por su hora original. */
+      marcaciones: components['schemas']['MarcacionDeJornadaRespuestaDto'][]
+      /** @description Solo los días del rango que tienen algo que mostrar. */
+      dias: components['schemas']['DiaDeJornadaRespuestaDto'][]
+      /** @description De lunes a domingo. Solo las semanas del rango que tienen algo que mostrar. */
+      semanas: components['schemas']['SemanaDeJornadaRespuestaDto'][]
+    }
+    CreateCorreccionDto: {
+      /** @description Código de 6 dígitos del autenticador de quien hace la petición. */
+      codigo: string
+      /**
+       * Format: date-time
+       * @description La hora buena, con su zona horaria; no puede ser posterior a la actual y debe quedar a 31 días o menos de la hora original o de la hora en que se recibió.
+       */
+      ocurridaEn: string
+      /** @description Por qué se corrige: el motivo de la lista y lo ocurrido. */
+      motivo: components['schemas']['MotivoDeCorreccionDto']
+      /**
+       * Format: uuid
+       * @description La aclaración pendiente de la que viene, si viene de una de este registro. Señalarla no la resuelve.
+       */
+      aclaracionId?: string
     }
     NombradoEnTabletRespuestaDto: {
       /**
@@ -16070,7 +17593,7 @@ export interface components {
       escaladoEn: string | null
     }
     ColaDelCentinelaRespuestaDto: {
-      /** @description Los servicios que faltan por atender, del más urgente al menos urgente; a lo más 100. */
+      /** @description Los servicios que faltan por atender, del más urgente al menos urgente: todos los que ya tomó un turno y a lo más 100 pendientes. */
       servicios: components['schemas']['ServicioEnTabletRespuestaDto'][]
     }
     AsignarServicioDto: {
@@ -16717,6 +18240,22 @@ export interface operations {
           'text/plain': string
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
@@ -16750,6 +18289,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
@@ -16791,6 +18346,22 @@ export interface operations {
           'application/json': components['schemas']['IngresarRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Correo o contraseña incorrectos (`type`: `credenciales-invalidas`) */
       401: {
         headers: {
@@ -16815,6 +18386,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -16889,6 +18492,22 @@ export interface operations {
           'application/json': components['schemas']['SesionRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Código incorrecto o paso vencido (`type`: `codigo-invalido`, `preautenticacion-requerida`) */
       401: {
         headers: {
@@ -16913,6 +18532,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -16978,6 +18629,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AltaDobleFactorRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Paso vencido (`type`: `preautenticacion-requerida`) */
@@ -17071,6 +18738,22 @@ export interface operations {
           'application/json': components['schemas']['ConfirmacionDobleFactorRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Código incorrecto o paso vencido (`type`: `codigo-invalido`, `preautenticacion-requerida`) */
       401: {
         headers: {
@@ -17103,7 +18786,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un alta pendiente que confirmar: falta generar el QR, ya hay un autenticador confirmado, u otra petición reemplazó el secreto o lo confirmó mientras se comprobaba el código (en este último caso el intento queda contado) (`type`: `doble-factor-sin-alta`) */
+      /** @description No hay un alta pendiente que confirmar. Ya hay un autenticador confirmado (`doble-factor-activo`), o falta generar el QR, u otra petición reemplazó el secreto o lo confirmó mientras se comprobaba el código (`doble-factor-sin-alta`; en este último caso el intento queda contado) (`type`: `doble-factor-sin-alta`, `doble-factor-activo`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -17111,6 +18794,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:doble-factor-sin-alta */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -17182,6 +18897,22 @@ export interface operations {
           'application/json': components['schemas']['CodigosRecuperacionRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Código incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`) */
       401: {
         headers: {
@@ -17206,6 +18937,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -17277,6 +19040,22 @@ export interface operations {
           'application/json': components['schemas']['MensajeRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
       403: {
         headers: {
@@ -17285,6 +19064,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -17354,6 +19165,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
       403: {
         headers: {
@@ -17362,6 +19189,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -17433,7 +19292,7 @@ export interface operations {
             components['schemas']['SesionRespuestaDto'] | components['schemas']['SesionDeAppRespuestaDto']
         }
       }
-      /** @description La petición trae la cookie y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -17522,7 +19381,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description La petición trae la cookie y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -17614,6 +19473,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SesionRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -17714,7 +19589,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -18161,12 +20036,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Los dispositivos vigentes de la cuenta. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['DispositivoDto'][]
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -18262,7 +20154,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -18395,6 +20287,7 @@ export interface operations {
         'X-Dispositivo-Firma': string
       }
       path: {
+        /** @description Id del dispositivo que se quita. */
         dispositivoId: string
       }
       cookie?: never
@@ -18407,6 +20300,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
@@ -18528,7 +20437,7 @@ export interface operations {
           'application/json': components['schemas']['RelojVinculadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -18707,7 +20616,7 @@ export interface operations {
           'application/json': components['schemas']['CuentaDeAppDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -18857,7 +20766,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoEnviadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -19023,7 +20932,7 @@ export interface operations {
           'application/json': components['schemas']['CuentaDeAppDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -19203,6 +21112,22 @@ export interface operations {
           'application/json': components['schemas']['ViviendasPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -19219,7 +21144,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la vivienda no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -19303,7 +21228,7 @@ export interface operations {
           'application/json': components['schemas']['ViviendaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -19351,7 +21276,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la vivienda no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -19488,6 +21413,22 @@ export interface operations {
             | components['schemas']['ViviendaDeResidenteRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -19558,6 +21499,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -19691,7 +21648,7 @@ export interface operations {
           'application/json': components['schemas']['ViviendaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -19885,7 +21842,7 @@ export interface operations {
           'application/json': components['schemas']['PreferenciaPaqueteriaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -20046,6 +22003,22 @@ export interface operations {
           'application/json': components['schemas']['ListaCasetasRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -20146,7 +22119,7 @@ export interface operations {
           'application/json': components['schemas']['CasetaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -20329,6 +22302,22 @@ export interface operations {
           'application/json': components['schemas']['CasetaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -20399,6 +22388,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -20532,7 +22537,7 @@ export interface operations {
           'application/json': components['schemas']['CasetaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -20721,7 +22726,7 @@ export interface operations {
           'application/json': components['schemas']['CarrilRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -20904,6 +22909,22 @@ export interface operations {
           'application/json': components['schemas']['CarrilRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -20974,6 +22995,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -21107,7 +23144,7 @@ export interface operations {
           'application/json': components['schemas']['CarrilRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -21296,7 +23333,7 @@ export interface operations {
           'application/json': components['schemas']['ControladorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -21479,6 +23516,22 @@ export interface operations {
           'application/json': components['schemas']['ControladorRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -21549,6 +23602,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -21682,7 +23751,7 @@ export interface operations {
           'application/json': components['schemas']['ControladorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -21864,7 +23933,7 @@ export interface operations {
           'application/json': components['schemas']['LectorTagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -22047,6 +24116,22 @@ export interface operations {
           'application/json': components['schemas']['LectorTagRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -22117,6 +24202,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -22228,6 +24329,22 @@ export interface operations {
           'application/json': components['schemas']['FraccionamientoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -22303,7 +24420,7 @@ export interface operations {
           'application/json': components['schemas']['FraccionamientoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -22484,6 +24601,22 @@ export interface operations {
           'application/json': components['schemas']['PerimetroRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -22559,7 +24692,7 @@ export interface operations {
           'application/json': components['schemas']['PerimetroRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -22740,6 +24873,22 @@ export interface operations {
           'application/json': components['schemas']['ConfiguracionRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -22815,7 +24964,7 @@ export interface operations {
           'application/json': components['schemas']['ConfiguracionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -22977,7 +25126,7 @@ export interface operations {
           'application/json': components['schemas']['ConfiguracionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -23137,6 +25286,22 @@ export interface operations {
           'application/json': components['schemas']['ComercioRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -23202,9 +25367,13 @@ export interface operations {
     requestBody: {
       content: {
         'multipart/form-data': {
+          /** @description Nombre del comercio. */
           nombre: string
+          /** @description Los días que atiende: 1 = lunes … 7 = domingo. En `multipart/form-data` también como `2,3,4` o el campo repetido. */
           diasAtencion: number[]
+          /** @description A qué hora abre, `HH:MM`, en la hora del fraccionamiento. */
           horaApertura: string
+          /** @description A qué hora cierra, `HH:MM`, en la hora del fraccionamiento. */
           horaCierre: string
           /**
            * Format: binary
@@ -23213,9 +25382,13 @@ export interface operations {
           documento?: Blob
         }
         'application/json': {
+          /** @description Nombre del comercio. */
           nombre: string
+          /** @description Los días que atiende: 1 = lunes … 7 = domingo. En `multipart/form-data` también como `2,3,4` o el campo repetido. */
           diasAtencion: number[]
+          /** @description A qué hora abre, `HH:MM`, en la hora del fraccionamiento. */
           horaApertura: string
+          /** @description A qué hora cierra, `HH:MM`, en la hora del fraccionamiento. */
           horaCierre: string
           /**
            * Format: binary
@@ -23246,7 +25419,7 @@ export interface operations {
           'application/json': components['schemas']['ComercioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -23420,6 +25593,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -23534,6 +25723,22 @@ export interface operations {
           'image/png': Blob
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -23615,7 +25820,10 @@ export interface operations {
     requestBody: {
       content: {
         'multipart/form-data': {
-          /** Format: binary */
+          /**
+           * Format: binary
+           * @description El uso de suelo o la licencia de funcionamiento: PDF, JPEG o PNG de 10 MB o menos.
+           */
           documento: Blob
         }
       }
@@ -23630,7 +25838,7 @@ export interface operations {
           'application/json': components['schemas']['ComercioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -23807,6 +26015,22 @@ export interface operations {
           'application/json': components['schemas']['VolumenAtipicoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -23906,6 +26130,22 @@ export interface operations {
           'application/json': components['schemas']['ComerciosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -23996,12 +26236,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Una página de los guardias vigentes. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['GuardiasPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24020,7 +26277,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o el guardia no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -24104,6 +26361,22 @@ export interface operations {
           'application/json': components['schemas']['GuardiaConPinRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -24120,7 +26393,7 @@ export interface operations {
           }
         }
       }
-      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      /** @description Falta el token CSRF o no coincide, o el fraccionamiento no tiene permitido dar de alta guardias propios (`type`: `sesion-expirada`, `guardias-los-asigna-la-empresa`) */
       403: {
         headers: {
           [name: string]: unknown
@@ -24136,7 +26409,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o el guardia no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -24198,6 +26471,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id del guardia en el fraccionamiento. */
         guardiaId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24206,12 +26480,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description El guardia. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['GuardiaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24269,6 +26560,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id del guardia en el fraccionamiento. */
         guardiaId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24281,12 +26573,29 @@ export interface operations {
       }
     }
     responses: {
+      /** @description El guardia como quedó. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['GuardiaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24305,7 +26614,7 @@ export interface operations {
           }
         }
       }
-      /** @description Falta el token CSRF o no coincide (`type`: `sesion-expirada`) */
+      /** @description Falta el token CSRF o no coincide, o el fraccionamiento no tiene permitido editar guardias propios (`type`: `sesion-expirada`, `guardias-los-asigna-la-empresa`) */
       403: {
         headers: {
           [name: string]: unknown
@@ -24399,6 +26708,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id del guardia en el fraccionamiento. */
         guardiaId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24407,12 +26717,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description El guardia con su PIN nuevo, que solo se entrega esta vez. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['GuardiaConPinRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24513,12 +26840,29 @@ export interface operations {
       }
     }
     responses: {
+      /** @description El código para el QR y cuándo vence. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['CodigoVinculacionRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24553,7 +26897,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la tablet no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -24650,12 +26994,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Una página de tablets. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['TabletsPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24674,7 +27035,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la tablet no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -24736,6 +27097,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id de la tablet. */
         tabletId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24744,12 +27106,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description La tablet. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['TabletRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -24807,6 +27186,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id de la tablet. */
         tabletId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24828,14 +27208,30 @@ export interface operations {
           'application/json': components['schemas']['TabletRespuestaDto']
         }
       }
-      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
             type: string
             title: string
             status: number
@@ -24938,6 +27334,7 @@ export interface operations {
       query?: never
       header?: never
       path: {
+        /** @description Id de la tablet. */
         tabletId: string
         /** @description Id del fraccionamiento. Quien hace la petición debe administrarlo; si no, 404. */
         fraccionamientoId: string
@@ -24957,14 +27354,30 @@ export interface operations {
         }
         content?: never
       }
-      /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
             type: string
             title: string
             status: number
@@ -25070,12 +27483,37 @@ export interface operations {
           'application/json': components['schemas']['TabletVinculadaRespuestaDto']
         }
       }
-      /** @description El código está alterado o vencido, o el fraccionamiento está dado de baja. Con un código que pidió la empresa, también si quien lo pidió ya no puede conectar equipo o si el fraccionamiento no tiene ningún administrador vigente */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El código está alterado o vencido, o el fraccionamiento está dado de baja. Con un código que pidió la empresa, también si quien lo pidió ya no puede conectar equipo o si el fraccionamiento no tiene ningún administrador vigente (`type`: `codigo-vinculacion-invalido`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-vinculacion-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description La caseta se dio de baja, la llave ya es de otra tablet (`llavePublica`), el nombre se repite en la caseta (`nombre`) o el código ya se usó (`codigo`): sirve una sola vez, aunque el alta no termine (`type`: `conflicto`) */
       409: {
@@ -25097,6 +27535,38 @@ export interface operations {
               /** @description Qué regla no cumple el campo, en español. */
               mensaje: string
             }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
           }
         }
       }
@@ -25185,14 +27655,30 @@ export interface operations {
           'application/json': components['schemas']['TurnoRespuestaDto']
         }
       }
-      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El PIN no es de un guardia vigente o no es del guardia que corresponde (`pin-invalido`); la firma, el momento, el nonce o la tablet no son válidos (`no-autenticado`), o la firma es válida pero la tablet está revocada (`tablet-revocada`) (`type`: `pin-invalido`, `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:pin-invalido */
             type: string
             title: string
             status: number
@@ -25209,6 +27695,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -25278,6 +27796,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description El turno abierto de la tablet. */
       200: {
         headers: {
           [name: string]: unknown
@@ -25499,14 +28018,14 @@ export interface operations {
           }
         }
       }
-      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      /** @description El PIN no es de un guardia vigente o no es del guardia que corresponde (`pin-invalido`); la firma, el momento, el nonce o la tablet no son válidos (`no-autenticado`), o la firma es válida pero la tablet está revocada (`tablet-revocada`) (`type`: `pin-invalido`, `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:pin-invalido */
             type: string
             title: string
             status: number
@@ -25632,6 +28151,22 @@ export interface operations {
           'application/json': components['schemas']['TurnosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -25731,6 +28266,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['TurnosPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -25961,14 +28512,14 @@ export interface operations {
           }
         }
       }
-      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      /** @description El PIN no es de un guardia vigente o no es del guardia que corresponde (`pin-invalido`); la firma, el momento, el nonce o la tablet no son válidos (`no-autenticado`), o la firma es válida pero la tablet está revocada (`tablet-revocada`) (`type`: `pin-invalido`, `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:pin-invalido */
             type: string
             title: string
             status: number
@@ -25985,6 +28536,22 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:tablet-sin-activar */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El `id` ya es de otro descanso que no se ve (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
             type: string
             title: string
             status: number
@@ -26064,7 +28631,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto, o pasan de 120 peticiones por minuto a esta operación desde la misma dirección IP; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
           [name: string]: unknown
@@ -26133,14 +28700,14 @@ export interface operations {
           }
         }
       }
-      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      /** @description El PIN no es de un guardia vigente o no es del guardia que corresponde (`pin-invalido`); la firma, el momento, el nonce o la tablet no son válidos (`no-autenticado`), o la firma es válida pero la tablet está revocada (`tablet-revocada`) (`type`: `pin-invalido`, `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:pin-invalido */
             type: string
             title: string
             status: number
@@ -26220,7 +28787,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto, o pasan de 120 peticiones por minuto a esta operación desde la misma dirección IP; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
           [name: string]: unknown
@@ -26298,14 +28865,14 @@ export interface operations {
           }
         }
       }
-      /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
+      /** @description El PIN no es de un guardia vigente o no es del guardia que corresponde (`pin-invalido`); la firma, el momento, el nonce o la tablet no son válidos (`no-autenticado`), o la firma es válida pero la tablet está revocada (`tablet-revocada`) (`type`: `pin-invalido`, `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:pin-invalido */
             type: string
             title: string
             status: number
@@ -26424,7 +28991,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      /** @description La tablet ya tiene 5 PIN fallidos (o en verificación) en el último minuto, o pasan de 120 peticiones por minuto a esta operación desde la misma dirección IP; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
           [name: string]: unknown
@@ -27019,7 +29586,7 @@ export interface operations {
           }
         }
       }
-      /** @description El permiso de servicio no es de este fraccionamiento, o el id ya es de otro acceso que no se ve (`type`: `no-encontrado`) */
+      /** @description El permiso de servicio o de obra no es de este fraccionamiento, o el id ya es de otro acceso que no se ve (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -27149,12 +29716,14 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Flujo de eventos (`text/event-stream`). */
+      /** @description El flujo queda abierto y manda cada evento como texto (`text/event-stream`). */
       200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'text/event-stream': string
+        }
       }
       /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
       401: {
@@ -28182,6 +30751,22 @@ export interface operations {
           'application/json': components['schemas']['ResidentesPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -28198,7 +30783,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o el residente no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -28282,7 +30867,7 @@ export interface operations {
           'application/json': components['schemas']['ResidenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -28330,7 +30915,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o el residente no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -28465,6 +31050,22 @@ export interface operations {
           'application/json': components['schemas']['ResidenteRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -28535,6 +31136,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -28668,7 +31285,7 @@ export interface operations {
           'application/json': components['schemas']['ResidenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -28732,7 +31349,7 @@ export interface operations {
           }
         }
       }
-      /** @description La cuenta ya verificó su teléfono, o la administración no ve su nombre (la precarga de una cuenta que ya existía, o quien ya no tiene vínculo con el fraccionamiento): el nombre no se cambia (`errores` en `nombre`) (`type`: `nombre-verificado`) */
+      /** @description La cuenta ya verificó su teléfono, o la administración no ve su nombre (la precarga o el huésped de una cuenta que ya existía, o quien ya no tiene vínculo con el fraccionamiento): el nombre no se cambia (`errores` en `nombre`) (`type`: `nombre-verificado`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -28851,6 +31468,22 @@ export interface operations {
           'application/json': components['schemas']['ResidenteRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -28954,6 +31587,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ResidenteRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -29063,6 +31712,22 @@ export interface operations {
           'image/png': Blob
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -29169,7 +31834,7 @@ export interface operations {
           'application/json': components['schemas']['ResidenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer, o el formulario pasa de sus límites: más de 12 campos o de un archivo, un archivo en otro campo, un campo de más de 4 KB, un nombre de campo de más de 100 caracteres, una lista anidada o un índice de lista mayor que 6 (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -29344,7 +32009,7 @@ export interface operations {
           'application/json': components['schemas']['InvitacionCanjeableRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -29503,7 +32168,7 @@ export interface operations {
           'application/json': components['schemas']['SolicitudCreadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -29622,7 +32287,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): el papel que la invitación no admite, la vivienda que falta, sobra o no es del fraccionamiento, un titular o propietario menor de edad, o un campo no declarado (`type`: `validacion`) */
+      /** @description Un dato no es válido (`errores` señala el campo): el papel que la invitación no admite, la vivienda que falta, sobra o no es del fraccionamiento, un titular o propietario menor de edad, falta `nombre` y la cuenta no tiene, el nombre es largo o tiene caracteres no válidos, o un campo no declarado (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -29684,6 +32349,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['FamiliarRespuestaDto'][]
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -29809,6 +32490,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -29923,12 +32620,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Las precargas por aceptar; vacía si no hay. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['PrecargaPorAceptarRespuestaDto'][]
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -30016,12 +32730,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description El papel aceptado, ya aprobado. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['PrecargaAceptadaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -30138,12 +32869,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Las invitaciones de huésped por aceptar; vacía si no hay. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['EstanciaPorAceptarRespuestaDto'][]
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -30231,12 +32979,29 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description La estancia aceptada, ya aprobada. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['EstanciaAceptadaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -30363,6 +33128,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -30486,6 +33267,22 @@ export interface operations {
           'application/json': components['schemas']['SolicitudDeCuentaRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -30577,6 +33374,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
@@ -30706,6 +33519,22 @@ export interface operations {
           'application/json': components['schemas']['InvitacionRegistroRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -30831,7 +33660,7 @@ export interface operations {
           'application/json': components['schemas']['InvitacionRegistroCreadaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -30998,6 +33827,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -31123,7 +33968,7 @@ export interface operations {
           'application/json': components['schemas']['HuespedInvitadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -31187,7 +34032,7 @@ export interface operations {
           }
         }
       }
-      /** @description Esa persona ya es huésped de la vivienda en algunos de esos días, la vivienda está dada de baja, o los datos de la persona cambiaron mientras se guardaba (`conflicto`): no se guardó nada y repetir la petición funciona (`type`: `estancia-traslapada`, `vivienda-dada-de-baja`, `conflicto`) */
+      /** @description Esa persona ya es huésped de la vivienda en algunos de esos días, la vivienda ya tiene 10 huéspedes que no han aceptado su invitación o ya hizo 20 invitaciones en 24 horas y el aviso dice cuándo podrá invitar otra vez (`errores` en `telefono` en los dos), la vivienda está dada de baja, o los datos de la persona cambiaron mientras se guardaba (`conflicto`): no se guardó nada y repetir la petición funciona (`type`: `estancia-traslapada`, `tope-de-huespedes-por-aceptar`, `tope-de-invitaciones-de-huesped`, `vivienda-dada-de-baja`, `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -31313,6 +34158,22 @@ export interface operations {
           'application/json': components['schemas']['InvitacionesRegistroPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -31329,7 +34190,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la invitación no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -31413,7 +34274,7 @@ export interface operations {
           'application/json': components['schemas']['InvitacionRegistroCreadaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -31461,7 +34322,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento o la invitación no es de él (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -31594,6 +34455,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -31713,6 +34590,22 @@ export interface operations {
           'application/json': components['schemas']['PermisosObraPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -31809,6 +34702,22 @@ export interface operations {
           'application/json': components['schemas']['PermisoObraRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -31886,7 +34795,7 @@ export interface operations {
           'application/json': components['schemas']['PermisoObraRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -32067,7 +34976,7 @@ export interface operations {
           'application/json': components['schemas']['PermisoObraRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -32243,6 +35152,22 @@ export interface operations {
           'application/json': components['schemas']['PermisosObraDeViviendaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -32361,7 +35286,7 @@ export interface operations {
           'application/json': components['schemas']['PermisoObraDeViviendaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -32527,6 +35452,22 @@ export interface operations {
           'application/json': components['schemas']['PermisoObraDeViviendaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -32646,6 +35587,22 @@ export interface operations {
           'application/json': components['schemas']['PermisosServicioPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -32746,7 +35703,7 @@ export interface operations {
           'application/json': components['schemas']['PermisoServicioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -32906,6 +35863,22 @@ export interface operations {
           'application/json': components['schemas']['PermisoServicioRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -32982,7 +35955,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -33143,6 +36116,22 @@ export interface operations {
         content: {
           'image/jpeg': Blob
           'image/png': Blob
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con ella vencida o revocada (`type`: `no-autenticado`) */
@@ -33560,7 +36549,7 @@ export interface operations {
           }
         }
       }
-      /** @description Sin turno abierto, el carril no tiene controlador (`tablet`), el carril tiene señales de estado (`boton_fisico`), el acceso está detenido o no puede abrirse, o el id ya es de otra apertura con otros datos. Sin controlador o con señales, `errores` señala `carrilId`. Con el motivo `servicio_administracion`, `paquete-desactualizado` si el administrador ya no está vigente y la tablet tiene un paquete viejo: que lo actualice y la mande otra vez. (`type`: `sin-turno`, `carril-sin-controlador`, `carril-con-senales`, `acceso-detenido`, `acceso-no-autorizado`, `apertura-con-otros-datos`, `etapa-no-permitida`, `paquete-desactualizado`) */
+      /** @description Sin turno abierto, el carril no tiene controlador (`tablet`), el carril tiene señales de estado (`boton_fisico`), el acceso está detenido o no puede abrirse, o el id ya es de otra apertura con otros datos. Sin controlador o con señales, `errores` señala `carrilId`. Con el motivo `servicio_administracion`, `paquete-desactualizado` si el administrador ya no está vigente y la tablet tiene un paquete viejo: que lo actualice y la mande otra vez. `controlador-sin-conexion` si la orden no llegó al controlador y `orden-vencida` si la orden ya venció: en los dos no se guardó nada. Con `residenteId`, `comprobante-vencido` si pasaron más de 30 segundos (más 5 de tolerancia) desde la lectura del Mi QR, o `codigo-ya-usado` si ese código ya abrió la pluma. (`type`: `sin-turno`, `carril-sin-controlador`, `carril-con-senales`, `acceso-detenido`, `acceso-no-autorizado`, `apertura-con-otros-datos`, `etapa-no-permitida`, `paquete-desactualizado`, `controlador-sin-conexion`, `orden-vencida`, `comprobante-vencido`, `codigo-ya-usado`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -33615,7 +36604,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, el carril no es de esta caseta, el acceso no es del fraccionamiento, `residenteId` no es de un residente vigente o viene con acceso, motivo o `boton_fisico`, falta el motivo (con `boton_fisico`, en un carril de entrada sin acceso ni residente, o con un acceso cuyo código ya no vale) o no corresponde al permiso de servicio, o se mandó `orden` con `boton_fisico` (`errores` señala el campo). `orden-no-valida` (`errores` señala `orden`): la orden firmada no se verificó con la llave de la tablet o no describe esta apertura. Con una orden fuera de su vigencia (`ocurridoEn` fuera de `iat`..`exp`) la apertura se guarda igual y se avisa a la administración. (`type`: `validacion`, `orden-no-valida`) */
+      /** @description Un dato no es válido, el carril no es de esta caseta, el acceso no es del fraccionamiento, `residenteId` no es de un residente vigente o viene con acceso, motivo o `boton_fisico`, falta `comprobante` o no corresponde al residente ni a la tablet, falta el motivo (con `boton_fisico`, en un carril de entrada sin acceso ni residente, o con un acceso cuyo código ya no vale) o no corresponde al permiso de servicio, o se mandó `orden` con `boton_fisico` (`errores` señala el campo). `orden-no-valida` (`errores` señala `orden`): la orden firmada no se verificó con la llave de la tablet o no describe esta apertura. Con una orden fuera de su vigencia (`ocurridoEn` fuera de `iat`..`exp`) la apertura se guarda igual y se avisa a la administración. (`type`: `validacion`, `orden-no-valida`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -33672,12 +36661,14 @@ export interface operations {
         'X-Caseta-Firma': string
       }
       path: {
+        /** @description Id de la apertura, el que generó la tablet. */
         aperturaId: string
       }
       cookie?: never
     }
     requestBody?: never
     responses: {
+      /** @description La apertura, con su acceso como está ahora. */
       200: {
         headers: {
           [name: string]: unknown
@@ -33771,6 +36762,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['MotivosAperturaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -33874,7 +36881,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoVinculacionControladorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -34054,7 +37061,7 @@ export interface operations {
           'application/json': components['schemas']['CertificadoControladorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -34232,7 +37239,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -34423,12 +37430,21 @@ export interface operations {
           }
         }
       }
-      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado */
+      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
       413: {
@@ -34541,14 +37557,23 @@ export interface operations {
           }
         }
       }
-      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado */
+      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
-      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      /** @description El cuerpo en JSON pasa de 1 MB (`type`: `demasiado-grande`) */
       413: {
         headers: {
           [name: string]: unknown
@@ -34770,12 +37795,21 @@ export interface operations {
           }
         }
       }
-      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado */
+      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Faltan más de 30 días para que venza el certificado actual. No se cambió nada (`type`: `certificado-vigente`) */
       409: {
@@ -34875,7 +37909,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description El flujo queda abierto. */
+      /** @description El flujo queda abierto y manda cada evento como texto (`text/event-stream`). */
       200: {
         headers: {
           [name: string]: unknown
@@ -34884,12 +37918,21 @@ export interface operations {
           'text/event-stream': string
         }
       }
-      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado */
+      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Más peticiones por minuto de las permitidas; `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
@@ -34949,12 +37992,21 @@ export interface operations {
           }
         }
       }
-      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado */
+      /** @description Sin certificado, o uno sin registrar, vencido, retirado o de un controlador revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description `casetaId` es la caseta del controlador y `desde` es mayor que la versión actual (`type`: `version-adelantada`) */
       409: {
@@ -35073,6 +38125,22 @@ export interface operations {
           'application/json': components['schemas']['ExcepcionesPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -35169,6 +38237,22 @@ export interface operations {
           'application/json': components['schemas']['ExcepcionRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -35246,7 +38330,7 @@ export interface operations {
           'application/json': components['schemas']['ExcepcionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -35627,6 +38711,22 @@ export interface operations {
           'application/json': components['schemas']['CoincidenciasTagPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -35727,7 +38827,7 @@ export interface operations {
           'application/json': components['schemas']['CoincidenciaTagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -35910,6 +39010,22 @@ export interface operations {
           'application/json': components['schemas']['VehiculosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -36028,7 +39144,7 @@ export interface operations {
           'application/json': components['schemas']['VehiculoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -36220,6 +39336,22 @@ export interface operations {
           'application/json': components['schemas']['VehiculosEncontradosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -36316,6 +39448,22 @@ export interface operations {
           'application/json': components['schemas']['VehiculoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -36386,6 +39534,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -36503,7 +39667,7 @@ export interface operations {
           'application/json': components['schemas']['VehiculoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -36692,7 +39856,7 @@ export interface operations {
           'application/json': components['schemas']['TagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -36879,7 +40043,7 @@ export interface operations {
           'application/json': components['schemas']['TagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -37059,7 +40223,7 @@ export interface operations {
           'application/json': components['schemas']['TagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -37241,7 +40405,7 @@ export interface operations {
           'application/json': components['schemas']['TagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -37428,7 +40592,7 @@ export interface operations {
           'application/json': components['schemas']['TagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -37588,6 +40752,22 @@ export interface operations {
           'application/json': components['schemas']['AccesoDeViviendaRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -37698,6 +40878,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['DetalleDeAccesoDeViviendaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -37816,7 +41012,7 @@ export interface operations {
           'application/json': components['schemas']['AccesoDeViviendaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -37996,7 +41192,7 @@ export interface operations {
           'application/json': components['schemas']['AccesoDeViviendaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -38191,6 +41387,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Las alertas sin cerrar, de la más reciente a la más antigua. */
       200: {
         headers: {
           [name: string]: unknown
@@ -38285,12 +41482,14 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Flujo de eventos (`text/event-stream`). */
+      /** @description El flujo queda abierto y manda cada evento como texto (`text/event-stream`). */
       200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'text/event-stream': string
+        }
       }
       /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
       401: {
@@ -38365,12 +41564,13 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description La alerta ya confirmada, con los datos del plano. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['AlertaRespuestaDto']
+          'application/json': components['schemas']['AlertaEnLaCasetaRespuestaDto']
         }
       }
       /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
@@ -38676,6 +41876,22 @@ export interface operations {
           'application/json': components['schemas']['AlertasPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, vencida o revocada (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -38773,6 +41989,22 @@ export interface operations {
             | components['schemas']['AlertaParaAdministracionRespuestaDto']
             | components['schemas']['AlertaParaGuardiaRespuestaDto']
             | components['schemas']['AlertaDeQuienLaActivoRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, vencida o revocada (`type`: `no-autenticado`) */
@@ -38876,6 +42108,22 @@ export interface operations {
           'application/json': components['schemas']['RecorridoDeAlertaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, vencida o revocada (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -38976,7 +42224,7 @@ export interface operations {
           'application/json': components['schemas']['UbicacionesRegistradasRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -39156,7 +42404,7 @@ export interface operations {
           'application/json': components['schemas']['CierreDeAlertaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -39332,6 +42580,22 @@ export interface operations {
           'application/json': components['schemas']['AlertaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -39470,7 +42734,7 @@ export interface operations {
           'application/json': components['schemas']['AlertaActivadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -39635,6 +42899,22 @@ export interface operations {
           'application/json': components['schemas']['ListaAdministradoresRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -39732,10 +43012,10 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['AdministradorRespuestaDto']
+          'application/json': components['schemas']['AltaAdministradorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -39918,6 +43198,22 @@ export interface operations {
           'application/json': components['schemas']['AdministradorRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -40018,7 +43314,7 @@ export interface operations {
           'application/json': components['schemas']['AdministradorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -40180,7 +43476,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -40362,6 +43658,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Una página de paquetes sin entregar. */
       200: {
         headers: {
           [name: string]: unknown
@@ -40487,6 +43784,22 @@ export interface operations {
           'application/json': components['schemas']['PaqueteRespuestaDto']
         }
       }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
       401: {
         headers: {
@@ -40519,6 +43832,22 @@ export interface operations {
           }
         }
       }
+      /** @description El `id` ya es de otro paquete que no se ve (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description La tablet no tiene turno abierto (`type`: `sin-turno`) */
       409: {
         headers: {
@@ -40527,6 +43856,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -40592,12 +43953,14 @@ export interface operations {
         'X-Caseta-Firma': string
       }
       path: {
+        /** @description Id del paquete. */
         paqueteId: string
       }
       cookie?: never
     }
     requestBody?: never
     responses: {
+      /** @description El paquete. */
       200: {
         headers: {
           [name: string]: unknown
@@ -40688,6 +44051,7 @@ export interface operations {
         'X-Caseta-Firma': string
       }
       path: {
+        /** @description Id del paquete. */
         paqueteId: string
       }
       cookie?: never
@@ -40698,12 +44062,29 @@ export interface operations {
       }
     }
     responses: {
+      /** @description El paquete, con su entrega registrada. */
       200: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/json': components['schemas']['PaqueteRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Firma, momento, nonce o tablet no válidos (`no-autenticado`), o firma válida de una tablet revocada (`tablet-revocada`) (`type`: `no-autenticado`, `tablet-revocada`) */
@@ -40762,6 +44143,38 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:sin-turno */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
             type: string
             title: string
             status: number
@@ -40839,6 +44252,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['PaquetesDeViviendaPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -41037,6 +44466,22 @@ export interface operations {
           'application/json': components['schemas']['ReportesTagPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -41138,7 +44583,7 @@ export interface operations {
           'application/json': components['schemas']['ReporteTagRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -41320,7 +44765,7 @@ export interface operations {
           'application/json': components['schemas']['ReporteRegistradoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -41493,6 +44938,7 @@ export interface operations {
     }
     requestBody?: never
     responses: {
+      /** @description Las lecturas de las últimas 24 horas de la caseta. */
       200: {
         headers: {
           [name: string]: unknown
@@ -41804,7 +45250,7 @@ export interface operations {
           }
         }
       }
-      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      /** @description El cuerpo en JSON pasa de 1 MB (`type`: `demasiado-grande`) */
       413: {
         headers: {
           [name: string]: unknown
@@ -41915,7 +45361,7 @@ export interface operations {
           'application/json': components['schemas']['AperturaSinConfirmarRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -42091,6 +45537,22 @@ export interface operations {
           'application/json': components['schemas']['SincronizacionCasetaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -42185,6 +45647,22 @@ export interface operations {
           'application/json': components['schemas']['ListaControladoresEnMonitoreoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -42277,6 +45755,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ListaLectoresTagsEnMonitoreoRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -42413,22 +45907,6 @@ export interface operations {
           }
         }
       }
-      /** @description La caseta de la tablet o la configuración del fraccionamiento no existen (`type`: `no-encontrado`) */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-encontrado */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
       /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
@@ -42459,12 +45937,30 @@ export interface operations {
     }
     requestBody?: never
     responses: {
-      /** @description Flujo de eventos (`text/event-stream`). */
+      /** @description El flujo queda abierto y manda cada evento como texto (`text/event-stream`). */
       200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'text/event-stream': string
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -42535,6 +46031,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ListaEmergenciasRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -42636,6 +46148,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RestriccionesPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -42754,7 +46282,7 @@ export interface operations {
           'application/json': components['schemas']['RestriccionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -42914,6 +46442,22 @@ export interface operations {
           'application/json': components['schemas']['RestriccionRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -43007,7 +46551,7 @@ export interface operations {
           'application/json': components['schemas']['RestriccionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -43187,7 +46731,7 @@ export interface operations {
           'application/json': components['schemas']['RestriccionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -43367,7 +46911,7 @@ export interface operations {
           'application/json': components['schemas']['RestriccionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -43533,7 +47077,7 @@ export interface operations {
           'application/json': components['schemas']['SolicitudRestriccionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -43711,7 +47255,7 @@ export interface operations {
           'application/json': components['schemas']['RotacionLlaveCodigosRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -43876,6 +47420,22 @@ export interface operations {
           'application/json': components['schemas']['MensajesDeResidentePaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -44003,7 +47563,7 @@ export interface operations {
           'application/json': components['schemas']['MensajeDeConversacionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -44653,6 +48213,22 @@ export interface operations {
           'application/json': components['schemas']['ContactoEmergenciaRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -44757,7 +48333,7 @@ export interface operations {
           'application/json': components['schemas']['ContactoEmergenciaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -44927,6 +48503,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -45048,7 +48640,7 @@ export interface operations {
           'application/json': components['schemas']['ContactoEmergenciaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -45229,6 +48821,22 @@ export interface operations {
           'application/json': components['schemas']['LlavesMiQrRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -45346,6 +48954,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['InvitacionesPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -45470,7 +49094,7 @@ export interface operations {
           'application/json': components['schemas']['InvitacionCreadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -45535,6 +49159,29 @@ export interface operations {
             status: number
             detail?: string
             instance?: string
+          }
+        }
+      }
+      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`viviendaId`): hay que cancelar uno para dar otro (`type`: `tope-de-codigos-vigentes`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tope-de-codigos-vigentes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -45636,6 +49283,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['InvitacionDetalleRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -45756,7 +49419,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -45924,7 +49587,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoEntregadoDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -46115,6 +49778,22 @@ export interface operations {
           'application/json': components['schemas']['RecurrentesPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -46244,7 +49923,7 @@ export interface operations {
           'application/json': components['schemas']['RecurrenteCreadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -46305,6 +49984,29 @@ export interface operations {
             status: number
             detail?: string
             instance?: string
+          }
+        }
+      }
+      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`viviendaId`): hay que cancelar uno para dar otro (`type`: `tope-de-codigos-vigentes`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:tope-de-codigos-vigentes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -46406,6 +50108,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RecurrenteDetalleRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -46535,7 +50253,7 @@ export interface operations {
           'application/json': components['schemas']['RecurrenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -46599,19 +50317,26 @@ export interface operations {
           }
         }
       }
-      /** @description El recurrente está revocado (`type`: `codigo-no-vigente`) */
+      /** @description El recurrente está revocado, o está vencido y la vivienda ya tiene 50 códigos de visita vigentes: no vuelve a valer hasta cancelar otro (`errores` en `fechaVencimiento`) (`type`: `recurrente-revocado`, `tope-de-codigos-vigentes`) */
       409: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:codigo-no-vigente */
+            /** @example urn:seguridad-privada:problema:recurrente-revocado */
             type: string
             title: string
             status: number
             detail?: string
             instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -46717,7 +50442,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -46885,7 +50610,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoEntregadoDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -47068,7 +50793,7 @@ export interface operations {
           'application/json': components['schemas']['ConsultaDeEnlaceRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -47195,7 +50920,7 @@ export interface operations {
           'application/json': components['schemas']['RegistroDeInvitadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -47384,6 +51109,22 @@ export interface operations {
           'application/json': components['schemas']['BitacoraPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -47500,6 +51241,22 @@ export interface operations {
           'text/csv': string
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -47596,6 +51353,22 @@ export interface operations {
           'application/json': components['schemas']['HistorialAccesoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -47667,6 +51440,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['DetalleDeAperturaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -47761,6 +51550,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AccionesAdministradoresPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -47876,6 +51681,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['BitacoraPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -47999,6 +51820,22 @@ export interface operations {
           'application/json': components['schemas']['AperturasDeControladorPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -48098,6 +51935,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['PendientesRevisionPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -48200,7 +52053,7 @@ export interface operations {
           'application/json': components['schemas']['PendienteRevisionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -48374,6 +52227,22 @@ export interface operations {
           'application/json': components['schemas']['ResumenRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -48474,7 +52343,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -48639,6 +52508,22 @@ export interface operations {
           'application/json': components['schemas']['PaginaDeCentinelasRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -48731,6 +52616,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ListaZonasRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -48833,7 +52734,7 @@ export interface operations {
           'application/json': components['schemas']['ZonaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -49016,6 +52917,22 @@ export interface operations {
           'application/json': components['schemas']['ZonaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -49109,6 +53026,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -49226,7 +53159,7 @@ export interface operations {
           'application/json': components['schemas']['ZonaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -49410,6 +53343,22 @@ export interface operations {
           'application/json': components['schemas']['ListaRondinesProgramadosRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -49510,7 +53459,7 @@ export interface operations {
           'application/json': components['schemas']['RondinProgramadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -49686,6 +53635,22 @@ export interface operations {
           'application/json': components['schemas']['RondinProgramadoRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -49779,6 +53744,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
@@ -49896,7 +53877,7 @@ export interface operations {
           'application/json': components['schemas']['RondinProgramadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -50093,6 +54074,22 @@ export interface operations {
           'application/json': components['schemas']['PaginaDeServiciosCentinelaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -50187,6 +54184,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['DetalleDeServicioRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -50289,6 +54302,22 @@ export interface operations {
           'image/jpeg': Blob
           'image/png': Blob
           'video/mp4': Blob
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -50421,7 +54450,7 @@ export interface operations {
           'application/json': components['schemas']['IngresarRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -50567,7 +54596,7 @@ export interface operations {
           'application/json': components['schemas']['SesionPersonalRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -50709,6 +54738,22 @@ export interface operations {
           'application/json': components['schemas']['AltaDobleFactorRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Paso vencido (`type`: `preautenticacion-requerida`) */
       401: {
         headers: {
@@ -50800,7 +54845,7 @@ export interface operations {
           'application/json': components['schemas']['ConfirmacionDobleFactorPersonalRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -50848,7 +54893,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un alta pendiente que confirmar: falta generar el QR, ya hay un autenticador confirmado, u otra petición reemplazó el secreto o lo confirmó mientras se comprobaba el código (en este último caso el intento queda contado) (`type`: `doble-factor-sin-alta`) */
+      /** @description No hay un alta pendiente que confirmar. Ya hay un autenticador confirmado (`doble-factor-activo`), o falta generar el QR, u otra petición reemplazó el secreto o lo confirmó mientras se comprobaba el código (`doble-factor-sin-alta`; en este último caso el intento queda contado) (`type`: `doble-factor-sin-alta`, `doble-factor-activo`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -50955,14 +55000,14 @@ export interface operations {
           'application/json': components['schemas']['SesionPersonalRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -50971,14 +55016,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -51047,7 +55092,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description La petición trae la cookie y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -51115,6 +55160,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
       429: {
         headers: {
@@ -51158,7 +55219,7 @@ export interface operations {
           'application/json': components['schemas']['MensajeRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -51286,7 +55347,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -51414,6 +55475,22 @@ export interface operations {
           'application/json': components['schemas']['PersonalPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -51514,7 +55591,7 @@ export interface operations {
           'application/json': components['schemas']['AltaDePersonalRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -51570,7 +55647,7 @@ export interface operations {
           }
         }
       }
-      /** @description La cuenta de ese correo ya es de una persona vigente del personal (`errores` señala `correo`: se le cambian los papeles), o el teléfono es de otra cuenta o no es el de la cuenta de ese correo (`errores` señala `telefono`). No se guarda nada ni se da ningún papel (`type`: `conflicto`) */
+      /** @description La cuenta de ese correo ya es de una persona vigente del personal (`errores` señala `correo`: se le cambian los papeles), o el teléfono es de otra cuenta o no es el de la cuenta de ese correo (`errores` señala `telefono`), o la persona canceló su cuenta mientras se guardaba (sin `errores`: inténtelo otra vez); también cuando dos altas a la vez usan el mismo correo o teléfono. No se guarda nada ni se da ningún papel (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -51664,6 +55741,22 @@ export interface operations {
           }
         }
       }
+      /** @description El alta quedó guardada, pero no se pudo preparar el enlace para definir la contraseña: no se repite el alta; la persona puede pedir uno con «olvidé mi contraseña» en el sistema interno (`type`: `alta-sin-enlace`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:alta-sin-enlace */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
     }
   }
   PersonalController_cambiarPapeles: {
@@ -51674,7 +55767,7 @@ export interface operations {
         'X-XSRF-TOKEN'?: string
       }
       path: {
-        /** @description Id de la persona del personal (el `id` de la lista), no el de su cuenta. Uno que no existe o que no tiene la forma de un identificador responde 404. */
+        /** @description Id de la persona del personal (el `id` de la lista), no el de su cuenta. Uno que no existe o está mal escrito responde 404. */
         personalId: string
       }
       cookie?: never
@@ -51694,7 +55787,7 @@ export interface operations {
           'application/json': components['schemas']['PapelesDePersonalRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -51863,7 +55956,7 @@ export interface operations {
         'X-XSRF-TOKEN'?: string
       }
       path: {
-        /** @description Id de la persona del personal (el `id` de la lista), no el de su cuenta. Uno que no existe o que no tiene la forma de un identificador responde 404. */
+        /** @description Id de la persona del personal (el `id` de la lista), no el de su cuenta. Uno que no existe o está mal escrito responde 404. */
         personalId: string
       }
       cookie?: never
@@ -51881,7 +55974,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -52053,7 +56146,7 @@ export interface operations {
         hasta?: string
         /** @description Cuántas acciones trae cada página. */
         porPagina?: number
-        /** @description Solo las acciones sobre este cliente (`empresa.clientes.id`). */
+        /** @description Solo las acciones sobre este cliente (`empresa.clientes.id`) y las hechas en un fraccionamiento mientras era suyo. */
         clienteId?: string
         /** @description Solo las acciones de este fraccionamiento. */
         fraccionamientoId?: string
@@ -52113,6 +56206,12 @@ export interface operations {
           | 'vinculacion_tablet'
           | 'confirmacion_certificado_controlador'
           | 'retiro_certificado_controlador'
+          | 'baja_lector_tags'
+          | 'desconexion_tablet'
+          | 'alta_centinela'
+          | 'baja_centinela'
+          | 'activacion_guardias_propios'
+          | 'desactivacion_guardias_propios'
           | 'alta_guardia_empresa'
           | 'cambio_guardia_empresa'
           | 'baja_guardia_empresa'
@@ -52127,6 +56226,7 @@ export interface operations {
           | 'quitar_turno_programado'
           | 'captura_limites_jornada'
           | 'cambio_expediente_guardia'
+          | 'consulta_curp_guardia'
           | 'correccion_marcacion'
           | 'resolucion_aclaracion'
           | 'aclaracion_a_peticion'
@@ -52147,6 +56247,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['AccionesDelPersonalPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
@@ -52252,6 +56368,22 @@ export interface operations {
           'application/json': components['schemas']['AccionesDeLaEmpresaPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -52348,14 +56480,14 @@ export interface operations {
           'application/json': components['schemas']['ClientesPaginaRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -52364,14 +56496,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -52448,7 +56580,7 @@ export interface operations {
           'application/json': components['schemas']['ClienteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -52624,14 +56756,14 @@ export interface operations {
           'application/json': components['schemas']['FichaDeClienteRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -52640,14 +56772,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -52741,7 +56873,7 @@ export interface operations {
           'application/json': components['schemas']['ClienteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -52933,6 +57065,22 @@ export interface operations {
           'application/json': components['schemas']['ContratoRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -53052,7 +57200,7 @@ export interface operations {
           'application/json': components['schemas']['ContratoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -53248,7 +57396,7 @@ export interface operations {
           'application/json': components['schemas']['ContratoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -53434,6 +57582,22 @@ export interface operations {
           'application/json': components['schemas']['PlanRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -53534,7 +57698,7 @@ export interface operations {
           'application/json': components['schemas']['PlanRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -53691,7 +57855,7 @@ export interface operations {
           'application/json': components['schemas']['PlanRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -53870,6 +58034,22 @@ export interface operations {
           'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto'][]
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -53970,7 +58150,7 @@ export interface operations {
           'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -54127,7 +58307,7 @@ export interface operations {
           'application/json': components['schemas']['PaqueteDelCatalogoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -54318,7 +58498,7 @@ export interface operations {
           'application/json': components['schemas']['AdministradorDadoDeAltaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -54514,7 +58694,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -54694,7 +58874,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -54881,7 +59061,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -55068,7 +59248,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -55211,7 +59391,7 @@ export interface operations {
           }
         }
       }
-      /** @description El fraccionamiento quedó dado de baja, pero no se pudieron cerrar todas las sesiones de su administración: hay que repetir la baja para terminar (`type`: `baja-sin-cerrar-sesiones`) */
+      /** @description El fraccionamiento quedó dado de baja, pero no se pudieron cerrar todas las sesiones de su administración o avisar a Cobranza: hay que repetir la baja para terminar (`type`: `baja-sin-cerrar-sesiones`) */
       500: {
         headers: {
           [name: string]: unknown
@@ -55255,7 +59435,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -55439,14 +59619,14 @@ export interface operations {
           'application/json': components['schemas']['FraccionamientosPaginaRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -55455,14 +59635,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -55533,14 +59713,14 @@ export interface operations {
           'application/json': components['schemas']['FichaDeFraccionamientoRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -55549,14 +59729,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -55622,6 +59802,179 @@ export interface operations {
       }
     }
   }
+  FraccionamientosEmpresaController_cambiarGuardiasPropios: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CambioDeFraccionamientoEmpresaDto']
+      }
+    }
+    responses: {
+      /** @description La ficha del fraccionamiento como queda. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FichaDeFraccionamientoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o el indicador no es válido, o hay un campo o parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
   FraccionamientosEmpresaController_darDeAlta: {
     parameters: {
       query?: never
@@ -55652,7 +60005,7 @@ export interface operations {
           'application/json': components['schemas']['FraccionamientoDadoDeAltaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -55864,7 +60217,7 @@ export interface operations {
           'application/json': components['schemas']['FichaDeFraccionamientoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -56053,7 +60406,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -56248,7 +60601,7 @@ export interface operations {
           'application/json': components['schemas']['ReenvioDeEnlaceRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -56425,7 +60778,7 @@ export interface operations {
           'application/json': components['schemas']['EstadoCuentaResidenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -56598,7 +60951,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -56770,6 +61123,22 @@ export interface operations {
           'application/json': components['schemas']['EstadoDelEquipoDeLaEmpresaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -56867,6 +61236,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EquiposDelFraccionamientoPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
@@ -56968,14 +61353,14 @@ export interface operations {
           'application/json': components['schemas']['EquiposDelFraccionamientoPaginaRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -56984,14 +61369,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -57098,14 +61483,14 @@ export interface operations {
           'application/json': components['schemas']['EquiposPaginaRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -57114,14 +61499,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -57198,7 +61583,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -57371,14 +61756,14 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -57387,14 +61772,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -57488,7 +61873,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -57682,14 +62067,14 @@ export interface operations {
           'application/json': components['schemas']['MovimientosPaginaRespuestaDto']
         }
       }
-      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
-      401: {
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-autenticado */
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
             type: string
             title: string
             status: number
@@ -57698,14 +62083,14 @@ export interface operations {
           }
         }
       }
-      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
-      403: {
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            /** @example urn:seguridad-privada:problema:no-autenticado */
             type: string
             title: string
             status: number
@@ -57799,7 +62184,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -57995,7 +62380,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -58184,7 +62569,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -58373,7 +62758,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -58562,7 +62947,7 @@ export interface operations {
           'application/json': components['schemas']['AparatoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -58746,6 +63131,22 @@ export interface operations {
           'application/json': components['schemas']['LotesDeTagsPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -58846,7 +63247,7 @@ export interface operations {
           'application/json': components['schemas']['LoteDeTagsRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -59001,6 +63402,22 @@ export interface operations {
           'application/json': components['schemas']['EntregasDelLotePaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -59120,7 +63537,7 @@ export interface operations {
           'application/json': components['schemas']['EntregaDeTagsRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -59288,6 +63705,524 @@ export interface operations {
       }
     }
   }
+  CentinelasEmpresaController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de Centinelas vigentes con el total. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaginaDeCentinelasDeEmpresaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CentinelasEmpresaController_darDeAlta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AltaDeCentinelaPorTecnicoDto']
+      }
+    }
+    responses: {
+      /** @description El Centinela dado de alta con su equipo enlazado. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica al Centinela: `/api/v1/empresa/fraccionamientos/{fraccionamientoId}/centinelas/{centinelaId}`. No se consulta sola: aparece en la lista. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CentinelaDadoDeAltaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El fraccionamiento está dado de baja; el equipo no está asignado a este fraccionamiento, no es un Centinela o ya está dado de alta como Centinela (`errores` en `equipoId`); o ya hay un Centinela vigente con ese nombre (`errores` en `nombre`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  CentinelasEmpresaController_darDeBaja: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del fraccionamiento. */
+        fraccionamientoId: string
+        /** @description Id del Centinela. */
+        centinelaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description Centinela dado de baja o ya dado de baja. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un fraccionamiento con ese id, o no tiene a ese Centinela (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El Centinela tiene servicios sin terminar (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
   InstalacionController_consultar: {
     parameters: {
       query?: never
@@ -59307,6 +64242,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['EquipoInstaladoRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
@@ -59428,7 +64379,7 @@ export interface operations {
           'application/json': components['schemas']['CasetaDeInstalacionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -59628,7 +64579,7 @@ export interface operations {
           'application/json': components['schemas']['ControladorInstaladoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -59828,7 +64779,7 @@ export interface operations {
           'application/json': components['schemas']['CarrilInstaladoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60028,7 +64979,7 @@ export interface operations {
           'application/json': components['schemas']['LectorInstaladoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60224,7 +65175,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoVinculacionRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60422,7 +65373,7 @@ export interface operations {
           'application/json': components['schemas']['CodigoVinculacionControladorRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60613,7 +65564,7 @@ export interface operations {
           'application/json': components['schemas']['ControladorConectadoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60802,7 +65753,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -60998,7 +65949,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -61192,6 +66143,22 @@ export interface operations {
           'application/json': components['schemas']['LevantamientosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -61311,7 +66278,7 @@ export interface operations {
           'application/json': components['schemas']['LevantamientoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -61459,7 +66426,7 @@ export interface operations {
         pagina?: number
         /** @description Cuántos elementos trae cada página. */
         porPagina?: number
-        /** @description Solo las de ese fraccionamiento. */
+        /** @description Solo las de ese fraccionamiento. Con uno que no existe, la lista va vacía. */
         fraccionamientoId?: string
         /** @description Solo las de ese tipo. */
         tipo?: 'instalacion' | 'reparacion' | 'reemplazo' | 'mantenimiento' | 'recuperacion'
@@ -61479,6 +66446,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['OrdenesServicioPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
@@ -61581,7 +66564,7 @@ export interface operations {
           'application/json': components['schemas']['OrdenServicioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -61649,7 +66632,7 @@ export interface operations {
           }
         }
       }
-      /** @description Parte del equipo no está asignado a ese fraccionamiento, o su estado no permite ese trabajo (`errores` en `equipos`); o el reporte ya fue atendido (`errores` en `reporteEquipoId`) (`type`: `conflicto`) */
+      /** @description Parte del equipo no está asignado a ese fraccionamiento, su estado no permite ese trabajo o ya está en otra orden abierta que lo mueve (`errores` en `equipos`); o el reporte ya fue atendido (`errores` en `reporteEquipoId`) (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -61773,7 +66756,7 @@ export interface operations {
           'application/json': components['schemas']['OrdenServicioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -61845,7 +66828,7 @@ export interface operations {
           }
         }
       }
-      /** @description La orden ya está cerrada o está cancelada; es de instalación y parte de su equipo ya no está en el fraccionamiento, se perdió o se dio de baja, así que se cancela; falta conectar en la caseta parte de su equipo; se quiere recuperar un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, un equipo cuya tablet registrada sigue conectada; el estado de un equipo ya no permite el cambio; o, con `errores` en `tablets`, el equipo elegido no es una tablet de esta orden que falte por conectar, o la tablet es de otro fraccionamiento, está revocada o ya está registrada con otro equipo (`type`: `conflicto`) */
+      /** @description La orden ya está cerrada o está cancelada; es de instalación y parte de su equipo ya no está en el fraccionamiento, se perdió o se dio de baja, así que se cancela; falta conectar en la caseta parte de su equipo; se quiere recuperar un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, un equipo cuya tablet registrada sigue conectada; el estado de un equipo ya no permite el cambio; o, con `errores` en `tablets`, el equipo elegido no es una tablet de esta orden que falte por conectar, o la tablet es de otro fraccionamiento, está revocada o ya está registrada con otro equipo; o, con `errores` en `equiposEnServicio`, una tablet o un controlador que vuelve a servicio no está conectado en la caseta (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -61900,7 +66883,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un equipo de `equiposEnServicio` no es de la orden o no estaba en reparación, o la orden no es de mantenimiento (`errores` en `equiposEnServicio`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -61969,7 +66952,7 @@ export interface operations {
           'application/json': components['schemas']['OrdenServicioRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -62156,6 +67139,22 @@ export interface operations {
           'application/json': components['schemas']['ReportesEquipoPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -62256,7 +67255,7 @@ export interface operations {
           'application/json': components['schemas']['ReporteEquipoRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -62439,6 +67438,22 @@ export interface operations {
           'application/json': components['schemas']['ReportesAbiertosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -62544,7 +67559,7 @@ export interface operations {
           'application/json': components['schemas']['AsignacionCreadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -62733,7 +67748,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -62837,7 +67852,7 @@ export interface operations {
           }
         }
       }
-      /** @description El código no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Falta el código o no tiene 6 dígitos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -62908,7 +67923,7 @@ export interface operations {
           'application/json': components['schemas']['AsignacionConAvisosRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -63092,6 +68107,22 @@ export interface operations {
           'application/json': components['schemas']['RetirosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -63189,6 +68220,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['GuardiasDelFraccionamientoPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
@@ -63301,6 +68348,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['GuardiaDelFraccionamientoRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
@@ -63424,7 +68487,7 @@ export interface operations {
           'application/json': components['schemas']['GuardiaConPinRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -63544,7 +68607,967 @@ export interface operations {
           }
         }
       }
-      /** @description El código no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Falta el código o no tiene 6 dígitos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_listar: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos guardias trae cada página. */
+        porPagina?: number
+        /** @description Solo los que están en ese estado. */
+        estado?: 'asignado' | 'sin_asignar' | 'dado_de_baja' | 'baja_incompleta'
+        /** @description Solo los que tienen una asignación vigente ahí. */
+        fraccionamientoId?: string
+        /** @description No distingue mayúsculas de minúsculas. */
+        numeroEmpleado?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La página de la plantilla. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiasEmpresaPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un filtro o la página no son válidos, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_darDeAlta: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateGuardiaEmpresaDto']
+      }
+    }
+    responses: {
+      /** @description El guardia dado de alta. */
+      201: {
+        headers: {
+          /** @description Ruta de la ficha del guardia. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FichaDeGuardiaEmpresaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ya hay un guardia con ese número de empleado (`errores` en `numeroEmpleado`) (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_consultar: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La ficha del guardia. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FichaDeGuardiaEmpresaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_cambiar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateGuardiaEmpresaDto']
+      }
+    }
+    responses: {
+      /** @description La ficha con el cambio y los fraccionamientos donde falte aplicarlo. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiaEmpresaCambiadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El guardia tiene cuenta: su nombre y teléfono se cambian en ella. Al enlazar una cuenta: el guardia está dado de baja o ya tiene otra, o esa cuenta ya es de otro guardia de la plantilla o de otro guardia vigente en uno de sus fraccionamientos (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o se quiere borrar con `null`; al enlazar, falta el teléfono o el motivo, llegan otros cambios, el teléfono no es el de contacto o no tiene una cuenta con nombre; o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada, demasiados intentos o, al enlazar una cuenta, más de 30 búsquedas por hora de la misma persona del personal (comparten el tope con las de Soporte); `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-busquedas`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_verCurp: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description La CURP completa. */
+      200: {
+        headers: {
+          /** @description Siempre `private, no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CurpDeGuardiaEmpresaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o no tiene 6 dígitos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  PlantillaGuardiasController_darDeBaja: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodigoAutenticadorDto']
+      }
+    }
+    responses: {
+      /** @description La ficha del guardia dado de baja y los fraccionamientos donde falte terminar su asignación. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GuardiaEmpresaCambiadoRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Falta el código o no tiene 6 dígitos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -63610,7 +69633,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -63780,6 +69803,22 @@ export interface operations {
           'application/json': components['schemas']['AsistenciaPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -63890,6 +69929,22 @@ export interface operations {
           'application/json': components['schemas']['LimitesJornadaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -63922,14 +69977,14 @@ export interface operations {
           }
         }
       }
-      /** @description Todavía no se capturan los límites de ese año (`type`: `no-encontrado`) */
+      /** @description Todavía no se capturan los límites de ese año (`type`: `limites-sin-capturar`) */
       404: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-encontrado */
+            /** @example urn:seguridad-privada:problema:limites-sin-capturar */
             type: string
             title: string
             status: number
@@ -64007,7 +70062,7 @@ export interface operations {
           'application/json': components['schemas']['LimitesJornadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -64166,6 +70221,22 @@ export interface operations {
           'application/json': components['schemas']['TurnosProgramadosPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -64285,7 +70356,7 @@ export interface operations {
           'application/json': components['schemas']['TurnoProgramadoConAvisosRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -64473,6 +70544,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -64612,7 +70699,7 @@ export interface operations {
           'application/json': components['schemas']['TurnoProgramadoConAvisosRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -64804,6 +70891,22 @@ export interface operations {
           'application/json': components['schemas']['CoberturaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -64925,6 +71028,22 @@ export interface operations {
           'application/json': components['schemas']['TurnosDelPanelPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión o vencida (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -64988,6 +71107,1162 @@ export interface operations {
         content: {
           'application/problem+json': {
             /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AclaracionesJornadaController_listarPendientes: {
+    parameters: {
+      query?: {
+        /** @description Número de página, desde 1. */
+        pagina?: number
+        /** @description Cuántos elementos trae cada página. */
+        porPagina?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Una página de las aclaraciones pendientes. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AclaracionesPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La página o la cantidad por página no son válidas, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AclaracionesJornadaController_resolver: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id de la aclaración. */
+        aclaracionId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResolucionDeAclaracionDto']
+      }
+    }
+    responses: {
+      /** @description La aclaración, ya resuelta. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AclaracionDeJornadaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Sin sesión, o código propio incorrecto (solo con corrección, que es cuando se pide) (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No existe esa aclaración (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La aclaración ya se resolvió, ya tiene una corrección (se resuelve sin otra) o es del registro de la persona que resuelve (`horas-propias`) (`type`: `conflicto`, `horas-propias`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, también el código si hay corrección, la hora corregida todavía no llega o queda a más de 31 días de la original y de cuando se recibió, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada (el código solo se pide con corrección) o demasiados intentos, con o sin corrección; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  AclaracionesJornadaController_registrar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateAclaracionDto']
+      }
+    }
+    responses: {
+      /** @description La aclaración, pendiente. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la aclaración: `/api/v1/empresa/aclaraciones-jornada/{aclaracionId}`. No se consulta sola: se ve en la lista de pendientes (`GET /empresa/aclaraciones-jornada`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AclaracionDeJornadaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La marcación no existe o no es de ese guardia (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ese registro, o una de sus correcciones, ya tiene una aclaración pendiente (`type`: `conflicto`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, ya pasaron los 15 días, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  IncidenciasController_registrar: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateIncidenciaDto']
+      }
+    }
+    responses: {
+      /** @description La incidencia, o la que anula a la equivocada. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la incidencia nueva: `/api/v1/empresa/guardias/{guardiaEmpresaId}/incidencias/{incidenciaId}`. No se consulta sola. */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['IncidenciaRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla, o la incidencia que se anula no es suya (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La incidencia ya está anulada o es ella misma una anulación; o, sin `errores`, el guardia es la persona que captura (`horas-propias`) (`type`: `conflicto`, `horas-propias`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, una hoja de papel todavía no termina o el guardia ya tiene 10 vigentes en esa fecha, una anulación trae otros campos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MarcacionesController_consultar: {
+    parameters: {
+      query: {
+        /** @description Primer día, contado en la zona de cada fraccionamiento. */
+        desde: string
+        /** @description Último día, incluido. El rango va de 1 a 93 días. */
+        hasta: string
+      }
+      header?: never
+      path: {
+        /** @description Id del guardia en la plantilla de la empresa. */
+        guardiaEmpresaId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El registro de jornada del guardia en el rango pedido. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RegistroDeJornadaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Una fecha falta o no es válida, el rango está invertido o pasa de 93 días, o hay un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MarcacionesController_corregir: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description Obligatorio, aunque aquí figure como opcional. Es el valor de la cookie legible `XSRF-TOKEN-EMPRESA`, decodificado (viene con codificación de URL). El API lo exige: si falta o no coincide responde 403 `sesion-expirada`. La cookie la deja `GET /api/v1/empresa/sesion/csrf` y cambia al ingresar y al completar la sesión. Swagger UI lo pone solo. */
+        'X-XSRF-TOKEN'?: string
+      }
+      path: {
+        /** @description Id de la marcación: la original si no se ha corregido o, si no, su corrección más reciente. */
+        marcacionId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCorreccionDto']
+      }
+    }
+    responses: {
+      /** @description La corrección creada. */
+      201: {
+        headers: {
+          /** @description Dirección que identifica la corrección, que es otra marcación: `/api/v1/empresa/marcaciones/{marcacionId}`. No se consulta sola: se ve en el registro de jornada del guardia (`GET /empresa/guardias/{guardiaEmpresaId}/marcaciones`). */
+          Location?: string
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CorreccionRespuestaDto']
+        }
+      }
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:solicitud-invalida */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`)
+       *
+       *     Código propio incorrecto o sin sesión (`type`: `codigo-invalido`, `no-autenticado`)
+       */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:codigo-invalido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /**
+       * @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`)
+       *
+       *     Falta el token CSRF o no coincide, o ninguno de los papeles de la persona puede usar esta operación (`type`: `sesion-expirada`, `papel-sin-permiso`)
+       */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:sesion-expirada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No existe esa marcación (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La marcación ya se corrigió (se corrige la corrección más reciente), la aclaración ya se resolvió o ya tiene una corrección, o la marcación es de la persona que corrige (`horas-propias`) (`type`: `conflicto`, `horas-propias`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:conflicto */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiado-grande */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El cuerpo no va en `application/json`, o su codificación no se admite (`type`: `formato-no-admitido`) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:formato-no-admitido */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Un dato no es válido o falta, la hora todavía no llega o queda a más de 31 días de la original y de cuando se recibió, la aclaración es de otro registro, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Cuenta bloqueada o demasiados intentos; `Retry-After` dice cuántos segundos esperar (`type`: `cuenta-bloqueada`, `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:cuenta-bloqueada */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+    }
+  }
+  MarcacionesController_verFoto: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Id de la marcación que acompaña la foto. */
+        marcacionId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description La imagen JPEG o PNG. */
+      200: {
+        headers: {
+          /** @description Siempre `private, no-store`. */
+          'Cache-Control'?: string
+          [name: string]: unknown
+        }
+        content: {
+          'image/jpeg': Blob
+          'image/png': Blob
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Sin sesión del sistema interno completa, vencida o de una persona que ya no es personal (`type`: `no-autenticado`) */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-autenticado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description Ninguno de los papeles vigentes de la persona puede usar esta operación (`type`: `papel-sin-permiso`) */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:papel-sin-permiso */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description No existe esa marcación o no tiene foto (`type`: `no-encontrado`) */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:no-encontrado */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:validacion */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
+          }
+        }
+      }
+      /** @description Más de 120 peticiones por minuto a esta operación desde la misma dirección IP (en IPv6, la misma red /64); `Retry-After` dice cuántos segundos esperar (`type`: `demasiadas-solicitudes`) */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:demasiadas-solicitudes */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
+      /** @description El almacenamiento falló al leer el archivo, antes de empezar a enviarlo (si el archivo ya no está, es 404). Si falla ya empezado, la conexión se corta (`type`: `error-interno`) */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:error-interno */
             type: string
             title: string
             status: number
@@ -66292,6 +73567,22 @@ export interface operations {
           'application/json': components['schemas']['PaginaDeServiciosDelResidenteRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -66410,7 +73701,7 @@ export interface operations {
           'application/json': components['schemas']['ServicioDelResidenteRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -66474,7 +73765,7 @@ export interface operations {
           }
         }
       }
-      /** @description `servicio-ya-en-camino`: la vivienda ya tiene una revisión del mismo tipo (`revision_pedido` o `revision_inmediata`) sin terminar, la haya pedido quien la haya pedido (`errores` en `tipo`). `vivienda-sin-ubicacion`: la vivienda no tiene su punto en el mapa y el Centinela no sabría a dónde ir (sin `errores`) (`type`: `servicio-ya-en-camino`, `vivienda-sin-ubicacion`) */
+      /** @description `servicio-ya-en-camino`: la vivienda ya tiene una revisión del mismo tipo (`revision_pedido` o `revision_inmediata`) sin terminar, la haya pedido quien la haya pedido (`errores` en `tipo`). `demasiadas-llegadas-seguras`: la vivienda ya tiene 3 Llegadas Seguras sin terminar, las haya pedido quien las haya pedido (`errores` en `tipo`). `vivienda-sin-ubicacion`: la vivienda no tiene su punto en el mapa y el Centinela no sabría a dónde ir (sin `errores`) (`type`: `servicio-ya-en-camino`, `demasiadas-llegadas-seguras`, `vivienda-sin-ubicacion`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -66595,6 +73886,22 @@ export interface operations {
           'application/json': components['schemas']['DetalleDelServicioDelResidenteRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -66713,6 +74020,22 @@ export interface operations {
           'image/jpeg': Blob
           'image/png': Blob
           'video/mp4': Blob
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
@@ -67479,6 +74802,22 @@ export interface operations {
           'application/json': components['schemas']['ModosVacacionesPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -67597,7 +74936,7 @@ export interface operations {
           'application/json': components['schemas']['ModoVacacionesRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -67780,6 +75119,22 @@ export interface operations {
         }
         content?: never
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -67910,6 +75265,22 @@ export interface operations {
           'application/json': components['schemas']['PersonasAutorizadasRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -68037,7 +75408,7 @@ export interface operations {
           'application/json': components['schemas']['PersonaAutorizadaCreadaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -68101,7 +75472,7 @@ export interface operations {
           }
         }
       }
-      /** @description El periodo ya terminó o se canceló (`modo-vacaciones-no-vigente`), o ya tiene todas las personas que admite (`tope-de-personas-autorizadas`). No se autorizó a nadie (`type`: `modo-vacaciones-no-vigente`, `tope-de-personas-autorizadas`) */
+      /** @description El periodo ya terminó o se canceló (`modo-vacaciones-no-vigente`), ya tiene todas las personas que admite (`tope-de-personas-autorizadas`), o la vivienda ya tiene 50 códigos de visita vigentes (`tope-de-codigos-vigentes`, con `errores` en `viviendaId`). No se autorizó a nadie (`type`: `modo-vacaciones-no-vigente`, `tope-de-personas-autorizadas`, `tope-de-codigos-vigentes`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -68114,6 +75485,13 @@ export interface operations {
             status: number
             detail?: string
             instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -68214,6 +75592,22 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
@@ -68399,7 +75793,7 @@ export interface operations {
           }
         }
       }
-      /** @description El servicio no existe o no es del turno abierto en esta tablet (`type`: `no-encontrado`) */
+      /** @description El servicio no existe o es de otro fraccionamiento (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -68415,7 +75809,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet no tiene turno abierto, el servicio es una Llegada Segura, todavía no empieza o se canceló antes de empezar, o el `id` ya pertenece a otro aviso (`errores` señala `id` en ese caso) (`type`: `sin-turno`, `servicio-no-admite-avisos`, `servicio-sin-empezar`, `servicio-cancelado`, `aviso-con-otros-datos`) */
+      /** @description La tablet no tiene turno abierto, el servicio es una Llegada Segura, lo tiene otro turno que sigue abierto, todavía no empieza, se canceló o terminó hace más de 2 horas, o el `id` ya pertenece a otro aviso (`errores` señala `id` en ese caso) (`type`: `sin-turno`, `servicio-no-admite-avisos`, `servicio-de-otro-turno`, `servicio-sin-empezar`, `servicio-cancelado`, `aviso-fuera-de-tiempo`, `aviso-con-otros-datos`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -68539,6 +75933,22 @@ export interface operations {
           'application/json': components['schemas']['AvisosCentinelaPaginaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -68657,7 +76067,7 @@ export interface operations {
           'application/json': components['schemas']['AvisoCentinelaRespuestaDto']
         }
       }
-      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`) */
+      /** @description El cuerpo no se pudo leer: no es un objeto ni una lista en JSON válido (`type`: `solicitud-invalida`). O: La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
       400: {
         headers: {
           [name: string]: unknown
@@ -68833,6 +76243,22 @@ export interface operations {
           'application/json': components['schemas']['CasetasParaLlegadaRespuestaDto']
         }
       }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
       401: {
         headers: {
@@ -68948,6 +76374,22 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RecorridosPaginaRespuestaDto']
+        }
+      }
+      /** @description La petición trae la cookie de sesión y `Bearer` a la vez (`type`: `credenciales-duplicadas`) */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:credenciales-duplicadas */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
         }
       }
       /** @description Sin sesión, o con un token vencido o revocado (`type`: `no-autenticado`) */
