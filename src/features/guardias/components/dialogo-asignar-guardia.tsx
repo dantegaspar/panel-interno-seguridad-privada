@@ -53,6 +53,7 @@ export interface GuardiaParaAsignar {
 interface OpcionFraccionamiento {
   id: string
   nombre: string
+  estaActivo: boolean
 }
 
 interface DialogoAsignarGuardiaProps {
@@ -64,16 +65,30 @@ interface DialogoAsignarGuardiaProps {
 /**
  * Diálogo para asignar un guardia de plantilla a un fraccionamiento.
  * Si la asignación empieza hoy, muestra el PIN una sola vez únicamente en estado local y lo borra al cerrar.
+ * Mientras se envía o se ve el PIN no se cierra con Escape ni con un clic afuera: se perdería sin entregarlo.
  */
 export function DialogoAsignarGuardia({ guardia, fraccionamientos, alCerrar }: DialogoAsignarGuardiaProps) {
+  const [retenido, setRetenido] = useState(false)
+
+  function cerrar() {
+    setRetenido(false)
+    alCerrar()
+  }
+
   return (
-    <Dialog open={guardia !== null} onOpenChange={(sigueAbierto) => !sigueAbierto && alCerrar()}>
-      <DialogContent>
+    <Dialog
+      open={guardia !== null}
+      onOpenChange={(sigueAbierto) => {
+        if (!sigueAbierto && !retenido) cerrar()
+      }}
+    >
+      <DialogContent hideClose={retenido}>
         {guardia ? (
           <ContenidoAsignarGuardia
             guardia={guardia}
             fraccionamientos={fraccionamientos}
-            alCerrar={alCerrar}
+            alRetener={setRetenido}
+            alCerrar={cerrar}
           />
         ) : null}
       </DialogContent>
@@ -84,10 +99,12 @@ export function DialogoAsignarGuardia({ guardia, fraccionamientos, alCerrar }: D
 function ContenidoAsignarGuardia({
   guardia,
   fraccionamientos,
+  alRetener,
   alCerrar,
 }: {
   guardia: GuardiaParaAsignar
   fraccionamientos: readonly OpcionFraccionamiento[]
+  alRetener: (retenido: boolean) => void
   alCerrar: () => void
 }) {
   const { t } = useTranslation(['guardias', 'patrones'])
@@ -110,6 +127,7 @@ function ContenidoAsignarGuardia({
   })
   const { errors } = formulario.formState
   const errorGeneral = useErroresFormularioCodigo(formulario, mutacion, OPCIONES_ERRORES)
+  const fraccionamientosActivos = fraccionamientos.filter((fraccionamiento) => fraccionamiento.estaActivo)
 
   function cerrarLimpiando() {
     window.clearTimeout(temporizadorCopia.current)
@@ -128,10 +146,13 @@ function ContenidoAsignarGuardia({
 
   function enviar(datos: DatosFormularioAsignacionGuardia) {
     if (mutacion.isPending) return
+    alRetener(true)
     mutacion.mutate(
       { guardiaEmpresaId: guardia.id, datos },
       {
+        onError: () => alRetener(false),
         onSuccess: (asignacionCreada) => {
+          alRetener(asignacionCreada.pin !== undefined)
           setResultado(asignacionCreada)
           toast.success(
             t('asignar.toastTitulo', {
@@ -240,7 +261,7 @@ function ContenidoAsignarGuardia({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={VALOR_SELECT_VACIO}>{t('asignar.elegirFraccionamiento')}</SelectItem>
-                {fraccionamientos.map((fraccionamiento) => (
+                {fraccionamientosActivos.map((fraccionamiento) => (
                   <SelectItem key={fraccionamiento.id} value={fraccionamiento.id}>
                     {fraccionamiento.nombre}
                   </SelectItem>

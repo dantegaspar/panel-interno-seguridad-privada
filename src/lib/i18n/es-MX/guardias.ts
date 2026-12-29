@@ -186,7 +186,7 @@ export const guardias = {
     telefono: 'Teléfono',
     telefonoEnCuenta: 'Se administra desde su cuenta',
     curp: 'CURP',
-    curpNoDisponible: 'No disponible',
+    curpNoDisponible: 'No se puede mostrar',
     puesto: 'Puesto',
     fechaAltaLaboral: 'Alta laboral',
     fechaBajaLaboral: 'Baja laboral',
@@ -211,7 +211,7 @@ export const guardias = {
     sinFin: 'Sin fecha de fin',
     rangoFechas: 'Del {{inicio}} al {{fin}}',
     desdeFecha: 'Desde el {{inicio}}',
-    fraccionamientoDesconocido: 'Fraccionamiento no disponible',
+    fraccionamientoDesconocido: 'Fraccionamiento',
     terminadaEn: 'Terminada el {{fecha}}',
     comoTermino: {
       vencimiento: 'Vencimiento',
@@ -239,7 +239,7 @@ export const guardias = {
     pinCopiado: 'Copiado',
     futuraTitulo: 'Asignación programada en {{fraccionamiento}}',
     futuraDescripcion:
-      'Esta asignación empieza el {{inicio}}, por lo que todavía no hay PIN. El guardia se creará en el fraccionamiento ese día; entonces podrá consultarlo ahí.',
+      'Esta asignación empieza el {{inicio}}, por lo que todavía no hay PIN. Ese día el guardia aparecerá en la sección «Guardias» del fraccionamiento; ahí use «Restablecer PIN» para obtener el PIN que le entregará.',
     cerrar: 'Cerrar',
   },
   terminarAsignacion: {
@@ -279,33 +279,5 @@ export const guardias = {
     repetir: 'Repetir baja',
     toastTitulo: 'Guardia dado de baja: {{nombre}}',
     toastIncompleto: 'Baja incompleta: faltan fraccionamientos por terminar',
-  },
-  resumen: {
-    asignados_one: '{{count}} asignado',
-    asignados_other: '{{count}} asignados',
-    sinAsignar_one: '{{count}} sin asignar',
-    sinAsignar_other: '{{count}} sin asignar',
-  },
-  columnas: {
-    guardia: 'Guardia',
-    fraccionamientos: 'Fraccionamientos',
-    turnoHoy: 'Turno de hoy',
-    estado: 'Estado',
-  },
-  estado: { asignado: 'Asignado', 'sin-asignar': 'Sin asignar', baja: 'Dado de baja' },
-  sinTurno: 'Sin turno',
-  sinFraccionamiento: 'Ninguno',
-  retiro: 'Retirado de {{fraccionamiento}}: {{motivo}}',
-  menu: {
-    moverA: 'Asignar a fraccionamiento',
-    movido: '{{nombre}} asignado a {{fraccionamiento}}',
-    historial: 'Ver asistencias',
-    darDeBaja: 'Dar de baja',
-  },
-  baja: {
-    titulo: '¿Dar de baja a {{nombre}}?',
-    queHace: 'Sale de los turnos y pierde el acceso a la tablet. Su historial se conserva.',
-    accion: 'Dar de baja',
-    hecho: '{{nombre}} dado de baja',
   },
 } as const

@@ -350,6 +350,9 @@ describe('PaginaGuardias', () => {
       within(dialogoAsignar).getByText('Entregue este PIN al guardia. No se vuelve a mostrar.'),
     ).toBeInTheDocument()
     expect(within(dialogoAsignar).getByRole('button', { name: 'Copiar' })).toBeInTheDocument()
+    // Escape no lo cierra: el PIN no se puede volver a consultar.
+    await user.keyboard('{Escape}')
+    expect(within(dialogoAsignar).getByText('839201')).toBeInTheDocument()
     expect(
       within(dialogoAsignar).getByText('Esta administración lo retiró anteriormente.'),
     ).toBeInTheDocument()
@@ -364,7 +367,7 @@ describe('PaginaGuardias', () => {
       ),
     ).not.toContain('839201')
 
-    await user.click(within(dialogoAsignar).getAllByRole('button', { name: 'Cerrar' })[0]!)
+    await user.click(within(dialogoAsignar).getByRole('button', { name: 'Cerrar' }))
     await waitFor(() => expect(screen.queryByText('839201')).not.toBeInTheDocument())
     avisoSpy.mockRestore()
   })
@@ -439,7 +442,7 @@ describe('PaginaGuardias', () => {
     await user.click(within(dialogo).getByRole('button', { name: 'Asignar guardia' }))
 
     expect(
-      await within(dialogo).findByText(/todavía no hay PIN\. El guardia se creará en el fraccionamiento/i),
+      await within(dialogo).findByText(/todavía no hay PIN\..*use «Restablecer PIN» para obtener el PIN/i),
     ).toBeInTheDocument()
   })
 

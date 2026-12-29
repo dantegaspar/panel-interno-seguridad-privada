@@ -1,16 +1,3 @@
-export type EstadoGuardia = 'asignado' | 'sin-asignar' | 'baja'
-
-export interface GuardiaMaqueta {
-  id: string
-  numeroEmpleado: string
-  nombre: string
-  fraccionamientos: readonly string[]
-  turnoHoy: string | null
-  estado: EstadoGuardia
-  /** Cuando la administración lo retiró de un fraccionamiento: el motivo que dio. */
-  retiro?: { fraccionamiento: string; motivo: string }
-}
-
 /** Casetas con un hueco en la cobertura de los próximos días. */
 export interface HuecoCobertura {
   id: string

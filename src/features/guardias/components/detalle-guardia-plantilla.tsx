@@ -22,6 +22,7 @@ import {
 interface OpcionFraccionamiento {
   id: string
   nombre: string
+  estaActivo: boolean
 }
 
 interface DetalleGuardiaPlantillaProps {
