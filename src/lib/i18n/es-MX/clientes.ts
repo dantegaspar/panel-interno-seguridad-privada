@@ -103,21 +103,13 @@ export const clientes = {
       'El cliente quedó dado de baja, pero no se completó el cierre en alguno de sus fraccionamientos o la lectura del equipo. Ingrese un código nuevo y repita la baja para terminar.',
     completadaTitulo: 'Baja registrada: {{nombre}}',
     sinEquipo: 'No hay equipo por recuperar para este cliente.',
+    equipoSinLeer:
+      'El cliente quedó dado de baja, pero no se pudo leer si queda equipo por recuperar. También puede verlo en la pestaña Equipo de cada fraccionamiento.',
     equipoTitulo: 'Equipo por recuperar',
     equipoColumnaTipo: 'Equipo',
     equipoColumnaSerie: 'Serie',
     equipoColumnaFraccionamiento: 'Fraccionamiento',
     equipoColumnaModalidad: 'Modalidad',
-    tipoEquipo: {
-      controlador: 'Controlador',
-      lector_tags: 'Lector de tags',
-      tablet: 'Tablet',
-      centinela: 'Centinela',
-    },
-    modalidadEquipo: {
-      renta: 'Renta',
-      prestamo: 'Préstamo',
-    },
     toastTitulo: 'Cliente dado de baja: {{nombre}}',
   },
   reactivacion: {

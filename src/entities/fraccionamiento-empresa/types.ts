@@ -162,6 +162,11 @@ export const esquemaEquipoFraccionamiento = z.object({
 })
 export type EquipoFraccionamiento = z.infer<typeof esquemaEquipoFraccionamiento>
 
+/** Un equipo que la empresa debe recoger, con el nombre del fraccionamiento donde está. */
+export interface EquipoPorRecuperar extends EquipoFraccionamiento {
+  fraccionamiento: string
+}
+
 export const esquemaListaEquiposFraccionamiento = z.object({
   equipos: z.array(esquemaEquipoFraccionamiento),
   pagina: z.number().int(),

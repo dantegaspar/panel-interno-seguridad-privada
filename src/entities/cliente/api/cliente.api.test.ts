@@ -180,23 +180,12 @@ describe('cliente.api', () => {
     })
   })
 
-  it('da de baja a un cliente con equipo (200) y sin equipo (204), y reactiva (204)', async () => {
+  it('da de baja y reactiva a un cliente (204)', async () => {
     let motivoRecibido: unknown
-    let modo = 'conEquipo'
     server.use(
       http.post(`${baseUrl}/empresa/clientes/cli-1/baja`, async ({ request }) => {
         motivoRecibido = await request.json()
-        if (modo === 'sinEquipo') return new HttpResponse(null, { status: 204 })
-        return HttpResponse.json({
-          equipoPorRecuperar: [
-            {
-              tipo: 'tablet',
-              numeroSerie: 'TAB-001',
-              fraccionamiento: 'Bosques del Valle',
-              modalidad: 'renta',
-            },
-          ],
-        })
+        return new HttpResponse(null, { status: 204 })
       }),
       http.post(
         `${baseUrl}/empresa/clientes/cli-1/reactivacion`,
@@ -204,14 +193,10 @@ describe('cliente.api', () => {
       ),
     )
 
-    const conEquipo = await darDeBajaCliente('cli-1', { motivo: 'fin_del_contrato', codigo: '123456' })
+    await expect(
+      darDeBajaCliente('cli-1', { motivo: 'fin_del_contrato', codigo: '123456' }),
+    ).resolves.toBeUndefined()
     expect(motivoRecibido).toEqual({ codigo: '123456', motivo: 'fin_del_contrato' })
-    expect(conEquipo.equipoPorRecuperar).toHaveLength(1)
-
-    modo = 'sinEquipo'
-    const sinEquipo = await darDeBajaCliente('cli-1', { motivo: 'otro', codigo: '654321' })
-    expect(sinEquipo.equipoPorRecuperar).toEqual([])
-
     await expect(reactivarCliente('cli-1', { codigo: '999888' })).resolves.toBeUndefined()
   })
 

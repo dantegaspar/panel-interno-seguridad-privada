@@ -8,6 +8,7 @@ import {
   darDeBajaAdministrador,
   darDeBajaFraccionamiento,
   desconectarEquipoFraccionamiento,
+  listarEquipoPorRecuperarDelCliente,
   listarEquiposFraccionamiento,
   listarFraccionamientos,
   listarTodosLosEquiposFraccionamiento,
@@ -166,6 +167,14 @@ export function useTodosLosEquiposFraccionamiento(fraccionamientoId: string, { e
     queryKey: fraccionamientosEmpresaKeys.equiposTodos(fraccionamientoId),
     queryFn: ({ signal }) => listarTodosLosEquiposFraccionamiento(fraccionamientoId, signal),
     enabled: Boolean(fraccionamientoId) && enabled,
+  })
+}
+
+/** Lo que la empresa debe recoger de un cliente; se pide después de darlo de baja. */
+export function useEquipoPorRecuperarDelCliente(clienteId: string) {
+  return useQuery({
+    queryKey: fraccionamientosEmpresaKeys.porRecuperar(clienteId),
+    queryFn: ({ signal }) => listarEquipoPorRecuperarDelCliente(clienteId, signal),
   })
 }
 

@@ -11,6 +11,7 @@ import {
   type DatosCodigoFraccionamiento,
   type DatosDesconectarEquipo,
   type EquipoFraccionamiento,
+  type EquipoPorRecuperar,
   type FichaFraccionamiento,
   type FraccionamientoResumen,
   type ListaEquiposFraccionamiento,
@@ -154,6 +155,25 @@ export async function listarTodosLosEquiposFraccionamiento(
     todos.push(...respuesta.equipos)
     if (respuesta.equipos.length === 0 || todos.length >= respuesta.total) return todos
   }
+}
+
+/** El equipo por recuperar de todos los fraccionamientos de un cliente dado de baja. */
+export async function listarEquipoPorRecuperarDelCliente(
+  clienteId: string,
+  signal?: AbortSignal,
+): Promise<EquipoPorRecuperar[]> {
+  const fraccionamientos = await listarTodosLosFraccionamientos(signal)
+  const equipoPorFraccionamiento = await Promise.all(
+    fraccionamientos
+      .filter(({ cliente }) => cliente?.clienteId === clienteId)
+      .map(async ({ id, nombre }) => {
+        const equipos = await listarTodosLosEquiposFraccionamiento(id, signal)
+        return equipos
+          .filter(({ estaPorRecuperar }) => estaPorRecuperar)
+          .map((equipo) => ({ ...equipo, fraccionamiento: nombre }))
+      }),
+  )
+  return equipoPorFraccionamiento.flat()
 }
 
 /** Desconecta un equipo en un fraccionamiento dado de baja (204 sin cuerpo). */

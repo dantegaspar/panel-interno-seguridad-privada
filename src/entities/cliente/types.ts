@@ -28,12 +28,6 @@ export const MOTIVOS_BAJA_CLIENTE = [
 ] as const
 export type MotivoBajaCliente = (typeof MOTIVOS_BAJA_CLIENTE)[number]
 
-export const TIPOS_EQUIPO_RECUPERAR = ['controlador', 'lector_tags', 'tablet', 'centinela'] as const
-export type TipoEquipoRecuperar = (typeof TIPOS_EQUIPO_RECUPERAR)[number]
-
-export const MODALIDADES_EQUIPO_RECUPERAR = ['renta', 'prestamo'] as const
-export type ModalidadEquipoRecuperar = (typeof MODALIDADES_EQUIPO_RECUPERAR)[number]
-
 export const esquemaContactoCliente = z.object({
   nombre: z.string(),
   correo: z.string(),
@@ -93,19 +87,6 @@ export const esquemaFichaCliente = esquemaCliente.extend({
   totalDeFraccionamientos: z.number().int(),
 })
 export type FichaCliente = z.infer<typeof esquemaFichaCliente>
-
-export const esquemaEquipoPorRecuperar = z.object({
-  tipo: z.enum(TIPOS_EQUIPO_RECUPERAR),
-  numeroSerie: z.string(),
-  fraccionamiento: z.string(),
-  modalidad: z.enum(MODALIDADES_EQUIPO_RECUPERAR),
-})
-export type EquipoPorRecuperar = z.infer<typeof esquemaEquipoPorRecuperar>
-
-export const esquemaRespuestaBajaCliente = z.object({
-  equipoPorRecuperar: z.array(esquemaEquipoPorRecuperar),
-})
-export type RespuestaBajaCliente = z.infer<typeof esquemaRespuestaBajaCliente>
 
 export const esquemaRespuestaAltaFraccionamiento = z.object({
   fraccionamiento: z.object({
