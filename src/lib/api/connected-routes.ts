@@ -31,7 +31,7 @@ export const CONNECTED_API_ROUTES: readonly { path: ApiRoute; methods: readonly 
   { path: '/empresa/personal/{personalId}/papeles', methods: ['PUT'] },
   { path: '/empresa/personal/{personalId}/baja', methods: ['POST'] },
   { path: '/empresa/fraccionamientos', methods: ['GET'] },
-  { path: '/empresa/fraccionamientos/{fraccionamientoId}', methods: ['GET'] },
+  { path: '/empresa/fraccionamientos/{fraccionamientoId}', methods: ['GET', 'PATCH'] },
   { path: '/empresa/fraccionamientos/{fraccionamientoId}/administradores', methods: ['POST'] },
   {
     path: '/empresa/fraccionamientos/{fraccionamientoId}/administradores/{administradorId}/baja',
@@ -90,6 +90,9 @@ export const CONNECTED_API_ROUTES: readonly { path: ApiRoute; methods: readonly 
   },
   { path: '/empresa/fraccionamientos/{fraccionamientoId}/equipos', methods: ['GET'] },
   { path: '/empresa/fraccionamientos/{fraccionamientoId}/equipos/{equipoId}/desconexion', methods: ['POST'] },
+  { path: '/empresa/guardias/{guardiaEmpresaId}/asignaciones', methods: ['POST'] },
+  { path: '/empresa/guardias/{guardiaEmpresaId}/asignaciones/{asignacionId}/fin', methods: ['POST'] },
+  { path: '/empresa/guardias/{guardiaEmpresaId}/enlace', methods: ['POST'] },
   { path: '/empresa/fraccionamientos/{fraccionamientoId}/guardias', methods: ['GET'] },
   { path: '/empresa/fraccionamientos/{fraccionamientoId}/guardias/{guardiaId}', methods: ['GET'] },
   {

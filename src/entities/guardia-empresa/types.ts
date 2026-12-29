@@ -62,3 +62,57 @@ export const esquemaRestablecerPin = z.object({
   codigo: z.string().regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('guardias:validacion.codigo') }),
 })
 export type DatosRestablecerPin = z.infer<typeof esquemaRestablecerPin>
+
+export const CODIGOS_AVISO_ASIGNACION = ['retirado-antes-por-la-administracion'] as const
+export type CodigoAvisoAsignacion = (typeof CODIGOS_AVISO_ASIGNACION)[number]
+
+export const MOTIVOS_FIN_ASIGNACION = [
+  'vencimiento',
+  'fin_por_coordinacion',
+  'baja_en_la_empresa',
+  'retiro_por_la_administracion',
+] as const
+export type MotivoFinAsignacion = (typeof MOTIVOS_FIN_ASIGNACION)[number]
+
+export const esquemaAvisoAsignacion = z.object({
+  codigo: z.enum(CODIGOS_AVISO_ASIGNACION),
+  texto: z.string(),
+})
+export type AvisoAsignacion = z.infer<typeof esquemaAvisoAsignacion>
+
+export const esquemaAsignacionConAvisos = z.object({
+  id: z.string(),
+  fraccionamientoId: z.string(),
+  guardiaId: z.string().nullable(),
+  inicio: z.string(),
+  fin: z.string().nullable(),
+  terminadaEn: z.string().nullable(),
+  comoTermino: z.enum(MOTIVOS_FIN_ASIGNACION).nullable(),
+  avisos: z.array(esquemaAvisoAsignacion),
+})
+export type AsignacionConAvisos = z.infer<typeof esquemaAsignacionConAvisos>
+
+export const esquemaAsignacionCreada = esquemaAsignacionConAvisos.extend({
+  pin: z.string().optional(),
+})
+export type AsignacionCreada = z.infer<typeof esquemaAsignacionCreada>
+
+export const esquemaCrearAsignacionGuardia = z.object({
+  fraccionamientoId: z.string().min(1),
+  inicio: z.string().min(1),
+  fin: z.string().nullable().optional(),
+  codigo: z.string().regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('guardias:validacion.codigo') }),
+})
+export type DatosCrearAsignacionGuardia = z.infer<typeof esquemaCrearAsignacionGuardia>
+
+export const esquemaEnlazarGuardia = z.object({
+  fraccionamientoId: z.string().min(1),
+  guardiaId: z.string().min(1),
+  codigo: z.string().regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('guardias:validacion.codigo') }),
+})
+export type DatosEnlazarGuardia = z.infer<typeof esquemaEnlazarGuardia>
+
+export const esquemaTerminarAsignacionGuardia = z.object({
+  codigo: z.string().regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('guardias:validacion.codigo') }),
+})
+export type DatosTerminarAsignacionGuardia = z.infer<typeof esquemaTerminarAsignacionGuardia>

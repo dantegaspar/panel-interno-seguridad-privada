@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createMswServer } from '@/lib/testing/msw-server'
 
 import {
+  actualizarPermiteGuardiasPropios,
   cambiarContratoFraccionamiento,
   darDeAltaAdministrador,
   darDeBajaAdministrador,
@@ -255,5 +256,86 @@ describe('fraccionamientos-empresa.api', () => {
     expect(rutaRecibida).toBe(`${baseUrl}/empresa/fraccionamientos/f-1/cambio-contrato`)
     expect(cuerpoRecibido).toEqual({ codigo: '123456', contratoId: 'con-9' })
     expect(ficha.cliente).toEqual({ clienteId: 'cli-2', razonSocial: 'Grupo Nuevo' })
+    expect(ficha.fraccionamiento.permiteGuardiasPropios).toBe(false)
+  })
+
+  it('actualiza permiteGuardiasPropios con PATCH estricto y valida el booleano devuelto', async () => {
+    let metodo = ''
+    let ruta = ''
+    let cuerpo: unknown
+    server.use(
+      http.patch(`${baseUrl}/empresa/fraccionamientos/f-1`, async ({ request }) => {
+        metodo = request.method
+        ruta = request.url
+        cuerpo = await request.json()
+        return HttpResponse.json({
+          fraccionamiento: {
+            id: 'f-1',
+            nombre: 'Altavista',
+            domicilio: {
+              calle: 'Av. Reforma',
+              numeroExterior: '100',
+              numeroInterior: null,
+              colonia: 'Centro',
+              codigoPostal: '72000',
+              municipio: 'Puebla',
+              entidadFederativaClave: '21',
+            },
+            zonaHoraria: 'America/Mexico_City',
+            estaActivo: true,
+            creadoEn: '2026-10-01T15:00:00Z',
+            actualizadoEn: '2026-12-29T15:00:00Z',
+            tienePerimetro: true,
+            permiteGuardiasPropios: true,
+          },
+          cliente: null,
+          administradores: [],
+        })
+      }),
+    )
+
+    const ficha = await actualizarPermiteGuardiasPropios('f-1', {
+      codigo: '654321',
+      permiteGuardiasPropios: true,
+    })
+
+    expect(metodo).toBe('PATCH')
+    expect(ruta).toBe(`${baseUrl}/empresa/fraccionamientos/f-1`)
+    expect(cuerpo).toEqual({ codigo: '654321', permiteGuardiasPropios: true })
+    expect(ficha.fraccionamiento.permiteGuardiasPropios).toBe(true)
+  })
+
+  it('rechaza si permiteGuardiasPropios no es booleano', async () => {
+    server.use(
+      http.patch(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json({
+          fraccionamiento: {
+            id: 'f-1',
+            nombre: 'Altavista',
+            domicilio: {
+              calle: 'Av. Reforma',
+              numeroExterior: '100',
+              numeroInterior: null,
+              colonia: 'Centro',
+              codigoPostal: '72000',
+              municipio: 'Puebla',
+              entidadFederativaClave: '21',
+            },
+            zonaHoraria: 'America/Mexico_City',
+            estaActivo: true,
+            creadoEn: '2026-10-01T15:00:00Z',
+            actualizadoEn: '2026-12-29T15:00:00Z',
+            tienePerimetro: true,
+            permiteGuardiasPropios: 'si',
+          },
+          cliente: null,
+          administradores: [],
+        }),
+      ),
+    )
+
+    await expect(
+      actualizarPermiteGuardiasPropios('f-1', { codigo: '123456', permiteGuardiasPropios: true }),
+    ).rejects.toThrow()
   })
 })

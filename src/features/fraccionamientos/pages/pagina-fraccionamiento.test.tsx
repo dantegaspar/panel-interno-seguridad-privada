@@ -77,7 +77,10 @@ function renderizar(papeles: Papel[], rutaInicial = '/fraccionamientos/f-1') {
   }
 }
 
-function crearFicha({ estaActivo = true }: { estaActivo?: boolean } = {}) {
+function crearFicha({
+  estaActivo = true,
+  permiteGuardiasPropios = false,
+}: { estaActivo?: boolean; permiteGuardiasPropios?: boolean } = {}) {
   return {
     fraccionamiento: {
       id: 'f-1',
@@ -96,6 +99,7 @@ function crearFicha({ estaActivo = true }: { estaActivo?: boolean } = {}) {
       creadoEn: '2026-10-01T15:00:00Z',
       actualizadoEn: '2026-10-01T15:00:00Z',
       tienePerimetro: true,
+      permiteGuardiasPropios,
     },
     cliente: null,
     administradores: [],
@@ -1248,5 +1252,130 @@ describe('PaginaFraccionamiento', () => {
     await elegirOpcion(user, selectorOrden, /Reemplazo/i)
     expect(await within(dialogo).findByText(/Controlador nuevo \(sin datos\)/i)).toBeInTheDocument()
     expect(within(dialogo).queryByText(/id-secreto-nuevo/)).not.toBeInTheDocument()
+  })
+
+  it('muestra el interruptor Permitir guardias propios, valida código y evita doble envío', async () => {
+    let permite = false
+    let llamadasPatch = 0
+    const cuerpos: unknown[] = []
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json(crearFicha({ permiteGuardiasPropios: permite })),
+      ),
+      http.patch(`${baseUrl}/empresa/fraccionamientos/f-1`, async ({ request }) => {
+        llamadasPatch += 1
+        const body = (await request.json()) as { codigo: string; permiteGuardiasPropios: boolean }
+        cuerpos.push(body)
+        if (llamadasPatch === 1) {
+          return problemHttpResponse(401, 'codigo-invalido', { detail: 'El código no es válido.' })
+        }
+        await new Promise((resolve) => setTimeout(resolve, 40))
+        permite = body.permiteGuardiasPropios
+        return HttpResponse.json(crearFicha({ permiteGuardiasPropios: permite }))
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    expect(
+      await screen.findByText('El fraccionamiento podrá dar de alta a sus propios guardias desde su panel.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Solo la empresa')).toBeInTheDocument()
+
+    const interruptor = screen.getByRole('switch', { name: 'Permitir guardias propios' })
+    expect(interruptor).toHaveAttribute('aria-checked', 'false')
+
+    await user.click(interruptor)
+    const dialogo = await screen.findByRole('dialog')
+    const campoCodigo = within(dialogo).getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '000000')
+    await user.click(within(dialogo).getByRole('button', { name: 'Permitir guardias propios' }))
+
+    expect(await within(dialogo).findByText('El código no es válido.')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+    await waitFor(() => expect(campoCodigo).toHaveFocus())
+
+    await user.type(campoCodigo, '123456')
+    const botonEnviar = within(dialogo).getByRole('button', { name: 'Permitir guardias propios' })
+    await user.dblClick(botonEnviar)
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(llamadasPatch).toBe(2)
+    expect(cuerpos).toEqual([
+      { codigo: '000000', permiteGuardiasPropios: true },
+      { codigo: '123456', permiteGuardiasPropios: true },
+    ])
+    expect(screen.getByRole('switch', { name: 'Permitir guardias propios' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    expect(screen.getByText('Permitido')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('switch', { name: 'Permitir guardias propios' }))
+    const dialogoApagar = await screen.findByRole('dialog')
+    await user.type(within(dialogoApagar).getByLabelText(/Código de su autenticador/i), '654321')
+    await user.click(within(dialogoApagar).getByRole('button', { name: 'Desactivar guardias propios' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('switch', { name: 'Permitir guardias propios' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    )
+    expect(screen.getByText('Solo la empresa')).toBeInTheDocument()
+  })
+
+  it('oculta el interruptor Permitir guardias propios a papeles sin permiso de operación', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json(crearFicha({ permiteGuardiasPropios: true })),
+      ),
+    )
+
+    renderizar(['soporte'])
+
+    expect(await screen.findByText('Permitir guardias propios')).toBeInTheDocument()
+    expect(
+      screen.getByText('El fraccionamiento podrá dar de alta a sus propios guardias desde su panel.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Permitido')).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Permitir guardias propios' })).not.toBeInTheDocument()
+  })
+
+  it('mantiene el diálogo abierto ante error del servicio al cambiar guardias propios y permite reintentar', async () => {
+    let fallo = true
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/f-1`, () =>
+        HttpResponse.json(crearFicha({ permiteGuardiasPropios: false })),
+      ),
+      http.patch(`${baseUrl}/empresa/fraccionamientos/f-1`, () => {
+        if (fallo) {
+          fallo = false
+          return problemHttpResponse(500, 'error-interno')
+        }
+        return HttpResponse.json(crearFicha({ permiteGuardiasPropios: true }))
+      }),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['direccion'])
+
+    await user.click(await screen.findByRole('switch', { name: 'Permitir guardias propios' }))
+    const dialogo = await screen.findByRole('dialog')
+    const campoCodigo = within(dialogo).getByLabelText(/Código de su autenticador/i)
+    await user.type(campoCodigo, '123456')
+    await user.click(within(dialogo).getByRole('button', { name: 'Permitir guardias propios' }))
+
+    expect(await within(dialogo).findByRole('alert')).toBeInTheDocument()
+    expect(campoCodigo).toHaveValue('')
+
+    await user.type(campoCodigo, '654321')
+    await user.click(within(dialogo).getByRole('button', { name: 'Permitir guardias propios' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('switch', { name: 'Permitir guardias propios' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
   })
 })

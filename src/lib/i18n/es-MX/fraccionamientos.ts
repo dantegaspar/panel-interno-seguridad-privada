@@ -78,6 +78,22 @@ export const fraccionamientos = {
     enviar: 'Reactivar fraccionamiento',
     toastTitulo: 'Fraccionamiento reactivado: {{nombre}}',
   },
+  guardiasPropios: {
+    etiqueta: 'Permitir guardias propios',
+    descripcion: 'El fraccionamiento podrá dar de alta a sus propios guardias desde su panel.',
+    estadoSi: 'Permitido',
+    estadoNo: 'Solo la empresa',
+    tituloActivar: 'Permitir guardias propios en {{nombre}}',
+    tituloDesactivar: 'Desactivar guardias propios en {{nombre}}',
+    avisoActivar:
+      'La administración del fraccionamiento podrá dar de alta y editar guardias propios desde su panel.',
+    avisoDesactivar:
+      'La administración del fraccionamiento ya no podrá dar de alta ni editar guardias propios. Podrá seguir consultándolos, restablecer su PIN y registrar retiros.',
+    enviarActivar: 'Permitir guardias propios',
+    enviarDesactivar: 'Desactivar guardias propios',
+    toastActivado: 'Guardias propios permitidos en {{nombre}}',
+    toastDesactivado: 'Guardias propios desactivados en {{nombre}}',
+  },
   equipos: {
     total_one: '{{count}} equipo asignado',
     total_other: '{{count}} equipos asignados',

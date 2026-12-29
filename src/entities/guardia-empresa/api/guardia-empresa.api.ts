@@ -1,11 +1,18 @@
 import { apiClient } from '@/lib/api/client'
 
 import {
+  esquemaAsignacionConAvisos,
+  esquemaAsignacionCreada,
   esquemaGuardiaFraccionamiento,
   esquemaListaGuardiasFraccionamiento,
   esquemaListaRetirosGuardia,
   esquemaRespuestaRestablecerPin,
+  type AsignacionConAvisos,
+  type AsignacionCreada,
+  type DatosCrearAsignacionGuardia,
+  type DatosEnlazarGuardia,
   type DatosRestablecerPin,
+  type DatosTerminarAsignacionGuardia,
   type GuardiaFraccionamiento,
   type ListaGuardiasFraccionamiento,
   type ListaRetirosGuardia,
@@ -69,4 +76,50 @@ export async function restablecerPinGuardia(
     },
   )
   return esquemaRespuestaRestablecerPin.parse(respuesta)
+}
+
+/** Asigna un guardia de la plantilla a un fraccionamiento; devuelve el PIN una sola vez si empieza hoy. */
+export async function asignarGuardiaPlantilla(
+  guardiaEmpresaId: string,
+  datos: DatosCrearAsignacionGuardia,
+): Promise<AsignacionCreada> {
+  const fin = datos.fin?.trim()
+  const respuesta = await apiClient.POST('/empresa/guardias/{guardiaEmpresaId}/asignaciones', {
+    params: { path: { guardiaEmpresaId } },
+    body: {
+      codigo: datos.codigo,
+      fraccionamientoId: datos.fraccionamientoId,
+      inicio: datos.inicio,
+      ...(fin ? { fin } : {}),
+    },
+  })
+  return esquemaAsignacionCreada.parse(respuesta)
+}
+
+/** Termina de inmediato una asignación vigente de un guardia de la plantilla (204 sin cuerpo). */
+export async function terminarAsignacionGuardia(
+  guardiaEmpresaId: string,
+  asignacionId: string,
+  datos: DatosTerminarAsignacionGuardia,
+): Promise<void> {
+  await apiClient.POST('/empresa/guardias/{guardiaEmpresaId}/asignaciones/{asignacionId}/fin', {
+    params: { path: { guardiaEmpresaId, asignacionId } },
+    body: { codigo: datos.codigo },
+  })
+}
+
+/** Enlaza un guardia ya existente en un fraccionamiento con un guardia de la plantilla sin cambiar su PIN. */
+export async function enlazarGuardiaPlantilla(
+  guardiaEmpresaId: string,
+  datos: DatosEnlazarGuardia,
+): Promise<AsignacionConAvisos> {
+  const respuesta = await apiClient.POST('/empresa/guardias/{guardiaEmpresaId}/enlace', {
+    params: { path: { guardiaEmpresaId } },
+    body: {
+      codigo: datos.codigo,
+      fraccionamientoId: datos.fraccionamientoId,
+      guardiaId: datos.guardiaId,
+    },
+  })
+  return esquemaAsignacionConAvisos.parse(respuesta)
 }

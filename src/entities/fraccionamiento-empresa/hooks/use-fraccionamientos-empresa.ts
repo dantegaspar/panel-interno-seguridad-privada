@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ApiError } from '@/lib/api/client'
 
 import {
+  actualizarPermiteGuardiasPropios,
   cambiarContratoFraccionamiento,
   darDeAltaAdministrador,
   darDeBajaAdministrador,
@@ -24,6 +25,7 @@ import type {
   DatosCambioContrato,
   DatosCodigoFraccionamiento,
   DatosDesconectarEquipo,
+  DatosPermiteGuardiasPropios,
 } from '../types'
 import { fraccionamientosEmpresaKeys } from './fraccionamientos-empresa.keys'
 
@@ -144,6 +146,21 @@ export function useCambiarContratoFraccionamiento(fraccionamientoId: string) {
         queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() }),
         queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.ficha(fraccionamientoId) }),
       ])
+    },
+  })
+}
+
+/** Activa o desactiva si el fraccionamiento puede administrar sus propios guardias. */
+export function useActualizarPermiteGuardiasPropios(fraccionamientoId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosPermiteGuardiasPropios) =>
+      actualizarPermiteGuardiasPropios(fraccionamientoId, datos),
+    onSuccess: async (fichaActualizada) => {
+      queryClient.setQueryData(fraccionamientosEmpresaKeys.ficha(fraccionamientoId), fichaActualizada)
+      await queryClient.invalidateQueries({ queryKey: fraccionamientosEmpresaKeys.listas() })
     },
   })
 }

@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { createMswServer } from '@/lib/testing/msw-server'
 
 import {
+  asignarGuardiaPlantilla,
+  enlazarGuardiaPlantilla,
   listarGuardiasFraccionamiento,
   listarRetirosGuardia,
   obtenerGuardiaFraccionamiento,
   restablecerPinGuardia,
+  terminarAsignacionGuardia,
 } from './guardia-empresa.api'
 
 const baseUrl = `${window.location.origin}/api/v1`
@@ -145,5 +148,145 @@ describe('guardia-empresa.api', () => {
     )
 
     await expect(listarRetirosGuardia({ pagina: 1 })).rejects.toThrow()
+  })
+
+  it('asigna un guardia de plantilla y devuelve el PIN único con avisos cuando empieza hoy', async () => {
+    const cuerpos: unknown[] = []
+    server.use(
+      http.post(`${baseUrl}/empresa/guardias/ge-1/asignaciones`, async ({ request }) => {
+        const body = (await request.json()) as { fin?: string }
+        cuerpos.push(body)
+        if (!body.fin) {
+          return HttpResponse.json(
+            {
+              id: 'asig-1',
+              fraccionamientoId: 'f-1',
+              guardiaId: 'g-1',
+              inicio: '2026-12-29',
+              fin: null,
+              terminadaEn: null,
+              comoTermino: null,
+              avisos: [
+                {
+                  codigo: 'retirado-antes-por-la-administracion',
+                  texto: 'La administración retiró a este guardia anteriormente.',
+                },
+              ],
+              pin: '739104',
+            },
+            { status: 201 },
+          )
+        }
+        return HttpResponse.json(
+          {
+            id: 'asig-2',
+            fraccionamientoId: 'f-1',
+            guardiaId: null,
+            inicio: '2027-01-05',
+            fin: body.fin,
+            terminadaEn: null,
+            comoTermino: null,
+            avisos: [],
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    const inmediata = await asignarGuardiaPlantilla('ge-1', {
+      fraccionamientoId: 'f-1',
+      inicio: '2026-12-29',
+      fin: '',
+      codigo: '123456',
+    })
+    const futura = await asignarGuardiaPlantilla('ge-1', {
+      fraccionamientoId: 'f-1',
+      inicio: '2027-01-05',
+      fin: '2027-01-31',
+      codigo: '654321',
+    })
+
+    expect(cuerpos).toEqual([
+      { codigo: '123456', fraccionamientoId: 'f-1', inicio: '2026-12-29' },
+      { codigo: '654321', fraccionamientoId: 'f-1', inicio: '2027-01-05', fin: '2027-01-31' },
+    ])
+    expect(inmediata.pin).toBe('739104')
+    expect(inmediata.avisos[0]?.codigo).toBe('retirado-antes-por-la-administracion')
+    expect(futura.pin).toBeUndefined()
+    expect(futura.guardiaId).toBeNull()
+  })
+
+  it('termina una asignación con código y acepta 204 sin cuerpo', async () => {
+    let cuerpoRecibido: unknown
+    server.use(
+      http.post(`${baseUrl}/empresa/guardias/ge-1/asignaciones/asig-1/fin`, async ({ request }) => {
+        cuerpoRecibido = await request.json()
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+
+    await expect(terminarAsignacionGuardia('ge-1', 'asig-1', { codigo: '112233' })).resolves.toBeUndefined()
+    expect(cuerpoRecibido).toEqual({ codigo: '112233' })
+  })
+
+  it('enlaza un guardia existente y valida los avisos', async () => {
+    let cuerpoRecibido: unknown
+    server.use(
+      http.post(`${baseUrl}/empresa/guardias/ge-1/enlace`, async ({ request }) => {
+        cuerpoRecibido = await request.json()
+        return HttpResponse.json(
+          {
+            id: 'asig-3',
+            fraccionamientoId: 'f-1',
+            guardiaId: 'g-9',
+            inicio: '2026-12-29',
+            fin: null,
+            terminadaEn: null,
+            comoTermino: null,
+            avisos: [
+              {
+                codigo: 'retirado-antes-por-la-administracion',
+                texto: 'Aviso previo.',
+              },
+            ],
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    const resultado = await enlazarGuardiaPlantilla('ge-1', {
+      fraccionamientoId: 'f-1',
+      guardiaId: 'g-9',
+      codigo: '445566',
+    })
+
+    expect(cuerpoRecibido).toEqual({ codigo: '445566', fraccionamientoId: 'f-1', guardiaId: 'g-9' })
+    expect(resultado.guardiaId).toBe('g-9')
+    expect(resultado.avisos).toHaveLength(1)
+  })
+
+  it('rechaza valores de comoTermino fuera del contrato', async () => {
+    server.use(
+      http.post(`${baseUrl}/empresa/guardias/ge-1/enlace`, () =>
+        HttpResponse.json(
+          {
+            id: 'asig-3',
+            fraccionamientoId: 'f-1',
+            guardiaId: 'g-9',
+            inicio: '2026-12-29',
+            fin: null,
+            terminadaEn: null,
+            comoTermino: 'otro_no_valido',
+            avisos: [],
+          },
+          { status: 201 },
+        ),
+      ),
+    )
+
+    await expect(
+      enlazarGuardiaPlantilla('ge-1', { fraccionamientoId: 'f-1', guardiaId: 'g-9', codigo: '445566' }),
+    ).rejects.toThrow()
   })
 })

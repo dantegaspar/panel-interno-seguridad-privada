@@ -68,11 +68,21 @@ export const esquemaFichaFraccionamiento = z.object({
     creadoEn: z.string(),
     actualizadoEn: z.string(),
     tienePerimetro: z.boolean(),
+    // Tipo local temporal: falta en contracts/api/openapi.json hasta que se actualice el contrato fijado.
+    permiteGuardiasPropios: z.boolean().default(false),
   }),
   cliente: esquemaClienteFraccionamiento.nullable(),
   administradores: z.array(esquemaAdministradorFraccionamiento),
 })
 export type FichaFraccionamiento = z.infer<typeof esquemaFichaFraccionamiento>
+
+export const esquemaPermiteGuardiasPropios = z.object({
+  permiteGuardiasPropios: z.boolean(),
+  codigo: z
+    .string()
+    .regex(REGEXP_CODIGO_AUTENTICADOR, { error: () => i18n.t('fraccionamientos:validacion.codigo') }),
+})
+export type DatosPermiteGuardiasPropios = z.infer<typeof esquemaPermiteGuardiasPropios>
 
 export const esquemaRespuestaAltaAdministrador = z.object({
   id: z.string(),

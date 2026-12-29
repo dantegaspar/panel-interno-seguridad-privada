@@ -1,5 +1,5 @@
 import { UserPlus } from 'lucide-react'
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useId, useState, type ReactNode } from 'react'
 
 import type {
   AdministradorFraccionamiento,
@@ -10,6 +10,7 @@ import { formatDateTime } from '@/utils/format'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Switch } from '@/components/ui/switch'
 import { ChipEstado } from '@/components/patterns/chip-estado'
 import { LienzoSeccion } from '@/components/patterns/lienzo'
 
@@ -18,6 +19,7 @@ import { DialogoAltaAdministrador } from './dialogo-alta-administrador'
 import { DialogoBajaAdministrador } from './dialogo-baja-administrador'
 import { DialogoBajaFraccionamiento } from './dialogo-baja-fraccionamiento'
 import { DialogoCambioContrato } from './dialogo-cambio-contrato'
+import { DialogoGuardiasPropios } from './dialogo-guardias-propios'
 import { DialogoReactivarFraccionamiento } from './dialogo-reactivar-fraccionamiento'
 import { DialogoReenviarEnlace } from './dialogo-reenviar-enlace'
 
@@ -26,23 +28,28 @@ interface SeccionDatosProps {
   puedeGestionarAdministradores: boolean
   puedeReenviarEnlace: boolean
   puedeCambiarContrato: boolean
+  puedeGestionarGuardiasPropios: boolean
   esDireccion: boolean
 }
 
-/** Pestaña Datos del fraccionamiento: ficha general, baja/reactivación y administradores vigentes. */
+/** Pestaña Datos del fraccionamiento: ficha general, guardias propios, baja/reactivación y administradores vigentes. */
 export function SeccionDatos({
   ficha,
   puedeGestionarAdministradores,
   puedeReenviarEnlace,
   puedeCambiarContrato,
+  puedeGestionarGuardiasPropios,
   esDireccion,
 }: SeccionDatosProps) {
   const { t } = useTranslation('fraccionamientos')
   const { fraccionamiento, cliente, administradores } = ficha
+  const idEtiquetaGuardiasPropios = useId()
+  const idDescripcionGuardiasPropios = useId()
   const [altaAdminAbierta, setAltaAdminAbierta] = useState(false)
   const [adminABaja, setAdminABaja] = useState<AdministradorFraccionamiento | null>(null)
   const [adminEnlace, setAdminEnlace] = useState<AdministradorFraccionamiento | null>(null)
   const [cambioContratoAbierto, setCambioContratoAbierto] = useState(false)
+  const [nuevoGuardiasPropios, setNuevoGuardiasPropios] = useState<boolean | null>(null)
   const [bajaFraccAbierta, setBajaFraccAbierta] = useState(false)
   const [reactivarAbierta, setReactivarAbierta] = useState(false)
   const [bajaPendienteSesiones, setBajaPendienteSesiones] = useState(false)
@@ -91,6 +98,13 @@ export function SeccionDatos({
                 {fraccionamiento.tienePerimetro ? t('detalle.perimetroSi') : t('detalle.perimetroNo')}
               </Dato>
               <Dato etiqueta={t('detalle.fechaAlta')}>{formatDateTime(fraccionamiento.creadoEn)}</Dato>
+              <FilaGuardiasPropios
+                permite={fraccionamiento.permiteGuardiasPropios}
+                puedeGestionar={puedeGestionarGuardiasPropios}
+                idEtiqueta={idEtiquetaGuardiasPropios}
+                idDescripcion={idDescripcionGuardiasPropios}
+                alCambiar={setNuevoGuardiasPropios}
+              />
             </dl>
           </CardContent>
         </Card>
@@ -138,6 +152,12 @@ export function SeccionDatos({
         tieneCliente={cliente !== null}
         abierto={cambioContratoAbierto}
         alCerrar={() => setCambioContratoAbierto(false)}
+      />
+      <DialogoGuardiasPropios
+        fraccionamientoId={fraccionamiento.id}
+        nombre={fraccionamiento.nombre}
+        nuevoValor={nuevoGuardiasPropios}
+        alCerrar={() => setNuevoGuardiasPropios(null)}
       />
       <DialogoBajaFraccionamiento
         fraccionamientoId={fraccionamiento.id}
@@ -221,6 +241,47 @@ function ListaAdministradores({
         ))}
       </ul>
     </Card>
+  )
+}
+
+function FilaGuardiasPropios({
+  permite,
+  puedeGestionar,
+  idEtiqueta,
+  idDescripcion,
+  alCambiar,
+}: {
+  permite: boolean
+  puedeGestionar: boolean
+  idEtiqueta: string
+  idDescripcion: string
+  alCambiar: (valor: boolean) => void
+}) {
+  const { t } = useTranslation('fraccionamientos')
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 py-2.5">
+      <dt className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span id={idEtiqueta} className="text-texto">
+          {t('guardiasPropios.etiqueta')}
+        </span>
+        <span id={idDescripcion} className="text-xs text-texto-suave">
+          {t('guardiasPropios.descripcion')}
+        </span>
+      </dt>
+      <dd className="flex shrink-0 items-center gap-2">
+        <ChipEstado tono={permite ? 'exito' : 'neutro'}>
+          {permite ? t('guardiasPropios.estadoSi') : t('guardiasPropios.estadoNo')}
+        </ChipEstado>
+        {puedeGestionar ? (
+          <Switch
+            checked={permite}
+            aria-labelledby={idEtiqueta}
+            aria-describedby={idDescripcion}
+            onCheckedChange={alCambiar}
+          />
+        ) : null}
+      </dd>
+    </div>
   )
 }
 
