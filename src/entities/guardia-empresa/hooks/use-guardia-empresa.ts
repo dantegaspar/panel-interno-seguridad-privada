@@ -1,22 +1,95 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  actualizarGuardiaEmpresa,
   asignarGuardiaPlantilla,
+  darDeAltaGuardiaEmpresa,
+  darDeBajaGuardiaEmpresa,
   enlazarGuardiaPlantilla,
+  listarGuardiasEmpresa,
   listarGuardiasFraccionamiento,
   listarRetirosGuardia,
+  obtenerFichaGuardiaEmpresa,
   obtenerGuardiaFraccionamiento,
   POR_PAGINA_GUARDIAS,
   restablecerPinGuardia,
   terminarAsignacionGuardia,
 } from '../api/guardia-empresa.api'
 import type {
+  CuerpoCambioGuardiaEmpresa,
+  DatosAltaGuardiaEmpresa,
+  DatosBajaGuardiaEmpresa,
   DatosCrearAsignacionGuardia,
   DatosEnlazarGuardia,
   DatosRestablecerPin,
   DatosTerminarAsignacionGuardia,
+  FiltrosPlantillaGuardias,
 } from '../types'
 import { guardiaEmpresaKeys } from './guardia-empresa.keys'
+
+export function useListaGuardiasEmpresa(filtros: FiltrosPlantillaGuardias, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: guardiaEmpresaKeys.listaPlantilla(filtros),
+    queryFn: ({ signal }) => listarGuardiasEmpresa(filtros, signal),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+export function useFichaGuardiaEmpresa(guardiaEmpresaId: string | null, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: guardiaEmpresaKeys.fichaPlantilla(guardiaEmpresaId ?? ''),
+    queryFn: ({ signal }) => obtenerFichaGuardiaEmpresa(guardiaEmpresaId!, signal),
+    enabled: Boolean(guardiaEmpresaId) && enabled,
+  })
+}
+
+/** Alta en la plantilla: silenciosa y `gcTime: 0` para no retener código ni CURP en caché. */
+export function useDarDeAltaGuardiaEmpresa() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: (datos: DatosAltaGuardiaEmpresa) => darDeAltaGuardiaEmpresa(datos),
+    onSuccess: async (ficha) => {
+      queryClient.setQueryData(guardiaEmpresaKeys.fichaPlantilla(ficha.id), ficha)
+      await queryClient.invalidateQueries({ queryKey: guardiaEmpresaKeys.plantilla() })
+    },
+  })
+}
+
+/** Edición de datos en la plantilla; actualiza la ficha aunque queden fraccionamientos pendientes. */
+export function useActualizarGuardiaEmpresa() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: ({
+      guardiaEmpresaId,
+      cuerpo,
+    }: {
+      guardiaEmpresaId: string
+      cuerpo: CuerpoCambioGuardiaEmpresa
+    }) => actualizarGuardiaEmpresa(guardiaEmpresaId, cuerpo),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: guardiaEmpresaKeys.all })
+    },
+  })
+}
+
+/** Baja en la empresa; refresca plantilla y fraccionamientos aunque quede incompleta. */
+export function useDarDeBajaGuardiaEmpresa() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { silent: true },
+    gcTime: 0,
+    mutationFn: ({ guardiaEmpresaId, datos }: { guardiaEmpresaId: string; datos: DatosBajaGuardiaEmpresa }) =>
+      darDeBajaGuardiaEmpresa(guardiaEmpresaId, datos),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: guardiaEmpresaKeys.all })
+    },
+  })
+}
 
 export function useListaRetirosGuardia(
   pagina: number,
@@ -85,10 +158,18 @@ export function useAsignarGuardiaPlantilla() {
       guardiaEmpresaId: string
       datos: DatosCrearAsignacionGuardia
     }) => asignarGuardiaPlantilla(guardiaEmpresaId, datos),
-    onSuccess: async (_respuesta, { datos }) => {
-      await queryClient.invalidateQueries({
-        queryKey: guardiaEmpresaKeys.guardias(datos.fraccionamientoId),
-      })
+    onSuccess: async (_respuesta, { guardiaEmpresaId, datos }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.guardias(datos.fraccionamientoId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.plantilla(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.fichaPlantilla(guardiaEmpresaId),
+        }),
+      ])
     },
   })
 }
@@ -122,10 +203,18 @@ export function useEnlazarGuardiaPlantilla() {
     gcTime: 0,
     mutationFn: ({ guardiaEmpresaId, datos }: { guardiaEmpresaId: string; datos: DatosEnlazarGuardia }) =>
       enlazarGuardiaPlantilla(guardiaEmpresaId, datos),
-    onSuccess: async (_respuesta, { datos }) => {
-      await queryClient.invalidateQueries({
-        queryKey: guardiaEmpresaKeys.guardias(datos.fraccionamientoId),
-      })
+    onSuccess: async (_respuesta, { guardiaEmpresaId, datos }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.guardias(datos.fraccionamientoId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.plantilla(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: guardiaEmpresaKeys.fichaPlantilla(guardiaEmpresaId),
+        }),
+      ])
     },
   })
 }

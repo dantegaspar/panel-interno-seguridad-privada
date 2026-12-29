@@ -66,7 +66,7 @@ const ELEMENTOS_NAVEGACION: readonly ElementoNavegacion[] = [
     seccion: 'guardias',
     a: '/guardias',
     icono: ShieldCheck,
-    consulta: '/empresa/retiros-guardia',
+    consulta: '/empresa/guardias',
   },
   {
     seccion: 'jornada',

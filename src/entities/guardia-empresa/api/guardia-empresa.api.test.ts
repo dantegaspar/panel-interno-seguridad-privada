@@ -4,10 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { createMswServer } from '@/lib/testing/msw-server'
 
 import {
+  actualizarGuardiaEmpresa,
   asignarGuardiaPlantilla,
+  construirCambioGuardiaEmpresa,
+  darDeAltaGuardiaEmpresa,
+  darDeBajaGuardiaEmpresa,
   enlazarGuardiaPlantilla,
+  listarGuardiasEmpresa,
   listarGuardiasFraccionamiento,
   listarRetirosGuardia,
+  obtenerFichaGuardiaEmpresa,
   obtenerGuardiaFraccionamiento,
   restablecerPinGuardia,
   terminarAsignacionGuardia,
@@ -288,5 +294,209 @@ describe('guardia-empresa.api', () => {
     await expect(
       enlazarGuardiaPlantilla('ge-1', { fraccionamientoId: 'f-1', guardiaId: 'g-9', codigo: '445566' }),
     ).rejects.toThrow()
+  })
+
+  it('lista la plantilla de guardias enviando los filtros declarados', async () => {
+    let urlRecibida = ''
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias`, ({ request }) => {
+        urlRecibida = request.url
+        return HttpResponse.json({
+          guardias: [
+            {
+              id: 'ge-1',
+              numeroEmpleado: 'IG-0142',
+              nombre: 'José Luis Hernández',
+              tieneCuenta: false,
+              estado: 'asignado',
+              fechaAltaLaboral: '2026-01-15',
+              fechaBajaLaboral: null,
+              asignacionesVigentes: 2,
+            },
+          ],
+          pagina: 2,
+          porPagina: 20,
+          total: 25,
+        })
+      }),
+    )
+
+    const resultado = await listarGuardiasEmpresa({
+      pagina: 2,
+      estado: 'asignado',
+      fraccionamientoId: 'f-1',
+      numeroEmpleado: ' IG-0142 ',
+    })
+
+    const url = new URL(urlRecibida)
+    expect(url.pathname).toBe('/api/v1/empresa/guardias')
+    expect(url.searchParams.get('pagina')).toBe('2')
+    expect(url.searchParams.get('porPagina')).toBe('20')
+    expect(url.searchParams.get('estado')).toBe('asignado')
+    expect(url.searchParams.get('fraccionamientoId')).toBe('f-1')
+    expect(url.searchParams.get('numeroEmpleado')).toBe('IG-0142')
+    expect(resultado.guardias[0]?.asignacionesVigentes).toBe(2)
+  })
+
+  it('da de alta un guardia en la plantilla con CURP en mayúsculas y omite aceptación vacía', async () => {
+    let cuerpoRecibido: unknown
+    server.use(
+      http.post(`${baseUrl}/empresa/guardias`, async ({ request }) => {
+        cuerpoRecibido = await request.json()
+        return HttpResponse.json(
+          {
+            id: 'ge-2',
+            numeroEmpleado: 'IG-0200',
+            nombre: 'Laura Méndez',
+            tieneCuenta: false,
+            estado: 'sin_asignar',
+            fechaAltaLaboral: '2026-12-01',
+            fechaBajaLaboral: null,
+            telefono: '+525512345678',
+            curp: 'MELG••••••••••••09',
+            avisoCurp: null,
+            puesto: 'Guardia de caseta',
+            fechaAceptacionRegistro: null,
+            asignaciones: [],
+          },
+          { status: 201 },
+        )
+      }),
+    )
+
+    const ficha = await darDeAltaGuardiaEmpresa({
+      numeroEmpleado: ' IG-0200 ',
+      nombre: ' Laura Méndez ',
+      telefono: ' +525512345678 ',
+      fechaAltaLaboral: '2026-12-01',
+      curp: 'melg900101mplrnr09',
+      puesto: ' Guardia de caseta ',
+      fechaAceptacionRegistro: '',
+      codigo: '123456',
+    })
+
+    expect(cuerpoRecibido).toEqual({
+      codigo: '123456',
+      numeroEmpleado: 'IG-0200',
+      nombre: 'Laura Méndez',
+      telefono: '+525512345678',
+      fechaAltaLaboral: '2026-12-01',
+      curp: 'MELG900101MPLRNR09',
+      puesto: 'Guardia de caseta',
+    })
+    expect(ficha.curp).toBe('MELG••••••••••••09')
+  })
+
+  it('construye cambio mínimo sin enviar CURP vacía ni nombre/teléfono cuando tiene cuenta', () => {
+    const fichaConCuenta = {
+      id: 'ge-3',
+      numeroEmpleado: 'IG-0300',
+      nombre: 'Carlos Soto',
+      tieneCuenta: true,
+      estado: 'asignado' as const,
+      fechaAltaLaboral: '2026-01-10',
+      fechaBajaLaboral: null,
+      telefono: null,
+      curp: 'SOTC••••••••••••01',
+      avisoCurp: null,
+      puesto: 'Guardia',
+      fechaAceptacionRegistro: null,
+      asignaciones: [],
+    }
+
+    expect(
+      construirCambioGuardiaEmpresa(fichaConCuenta, {
+        nombre: 'Otro nombre',
+        telefono: '+525500000000',
+        fechaAltaLaboral: '2026-01-10',
+        curp: '',
+        puesto: 'Guardia',
+        fechaAceptacionRegistro: '',
+        codigo: '123456',
+      }),
+    ).toBeNull()
+
+    expect(
+      construirCambioGuardiaEmpresa(fichaConCuenta, {
+        nombre: 'Otro nombre',
+        telefono: '+525500000000',
+        fechaAltaLaboral: '2026-01-10',
+        curp: '',
+        puesto: 'Supervisor',
+        fechaAceptacionRegistro: '2026-12-20',
+        codigo: '123456',
+      }),
+    ).toEqual({
+      puesto: 'Supervisor',
+      fechaAceptacionRegistro: '2026-12-20',
+    })
+  })
+
+  it('obtiene ficha, edita y da de baja devolviendo fraccionamientos pendientes', async () => {
+    server.use(
+      http.get(`${baseUrl}/empresa/guardias/ge-4`, () =>
+        HttpResponse.json({
+          id: 'ge-4',
+          numeroEmpleado: 'IG-0400',
+          nombre: 'Sofía Castro',
+          tieneCuenta: false,
+          estado: 'baja_incompleta',
+          fechaAltaLaboral: '2026-02-01',
+          fechaBajaLaboral: '2026-12-28',
+          telefono: '+525598765432',
+          curp: null,
+          avisoCurp: 'Capture de nuevo la CURP de este guardia para completar su ficha.',
+          puesto: 'Guardia',
+          fechaAceptacionRegistro: null,
+          asignaciones: [],
+        }),
+      ),
+      http.patch(`${baseUrl}/empresa/guardias/ge-4`, () =>
+        HttpResponse.json({
+          id: 'ge-4',
+          numeroEmpleado: 'IG-0400',
+          nombre: 'Sofía Castro',
+          tieneCuenta: false,
+          estado: 'baja_incompleta',
+          fechaAltaLaboral: '2026-02-01',
+          fechaBajaLaboral: '2026-12-28',
+          telefono: '+525598765432',
+          curp: null,
+          avisoCurp: 'Capture de nuevo la CURP de este guardia para completar su ficha.',
+          puesto: 'Jefa de caseta',
+          fechaAceptacionRegistro: null,
+          asignaciones: [],
+          fraccionamientosPendientes: ['f-1'],
+        }),
+      ),
+      http.post(`${baseUrl}/empresa/guardias/ge-4/baja`, () =>
+        HttpResponse.json({
+          id: 'ge-4',
+          numeroEmpleado: 'IG-0400',
+          nombre: 'Sofía Castro',
+          tieneCuenta: false,
+          estado: 'baja_incompleta',
+          fechaAltaLaboral: '2026-02-01',
+          fechaBajaLaboral: '2026-12-28',
+          telefono: '+525598765432',
+          curp: null,
+          avisoCurp: 'Capture de nuevo la CURP de este guardia para completar su ficha.',
+          puesto: 'Jefa de caseta',
+          fechaAceptacionRegistro: null,
+          asignaciones: [],
+          fraccionamientosPendientes: ['f-1'],
+        }),
+      ),
+    )
+
+    const ficha = await obtenerFichaGuardiaEmpresa('ge-4')
+    expect(ficha.estado).toBe('baja_incompleta')
+    expect(ficha.curp).toBeNull()
+
+    const editado = await actualizarGuardiaEmpresa('ge-4', { codigo: '123456', puesto: 'Jefa de caseta' })
+    expect(editado.fraccionamientosPendientes).toEqual(['f-1'])
+
+    const baja = await darDeBajaGuardiaEmpresa('ge-4', { codigo: '654321' })
+    expect(baja.fraccionamientosPendientes).toEqual(['f-1'])
   })
 })
