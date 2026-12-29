@@ -1,13 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useDarDeAltaEquipo } from '@/entities/equipo/hooks/use-equipo'
-import { esquemaAltaEquipo, TIPOS_EQUIPO, type DatosAltaEquipo } from '@/entities/equipo/types'
+import { esquemaAltaEquipo, TIPOS_EQUIPO, type DatosAltaEquipo, type Equipo } from '@/entities/equipo/types'
 import { useTranslation } from '@/lib/i18n'
 import type { ApiFieldErrorOptions } from '@/utils/form-api-errors'
 import { useErroresFormularioCodigo } from '@/utils/use-errores-formulario-codigo'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CampoCodigoAutenticador } from '@/components/patterns/campo-codigo-autenticador'
@@ -22,18 +32,88 @@ const OPCIONES_ERRORES: ApiFieldErrorOptions<DatosAltaEquipo> = {
 interface DialogoAltaEquipoProps {
   abierto: boolean
   alCerrar: () => void
+  alAsignarEquipo: (equipo: Equipo) => void
 }
 
-/** Diálogo para dar de alta un equipo nuevo en almacén. */
-export function DialogoAltaEquipo({ abierto, alCerrar }: DialogoAltaEquipoProps) {
+/** Diálogo para dar de alta un equipo nuevo en almacén y ofrecer asignarlo al terminar. */
+export function DialogoAltaEquipo({ abierto, alCerrar, alAsignarEquipo }: DialogoAltaEquipoProps) {
   return (
     <Dialog open={abierto} onOpenChange={(sigueAbierto) => !sigueAbierto && alCerrar()}>
-      <DialogContent>{abierto ? <FormularioAltaEquipo alCerrar={alCerrar} /> : null}</DialogContent>
+      <DialogContent>
+        {abierto ? <ContenidoAltaEquipo alCerrar={alCerrar} alAsignarEquipo={alAsignarEquipo} /> : null}
+      </DialogContent>
     </Dialog>
   )
 }
 
-function FormularioAltaEquipo({ alCerrar }: { alCerrar: () => void }) {
+function ContenidoAltaEquipo({
+  alCerrar,
+  alAsignarEquipo,
+}: {
+  alCerrar: () => void
+  alAsignarEquipo: (equipo: Equipo) => void
+}) {
+  // Vive solo mientras el diálogo está abierto para que al reabrir empiece siempre en el formulario.
+  const [equipoRegistrado, setEquipoRegistrado] = useState<Equipo | null>(null)
+
+  if (equipoRegistrado) {
+    return (
+      <ExitoAltaEquipo
+        equipo={equipoRegistrado}
+        alAsignarAhora={() => alAsignarEquipo(equipoRegistrado)}
+        alCerrar={alCerrar}
+      />
+    )
+  }
+
+  return <FormularioAltaEquipo alCerrar={alCerrar} alRegistrar={setEquipoRegistrado} />
+}
+
+function ExitoAltaEquipo({
+  equipo,
+  alAsignarAhora,
+  alCerrar,
+}: {
+  equipo: Equipo
+  alAsignarAhora: () => void
+  alCerrar: () => void
+}) {
+  const { t } = useTranslation('inventario')
+
+  return (
+    <div className="flex flex-col gap-5">
+      <DialogHeader>
+        <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-exito-suave text-exito-texto">
+          <CheckCircle2 className="size-5" aria-hidden />
+        </div>
+        <DialogTitle className="pr-8 leading-snug">{t('altaEquipo.exitoTitulo')}</DialogTitle>
+        <DialogDescription>
+          {t('altaEquipo.exitoDescripcion', {
+            tipo: t(`tipo.${equipo.tipo}`),
+            modelo: equipo.modelo,
+            serie: equipo.numeroSerie,
+          })}
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter>
+        <Button type="button" variant="secondary" className="max-sm:min-h-12" onClick={alCerrar}>
+          {t('altaEquipo.masTarde')}
+        </Button>
+        <Button type="button" className="max-sm:min-h-12" onClick={alAsignarAhora}>
+          {t('altaEquipo.asignarAhora')}
+        </Button>
+      </DialogFooter>
+    </div>
+  )
+}
+
+function FormularioAltaEquipo({
+  alCerrar,
+  alRegistrar,
+}: {
+  alCerrar: () => void
+  alRegistrar: (equipo: Equipo) => void
+}) {
   const { t } = useTranslation('inventario')
   const alta = useDarDeAltaEquipo()
   const formulario = useForm<DatosAltaEquipo>({
@@ -55,7 +135,7 @@ function FormularioAltaEquipo({ alCerrar }: { alCerrar: () => void }) {
     alta.mutate(datos, {
       onSuccess: (equipo) => {
         toast.success(t('altaEquipo.toastTitulo', { serie: equipo.numeroSerie }))
-        alCerrar()
+        alRegistrar(equipo)
       },
     })
   }

@@ -103,7 +103,11 @@ function FormularioAsignarEquipo({ equipo, alCerrar }: { equipo: Equipo; alCerra
   return (
     <FormularioDialogo
       titulo={t('asignar.titulo')}
-      descripcion={t('asignar.descripcion')}
+      descripcion={t('asignar.descripcion', {
+        tipo: t(`tipo.${equipo.tipo}`),
+        modelo: equipo.modelo,
+        serie: equipo.numeroSerie,
+      })}
       aviso={modalidad === 'venta' ? <Alert tone="alert">{t('asignar.avisoVenta')}</Alert> : null}
       error={errorGeneral}
       alCancelar={alCerrar}
