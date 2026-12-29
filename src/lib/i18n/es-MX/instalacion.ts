@@ -1,6 +1,7 @@
 /** Página del fraccionamiento: casetas, carriles, controladores, lectores y tablets. */
 export const instalacion = {
   resumen: {
+    titulo: 'Casetas',
     total_one: '{{count}} caseta activa',
     total_other: '{{count}} casetas activas',
   },

@@ -280,6 +280,7 @@ export function SeccionInstalacion({
       {!fraccionamientoActivo ? <Alert tone="info">{t('avisoDadoDeBaja')}</Alert> : null}
 
       <LienzoSeccion
+        titulo={t('resumen.titulo')}
         descripcion={consulta.data ? t('resumen.total', { count: casetas.length }) : undefined}
         acciones={
           fraccionamientoActivo && casetas.length > 0 ? (
