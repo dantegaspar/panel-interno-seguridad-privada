@@ -541,6 +541,51 @@ describe('PaginaClientes', () => {
     avisoSpy.mockRestore()
   })
 
+  it('muestra Calle a todo el ancho y los dos números debajo en dos columnas al agregar fraccionamiento', async () => {
+    server.use(
+      ...handlersCatalogo(),
+      http.get(`${baseUrl}/empresa/clientes`, () =>
+        HttpResponse.json({ clientes: [CLIENTE_ACTIVO], pagina: 1, porPagina: 20, total: 1 }),
+      ),
+      http.get(`${baseUrl}/empresa/clientes/cli-1`, () =>
+        HttpResponse.json({
+          ...CLIENTE_ACTIVO,
+          totalDeFraccionamientos: 1,
+          contratos: [CONTRATO_VIGENTE],
+        }),
+      ),
+    )
+
+    const user = userEvent.setup()
+    renderizar(['operacion'])
+
+    await user.click(await screen.findByRole('button', { name: /Administradora Bosques/i }))
+    await user.click(await screen.findByRole('button', { name: /Agregar fraccionamiento/i }))
+
+    const campoCalle = screen.getByLabelText(/^Calle/i).closest('.flex-col')
+    const campoExterior = screen.getByLabelText(/Número exterior/i).closest('.flex-col')
+    const campoInterior = screen.getByLabelText(/Número interior/i).closest('.flex-col')
+
+    expect(campoCalle).not.toBeNull()
+    expect(campoExterior).not.toBeNull()
+    expect(campoInterior).not.toBeNull()
+
+    expect(campoCalle).not.toHaveClass('sm:col-span-2')
+    expect(campoCalle?.parentElement).not.toHaveClass('sm:grid-cols-3')
+
+    const filaNumeros = campoExterior?.parentElement
+    expect(filaNumeros).toBe(campoInterior?.parentElement)
+    expect(filaNumeros).toHaveClass('grid', 'gap-4', 'sm:grid-cols-2')
+    expect(filaNumeros).not.toHaveClass('grid-cols-2')
+    expect(campoCalle?.nextElementSibling).toBe(filaNumeros)
+
+    await user.click(screen.getByRole('button', { name: 'Agregar fraccionamiento' }))
+
+    expect(await screen.findByText('Ingrese la calle.')).toBeInTheDocument()
+    expect(screen.getByText('Ingrese el número exterior.')).toBeInTheDocument()
+    expect(campoExterior?.parentElement).toBe(campoInterior?.parentElement)
+  })
+
   it('muestra el plan y los paquetes con su precio pactado aunque ya no vengan en el catálogo al editar', async () => {
     server.use(
       http.get(`${baseUrl}/empresa/planes`, () => HttpResponse.json([])),

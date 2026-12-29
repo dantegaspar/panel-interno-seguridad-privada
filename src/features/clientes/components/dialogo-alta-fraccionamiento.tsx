@@ -231,48 +231,46 @@ function CamposCalleYColonia({
   const { errors } = formulario.formState
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Campo
+      <Campo
+        id="fracc-calle"
+        etiqueta={t('altaFraccionamiento.calle')}
+        error={errors.domicilio?.calle?.message}
+        requerido
+      >
+        <Input
           id="fracc-calle"
-          etiqueta={t('altaFraccionamiento.calle')}
-          error={errors.domicilio?.calle?.message}
+          maxLength={150}
+          autoComplete="off"
+          {...formulario.register('domicilio.calle')}
+        />
+      </Campo>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo
+          id="fracc-num-ext"
+          etiqueta={t('altaFraccionamiento.numeroExterior')}
+          error={errors.domicilio?.numeroExterior?.message}
           requerido
-          className="sm:col-span-2"
         >
           <Input
-            id="fracc-calle"
-            maxLength={150}
+            id="fracc-num-ext"
+            maxLength={20}
             autoComplete="off"
-            {...formulario.register('domicilio.calle')}
+            {...formulario.register('domicilio.numeroExterior')}
           />
         </Campo>
-        <div className="grid grid-cols-2 gap-2">
-          <Campo
-            id="fracc-num-ext"
-            etiqueta={t('altaFraccionamiento.numeroExterior')}
-            error={errors.domicilio?.numeroExterior?.message}
-            requerido
-          >
-            <Input
-              id="fracc-num-ext"
-              maxLength={20}
-              autoComplete="off"
-              {...formulario.register('domicilio.numeroExterior')}
-            />
-          </Campo>
-          <Campo
+        <Campo
+          id="fracc-num-int"
+          etiqueta={t('altaFraccionamiento.numeroInterior')}
+          error={errors.domicilio?.numeroInterior?.message}
+        >
+          <Input
             id="fracc-num-int"
-            etiqueta={t('altaFraccionamiento.numeroInterior')}
-            error={errors.domicilio?.numeroInterior?.message}
-          >
-            <Input
-              id="fracc-num-int"
-              maxLength={20}
-              autoComplete="off"
-              {...formulario.register('domicilio.numeroInterior')}
-            />
-          </Campo>
-        </div>
+            maxLength={20}
+            autoComplete="off"
+            {...formulario.register('domicilio.numeroInterior')}
+          />
+        </Campo>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
