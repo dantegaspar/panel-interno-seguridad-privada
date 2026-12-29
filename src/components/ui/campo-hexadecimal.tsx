@@ -209,13 +209,14 @@ export function CampoHexadecimal({
     const inicio = entrada.selectionStart ?? valorFormateado.length
     const fin = entrada.selectionEnd ?? valorFormateado.length
     const prefijo = limpiarHexadecimal(valorFormateado.slice(0, inicio))
-    const pegado = limpiarHexadecimal(textoPegado)
     const sufijo = limpiarHexadecimal(valorFormateado.slice(fin))
+    // Se recorta lo pegado, no lo que ya estaba escrito después del cursor.
+    const disponible = Math.max(0, longitud - prefijo.length - sufijo.length)
+    const pegado = limpiarHexadecimal(textoPegado).slice(0, disponible)
 
-    const nuevoLimpio = (prefijo + pegado + sufijo).slice(0, longitud)
+    const nuevoLimpio = prefijo + pegado + sufijo
     const nuevoFormateado = agruparHexadecimal(nuevoLimpio, tamanoGrupo)
-    const hexAntes = Math.min(prefijo.length + pegado.length, nuevoLimpio.length)
-    const nuevaPosicion = calcularPosicionCursor(nuevoFormateado, hexAntes)
+    const nuevaPosicion = calcularPosicionCursor(nuevoFormateado, prefijo.length + pegado.length)
     const cambioValor = nuevoLimpio !== valorLimpioActual
 
     programarCursor(nuevaPosicion, cambioValor)

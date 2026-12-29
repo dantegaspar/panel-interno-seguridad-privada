@@ -94,6 +94,8 @@ export function SeccionCentinelas({
   const paginacionActual = extraerPaginacionActual(consulta)
   if (paginacionActual && !mismaPaginacion(ultimaPaginacion, paginacionActual)) {
     setUltimaPaginacion(paginacionActual)
+    // Si una baja dejó vacía la última página, la pedida también baja: con otra alta no salta de regreso.
+    setPaginaSolicitada(resolverPaginaEfectiva(paginaSolicitada, paginacionActual))
   }
 
   if (!puedeVer) return <EstadoSinPermiso />

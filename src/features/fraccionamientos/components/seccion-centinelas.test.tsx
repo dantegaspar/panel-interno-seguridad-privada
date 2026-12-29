@@ -234,7 +234,8 @@ describe('SeccionCentinelas', () => {
 
     await user.click(within(dialogo).getByRole('link', { name: /Ir a Inventario/i }))
     expect(await screen.findByText('Pantalla de Inventario')).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ tipo: 'centinela', fraccionamientoId: FRACC_ID })
+    // Sin el fraccionamiento: los equipos que se pueden asignar siguen en almacén y no son de ninguno.
+    expect(router.state.location.search).toEqual({ tipo: 'centinela' })
   })
 
   it('da de alta un Centinela vendido libre, evita doble envío, maneja errores y muestra el aviso tras el alta', async () => {
@@ -409,5 +410,46 @@ describe('SeccionCentinelas', () => {
     expect(await screen.findByText('Sin Centinelas registrados')).toBeInTheDocument()
     expect(avisoSpy).toHaveBeenCalledWith('Centinela dado de baja: Centinela Alfa')
     avisoSpy.mockRestore()
+  })
+
+  it('si una baja deja vacía la última página se queda en la anterior, también cuando vuelve a haber más', async () => {
+    let total = 21
+    server.use(
+      http.get(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/centinelas`, ({ request }) => {
+        const pagina = Number(new URL(request.url).searchParams.get('pagina') ?? '1')
+        const desde = (pagina - 1) * 20
+        const centinelas = Array.from({ length: Math.max(0, Math.min(20, total - desde)) }, (_, indice) => ({
+          id: `cen-${desde + indice + 1}`,
+          nombre: `Centinela ${desde + indice + 1}`,
+          estado: 'disponible',
+          estadoCambiadoEn: '2026-12-20T14:00:00Z',
+          equipo: null,
+        }))
+        return HttpResponse.json({ centinelas, pagina, porPagina: 20, total })
+      }),
+      http.post(`${baseUrl}/empresa/fraccionamientos/${FRACC_ID}/centinelas/:id/baja`, ({ params }) => {
+        total += params.id === 'cen-21' ? -1 : 1
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const user = userEvent.setup()
+    renderSeccion()
+    const darDeBaja = async (nombre: string) => {
+      await user.click(await screen.findByRole('button', { name: `Dar de baja ${nombre}` }))
+      const dialogo = await screen.findByRole('dialog')
+      await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '123456')
+      await user.click(within(dialogo).getByRole('button', { name: 'Dar de baja' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
+
+    await user.click(await screen.findByRole('button', { name: /Siguiente/i }))
+    await darDeBaja('Centinela 21')
+    expect(await screen.findByText('Centinela 1')).toBeInTheDocument()
+
+    // Esta respuesta vuelve a subir el total a 21, como si otra persona agregara uno.
+    await darDeBaja('Centinela 1')
+    await waitFor(() => expect(screen.getByRole('button', { name: /Siguiente/i })).toBeEnabled())
+    expect(screen.getByText('Centinela 1')).toBeInTheDocument()
+    expect(screen.queryByText('Centinela 21')).not.toBeInTheDocument()
   })
 })

@@ -83,7 +83,7 @@ function ExitoAltaEquipo({
   return (
     <div className="flex flex-col gap-5">
       <DialogHeader>
-        <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-exito-suave text-exito-texto">
+        <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-success-suave text-success-texto">
           <CheckCircle2 className="size-5" aria-hidden />
         </div>
         <DialogTitle className="pr-8 leading-snug">{t('altaEquipo.exitoTitulo')}</DialogTitle>

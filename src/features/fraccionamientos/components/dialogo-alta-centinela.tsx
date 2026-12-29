@@ -5,7 +5,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import { useEquiposCentinelaFraccionamiento } from '@/entities/equipo/hooks/use-equipo'
-import { esUuid, type Equipo } from '@/entities/equipo/types'
+import type { Equipo } from '@/entities/equipo/types'
 import { useDarDeAltaCentinela, useTodosLosCentinelas } from '@/entities/instalacion/hooks/use-instalacion'
 import { esquemaAltaCentinela, type DatosAltaCentinela } from '@/entities/instalacion/types'
 import { useTranslation } from '@/lib/i18n'
@@ -82,17 +82,8 @@ export function DialogoAltaCentinela({
   )
 }
 
-function AvisoSinEquiposCentinela({
-  fraccionamientoId,
-  alCerrar,
-}: {
-  fraccionamientoId: string
-  alCerrar: () => void
-}) {
+function AvisoSinEquiposCentinela({ alCerrar }: { alCerrar: () => void }) {
   const { t } = useTranslation('instalacion')
-  const searchInventario = esUuid(fraccionamientoId)
-    ? { tipo: 'centinela', fraccionamientoId }
-    : { tipo: 'centinela' }
 
   return (
     <Alert tone="info">
@@ -100,7 +91,8 @@ function AvisoSinEquiposCentinela({
         <p>{t('centinelas.alta.sinEquipos')}</p>
         <div>
           <Button variant="secondary" size="sm" className="max-sm:min-h-12" asChild>
-            <Link to="/inventario" search={searchInventario} onClick={alCerrar}>
+            {/* Sin filtrar por fraccionamiento: los que se pueden asignar todavía no tienen uno. */}
+            <Link to="/inventario" search={{ tipo: 'centinela' }} onClick={alCerrar}>
               {t('centinelas.alta.irAInventario')}
               <ArrowRight aria-hidden />
             </Link>
@@ -157,11 +149,7 @@ function FormularioAltaCentinela({
     <FormularioDialogo
       titulo={t('centinelas.alta.titulo')}
       descripcion={t('centinelas.alta.descripcion')}
-      aviso={
-        sinEquiposLibres ? (
-          <AvisoSinEquiposCentinela fraccionamientoId={fraccionamientoId} alCerrar={alCerrar} />
-        ) : null
-      }
+      aviso={sinEquiposLibres ? <AvisoSinEquiposCentinela alCerrar={alCerrar} /> : null}
       error={errorGeneral}
       alCancelar={alCerrar}
       etiquetaEnviar={t('centinelas.alta.enviar')}

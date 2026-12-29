@@ -6,7 +6,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -321,6 +321,13 @@ describe('PaginaFraccionamientos', () => {
     ).toHaveLength(1)
     await user.click(screen.getByRole('option', { name: /Pro/i }))
 
+    // Pulsar «Agregar» antes de elegir no deja en rojo los campos que todavía no se veían.
+    expect(await screen.findByLabelText(/Nombre del fraccionamiento/i)).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+    expect(document.querySelectorAll('[aria-invalid="true"]')).toHaveLength(0)
+
     await user.click(screen.getByRole('checkbox', { name: 'Usar los datos del contacto del cliente' }))
     await user.type(screen.getByLabelText(/Nombre del fraccionamiento/i), 'Bosques Sur')
     await user.type(screen.getByLabelText(/^Calle/i), 'Av. Sur')
@@ -368,6 +375,9 @@ describe('PaginaFraccionamientos', () => {
     await user.click(await screen.findByRole('button', { name: /Agregar fraccionamiento/i }))
     await user.click(await screen.findByRole('button', { name: /Reintentar/i }))
     expect(await screen.findByText('No hay clientes activos registrados.')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Agregar fraccionamiento' }),
+    ).toBeDisabled()
   })
 
   it('muestra aviso cuando el cliente elegido no tiene contratos vigentes', async () => {
@@ -404,5 +414,8 @@ describe('PaginaFraccionamientos', () => {
     await user.click(await screen.findByRole('button', { name: /Agregar fraccionamiento/i }))
     await elegirOpcion(user, await screen.findByLabelText(/Cliente activo/i), 'Cliente Sin Contrato')
     expect(await screen.findByText('Este cliente no tiene contratos vigentes.')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Agregar fraccionamiento' }),
+    ).toBeDisabled()
   })
 })

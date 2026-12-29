@@ -162,6 +162,25 @@ describe('CampoHexadecimal', () => {
     expect(campo.selectionStart).toBe(7)
   })
 
+  it('al pegar de más en medio recorta lo pegado, no lo que ya estaba escrito después', async () => {
+    const user = userEvent.setup()
+    render(<CampoHexadecimalControlado valorInicial="3F2A9C4107BED5E8" />)
+
+    const campo = screen.getByLabelText('Huella del certificado') as HTMLInputElement
+    campo.focus()
+
+    // Con el segundo bloque seleccionado solo caben cuatro caracteres.
+    campo.setSelectionRange(5, 9)
+    await user.paste('aabbccdd')
+    expect(campo).toHaveValue('3F2A AABB 07BE D5E8')
+    expect(campo.selectionStart).toBe(9)
+
+    // Completa y sin nada seleccionado, no cabe nada.
+    campo.setSelectionRange(4, 4)
+    await user.paste('1234')
+    expect(campo).toHaveValue('3F2A AABB 07BE D5E8')
+  })
+
   it('borra el carácter correspondiente al usar Retroceso o Suprimir junto a un espacio separador', async () => {
     const user = userEvent.setup()
     render(<CampoHexadecimalControlado valorInicial="A1B2C3D4" />)

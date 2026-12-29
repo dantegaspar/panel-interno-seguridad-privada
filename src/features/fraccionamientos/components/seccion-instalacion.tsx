@@ -293,7 +293,9 @@ export function SeccionInstalacion({
         {renderContenido()}
       </LienzoSeccion>
 
+      {/* Con `key`: el aviso, la página y los diálogos no pasan de un fraccionamiento a otro. */}
       <SeccionCentinelas
+        key={fraccionamientoId}
         fraccionamientoId={fraccionamientoId}
         fraccionamientoActivo={fraccionamientoActivo}
         puedeVer={puedeVer}

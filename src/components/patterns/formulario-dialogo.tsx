@@ -19,6 +19,8 @@ interface FormularioDialogoProps {
   /** `peligro` para acciones que no se deshacen o restringen acceso. */
   varianteEnviar?: 'primario' | 'peligro'
   cargando?: boolean
+  /** Todavía no se puede enviar y el diálogo ya dice por qué (por ejemplo, no hay nada que elegir). */
+  envioDeshabilitado?: boolean
   onSubmit: FormEventHandler<HTMLFormElement>
   children: ReactNode
 }
@@ -38,13 +40,14 @@ export function FormularioDialogo({
   etiquetaEnviar,
   varianteEnviar = 'primario',
   cargando = false,
+  envioDeshabilitado = false,
   onSubmit,
   children,
 }: FormularioDialogoProps) {
   const { t } = useTranslation('comun')
 
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
-    if (cargando) {
+    if (cargando || envioDeshabilitado) {
       evento.preventDefault()
       return
     }
@@ -77,6 +80,7 @@ export function FormularioDialogo({
             type="submit"
             variant={varianteEnviar === 'peligro' ? 'danger' : 'primary'}
             loading={cargando}
+            disabled={envioDeshabilitado}
           >
             {etiquetaEnviar}
           </Button>

@@ -133,6 +133,8 @@ function FormularioAgregarFraccionamiento({ alCerrar }: { alCerrar: () => void }
     () => (contratosConsulta.data ?? []).filter((contrato) => contratoEstaVigente(contrato)),
     [contratosConsulta.data],
   )
+  // También mientras cargan o si fallaron: en su lugar hay un esqueleto o un aviso que lo dice.
+  const sinOpciones = clientesActivos.length === 0 || (clienteId !== '' && contratosVigentes.length === 0)
   const nombresPlanes = useMemo(
     () => new Map((planesConsulta.data ?? []).map((plan) => [plan.id, plan.nombre])),
     [planesConsulta.data],
@@ -172,7 +174,7 @@ function FormularioAgregarFraccionamiento({ alCerrar }: { alCerrar: () => void }
   }
 
   function enviar(datos: DatosAltaFraccionamientoContrato) {
-    if (!validarSeleccion() || enviandoRef.current || alta.isPending) return
+    if (enviandoRef.current || alta.isPending) return
     enviandoRef.current = true
     alta.mutate(
       { contratoId, datos },
@@ -206,9 +208,10 @@ function FormularioAgregarFraccionamiento({ alCerrar }: { alCerrar: () => void }
   }
 
   function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
-    void formulario.handleSubmit(enviar, () => {
-      validarSeleccion()
-    })(evento)
+    evento.preventDefault()
+    // Sin cliente y contrato, los demás campos todavía no se ven: no se validan, para que no aparezcan ya en rojo.
+    if (!validarSeleccion()) return
+    void formulario.handleSubmit(enviar)(evento)
   }
 
   return (
@@ -219,6 +222,7 @@ function FormularioAgregarFraccionamiento({ alCerrar }: { alCerrar: () => void }
       alCancelar={alCerrar}
       etiquetaEnviar={t('fraccionamientos:altaFraccionamiento.enviar')}
       cargando={alta.isPending}
+      envioDeshabilitado={sinOpciones}
       onSubmit={manejarEnvio}
     >
       <SelectorClienteActivo
