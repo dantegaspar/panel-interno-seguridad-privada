@@ -26,7 +26,8 @@ export const ESTADOS_GUARDIA_EMPRESA: readonly EstadoGuardiaEmpresa[] = [
 
 export const ZONA_HORARIA_GUARDIAS = 'America/Mexico_City'
 export const REGEXP_FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/
-export const REGEXP_TELEFONO_E164 = /^\+[1-9][0-9]{7,14}$/
+/** Diez dígitos en México; al enviar al API se antepone `+52`. También se acepta si ya lo trae. */
+const REGEXP_TELEFONO_MX = /^(\+52)?\d{10}$/
 export const REGEXP_CURP =
   /^[A-Z][AEIOUX][A-Z]{2}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[HMX](?:AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]\d$/
 
@@ -246,6 +247,17 @@ const campoFechaOpcionalNoFutura = z
     error: () => i18n.t('guardias:validacion.fechaFutura'),
   })
 
+/** Antepone `+52` a los 10 dígitos que se escriben en el formulario. */
+export function normalizarTelefonoGuardia(telefono: string): string {
+  const limpio = telefono.trim()
+  return /^\d{10}$/.test(limpio) ? `+52${limpio}` : limpio
+}
+
+/** Prepara el teléfono guardado para editarlo: quita el `+52` que se agrega al guardar. */
+export function telefonoGuardiaParaEditar(telefono: string | null): string {
+  return (telefono ?? '').replace(/^\+52(?=\d{10}$)/, '')
+}
+
 export const esquemaAltaGuardiaEmpresa = z.object({
   numeroEmpleado: z
     .string()
@@ -260,7 +272,7 @@ export const esquemaAltaGuardiaEmpresa = z.object({
   telefono: z
     .string()
     .trim()
-    .regex(REGEXP_TELEFONO_E164, { error: () => i18n.t('guardias:validacion.telefono') }),
+    .regex(REGEXP_TELEFONO_MX, { error: () => i18n.t('guardias:validacion.telefono') }),
   fechaAltaLaboral: campoFechaRequerida,
   curp: z
     .string()
@@ -291,7 +303,7 @@ export function crearEsquemaEditarGuardiaEmpresa(tieneCuenta: boolean) {
       : z
           .string()
           .trim()
-          .regex(REGEXP_TELEFONO_E164, { error: () => i18n.t('guardias:validacion.telefono') }),
+          .regex(REGEXP_TELEFONO_MX, { error: () => i18n.t('guardias:validacion.telefono') }),
     fechaAltaLaboral: campoFechaRequerida,
     curp: z
       .string()

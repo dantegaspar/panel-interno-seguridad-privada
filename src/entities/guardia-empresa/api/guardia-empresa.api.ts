@@ -10,6 +10,7 @@ import {
   esquemaListaGuardiasFraccionamiento,
   esquemaListaRetirosGuardia,
   esquemaRespuestaRestablecerPin,
+  normalizarTelefonoGuardia,
   type AsignacionConAvisos,
   type AsignacionCreada,
   type CuerpoCambioGuardiaEmpresa,
@@ -61,7 +62,7 @@ export async function darDeAltaGuardiaEmpresa(datos: DatosAltaGuardiaEmpresa): P
       codigo: datos.codigo,
       numeroEmpleado: datos.numeroEmpleado.trim(),
       nombre: datos.nombre.trim(),
-      telefono: datos.telefono.trim(),
+      telefono: normalizarTelefonoGuardia(datos.telefono),
       fechaAltaLaboral: datos.fechaAltaLaboral.trim(),
       curp: datos.curp.trim().toUpperCase(),
       puesto: datos.puesto.trim(),
@@ -94,7 +95,7 @@ export function construirCambioGuardiaEmpresa(
   const cambio: Omit<CuerpoCambioGuardiaEmpresa, 'codigo'> = {}
   if (!actual.tieneCuenta) {
     const nombre = datos.nombre.trim()
-    const telefono = datos.telefono.trim()
+    const telefono = normalizarTelefonoGuardia(datos.telefono)
     if (nombre && nombre !== actual.nombre) cambio.nombre = nombre
     if (telefono && telefono !== actual.telefono) cambio.telefono = telefono
   }

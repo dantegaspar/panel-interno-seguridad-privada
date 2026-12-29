@@ -32,7 +32,7 @@ export const clientes = {
   formularioCliente: {
     tituloAlta: 'Nuevo cliente',
     tituloEditar: 'Editar datos de {{nombre}}',
-    descripcionAlta: 'El cliente nacerá activo. El RFC es obligatorio y único.',
+    descripcionAlta: 'El cliente queda activo al registrarlo. El RFC no se puede repetir.',
     descripcionEditar: 'Modifique solo los datos necesarios. El estado no se cambia aquí.',
     razonSocial: 'Razón social',
     rfc: 'RFC',

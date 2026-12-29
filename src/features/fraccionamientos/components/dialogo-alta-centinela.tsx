@@ -90,7 +90,7 @@ function AvisoSinEquiposCentinela({ alCerrar }: { alCerrar: () => void }) {
       <div className="flex flex-col gap-3">
         <p>{t('centinelas.alta.sinEquipos')}</p>
         <div>
-          <Button variant="secondary" size="sm" className="max-sm:min-h-12" asChild>
+          <Button variant="secondary" size="sm" asChild>
             {/* Sin filtrar por fraccionamiento: los que se pueden asignar todavía no tienen uno. */}
             <Link to="/inventario" search={{ tipo: 'centinela' }} onClick={alCerrar}>
               {t('centinelas.alta.irAInventario')}

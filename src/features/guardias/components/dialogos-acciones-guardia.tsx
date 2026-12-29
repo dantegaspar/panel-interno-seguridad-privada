@@ -13,6 +13,7 @@ import {
   crearEsquemaEditarGuardiaEmpresa,
   esquemaBajaGuardiaEmpresa,
   esquemaTerminarAsignacionGuardia,
+  telefonoGuardiaParaEditar,
   type AsignacionGuardiaEmpresa,
   type CuerpoCambioGuardiaEmpresa,
   type DatosBajaGuardiaEmpresa,
@@ -115,7 +116,7 @@ function ContenidoEditarGuardia({
     resolver: zodResolver(crearEsquemaEditarGuardiaEmpresa(guardia.tieneCuenta)),
     defaultValues: {
       nombre: guardia.nombre,
-      telefono: guardia.telefono ?? '',
+      telefono: telefonoGuardiaParaEditar(guardia.telefono),
       fechaAltaLaboral: guardia.fechaAltaLaboral,
       curp: '',
       puesto: guardia.puesto,
@@ -198,7 +199,6 @@ function ContenidoEditarGuardia({
               type="tel"
               inputMode="tel"
               autoComplete="off"
-              placeholder="+525512345678"
               {...formulario.register('telefono')}
             />
           </Campo>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createMswServer } from '@/lib/testing/msw-server'
 
+import { telefonoGuardiaParaEditar } from '../types'
 import {
   actualizarGuardiaEmpresa,
   asignarGuardiaPlantilla,
@@ -367,7 +368,7 @@ describe('guardia-empresa.api', () => {
     const ficha = await darDeAltaGuardiaEmpresa({
       numeroEmpleado: ' IG-0200 ',
       nombre: ' Laura Méndez ',
-      telefono: ' +525512345678 ',
+      telefono: ' 5512345678 ',
       fechaAltaLaboral: '2026-12-01',
       curp: 'melg900101mplrnr09',
       puesto: ' Guardia de caseta ',
@@ -429,6 +430,39 @@ describe('guardia-empresa.api', () => {
     ).toEqual({
       puesto: 'Supervisor',
       fechaAceptacionRegistro: '2026-12-20',
+    })
+  })
+
+  it('el teléfono se edita con 10 dígitos: solo se envía si cambió y siempre con +52', () => {
+    const ficha = {
+      id: 'ge-5',
+      numeroEmpleado: 'IG-0500',
+      nombre: 'Rosa Luna',
+      tieneCuenta: false,
+      estado: 'sin_asignar' as const,
+      fechaAltaLaboral: '2026-01-10',
+      fechaBajaLaboral: null,
+      telefono: '+525598765432',
+      curp: 'LUNR••••••••••••01',
+      avisoCurp: null,
+      puesto: 'Guardia',
+      fechaAceptacionRegistro: null,
+      asignaciones: [],
+    }
+    const datos = {
+      nombre: 'Rosa Luna',
+      telefono: telefonoGuardiaParaEditar(ficha.telefono),
+      fechaAltaLaboral: '2026-01-10',
+      curp: '',
+      puesto: 'Guardia',
+      fechaAceptacionRegistro: '',
+      codigo: '123456',
+    }
+
+    expect(datos.telefono).toBe('5598765432')
+    expect(construirCambioGuardiaEmpresa(ficha, datos)).toBeNull()
+    expect(construirCambioGuardiaEmpresa(ficha, { ...datos, telefono: '5512345678' })).toEqual({
+      telefono: '+525512345678',
     })
   })
 

@@ -302,20 +302,18 @@ describe('PaginaGuardias', () => {
     await user.type(within(dialogo).getByLabelText(/Número de empleado/i), 'IG-0500')
     await user.type(within(dialogo).getByLabelText(/Puesto/i), 'Guardia de caseta')
     await user.type(within(dialogo).getByLabelText(/Nombre completo/i), 'Laura Méndez')
-    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '5512345678')
+    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '551234567')
     await user.type(within(dialogo).getByLabelText(/CURP/i), 'INVALIDA')
     await user.type(within(dialogo).getByLabelText(/Fecha de alta laboral/i), '2026-12-01')
     await user.type(within(dialogo).getByLabelText(/Código de su autenticador/i), '123456')
     await user.click(within(dialogo).getByRole('button', { name: 'Dar de alta' }))
 
-    expect(
-      await within(dialogo).findByText('Incluya el código de país, por ejemplo +525512345678.'),
-    ).toBeInTheDocument()
+    expect(await within(dialogo).findByText('Ingrese exactamente 10 dígitos.')).toBeInTheDocument()
     expect(within(dialogo).getByText('Ingrese una CURP válida de 18 caracteres.')).toBeInTheDocument()
     expect(intentoAlta).toBe(0)
 
     await user.clear(within(dialogo).getByLabelText(/Teléfono de contacto/i))
-    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '+525512345678')
+    await user.type(within(dialogo).getByLabelText(/Teléfono de contacto/i), '5512345678')
     await user.clear(within(dialogo).getByLabelText(/CURP/i))
     await user.type(within(dialogo).getByLabelText(/CURP/i), 'MELG900101MPLRNR09')
 

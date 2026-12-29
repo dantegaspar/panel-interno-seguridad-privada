@@ -106,10 +106,10 @@ function ExitoAltaGuardia({
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button type="button" variant="secondary" className="max-sm:min-h-12" onClick={alCerrar}>
+        <Button type="button" variant="secondary" onClick={alCerrar}>
           {t('alta.masTarde')}
         </Button>
-        <Button type="button" className="max-sm:min-h-12" onClick={alAsignarAhora}>
+        <Button type="button" onClick={alAsignarAhora}>
           {t('alta.asignarAhora')}
         </Button>
       </DialogFooter>
@@ -217,7 +217,6 @@ function FormularioAltaGuardia({
             type="tel"
             inputMode="tel"
             autoComplete="off"
-            placeholder="+525512345678"
             {...formulario.register('telefono')}
           />
         </Campo>

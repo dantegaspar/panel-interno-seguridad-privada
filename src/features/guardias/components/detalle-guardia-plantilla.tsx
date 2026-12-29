@@ -151,13 +151,7 @@ function CuerpoFicha({
           <div className="flex flex-col gap-3">
             <p>{t('fichaPlantilla.avisoBajaIncompleta')}</p>
             <div>
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                className="max-sm:min-h-12"
-                onClick={() => alAbrirAccion('baja')}
-              >
+              <Button type="button" size="sm" variant="danger" onClick={() => alAbrirAccion('baja')}>
                 {t('fichaPlantilla.repetirBaja')}
               </Button>
             </div>
@@ -169,32 +163,15 @@ function CuerpoFicha({
 
       <div className="flex flex-wrap gap-2">
         {puedeAsignar ? (
-          <Button
-            type="button"
-            size="sm"
-            className="max-sm:min-h-12"
-            onClick={() => alAbrirAccion('asignar')}
-          >
+          <Button type="button" size="sm" onClick={() => alAbrirAccion('asignar')}>
             {t('fichaPlantilla.acciones.asignar')}
           </Button>
         ) : null}
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          className="max-sm:min-h-12"
-          onClick={() => alAbrirAccion('editar')}
-        >
+        <Button type="button" size="sm" variant="secondary" onClick={() => alAbrirAccion('editar')}>
           {t('fichaPlantilla.acciones.editar')}
         </Button>
         {puedeDarDeBaja ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="danger"
-            className="max-sm:min-h-12"
-            onClick={() => alAbrirAccion('baja')}
-          >
+          <Button type="button" size="sm" variant="dangerSoft" onClick={() => alAbrirAccion('baja')}>
             {guardia.estado === 'baja_incompleta'
               ? t('fichaPlantilla.repetirBaja')
               : t('fichaPlantilla.acciones.darDeBaja')}
@@ -331,13 +308,7 @@ function GrupoAsignaciones({
                   ) : null}
                 </div>
                 {permitirTerminar && alTerminar ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    className="max-sm:min-h-12"
-                    onClick={() => alTerminar(asignacion)}
-                  >
+                  <Button type="button" size="sm" variant="secondary" onClick={() => alTerminar(asignacion)}>
                     {t('fichaPlantilla.acciones.terminarAsignacion')}
                   </Button>
                 ) : null}

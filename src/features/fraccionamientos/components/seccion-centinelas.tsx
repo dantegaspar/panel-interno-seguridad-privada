@@ -110,7 +110,7 @@ export function SeccionCentinelas({
         descripcion={descripcion}
         acciones={
           fraccionamientoActivo && total > 0 ? (
-            <Button size="sm" className="max-sm:min-h-12" onClick={() => setAltaAbierta(true)}>
+            <Button size="sm" onClick={() => setAltaAbierta(true)}>
               <Plus aria-hidden />
               {t('centinelas.agregar')}
             </Button>
@@ -173,7 +173,7 @@ function ContenidoCentinelas({
         descripcion={t('centinelas.vacioDescripcion')}
         accion={
           fraccionamientoActivo ? (
-            <Button className="max-sm:min-h-12" onClick={alAbrirAlta}>
+            <Button onClick={alAbrirAlta}>
               <Plus aria-hidden />
               {t('centinelas.agregar')}
             </Button>
@@ -228,7 +228,6 @@ function ContenidoCentinelas({
                     <Button
                       variant="dangerSoft"
                       size="sm"
-                      className="max-sm:min-h-12"
                       aria-label={t('centinelas.darDeBajaEtiqueta', { nombre: centinela.nombre })}
                       onClick={() => alPedirBaja(centinela)}
                     >

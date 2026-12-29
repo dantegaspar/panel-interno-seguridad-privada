@@ -295,7 +295,6 @@ function FilaEquipo({
               type="button"
               variant="secondary"
               size="sm"
-              className="max-sm:min-h-12"
               aria-label={t('acciones.asignarEquipo', { serie: equipo.numeroSerie })}
               onClick={(evento) => {
                 evento.stopPropagation()

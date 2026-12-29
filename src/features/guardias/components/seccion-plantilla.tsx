@@ -196,7 +196,6 @@ export function SeccionPlantilla({
                       type="button"
                       size="sm"
                       variant="secondary"
-                      className="max-sm:min-h-12"
                       onClick={() => setGuardiaFichaId(guardia.id)}
                     >
                       {t('plantilla.verFicha')}

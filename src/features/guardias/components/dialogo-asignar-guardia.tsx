@@ -206,12 +206,7 @@ function ContenidoAsignarGuardia({
               <span className="cifras text-3xl font-semibold tracking-widest sm:text-4xl">
                 {resultado.pin}
               </span>
-              <Button
-                type="button"
-                variant="secondary"
-                className="max-sm:min-h-12"
-                onClick={() => void copiarPin(resultado.pin!)}
-              >
+              <Button type="button" variant="secondary" onClick={() => void copiarPin(resultado.pin!)}>
                 {pinCopiado ? <Check aria-hidden /> : <Copy aria-hidden />}
                 {pinCopiado ? t('asignar.pinCopiado') : t('asignar.copiarPin')}
               </Button>
@@ -223,7 +218,7 @@ function ContenidoAsignarGuardia({
         ) : null}
 
         <DialogFooter>
-          <Button type="button" className="max-sm:min-h-12" onClick={cerrarLimpiando}>
+          <Button type="button" onClick={cerrarLimpiando}>
             {t('asignar.cerrar')}
           </Button>
         </DialogFooter>

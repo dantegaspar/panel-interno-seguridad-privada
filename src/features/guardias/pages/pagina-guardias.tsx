@@ -132,7 +132,7 @@ export function PaginaGuardias() {
         titulo={t('navegacion:secciones.guardias')}
         acciones={
           puedeVer && seccion === 'plantilla' ? (
-            <Button className="max-sm:min-h-12" onClick={() => setAltaAbierta(true)}>
+            <Button onClick={() => setAltaAbierta(true)}>
               <Plus aria-hidden />
               {t('nuevo')}
             </Button>
