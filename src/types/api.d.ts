@@ -1,4 +1,4 @@
-// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en e3f8065, rama fix/correcciones-prueba-28-dic).
+// Generado por scripts/api-contract.mjs desde contracts/api/openapi.json (API en 57b9320, rama fix/correcciones-prueba-28-dic).
 // No se edita a mano: pnpm contrato:api:tipos.
 
 export interface paths {
@@ -4741,7 +4741,7 @@ export interface paths {
     put?: never
     /**
      * Dar de baja a un cliente y a sus fraccionamientos
-     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El cliente pasa a dado de baja, sus contratos vigentes terminan hoy, los firmados que todavía no empiezan (como una renovación) se anulan y cada uno de sus fraccionamientos se da de baja como si se diera de baja uno por uno (sus administradores pierden las sesiones del panel que ya no necesitan), sin avisar a Cobranza del mínimo del plan. Responde 200 con el equipo rentado o prestado que la empresa debe recuperar (tipo, número de serie, fraccionamiento y modalidad) y manda ese mismo aviso por correo al contacto del cliente y, a los administradores vigentes de cada fraccionamiento, el equipo del suyo; si no queda equipo por recuperar, 204. Pedirla otra vez termina lo que una baja interrumpida haya dejado a medias, vuelve a responder el equipo pendiente y puede repetir esos correos. La baja queda en la bitácora de acciones del personal.
+     * @description Solo Dirección. Acción crítica: pide un código del autenticador de quien la hace. El cliente pasa a dado de baja, sus contratos vigentes terminan hoy, los firmados que todavía no empiezan (como una renovación) se anulan y cada uno de sus fraccionamientos se da de baja como si se diera de baja uno por uno (sus administradores pierden las sesiones del panel que ya no necesitan), sin avisar a Cobranza del mínimo del plan. Responde siempre 204. Si queda equipo rentado o prestado por recuperar, manda la lista (tipo, número de serie, fraccionamiento y modalidad) por correo al contacto del cliente y, a los administradores vigentes de cada fraccionamiento, el equipo del suyo; también se consulta en `GET /empresa/fraccionamientos/{fraccionamientoId}/equipos`. Pedirla otra vez termina lo que una baja interrumpida haya dejado a medias y puede repetir esos correos. La baja queda en la bitácora de acciones del personal.
      */
     post: operations['EstadoClientesController_darDeBaja']
     delete?: never
@@ -4849,7 +4849,7 @@ export interface paths {
     head?: never
     /**
      * Permitir o impedir guardias propios del fraccionamiento
-     * @description Acción crítica: pide un código del autenticador de quien la hace. Enciende o apaga si el fraccionamiento puede dar de alta y cambiar el nombre de guardias propios desde su panel sin asignación de la empresa. Si ya tenía ese valor, responde la ficha sin cambios y no agrega fila a la bitácora del personal. El cambio queda en la bitácora de acciones del personal (registrado como `cambio_contrato_fraccionamiento`, la acción existente para cambios de un fraccionamiento). La usan Operación y Dirección.
+     * @description Acción crítica: pide un código del autenticador de quien la hace. Enciende o apaga si el fraccionamiento puede dar de alta y cambiar el nombre de guardias propios desde su panel sin asignación de la empresa. Si ya tenía ese valor, responde la ficha sin cambios y no agrega fila a la bitácora del personal. El cambio queda en la bitácora de acciones del personal (`activacion_guardias_propios` o `desactivacion_guardias_propios`). La usan Operación y Dirección.
      */
     patch: operations['FraccionamientosEmpresaController_cambiarGuardiasPropios']
     trace?: never
@@ -5581,7 +5581,7 @@ export interface paths {
     put?: never
     /**
      * Reportar una falla del equipo o de una caseta
-     * @description Se manda el equipo de la empresa o, si lo que falla no es del inventario, la caseta. El reporte queda abierto y lo ve la empresa. No cambia nada del equipo ni de la caseta. Un equipo vendido ya no es de la empresa: responde 404 y la falla se reporta sobre su caseta. Una caseta dada de baja también responde 404. Un equipo tiene a lo más un reporte abierto: mientras la empresa no lo atienda, responde 409. Solo la administración del fraccionamiento.
+     * @description Se manda el equipo de la empresa o, si lo que falla no es del inventario, la caseta. El reporte queda abierto y lo ve la empresa. No cambia nada del equipo ni de la caseta. Un equipo vendido ya no es de la empresa: responde 422 y la falla se reporta sobre su caseta. Una caseta dada de baja responde 409. Un equipo tiene a lo más un reporte abierto: mientras la empresa no lo atienda, responde 409. Solo la administración del fraccionamiento.
      */
     post: operations['ReportesEquipoController_reportar']
     delete?: never
@@ -6021,7 +6021,7 @@ export interface paths {
     put?: never
     /**
      * Resolver una aclaración
-     * @description Una sola vez, con la respuesta para el guardia y, si procede, una corrección. Con corrección es una acción crítica y pide el código; se corrige la hora más reciente del registro. Si ya se había corregido señalando esta aclaración, se resuelve sin otra corrección y queda ligada a esa. Quien resuelve no puede ser el guardia de la aclaración, tampoco sin corrección. La usan Coordinación y Dirección.
+     * @description Una sola vez, con la respuesta para el guardia y, si procede, una corrección. Con corrección es una acción crítica y pide el código; se corrige la hora más reciente del registro. Si ya se había corregido señalando esta aclaración, se resuelve sin otra corrección y queda ligada a esa. Quien resuelve no puede ser el guardia de la aclaración, tampoco sin corrección. Cada sesión puede resolver hasta 5 por minuto, con o sin corrección; después responde 429 y dice cuánto esperar. La usan Coordinación y Dirección.
      */
     post: operations['AclaracionesJornadaController_resolver']
     delete?: never
@@ -11802,7 +11802,7 @@ export interface components {
        * @description El residente cuyo Mi QR validó la tablet sin conexión, con las llaves del día de su paquete: la apertura queda ligada a él. Mismas reglas que en `POST /tablet/aperturas`: debe ser residente vigente del fraccionamiento cuando llega el lote y no se manda junto con `accesoId` ni con `motivo`; si no, solo esa apertura sale `rechazado` con `validacion`. Si el residente ya está dado de baja del fraccionamiento, la apertura se guarda (la pluma ya se abrió), sale `conflicto` y queda para revisión con el motivo `residente-dado-de-baja` (`GET …/pendientes-revision`); uno de otro fraccionamiento, inexistente o que no fue aprobado sigue saliendo `rechazado`. Una apertura ya guardada sigue saliendo `ya-existia` aunque después se dé de baja al residente. Con `orden`, la orden debe nombrar al mismo residente.
        */
       residenteId?: string | null
-      /** @description Paso de 30 segundos del Mi QR leído sin conexión (`floor(epoch/30)`). El servidor lo marca como usado si es mayor al último de ese residente; nunca rechaza la apertura por estar usado o vencido. */
+      /** @description Paso de 30 segundos del Mi QR leído sin conexión (`floor(epoch/30)`). El servidor lo marca como usado si es mayor al último de ese residente, también cuando la apertura ya la había reportado el controlador. Uno que todavía no ocurre no se marca. Nunca rechaza la apertura por estar usado o vencido. */
       pasoCodigo?: number | null
       /**
        * Format: uuid
@@ -14888,26 +14888,6 @@ export interface components {
        * @enum {string}
        */
       motivo: 'a_pedido_del_cliente' | 'fin_del_contrato' | 'falta_de_pago' | 'otro'
-    }
-    EquipoPorRecuperarRespuestaDto: {
-      /**
-       * @description Qué clase de aparato es.
-       * @enum {string}
-       */
-      tipo: 'controlador' | 'lector_tags' | 'tablet' | 'centinela'
-      /** @description Número de serie del aparato. */
-      numeroSerie: string
-      /** @description El fraccionamiento donde está el aparato. */
-      fraccionamiento: string
-      /**
-       * @description Cómo lo tenía el cliente: en renta o prestado, en ambos casos es de la empresa.
-       * @enum {string}
-       */
-      modalidad: 'renta' | 'prestamo'
-    }
-    BajaDeClienteRespuestaDto: {
-      /** @description Los aparatos que la empresa todavía tiene que recoger. */
-      equipoPorRecuperar: components['schemas']['EquipoPorRecuperarRespuestaDto'][]
     }
     ClienteDelFraccionamientoRespuestaDto: {
       /**
@@ -21712,7 +21692,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda está dada de baja; ya hay una vivienda activa con el mismo domicilio (`errores` en `numeroExterior`); tiene un propietario no residente vigente y no puede quedar como de propietario (`errores` en `ocupacion`); tiene un comercio vigente y no puede pasar a lote, o, al cambiar la ocupación, mientras se guardaba se dio en ella una invitación o un recurrente, se pidió un permiso de obra o se estaba aprobando o rechazando uno pendiente de su titular (no se cambió nada: repita la misma petición) (`type`: `conflicto`) */
+      /** @description La vivienda está dada de baja (`vivienda-dada-de-baja`); ya hay una vivienda activa con el mismo domicilio (`errores` en `numeroExterior`); tiene un propietario no residente vigente y no puede quedar como de propietario (`errores` en `ocupacion`); tiene un comercio vigente y no puede pasar a lote, o, al cambiar la ocupación, mientras se guardaba se dio en ella una invitación o un recurrente, se pidió un permiso de obra o se estaba aprobando o rechazando uno pendiente de su titular (no se cambió nada: repita la misma petición) (`type`: `conflicto`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -25483,7 +25463,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda es un lote o está dada de baja; otra alta registró antes el comercio, o el comercio dejó de estar vigente mientras se cambiaba (`type`: `conflicto`) */
+      /** @description La vivienda está dada de baja (`vivienda-dada-de-baja`) o es un lote; otra alta registró antes el comercio, o el comercio dejó de estar vigente mientras se cambiaba (`type`: `conflicto`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -26913,7 +26893,7 @@ export interface operations {
           }
         }
       }
-      /** @description La caseta no existe o está dada de baja (`errores` en `casetaId`) (`type`: `conflicto`) */
+      /** @description La caseta está dada de baja (`errores` en `casetaId`) (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -26936,7 +26916,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o la caseta no es de este fraccionamiento (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -28897,7 +28877,7 @@ export interface operations {
           }
         }
       }
-      /** @description La marcación no existe o no pertenece a ese guardia en este fraccionamiento (`type`: `no-encontrado`) */
+      /** @description El `id` ya es de otra aclaración que no se ve (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -28968,7 +28948,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o el plazo de 15 días para pedir una aclaración ya pasó (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido, la marcación no existe o no pertenece a ese guardia en este fraccionamiento, o el plazo de 15 días para pedir una aclaración ya pasó (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -29586,7 +29566,7 @@ export interface operations {
           }
         }
       }
-      /** @description El permiso de servicio o de obra no es de este fraccionamiento, o el id ya es de otro acceso que no se ve (`type`: `no-encontrado`) */
+      /** @description El `id` ya es de otro acceso que no se ve (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -29602,7 +29582,7 @@ export interface operations {
           }
         }
       }
-      /** @description Sin turno abierto, el id ya es de otro acceso con otros datos, el permiso no deja entrar ahora, el comercio no está abierto (solo en línea: por `POST /tablet/eventos` se guarda y sale `conflicto`), el código ya no se reconoce (revocado, de otro fraccionamiento o desconocido), `registradoEn` es anterior en más de 5 minutos a la creación del código (`hora-antes-del-codigo`, el mismo del lote sin conexión; con 5 minutos exactos se acepta; se revisa antes que la vigencia y que el `tipo`) o el código no deja entrar ahora (`motivo`: `fuera_de_fecha`, `fuera_de_horario`, `vencido`, `usos_agotados` o `cupo_lleno`, también si el evento no tiene lugar para quien entra solo con su nombre) (`type`: `sin-turno`, `acceso-repetido`, `permiso-no-vigente`, `permiso-fuera-de-horario`, `comercio-fuera-de-horario`, `codigo-no-reconocido`, `hora-antes-del-codigo`, `codigo-no-vale`) */
+      /** @description Sin turno abierto, el id ya es de otro acceso con otros datos, el permiso no deja entrar ahora, el comercio no está abierto (solo en línea: por `POST /tablet/eventos` se guarda y sale `conflicto`), el código ya no se reconoce (revocado, de otro fraccionamiento o desconocido), `registradoEn` es anterior en más de 5 minutos a la creación del código (`hora-antes-del-codigo`, el mismo del lote sin conexión; con 5 minutos exactos se acepta; se revisa antes que la vigencia y que el `tipo`) o el código no deja entrar ahora (`motivo`: `fuera_de_fecha`, `fuera_de_horario`, `vencido`, `usos_agotados` o `cupo_lleno`, también si el evento no tiene lugar para quien entra solo con su nombre). O una vivienda está dada de baja (`vivienda-dada-de-baja`, con `errores` en `viviendaIds`) (`type`: `sin-turno`, `acceso-repetido`, `permiso-no-vigente`, `permiso-fuera-de-horario`, `comercio-fuera-de-horario`, `codigo-no-reconocido`, `hora-antes-del-codigo`, `codigo-no-vale`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -29620,6 +29600,13 @@ export interface operations {
              * @enum {string}
              */
             motivo?: 'fuera_de_fecha' | 'fuera_de_horario' | 'vencido' | 'usos_agotados' | 'cupo_lleno'
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -29655,7 +29642,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, una vivienda no es del fraccionamiento o está dada de baja, la hora queda en el futuro o el `invitadoEventoId` no es de la lista de ese evento (`errores` señala el campo) (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      /** @description Un dato no es válido, una vivienda, el permiso de servicio o el de obra no son del fraccionamiento, la hora queda en el futuro o el `invitadoEventoId` no es de la lista de ese evento (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -30078,7 +30065,7 @@ export interface operations {
           }
         }
       }
-      /** @description Sin turno abierto, el acceso no es una emergencia, o ya salió, se canceló o expiró (`type`: `sin-turno`, `no-es-emergencia`, `emergencia-terminada`) */
+      /** @description Sin turno abierto, el acceso no es una emergencia, o ya salió, se canceló o expiró. O una vivienda está dada de baja (`vivienda-dada-de-baja`, con `errores` en `viviendaIds`) (`type`: `sin-turno`, `no-es-emergencia`, `emergencia-terminada`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -30091,6 +30078,13 @@ export interface operations {
             status: number
             detail?: string
             instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -30126,7 +30120,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, la hora queda en el futuro, una vivienda no es del fraccionamiento o está dada de baja, o pasaría de 50 (`errores` señala el campo) (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      /** @description Un dato no es válido, la hora queda en el futuro, una vivienda no es del fraccionamiento, o pasaría de 50 (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -34338,14 +34332,14 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda está dada de baja y no admite invitaciones (`errores` en `viviendaId`) (`type`: `invitacion-vivienda-dada-de-baja`) */
+      /** @description La vivienda está dada de baja y no admite invitaciones (`errores` en `viviendaId`) (`type`: `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
         }
         content: {
           'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:invitacion-vivienda-dada-de-baja */
+            /** @example urn:seguridad-privada:problema:vivienda-dada-de-baja */
             type: string
             title: string
             status: number
@@ -35354,6 +35348,22 @@ export interface operations {
           }
         }
       }
+      /** @description La vivienda está dada de baja (`type`: `vivienda-dada-de-baja`) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': {
+            /** @example urn:seguridad-privada:problema:vivienda-dada-de-baja */
+            type: string
+            title: string
+            status: number
+            detail?: string
+            instance?: string
+          }
+        }
+      }
       /** @description El cuerpo en JSON pasa de 100 KB (`type`: `demasiado-grande`) */
       413: {
         headers: {
@@ -35386,7 +35396,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha de fin ya pasó. O la vivienda está dada de baja (`viviendaId`), o la petición trae un parámetro de consulta (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha de fin ya pasó. O la petición trae un parámetro de consulta (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -43848,7 +43858,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet no tiene turno abierto (`type`: `sin-turno`) */
+      /** @description La tablet no tiene turno abierto, o la vivienda está dada de baja (`vivienda-dada-de-baja`, con `errores` en `viviendaId`) (`type`: `sin-turno`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -43861,6 +43871,13 @@ export interface operations {
             status: number
             detail?: string
             instance?: string
+            /** @description Los campos con error y su motivo. Falta cuando el error no señala un campo. Como mucho 50 campos; si hay más, una entrada final en `body` lo avisa. */
+            errores?: {
+              /** @description Ruta del campo, con punto en los anidados (`ubicacion.coordinates`), o `body` si el problema es el cuerpo entero. */
+              campo: string
+              /** @description Qué regla no cumple el campo, en español. */
+              mensaje: string
+            }[]
           }
         }
       }
@@ -43896,7 +43913,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, la vivienda está dada de baja o la hora queda en el futuro (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido, la vivienda no es de este fraccionamiento o la hora queda en el futuro (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -49162,7 +49179,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`viviendaId`): hay que cancelar uno para dar otro (`type`: `tope-de-codigos-vigentes`) */
+      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`errores` en `viviendaId`): hay que cancelar uno para dar otro. O la vivienda está dada de baja (`vivienda-dada-de-baja`, sin `errores`) (`type`: `tope-de-codigos-vigentes`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -49220,7 +49237,7 @@ export interface operations {
       /**
        * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
        *
-       *     Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha ya pasó o a un evento le falta el cupo. O la vivienda está dada de baja (`viviendaId`) (`type`: `validacion`, `vivienda-dada-de-baja`)
+       *     Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha ya pasó o a un evento le falta el cupo (`type`: `validacion`)
        */
       422: {
         headers: {
@@ -49987,7 +50004,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`viviendaId`): hay que cancelar uno para dar otro (`type`: `tope-de-codigos-vigentes`) */
+      /** @description La vivienda ya tiene 50 códigos de visita vigentes, entre invitaciones y accesos recurrentes (`errores` en `viviendaId`): hay que cancelar uno para dar otro. O la vivienda está dada de baja (`vivienda-dada-de-baja`, sin `errores`) (`type`: `tope-de-codigos-vigentes`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -50045,7 +50062,7 @@ export interface operations {
       /**
        * @description La petición trae un parámetro de consulta (`errores` lo señala): esta operación no recibe ninguno (`type`: `validacion`)
        *
-       *     Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha de vencimiento ya pasó. O la vivienda está dada de baja (`viviendaId`) (`type`: `validacion`, `vivienda-dada-de-baja`)
+       *     Un dato no es válido (`errores` señala el campo): por ejemplo, la fecha de vencimiento ya pasó (`type`: `validacion`)
        */
       422: {
         headers: {
@@ -56094,7 +56111,7 @@ export interface operations {
           }
         }
       }
-      /** @description El código no es válido (`errores` señala el campo), o hay un campo o un parámetro de consulta no declarado (`type`: `validacion`) */
+      /** @description Falta el código o no tiene 6 dígitos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -58858,16 +58875,7 @@ export interface operations {
       }
     }
     responses: {
-      /** @description Cliente dado de baja; queda equipo por recuperar. */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['BajaDeClienteRespuestaDto']
-        }
-      }
-      /** @description Cliente dado de baja; no queda equipo por recuperar. */
+      /** @description Cliente dado de baja, quede o no equipo por recuperar. */
       204: {
         headers: {
           [name: string]: unknown
@@ -60273,7 +60281,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un fraccionamiento o un contrato con ese id (`type`: `no-encontrado`) */
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -60337,7 +60345,7 @@ export interface operations {
           }
         }
       }
-      /** @description El contrato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description El contrato no es válido o no existe, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -62240,7 +62248,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un equipo ni un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      /** @description No hay un equipo con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -62311,7 +62319,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description El fraccionamiento no existe (`errores` en `fraccionamientoId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -62452,7 +62460,7 @@ export interface operations {
           }
         }
       }
-      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, su tablet registrada sigue conectada: se desconecta antes de devolverlo. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, su tablet registrada sigue conectada: se desconecta antes de devolverlo; o es el equipo de un Centinela que sigue dado de alta: se da de baja antes ese Centinela. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -62830,7 +62838,7 @@ export interface operations {
           }
         }
       }
-      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes; o es el equipo de un Centinela que sigue dado de alta: se da de baja antes ese Centinela. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -63019,7 +63027,7 @@ export interface operations {
           }
         }
       }
-      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
+      /** @description El equipo no está en un estado desde el que se pueda hacer este movimiento (por ejemplo, uno instalado no se asigna a otro fraccionamiento sin devolverse antes), o es un controlador, un lector o una tablet que sigue conectado en la caseta: se desconecta antes; o es el equipo de un Centinela que sigue dado de alta: se da de baja antes ese Centinela. O el equipo cambió de lugar (se devolvió o se asignó) mientras se registraba el movimiento, que no se guarda: se revisa dónde está antes de volver a intentarlo (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -63593,7 +63601,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un lote ni un fraccionamiento con ese id (`type`: `no-encontrado`) */
+      /** @description No hay un lote con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -63664,7 +63672,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description El fraccionamiento no existe (`errores` en `fraccionamientoId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -65231,7 +65239,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -65302,7 +65310,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description La caseta no es de este fraccionamiento (`errores` en `casetaId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -65825,7 +65833,7 @@ export interface operations {
           }
         }
       }
-      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; el controlador está revocado; o la orden no permite el retiro (`errores` en `ordenServicioId`): no es de este fraccionamiento, está cerrada, no es de reparación ni de reemplazo o no lleva este controlador; o el equipo nuevo no sirve (`errores` en `equipoNuevoId`): la orden no tiene ningún controlador nuevo asignado a este fraccionamiento, el que se eligió no es uno de ellos, ya está registrado en una caseta, su número de serie pasa de 80 caracteres o ya está en uso, o el controlador ya está registrado con otro de los nuevos o ya se conectó otra vez con él (`type`: `conflicto`, `controlador-revocado`) */
+      /** @description El fraccionamiento está dado de baja o no tiene ningún administrador vigente a quien avisarle; el controlador está revocado; o la orden no permite el retiro (`errores` en `ordenServicioId`): está cerrada, no es de reparación ni de reemplazo o no lleva este controlador; o el equipo nuevo no sirve (`errores` en `equipoNuevoId`): la orden no tiene ningún controlador nuevo asignado a este fraccionamiento, el que se eligió no es uno de ellos, ya está registrado en una caseta, su número de serie pasa de 80 caracteres o ya está en uso, o el controlador ya está registrado con otro de los nuevos o ya se conectó otra vez con él (`type`: `conflicto`, `controlador-revocado`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -65880,7 +65888,7 @@ export interface operations {
           }
         }
       }
-      /** @description Falta decir cuál es el equipo nuevo en una orden de reemplazo con varios controladores nuevos, o viene en una de reparación (`errores` en `equipoNuevoId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description La orden no es de este fraccionamiento (`errores` en `ordenServicioId`); o falta decir cuál es el equipo nuevo en una orden de reemplazo con varios controladores nuevos, o viene en una de reparación (`errores` en `equipoNuevoId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -66330,7 +66338,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un fraccionamiento con ese id, o la caseta no es de él (`type`: `no-encontrado`) */
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -66378,7 +66386,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description La caseta no es de este fraccionamiento (`errores` en `casetaId`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -66616,22 +66624,6 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un fraccionamiento con ese id, o la caseta o el reporte no son de él (`type`: `no-encontrado`) */
-      404: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/problem+json': {
-            /** @example urn:seguridad-privada:problema:no-encontrado */
-            type: string
-            title: string
-            status: number
-            detail?: string
-            instance?: string
-          }
-        }
-      }
       /** @description Parte del equipo no está asignado a ese fraccionamiento, su estado no permite ese trabajo o ya está en otra orden abierta que lo mueve (`errores` en `equipos`); o el reporte ya fue atendido (`errores` en `reporteEquipoId`) (`type`: `conflicto`) */
       409: {
         headers: {
@@ -66687,7 +66679,7 @@ export interface operations {
           }
         }
       }
-      /** @description Falta decir cuáles equipos son los nuevos en un reemplazo, no están entre los de la orden o vienen en otro tipo de orden (`errores` en `equiposNuevos`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description El fraccionamiento no existe, o la caseta o el reporte no son de él (`errores` señala `fraccionamientoId`, `casetaId` o `reporteEquipoId`); o falta decir cuáles equipos son los nuevos en un reemplazo, no están entre los de la orden o vienen en otro tipo de orden (`errores` en `equiposNuevos`). Un dato no es válido, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -66828,7 +66820,7 @@ export interface operations {
           }
         }
       }
-      /** @description La orden ya está cerrada o está cancelada; es de instalación y parte de su equipo ya no está en el fraccionamiento, se perdió o se dio de baja, así que se cancela; falta conectar en la caseta parte de su equipo; se quiere recuperar un controlador o un lector que sigue conectado en la caseta o, en un fraccionamiento dado de baja, un equipo cuya tablet registrada sigue conectada; el estado de un equipo ya no permite el cambio; o, con `errores` en `tablets`, el equipo elegido no es una tablet de esta orden que falte por conectar, o la tablet es de otro fraccionamiento, está revocada o ya está registrada con otro equipo; o, con `errores` en `equiposEnServicio`, una tablet o un controlador que vuelve a servicio no está conectado en la caseta (`type`: `conflicto`) */
+      /** @description La orden ya está cerrada o está cancelada; es de instalación y parte de su equipo ya no está en el fraccionamiento, se perdió o se dio de baja, así que se cancela; falta conectar en la caseta parte de su equipo; se quiere recuperar un controlador o un lector que sigue conectado en la caseta, el equipo de un Centinela que sigue dado de alta o, en un fraccionamiento dado de baja, un equipo cuya tablet registrada sigue conectada; el estado de un equipo ya no permite el cambio; o, con `errores` en `tablets`, el equipo elegido no es una tablet de esta orden que falte por conectar, o la tablet es de otro fraccionamiento, está revocada o ya está registrada con otro equipo; o, con `errores` en `equiposEnServicio`, una tablet o un controlador que vuelve a servicio no está conectado en la caseta (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -67303,7 +67295,7 @@ export interface operations {
           }
         }
       }
-      /** @description No administra el fraccionamiento, el equipo no está asignado a él o está vendido, o la caseta no es de él o está dada de baja (`type`: `no-encontrado`) */
+      /** @description No administra el fraccionamiento o su id no es un UUID (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -67319,7 +67311,7 @@ export interface operations {
           }
         }
       }
-      /** @description El equipo ya tiene un reporte abierto: se reporta de nuevo cuando la empresa lo atienda (`errores` señala `equipoId`) (`type`: `conflicto`) */
+      /** @description El equipo ya tiene un reporte abierto: se reporta de nuevo cuando la empresa lo atienda (`errores` señala `equipoId`); o la caseta está dada de baja (`errores` señala `casetaId`) (`type`: `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -67374,7 +67366,7 @@ export interface operations {
           }
         }
       }
-      /** @description Falta un dato o no es válido, van a la vez el equipo y la caseta, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Falta un dato o no es válido, van a la vez el equipo y la caseta, el equipo no está asignado al fraccionamiento o está vendido, la caseta no es de él, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -67615,7 +67607,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un guardia con ese id en la plantilla o no existe el fraccionamiento (`type`: `no-encontrado`) */
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -67679,7 +67671,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o falta, o las fechas no sirven: el inicio es anterior a hoy o el fin es anterior al inicio (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o falta, el fraccionamiento no existe, o las fechas no sirven: el inicio es anterior a hoy o el fin es anterior al inicio (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -67979,7 +67971,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un guardia con ese id en la plantilla, o el guardia no es de ese fraccionamiento (`type`: `no-encontrado`) */
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -68043,7 +68035,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o falta, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o falta, el fraccionamiento no existe, el guardia (`guardiaId`) no es de ese fraccionamiento, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -68270,7 +68262,7 @@ export interface operations {
           }
         }
       }
-      /** @description El id del fraccionamiento no tiene la forma de un identificador. Uno bien formado que no existe no da 404: responde la lista vacía (`type`: `no-encontrado`) */
+      /** @description No hay un fraccionamiento con ese id (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -70408,7 +70400,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un fraccionamiento así o la caseta no es de él (`type`: `no-encontrado`) */
+      /** @description No hay un fraccionamiento así (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -70479,7 +70471,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o falta, el turno dura más de 24 horas, termina antes de empezar o ya terminó, o hay un campo o un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o falta, la caseta no es de este fraccionamiento, el turno dura más de 24 horas, termina antes de empezar o ya terminó, o hay un campo o un parámetro no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -71500,7 +71492,7 @@ export interface operations {
           }
         }
       }
-      /** @description La marcación no existe o no es de ese guardia (`type`: `no-encontrado`) */
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -71571,7 +71563,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o falta, ya pasaron los 15 días, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o falta, la marcación no existe o no es de ese guardia, ya pasaron los 15 días, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -71694,7 +71686,7 @@ export interface operations {
           }
         }
       }
-      /** @description No hay un guardia con ese id en la plantilla, o la incidencia que se anula no es suya (`type`: `no-encontrado`) */
+      /** @description No hay un guardia con ese id en la plantilla (`type`: `no-encontrado`) */
       404: {
         headers: {
           [name: string]: unknown
@@ -71765,7 +71757,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido o falta, una hoja de papel todavía no termina o el guardia ya tiene 10 vigentes en esa fecha, una anulación trae otros campos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido o falta, la incidencia que se anula no es de ese guardia, una hoja de papel todavía no termina o el guardia ya tiene 10 vigentes en esa fecha, una anulación trae otros campos, o hay un campo o un parámetro de consulta no declarado (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -73765,7 +73757,7 @@ export interface operations {
           }
         }
       }
-      /** @description `servicio-ya-en-camino`: la vivienda ya tiene una revisión del mismo tipo (`revision_pedido` o `revision_inmediata`) sin terminar, la haya pedido quien la haya pedido (`errores` en `tipo`). `demasiadas-llegadas-seguras`: la vivienda ya tiene 3 Llegadas Seguras sin terminar, las haya pedido quien las haya pedido (`errores` en `tipo`). `vivienda-sin-ubicacion`: la vivienda no tiene su punto en el mapa y el Centinela no sabría a dónde ir (sin `errores`) (`type`: `servicio-ya-en-camino`, `demasiadas-llegadas-seguras`, `vivienda-sin-ubicacion`) */
+      /** @description `servicio-ya-en-camino`: la vivienda ya tiene una revisión del mismo tipo (`revision_pedido` o `revision_inmediata`) sin terminar, la haya pedido quien la haya pedido (`errores` en `tipo`). `demasiadas-llegadas-seguras`: la vivienda ya tiene 3 Llegadas Seguras sin terminar, las haya pedido quien las haya pedido (`errores` en `tipo`). `vivienda-sin-ubicacion`: la vivienda no tiene su punto en el mapa y el Centinela no sabría a dónde ir (sin `errores`). `vivienda-dada-de-baja`: la vivienda ya no está activa (sin `errores`) (`type`: `servicio-ya-en-camino`, `demasiadas-llegadas-seguras`, `vivienda-sin-ubicacion`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -73820,7 +73812,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): falta el motivo, `casetaId` no es una caseta activa del fraccionamiento, `vigilanciaHasta` ya pasó o el campo no va con ese `tipo`. O la vivienda está dada de baja (`viviendaId`), o la petición trae un parámetro de consulta (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      /** @description Un dato no es válido (`errores` señala el campo): falta el motivo, `casetaId` no es una caseta activa del fraccionamiento, `vigilanciaHasta` ya pasó o el campo no va con ese `tipo`. O la petición trae un parámetro de consulta (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -75000,7 +74992,7 @@ export interface operations {
           }
         }
       }
-      /** @description La vivienda ya tiene un Modo Vacaciones sin cancelar en alguno de esos días (`modo-vacaciones-encimado`, con `errores` en `fechaInicio`), todavía no tiene su ubicación en el mapa (`vivienda-sin-ubicacion`) o su ocupación cambió mientras se activaba (`conflicto`: repita la misma petición). No se activó nada (`type`: `modo-vacaciones-encimado`, `vivienda-sin-ubicacion`, `conflicto`) */
+      /** @description La vivienda ya tiene un Modo Vacaciones sin cancelar en alguno de esos días (`modo-vacaciones-encimado`, con `errores` en `fechaInicio`), todavía no tiene su ubicación en el mapa (`vivienda-sin-ubicacion`), está dada de baja (`vivienda-dada-de-baja`) o su ocupación cambió mientras se activaba (`conflicto`: repita la misma petición). No se activó nada (`type`: `modo-vacaciones-encimado`, `vivienda-sin-ubicacion`, `vivienda-dada-de-baja`, `conflicto`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -75472,7 +75464,7 @@ export interface operations {
           }
         }
       }
-      /** @description El periodo ya terminó o se canceló (`modo-vacaciones-no-vigente`), ya tiene todas las personas que admite (`tope-de-personas-autorizadas`), o la vivienda ya tiene 50 códigos de visita vigentes (`tope-de-codigos-vigentes`, con `errores` en `viviendaId`). No se autorizó a nadie (`type`: `modo-vacaciones-no-vigente`, `tope-de-personas-autorizadas`, `tope-de-codigos-vigentes`) */
+      /** @description El periodo ya terminó o se canceló (`modo-vacaciones-no-vigente`), ya tiene todas las personas que admite (`tope-de-personas-autorizadas`), la vivienda ya tiene 50 códigos de visita vigentes (`tope-de-codigos-vigentes`, con `errores` en `viviendaId`) o está dada de baja (`vivienda-dada-de-baja`). No se autorizó a nadie (`type`: `modo-vacaciones-no-vigente`, `tope-de-personas-autorizadas`, `tope-de-codigos-vigentes`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -75527,7 +75519,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, llegaron días u horario, que los da el periodo. O la vivienda está dada de baja (`viviendaId`) (`type`: `validacion`, `vivienda-dada-de-baja`) */
+      /** @description Un dato no es válido (`errores` señala el campo): por ejemplo, llegaron días u horario, que los da el periodo (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
@@ -75809,7 +75801,7 @@ export interface operations {
           }
         }
       }
-      /** @description La tablet no tiene turno abierto, el servicio es una Llegada Segura, lo tiene otro turno que sigue abierto, todavía no empieza, se canceló o terminó hace más de 2 horas, o el `id` ya pertenece a otro aviso (`errores` señala `id` en ese caso) (`type`: `sin-turno`, `servicio-no-admite-avisos`, `servicio-de-otro-turno`, `servicio-sin-empezar`, `servicio-cancelado`, `aviso-fuera-de-tiempo`, `aviso-con-otros-datos`) */
+      /** @description La tablet no tiene turno abierto, el servicio es una Llegada Segura, lo tiene otro turno que sigue abierto, todavía no empieza, se canceló o terminó hace más de 2 horas, o el `id` ya pertenece a otro aviso (`errores` señala `id` en ese caso). O la vivienda está dada de baja (`vivienda-dada-de-baja`, con `errores` en `viviendaId`) (`type`: `sin-turno`, `servicio-no-admite-avisos`, `servicio-de-otro-turno`, `servicio-sin-empezar`, `servicio-cancelado`, `aviso-fuera-de-tiempo`, `aviso-con-otros-datos`, `vivienda-dada-de-baja`) */
       409: {
         headers: {
           [name: string]: unknown
@@ -75864,7 +75856,7 @@ export interface operations {
           }
         }
       }
-      /** @description Un dato no es válido; o, en `viviendaId`, falta en un rondín, no es la del servicio, no existe o está dada de baja (`errores` señala el campo) (`type`: `validacion`) */
+      /** @description Un dato no es válido; o, en `viviendaId`, falta en un rondín, no es la del servicio o no existe (`errores` señala el campo) (`type`: `validacion`) */
       422: {
         headers: {
           [name: string]: unknown
